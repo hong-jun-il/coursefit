@@ -1,0 +1,34 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [develop, main]
+    paths: ["coursefit-be/**", ".github/workflows/backend-ci.yml"]
+  pull_request:
+    paths: ["coursefit-be/**", ".github/workflows/backend-ci.yml"]
+
+concurrency:
+  group: backend-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: coursefit-be
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: coursefit-be/uv.lock
+      - run: uv sync
+      - name: Lint
+        run: uv run ruff check .
+      - name: Format
+        run: uv run ruff format --check .
+      - name: Typecheck
+        run: uv run mypy app
+      - name: Test
+        run: uv run pytest -q

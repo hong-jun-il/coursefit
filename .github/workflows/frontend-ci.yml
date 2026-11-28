@@ -1,0 +1,35 @@
+name: Frontend CI
+
+on:
+  push:
+    branches: [develop, main]
+    paths: ["coursefit-fe/**", ".github/workflows/frontend-ci.yml"]
+  pull_request:
+    paths: ["coursefit-fe/**", ".github/workflows/frontend-ci.yml"]
+
+concurrency:
+  group: frontend-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: coursefit-fe
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: coursefit-fe/package-lock.json
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Prettier
+        run: npm run format:check
+      - name: Build
+        run: npm run build
