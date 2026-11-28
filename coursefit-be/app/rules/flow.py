@@ -32,10 +32,12 @@ def step_ids(ob: Onboarding) -> list[str]:
     if ob.branch == "confirmed":
         return ["summary", "interest", *(["test"] if ob.interest_unknown else []), "draft"]
     if ob.branch in ("freshman", "undeclared"):
-        return ["rules", *(["test"] if ob.way != "browse" else []), "track1", "track2", "picks"]
+        if ob.way == "browse":  # 직접 둘러보기: 1트랙 후보를 담고 조합을 만든다
+            return ["rules", "browse", "combos"]
+        return ["rules", "test", "track1", "direction", "track2"]
     if ob.branch == "first_year_done":
         return ["analysis", "track1", "track2", "draft"]
-    return ["rules", *([] if ob.single else ["track2"]), "draft"]  # dept_major
+    return ["rules", *([] if ob.single else ["direction", "track2"]), "draft"]  # dept_major
 
 
 def _done_checks(ob: Onboarding, catalog: Catalog) -> dict[str, Callable[[], bool]]:
@@ -47,15 +49,20 @@ def _done_checks(ob: Onboarding, catalog: Catalog) -> dict[str, Callable[[], boo
         "interest": lambda: bool(ob.interest_fields) or ob.interest_unknown,
         "test": lambda: test_done(ob, catalog),
         "track1": lambda: ob.track1 is not None,
+        "direction": lambda: ob.direction is not None,
         "track2": lambda: bool(ob.track2_ids),
-        "picks": lambda: ob.completed_at is not None,
-        "draft": lambda: ob.completed_at is not None,
+        "browse": lambda: bool(ob.browse_ids),
+        "combos": lambda: False,
+        "draft": lambda: False,
     }
 
 
 def state(ob: Onboarding, catalog: Catalog) -> dict:
     checks = _done_checks(ob, catalog)
-    steps = [{"id": s, "done": checks[s]()} for s in step_ids(ob)]
+    ids = step_ids(ob)
+    completed = ob.completed_at is not None
+    # 마지막 단계는 온보딩을 마쳐야 끝난 것으로 본다.
+    steps = [{"id": s, "done": completed if s == ids[-1] else checks[s]()} for s in ids]
     current = next((s["id"] for s in steps if not s["done"]), None)
     return {
         "branch": ob.branch,

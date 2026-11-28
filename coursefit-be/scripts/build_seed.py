@@ -1,13 +1,16 @@
-"""목데이터 학생(data/mock/students.json)을 만든다. 실제 학생 정보가 아니다.
+"""시드 학생 데이터(data/seed/students.json)를 만든다. 개발용 가상 학생이며 실제 학생 정보가 아니다.
 
-사용법: uv run python scripts/build_mock.py
+사용법: uv run python scripts/build_seed.py
 행 형식: (연도, 학기, 과목코드, 과목명, 학점, 성적, 이수구분, 귀속 트랙, 교양 묶음, 교양 분야)
 """
 
+import hashlib
 import json
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parent.parent / "data" / "mock" / "students.json"
+OUT = Path(__file__).resolve().parent.parent / "data" / "seed" / "students.json"
+# 개발용 시드 계정의 공통 비밀번호. 실제 종합정보시스템 계정과는 아무 관계가 없다.
+SEED_PASSWORD = "coursefit-dev"
 B, S, F = "basic", "selective", "free"
 HUM, SOC, SCI, MIX = "인문학적 상상력", "사회과학적 상상력", "과학기술 상상력", "융합적 상상력"
 
@@ -147,6 +150,7 @@ D = rows(
 def student(no, name, au, year, term, cal, program, points, courses, activities=(), day_night="주간"):
     return {
         "id": no,
+        "password_hash": hashlib.sha256(f"{no}:{SEED_PASSWORD}".encode()).hexdigest(),
         "name": name,
         "cohort": 2000 + int(no[:2]),
         "admission_unit_id": au,
@@ -202,7 +206,7 @@ STUDENTS = [
         120,
         D,
         activities=[
-            {"name": "교내 해커톤", "kind": "비교과", "note": "앱 부문 참여", "related_units": ["eng-4889"]},
+            {"name": "교내 해커톤", "kind": "비교과", "note": "참여", "related_units": []},
             {"name": "코딩 튜터링", "kind": "비교과", "note": "수료", "related_units": []},
         ],
     ),
@@ -214,7 +218,7 @@ STUDENTS = [
 if __name__ == "__main__":
     OUT.write_text(
         json.dumps(
-            {"meta": {"note": "목데이터. 실제 학생 정보가 아니다."}, "students": STUDENTS},
+            {"meta": {"note": "개발용 시드 데이터. 실제 학생 정보가 아니다."}, "students": STUDENTS},
             ensure_ascii=False,
             indent=1,
         )

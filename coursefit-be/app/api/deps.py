@@ -8,10 +8,11 @@ from app.store import store
 
 
 def current_student(x_student_id: Annotated[str | None, Header()] = None) -> Student:
-    """목데이터 단계의 인증: 학번을 헤더로 받는다. 실제 인증을 붙일 때 이 함수만 바꾼다."""
-    if not x_student_id or x_student_id not in store.students:
+    """임시 인증: 학번을 헤더로 받는다. 실제 인증을 붙일 때 이 함수만 바꾼다."""
+    student = store.get_student(x_student_id) if x_student_id else None
+    if student is None:
         raise HTTPException(status_code=401, detail="로그인이 필요해요.")
-    return store.students[x_student_id]
+    return student
 
 
 def current_onboarding(student: Annotated[Student, Depends(current_student)]) -> Onboarding:

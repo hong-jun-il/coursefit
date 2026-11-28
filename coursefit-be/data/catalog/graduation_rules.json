@@ -29,7 +29,8 @@
           "required": 15,
           "subtotal": 39
         }
-      ]
+      ],
+      "short": "39 + 39"
     },
     "conv2": {
       "label": "융합전공Ⅱ",
@@ -49,7 +50,8 @@
           "required": 12,
           "subtotal": 21
         }
-      ]
+      ],
+      "short": "57 + 21"
     },
     "intensive": {
       "label": "심화전공",
@@ -62,7 +64,8 @@
           "required": 15,
           "subtotal": 78
         }
-      ]
+      ],
+      "short": "78"
     }
   },
   "liberal": [

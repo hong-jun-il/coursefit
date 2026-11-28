@@ -40,6 +40,7 @@ class Activity(BaseModel):
 
 class Student(BaseModel):
     id: str
+    password_hash: str | None = None  # 시드 계정용. 실제 인증을 붙이면 없앤다.
     name: str
     cohort: int
     admission_unit_id: str
@@ -52,6 +53,7 @@ class Student(BaseModel):
     points: int = 0
     courses: list[TakenCourse] = Field(default_factory=list)
     activities: list[Activity] = Field(default_factory=list)
+    certified_slots: list[int] = Field(default_factory=list)  # 졸업 인증을 통과한 트랙 (1, 2)
 
 
 class InterestTest(BaseModel):
@@ -70,6 +72,8 @@ class Onboarding(BaseModel):
     interest_fields: list[str] = Field(default_factory=list)
     interest_unknown: bool = False
     track1: str | None = None
+    direction: Literal["deepen", "widen", "mix"] | None = None  # 2트랙을 고르는 방향
     track2_ids: list[str] = Field(default_factory=list)
+    browse_ids: list[str] = Field(default_factory=list)  # 둘러보기에서 담은 1트랙 후보 (3개까지)
     test: InterestTest = Field(default_factory=InterestTest)
     completed_at: str | None = None

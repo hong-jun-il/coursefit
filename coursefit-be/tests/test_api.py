@@ -13,10 +13,16 @@ def client():
     return TestClient(app)
 
 
+PASSWORD = "coursefit-dev"  # scripts/build_seed.py의 SEED_PASSWORD
+
+
 def login(client, no):
-    r = client.post("/api/auth/login", json={"student_no": no, "consent": True})
+    r = client.post("/api/auth/login", json={"student_no": no, "password": PASSWORD})
     assert r.status_code == 200, r.text
-    return {"X-Student-Id": no}, r.json()["state"]
+    h = {"X-Student-Id": no}
+    r = client.post("/api/onboarding/consent", headers=h)
+    assert r.status_code == 200, r.text
+    return h, r.json()
 
 
 def step(client, h, name, body=None):
@@ -32,10 +38,21 @@ def take_test(client, h, values):
     return r.json()["result"]
 
 
+def test_로그인은_아이디와_비밀번호를_확인한다(client):
+    wrong = client.post("/api/auth/login", json={"student_no": "2171001", "password": "nope"})
+    unknown = client.post("/api/auth/login", json={"student_no": "9999999", "password": PASSWORD})
+    assert wrong.status_code == unknown.status_code == 401
+    assert wrong.json()["detail"] == unknown.json()["detail"]  # 어느 쪽이 틀렸는지 알려 주지 않는다
+    ok = client.post("/api/auth/login", json={"student_no": "2171001", "password": PASSWORD}).json()
+    assert ok["consented"] is False and "password_hash" not in str(ok)
+
+
 def test_동의_없이는_불러오지_않는다(client):
-    assert client.post("/api/auth/login", json={"student_no": "2171001"}).status_code == 400
-    assert client.post("/api/auth/login", json={"student_no": "9999999", "consent": True}).status_code == 404
-    assert client.get("/api/onboarding/state", headers={"X-Student-Id": "2171001"}).status_code == 403
+    client.post("/api/auth/login", json={"student_no": "2171001", "password": PASSWORD})
+    h = {"X-Student-Id": "2171001"}
+    assert client.get("/api/onboarding/state", headers=h).status_code == 403
+    assert client.post("/api/onboarding/consent", headers=h).json()["current"] == "summary"
+    assert client.get("/api/onboarding/state", headers=h).status_code == 200
 
 
 def test_트랙_확정_갈래(client):
@@ -67,19 +84,42 @@ def test_새내기_갈래(client):
     view = client.get("/api/onboarding/steps/track1", headers=h).json()
     assert view["scope"] == "사회과학부 11개 트랙" and len(view["candidates"]) == 3
     step(client, h, "track1", {"unit_id": "sclscn-5330"})
+    # 5a-4: 방향을 먼저 고른다. 예시는 가이드북 연계트랙에서 온다
+    direction = client.get("/api/onboarding/steps/direction", headers=h).json()
+    assert [o["label"] for o in direction["options"]] == ["깊게", "넓게", "섞기"]
+    assert direction["options"][2]["examples"] == ["패션마케팅", "영미언어정보"]
+    assert step(client, h, "direction", {"direction": "mix"})["current"] == "track2"
+    # 5a-5: 그 방향의 후보를 담고, 여기서 탐색 로드맵을 만들며 끝난다
     t2 = client.get("/api/onboarding/steps/track2", headers=h).json()
+    assert t2["mode"] == "list" and t2["direction"] == "mix"
     picks = [u["id"] for u in t2["groups"]["mix"][:2]]
-    step(client, h, "track2", {"unit_ids": picks})
-    combos = client.get("/api/onboarding/steps/picks", headers=h).json()["combos"]
-    assert [c["label"] for c in combos] == ["A안", "B안"] and combos[0]["career"] == "패션 기업 마케터"
-    assert step(client, h, "picks")["completed"]
+    assert step(client, h, "track2", {"unit_ids": picks})["completed"]
+    me = client.get("/api/me", headers=h).json()
+    assert len(me["roadmaps"]) == 2 and me["student"]["program"]["track1"]["name"] == "기업경영트랙"
+
+
+def test_둘러보기로_조합을_만든다(client):
+    h, _ = login(client, "2771003")
+    state = step(client, h, "rules", {"way": "browse"})
+    assert [s["id"] for s in state["steps"]] == ["rules", "browse", "combos"]
+    assert client.get("/api/onboarding/steps/browse", headers=h).json()["max"] == 3
+    step(client, h, "browse", {"unit_ids": ["sclscn-5330", "sclscn-5338"]})
+    combos = client.get("/api/onboarding/steps/combos", headers=h).json()["combos"]
+    # 2트랙은 가이드북 추천 1순위를 먼저 붙인다
+    assert [(c["label"], c["track2"]["name"], c["recommended"]) for c in combos] == [
+        ("A안", "패션마케팅트랙", True),
+        ("B안", "빅데이터트랙", True),
+    ]
+    body = {"combos": [{"track1": c["track1"]["id"], "track2": c["track2"]["id"]} for c in combos]}
+    r = client.post("/api/onboarding/steps/combos", headers=h, json=body)
+    assert r.status_code == 200 and r.json()["completed"]
     assert len(client.get("/api/me", headers=h).json()["roadmaps"]) == 2
 
 
 def test_1트랙은_소속_학부_안에서만(client):
     h, _ = login(client, "2771003")
     step(client, h, "rules", {"way": "browse"})
-    r = client.post("/api/onboarding/steps/track1", headers=h, json={"unit_id": "eng-4889"})
+    r = client.post("/api/onboarding/steps/browse", headers=h, json={"unit_ids": ["eng-4889"]})
     assert r.status_code == 422
 
 
@@ -91,8 +131,13 @@ def test_1학년_수료_갈래(client):
     assert view["mode"] == "grades" and view["candidates"][0]["name"] == "모바일소프트웨어트랙"
     step(client, h, "track1", {"unit_id": "eng-4889"})
     step(client, h, "track2", {"unit_ids": ["eng-4896"]})
-    plan = client.get("/api/onboarding/steps/draft", headers=h).json()["plan"]
+    assert client.get("/api/onboarding/steps/track2", headers=h).json()["mode"] == "tabs"
+    view = client.get("/api/onboarding/steps/draft", headers=h).json()
+    plan = view["plan"]
     assert plan["terms"][0]["label"] == "2학년 1학기" and plan["terms"][-1]["label"] == "4학년 2학기"
+    # 5b-4: 학년별 요약
+    assert [(y["year"], y["tag"]) for y in view["yearly"]] == [(2, "트랙 기초"), (3, "트랙 심화"), (4, "졸업 요건")]
+    assert "모바일&스마트시스템" in view["yearly"][0]["courses"]
     assert step(client, h, "draft")["completed"]
 
 
@@ -100,8 +145,8 @@ def test_상상력인재학부는_전체_학부에서_고른다(client):
     h, state = login(client, "2771005")
     assert state["branch"] == "undeclared"
     step(client, h, "rules", {"way": "browse"})
-    view = client.get("/api/onboarding/steps/track1", headers=h).json()
-    assert view["scope"] == "학교 전체 학부" and len({c["division"] for c in view["candidates"]}) > 5
+    view = client.get("/api/onboarding/steps/browse", headers=h).json()
+    assert view["whole_school"] and len({c["division"] for c in view["candidates"]}) > 5
 
 
 def test_학과_전공_소속은_하나만_할_수_있다(client):
@@ -112,3 +157,68 @@ def test_학과_전공_소속은_하나만_할_수_있다(client):
     view = client.get("/api/onboarding/steps/draft", headers=h).json()
     assert view["check"]["program"]["label"] == "심화전공"
     assert view["check"]["tracks"][0]["subtotal"]["required"] == 78
+
+
+def test_학과_전공_소속이_하나_더_고르면_방향부터(client):
+    h, _ = login(client, "2771006")
+    state = step(client, h, "rules", {"single": False})
+    assert [s["id"] for s in state["steps"]] == ["rules", "direction", "track2", "draft"]
+
+
+# ---------- 홈 ----------
+def finish_confirmed(client, no):
+    h, _ = login(client, no)
+    step(client, h, "summary")
+    step(client, h, "interest", {"fields": ["it"]})
+    step(client, h, "draft")
+    return h
+
+
+def test_홈은_온보딩을_마친_뒤에만_볼_수_있다(client):
+    h, _ = login(client, "2471002")
+    assert client.get("/api/home", headers=h).status_code == 409
+    assert client.get("/api/home").status_code == 401
+
+
+def test_홈_재학생은_졸업요건과_달성률을_본다(client):
+    h = finish_confirmed(client, "2471002")
+    home = client.get("/api/home", headers=h).json()
+    req = home["requirements"]
+    assert req["credits"]["required"] == 130 and req["points"] == {"earned": 520, "required": 800}
+    assert req["certs"] == {"done": 0, "total": 2, "missing": [1, 2]}
+    kinds = [r["kind"] for r in home["breakdown"]]
+    assert kinds == ["track", "track", "liberal", "free"]
+    # 묶음별 학점을 기준까지만 세어 더하면 교과 합계와 같다
+    counted = sum(min(r["earned"] + r["in_progress"], r["required"]) for r in home["breakdown"][:3])
+    free = home["breakdown"][3]
+    assert counted + free["earned"] + free["in_progress"] == req["credits"]["earned"]
+    assert free["required"] == 130 - 78 - 31
+    road = home["roadmap"]
+    assert road["kind"] == "main" and [t["label"] for t in road["terms"][:8]][-1] == "4-2"
+    states = [t["state"] for t in road["terms"][:8]]
+    assert states == ["past"] * 5 + ["current"] + ["future"] * 2  # 3학년 2학기 재학
+    assert all(t["percent"] == 100 for t in road["terms"][:5]) and road["terms"][5]["percent"] == 0
+    assert road["planned"] > road["done"] > 0 and road["rate"] == round(road["done"] / road["planned"] * 100)
+    assert road["terms"][6]["planned"] > 0  # 4학년은 저장된 로드맵에서 온다
+
+
+def test_홈_휴학이_있어도_들은_학기를_순서대로_붙인다(client):
+    h = finish_confirmed(client, "2171001")  # 2021년 입학, 2027년에 4학년 2학기
+    road = client.get("/api/home", headers=h).json()["roadmap"]
+    assert [t["state"] for t in road["terms"][:8]] == ["past"] * 7 + ["current"]
+    assert all(t["planned"] > 0 and t["percent"] == 100 for t in road["terms"][:7])
+
+
+def test_홈_새내기는_탐색_로드맵_조합을_본다(client):
+    h, _ = login(client, "2771003")
+    step(client, h, "rules", {"way": "test"})
+    take_test(client, h, {5: 2, 11: 2, 2: 2, 8: 1})
+    step(client, h, "track1", {"unit_id": "sclscn-5330"})
+    step(client, h, "direction", {"direction": "mix"})
+    t2 = client.get("/api/onboarding/steps/track2", headers=h).json()
+    step(client, h, "track2", {"unit_ids": [u["id"] for u in t2["groups"]["mix"][:2]]})
+    home = client.get("/api/home", headers=h).json()
+    road = home["roadmap"]
+    assert road["kind"] == "explore" and len(road["combos"]) == 2
+    assert road["combos"][0]["track1"] == "기업경영트랙"
+    assert home["alert"] is None and home["requirements"]["gpa"]["value"] is None

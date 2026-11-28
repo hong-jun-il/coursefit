@@ -1,4 +1,4 @@
-"""규칙 엔진 테스트. 기대값은 종합정보시스템 '교육과정 이수 현황' 화면과 같은 구조의 목데이터에서 나온다."""
+"""규칙 엔진 테스트. 기대값은 종합정보시스템 '교육과정 이수 현황' 화면과 같은 구조의 시드 데이터에서 나온다."""
 
 import pytest
 
@@ -6,7 +6,7 @@ from app.catalog import get_catalog
 from app.models import InterestTest, Onboarding, Program
 from app.rules import draft, flow, interest
 from app.rules.graduation import check, simulate
-from app.store import Store
+from app.store import load_seed_students
 
 WEB, BIGDATA, MOBILE = "eng-4910", "eng-4896", "eng-4889"
 
@@ -18,7 +18,7 @@ def catalog():
 
 @pytest.fixture
 def students():
-    return Store().students
+    return load_seed_students()
 
 
 def test_21학번_웹공학_빅데이터_판정(catalog, students):
@@ -96,7 +96,7 @@ def test_단계는_데이터로_완료를_판단한다(catalog):
     ob = Onboarding(branch="freshman", consent=True)
     assert flow.state(ob, catalog)["current"] == "rules"
     ob.way, ob.passed = "browse", ["rules"]
-    assert [s["id"] for s in flow.state(ob, catalog)["steps"]] == ["rules", "track1", "track2", "picks"]
+    assert [s["id"] for s in flow.state(ob, catalog)["steps"]] == ["rules", "browse", "combos"]
     ob.way = "test"
     assert flow.state(ob, catalog)["current"] == "test"
 
@@ -168,3 +168,43 @@ def test_초안은_지난_학년_전공선택을_먼저_권하지_않는다(cata
     first = [i for i in p["terms"][0]["items"] if i["offered"]]
     assert first and all(i["offered"].startswith("2학년 1학기") for i in first)
     assert sum(t["credits"] for t in p["terms"]) + 31 == 130
+
+
+# ---------- 주야 구분 ----------
+ICT, HUMAN = "au-design-ICT디자인학부", "au-hmnart-크리에이티브인문학부"
+GAME, KOREAN_EDU = "design-5168", "hmnart-5586"
+
+
+def test_주간_학생의_1트랙_후보에서_야간_전용_트랙을_뺀다(catalog):
+    day = catalog.first_track_options(ICT, "주간")
+    assert GAME not in day and len(day) == 6
+    assert catalog.first_track_hidden(ICT, "주간") == [GAME]
+
+
+def test_야간_학생의_1트랙_후보에서_주간_전용_트랙을_뺀다(catalog):
+    assert catalog.first_track_options(ICT, "야간") == [GAME]
+    night = catalog.first_track_options(HUMAN, "야간")
+    assert KOREAN_EDU not in night and len(night) == 6
+    assert KOREAN_EDU in catalog.first_track_options(HUMAN, "주간")
+
+
+def test_주야_전용이_없는_학부와_학과_소속은_그대로다(catalog, students):
+    social = catalog.admission_units["au-sclscn-사회과학부"]["unit_ids"]
+    assert catalog.first_track_options("au-sclscn-사회과학부", "야간") == social
+    assert catalog.first_track_options("au-hmnart-5650", "야간") == ["hmnart-5650"]
+
+
+def test_상상력인재학부는_학교_전체에서_주야_전용을_뺀다(catalog):
+    day = catalog.first_track_options("au-crecon-2762", "주간")
+    night = catalog.first_track_options("au-crecon-2762", "야간")
+    assert GAME not in day and GAME in night
+    assert not set(night) & catalog.day_only
+
+
+def test_주야_안내_문구(catalog, students):
+    from app.api.views import day_night_note
+
+    assert "제2트랙으로만" in day_night_note(students["2771007"], catalog)  # 야간 신입생
+    assert day_night_note(students["2771003"], catalog) is None  # 사회과학부 주간: 뺀 트랙이 없다
+    ict = students["2771003"].model_copy(update={"admission_unit_id": ICT})
+    assert day_night_note(ict, catalog) == "게임그래픽디자인트랙은 야간에만 열려서 제2트랙으로만 고를 수 있어요."
