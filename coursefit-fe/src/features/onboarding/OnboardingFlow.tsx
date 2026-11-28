@@ -1,0 +1,79 @@
+"use client";
+
+import { useQueryClient } from "@tanstack/react-query";
+import { motion } from "motion/react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect } from "react";
+import { Notice, Spinner } from "@/components/ui";
+import { ApiError, errorMessage } from "@/lib/api";
+import { useStudentId } from "@/hooks/useStudentId";
+import { useFlowState } from "@/hooks/useFlowState";
+import { queryKeys } from "@/lib/queryKeys";
+import { STEP_SCREENS } from "./steps";
+import type { FlowState, StepId } from "@/types/onboarding";
+
+/**
+ * 온보딩 진행기. 어떤 단계가 있고 어디까지 했는지는 서버가 정하고(GET /onboarding/state),
+ * 여기서는 그 상태에 맞는 화면을 꺼내 그리기만 한다. 보고 있는 단계는 ?step= 에 둔다.
+ */
+export function OnboardingFlow() {
+  const router = useRouter();
+  const params = useSearchParams();
+  const client = useQueryClient();
+  const studentId = useStudentId();
+  const { data: state, error } = useFlowState(Boolean(studentId));
+
+  // 로그인이나 동의가 없으면 처음 화면으로, 이미 마쳤으면 홈으로 보낸다.
+  const unauthorized = error instanceof ApiError && (error.status === 401 || error.status === 403);
+  useEffect(() => {
+    if (studentId === null || unauthorized) router.replace("/onboarding");
+    else if (state?.completed) router.replace("/home");
+  }, [studentId, unauthorized, state?.completed, router]);
+
+  const goTo = useCallback(
+    (step: StepId) => router.push(`/onboarding/flow?step=${step}`),
+    [router],
+  );
+
+  const handleDone = useCallback(
+    (next: FlowState) => {
+      client.setQueryData(queryKeys.flowState, next);
+      if (next.current) goTo(next.current);
+    },
+    [client, goTo],
+  );
+
+  if (error && !unauthorized) {
+    return (
+      <div className="px-6 pt-16">
+        <Notice tone="danger">{errorMessage(error)}</Notice>
+      </div>
+    );
+  }
+  if (!state || state.completed) return <Spinner />;
+
+  // 주소의 단계가 아직 갈 수 없는 곳이면 지금 해야 할 단계를 보여준다.
+  const requested = params.get("step");
+  const reachable = state.steps.filter(
+    (s, i) => s.done || state.steps.slice(0, i).every((p) => p.done),
+  );
+  const step = reachable.find((s) => s.id === requested)?.id ?? state.current ?? state.steps[0].id;
+  const index = state.steps.findIndex((s) => s.id === step);
+  const Screen = STEP_SCREENS[step];
+
+  return (
+    <motion.div
+      key={step}
+      className="flex flex-1 flex-col"
+      initial={{ opacity: 0, x: 16 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ duration: 0.22, ease: "easeOut" }}
+    >
+      <Screen
+        progress={(index + 1) / (state.steps.length + 1)}
+        onBack={index > 0 ? () => goTo(state.steps[index - 1].id) : undefined}
+        onDone={handleDone}
+      />
+    </motion.div>
+  );
+}

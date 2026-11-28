@@ -1,0 +1,36 @@
+import { cn } from "@/utils/cn";
+
+type Tab<T extends string> = { id: T; label: string };
+
+/** 한 줄 구획 탭 (깊게 · 넓게 · 섞기 같은 묶음 전환). */
+export function Tabs<T extends string>({
+  tabs,
+  value,
+  onChange,
+  label,
+}: {
+  tabs: Tab<T>[];
+  value: T;
+  onChange: (id: T) => void;
+  label: string;
+}) {
+  return (
+    <div role="tablist" aria-label={label} className="bg-surface flex gap-1 rounded-[14px] p-1">
+      {tabs.map((tab) => (
+        <button
+          key={tab.id}
+          type="button"
+          role="tab"
+          aria-selected={tab.id === value}
+          onClick={() => onChange(tab.id)}
+          className={cn(
+            "h-10 flex-1 rounded-[10px] text-sm font-bold",
+            tab.id === value ? "text-ink bg-white shadow-sm" : "text-muted",
+          )}
+        >
+          {tab.label}
+        </button>
+      ))}
+    </div>
+  );
+}
