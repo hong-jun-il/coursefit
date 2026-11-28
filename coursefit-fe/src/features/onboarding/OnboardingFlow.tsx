@@ -8,6 +8,7 @@ import { Notice, Spinner } from "@/components/ui";
 import { ApiError, errorMessage } from "@/lib/api";
 import { useStudentId } from "@/hooks/useStudentId";
 import { useFlowState } from "@/hooks/useFlowState";
+import { useOnboardingHeader } from "@/hooks/useOnboardingHeader";
 import { queryKeys } from "@/lib/queryKeys";
 import { STEP_SCREENS } from "./steps";
 import type { FlowState, StepId } from "@/types/onboarding";
@@ -43,6 +44,16 @@ export function OnboardingFlow() {
     [client, goTo],
   );
 
+  // 주소의 단계가 아직 갈 수 없는 곳이면 지금 해야 할 단계를 보여준다.
+  const steps = state && !state.completed ? state.steps : [];
+  const requested = params.get("step");
+  const reachable = steps.filter((s, i) => s.done || steps.slice(0, i).every((p) => p.done));
+  const step = reachable.find((s) => s.id === requested)?.id ?? state?.current ?? steps[0]?.id;
+  const index = steps.findIndex((s) => s.id === step);
+  const previous = index > 0 ? steps[index - 1].id : null;
+  // 헤더는 레이아웃에 있고, 여기서는 뒤로 가기만 알려 준다.
+  useOnboardingHeader(previous ? () => goTo(previous) : undefined);
+
   if (error && !unauthorized) {
     return (
       <div className="px-6 pt-16">
@@ -50,15 +61,7 @@ export function OnboardingFlow() {
       </div>
     );
   }
-  if (!state || state.completed) return <Spinner />;
-
-  // 주소의 단계가 아직 갈 수 없는 곳이면 지금 해야 할 단계를 보여준다.
-  const requested = params.get("step");
-  const reachable = state.steps.filter(
-    (s, i) => s.done || state.steps.slice(0, i).every((p) => p.done),
-  );
-  const step = reachable.find((s) => s.id === requested)?.id ?? state.current ?? state.steps[0].id;
-  const index = state.steps.findIndex((s) => s.id === step);
+  if (!state || state.completed || !step) return <Spinner />;
   const Screen = STEP_SCREENS[step];
 
   return (
@@ -69,11 +72,7 @@ export function OnboardingFlow() {
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.22, ease: "easeOut" }}
     >
-      <Screen
-        progress={(index + 1) / (state.steps.length + 1)}
-        onBack={index > 0 ? () => goTo(state.steps[index - 1].id) : undefined}
-        onDone={handleDone}
-      />
+      <Screen onDone={handleDone} />
     </motion.div>
   );
 }

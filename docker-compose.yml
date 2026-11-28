@@ -1,0 +1,25 @@
+# 개발용 PostgreSQL. 실행: docker compose up -d db
+# 계정과 비밀번호는 로컬 개발 전용 값이다. 운영에서는 환경 변수로 따로 넣는다.
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: coursefit-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: coursefit
+      POSTGRES_PASSWORD: coursefit
+      POSTGRES_DB: coursefit
+    ports:
+      - "5432:5432"
+    volumes:
+      - coursefit-db:/var/lib/postgresql/data
+      # 처음 만들 때 한 번 실행된다: 테스트용 데이터베이스를 따로 만든다.
+      - ./docker/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "coursefit", "-d", "coursefit"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  coursefit-db:

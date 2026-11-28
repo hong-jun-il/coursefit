@@ -1,60 +1,119 @@
 "use client";
 
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { StepLayout } from "@/components/layout/StepLayout";
 import { Button, Card, Notice, OptionCard, Row, TextField } from "@/components/ui";
-import { errorMessage } from "@/lib/api";
-import { setStudentId } from "@/lib/session";
-import { onboardingApi } from "./api";
+import { useOnboardingHeader } from "@/hooks/useOnboardingHeader";
+import { ApiError } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
+import { clearStudentId, setStudentId } from "@/lib/session";
+import { onboardingApi } from "./api";
+import { ImportProgress } from "./components/ImportProgress";
+import { PendingLink } from "./components/PendingLink";
 
-/** 3a-0 수집·이용 동의와 3a-1 로그인. 지금은 목데이터라 비밀번호를 받지 않는다. */
+type Phase = "login" | "consent" | "loading" | "failed";
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * 3a-1 종정시 로그인 → 3a-0 수집·이용 동의 → 3a-1a 불러오는 중.
+ * 실패 상태: 3a-1b 로그인 실패, 3a-1c 불러오기 실패.
+ */
 export function LoginScreen() {
   const router = useRouter();
-  const [agreed, setAgreed] = useState(false);
-  const [phase, setPhase] = useState<"consent" | "login">("consent");
+  const client = useQueryClient();
+  const [phase, setPhase] = useState<Phase>("login");
   const [studentNo, setStudentNo] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [inputError, setInputError] = useState<string | null>(null);
-  const mock = useQuery({ queryKey: queryKeys.mockStudents, queryFn: onboardingApi.mockStudents });
-  const loginMutation = useMutation({
-    mutationFn: (no: string) => onboardingApi.login(no, agreed),
-    onSuccess: ({ state }, no) => {
-      setStudentId(no);
+  const [agreed, setAgreed] = useState(false);
+  const [stage, setStage] = useState(1);
+  const cancelled = useRef(false);
+
+  /** 동의를 남기고 이수내역과 졸업요건 판정을 불러온 뒤 다음 화면으로 간다. */
+  const startImport = async () => {
+    cancelled.current = false;
+    setPhase("loading");
+    setStage(1);
+    try {
+      const [state] = await Promise.all([onboardingApi.consent(), wait(600)]);
+      client.setQueryData(queryKeys.flowState, state);
+      if (cancelled.current) return;
+      setStage(2);
+      if (state.current) {
+        // 첫 화면이 쓸 데이터(졸업요건 판정 포함)를 미리 받아 둔다.
+        const [first] = await Promise.all([onboardingApi.step(state.current), wait(500)]);
+        client.setQueryData(queryKeys.step(state.current), first);
+      }
+      if (cancelled.current) return;
       router.push(state.completed ? "/home" : "/onboarding/flow");
+      // 이 화면은 숨겨진 채 남아 있을 수 있어서, 넘어간 뒤에는 처음 상태로 되돌려 둔다.
+      setTimeout(() => {
+        setPhase("login");
+        setPassword("");
+        setAgreed(false);
+      }, 1000);
+    } catch {
+      if (!cancelled.current) setPhase("failed");
+    }
+  };
+
+  const loginMutation = useMutation({
+    mutationFn: () => onboardingApi.login(studentNo.trim(), password),
+    onSuccess: ({ consented }) => {
+      setStudentId(studentNo.trim());
+      if (consented) void startImport();
+      else setPhase("consent");
     },
+    onError: () => setPassword(""),
   });
-  const pending = loginMutation.isPending || loginMutation.isSuccess;
-  const error =
+
+  const backToLogin = () => {
+    cancelled.current = true;
+    clearStudentId();
+    setPhase("login");
+  };
+  useOnboardingHeader(phase === "consent" ? backToLogin : undefined);
+
+  const failure = loginMutation.error;
+  const loginFailed = failure instanceof ApiError && failure.status === 401;
+  const loginError =
     inputError ??
-    (loginMutation.error ? errorMessage(loginMutation.error) : null) ??
-    (mock.error ? "서버에 연결하지 못했어요. 백엔드가 켜져 있는지 확인해 주세요." : null);
+    (loginFailed
+      ? failure.message
+      : failure
+        ? "종정시에 연결하지 못했어요. 잠시 뒤에 다시 시도해 주세요."
+        : null);
 
   const login = (event?: FormEvent) => {
     event?.preventDefault();
-    const no = studentNo.trim();
-    if (!no) return setInputError("학번을 입력해 주세요.");
+    if (!studentNo.trim() || !password) return setInputError("아이디와 비밀번호를 입력해 주세요.");
     setInputError(null);
-    loginMutation.mutate(no);
+    loginMutation.mutate();
   };
 
   if (phase === "consent") {
     return (
       <StepLayout
         title={"이수내역을 불러오려면\n동의가 필요해요"}
-        description="아래 정보를 가져와서 졸업요건 계산과 로드맵 추천에만 써요."
+        description="종정시에서 아래 정보를 가져와서 졸업요건 계산과 로드맵 추천에만 써요."
         footer={
-          <Button disabled={!agreed} onClick={() => setPhase("login")}>
-            동의하고 계속하기
-          </Button>
+          <>
+            <PendingLink>동의하지 않고 직접 입력하기</PendingLink>
+            <Button disabled={!agreed} onClick={startImport}>
+              동의하고 계속하기
+            </Button>
+          </>
         }
       >
         <Card>
           <Row label="가져오는 정보" value="학적 · 수강 · 성적 · 트랙" />
           <Row label="쓰는 곳" value="졸업요건 계산, 로드맵 추천" />
           <Row label="보관 기간" value="탈퇴하면 바로 삭제" />
-          <Row label="비밀번호" value="받지 않아요" />
+          <Row label="비밀번호" value="저장하지 않아요" />
         </Card>
         <OptionCard
           role="checkbox"
@@ -66,50 +125,118 @@ export function LoginScreen() {
     );
   }
 
+  if (phase === "loading") {
+    return (
+      <StepLayout
+        title={"이수내역을\n불러오고 있어요"}
+        description="보통 10초 안에 끝나요. 화면을 닫지 말아 주세요."
+        footer={
+          <>
+            <Button variant="text" onClick={backToLogin}>
+              취소
+            </Button>
+            <Button variant="secondary" disabled>
+              불러오는 중…
+            </Button>
+          </>
+        }
+      >
+        <ImportProgress active={stage} />
+      </StepLayout>
+    );
+  }
+
+  if (phase === "failed") {
+    return (
+      <StepLayout
+        title={"이수내역을\n불러오지 못했어요"}
+        description="종정시가 응답하지 않아요. 잠시 뒤에 다시 시도하거나, 직접 입력해서 먼저 시작할 수 있어요."
+        footer={
+          <>
+            <Button onClick={startImport}>다시 시도</Button>
+            <PendingLink>직접 입력하기</PendingLink>
+          </>
+        }
+      >
+        <Card title="직접 입력하면">
+          <ul className="flex flex-col gap-2.5">
+            {[
+              "학부, 학년, 트랙만 고르면 바로 시작해요",
+              "들은 과목은 검색해서 추가해요",
+              "나중에 종정시로 다시 불러올 수 있어요",
+            ].map((line) => (
+              <li key={line} className="flex items-start gap-2.5 text-[15px] leading-normal">
+                <span aria-hidden className="bg-primary mt-2 size-1.5 flex-none rounded-full" />
+                {line}
+              </li>
+            ))}
+          </ul>
+        </Card>
+      </StepLayout>
+    );
+  }
+
   return (
     <StepLayout
-      onBack={() => setPhase("consent")}
-      title={"안녕하세요 :)\n학번으로 시작해요"}
+      title={"안녕하세요 :)\n종정시 계정으로 시작해요"}
       description="지금까지 들은 과목과 학점을 불러와서 졸업요건에 맞는 로드맵을 먼저 만들어 드릴게요."
       footer={
-        <Button disabled={pending} onClick={() => login()}>
-          이수내역 불러오기
-        </Button>
+        <>
+          <PendingLink>나중에 직접 입력할게요</PendingLink>
+          <Button disabled={loginMutation.isPending} onClick={() => login()}>
+            이수내역 불러오기
+          </Button>
+        </>
       }
     >
-      <form onSubmit={login} className="flex flex-col gap-3">
+      <form onSubmit={login} className="flex flex-col gap-[18px] pt-2">
         <TextField
-          label="학번"
+          label="아이디 (학번)"
           inputMode="numeric"
           autoComplete="username"
-          placeholder="예: 2471002"
           value={studentNo}
           onChange={(e) => {
             setStudentNo(e.target.value);
             setInputError(null);
           }}
-          error={error}
         />
+        <TextField
+          label="비밀번호"
+          type={showPassword ? "text" : "password"}
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => {
+            setPassword(e.target.value);
+            setInputError(null);
+            loginMutation.reset();
+          }}
+          error={loginError}
+          trailing={
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              aria-pressed={showPassword}
+              className="text-hint flex-none px-1 text-[13px] font-semibold"
+            >
+              {showPassword ? "숨기기" : "보기"}
+            </button>
+          }
+        />
+        {/* 엔터로도 제출되도록 숨은 제출 버튼을 둔다. */}
+        <button type="submit" className="sr-only" tabIndex={-1}>
+          이수내역 불러오기
+        </button>
       </form>
-      <Notice>
-        지금은 <b>목데이터</b>로 동작해요. 종합정보시스템에 로그인하지 않고, 아래 시연용 학번 중
-        하나를 고르면 돼요.
-      </Notice>
-      <div role="radiogroup" aria-label="시연용 학번" className="flex flex-col gap-2">
-        {(mock.data ?? []).map((m) => (
-          <OptionCard
-            key={m.id}
-            selected={studentNo === m.id}
-            onSelect={() => {
-              setStudentNo(m.id);
-              setInputError(null);
-              loginMutation.reset();
-            }}
-            title={`${m.id} · ${m.name}`}
-            description={`${m.admission_unit} · ${m.label}${m.day_night === "야간" ? " · 야간" : ""}`}
-          />
-        ))}
-      </div>
+      {loginFailed ? (
+        <p className="text-muted text-[13.5px] leading-normal">
+          비밀번호를 잊었다면 종정시에서 다시 설정해 주세요.
+        </p>
+      ) : (
+        <Notice>
+          한성대학교 종합정보시스템 계정이에요. 비밀번호는 <b>저장하지 않고</b> 이수내역을 불러올
+          때만 써요.
+        </Notice>
+      )}
     </StepLayout>
   );
 }

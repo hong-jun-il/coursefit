@@ -1,9 +1,11 @@
 import type { ComponentType } from "react";
 import type { StepId, StepProps } from "@/types/onboarding";
 import { AnalysisStep } from "./AnalysisStep";
+import { BrowseStep } from "./BrowseStep";
+import { CombosStep } from "./CombosStep";
+import { DirectionStep } from "./DirectionStep";
 import { DraftStep } from "./DraftStep";
 import { InterestStep } from "./InterestStep";
-import { PicksStep } from "./PicksStep";
 import { RulesStep } from "./RulesStep";
 import { SummaryStep } from "./SummaryStep";
 import { TestStep } from "./TestStep";
@@ -18,7 +20,9 @@ export const STEP_SCREENS: Record<StepId, ComponentType<StepProps>> = {
   rules: RulesStep,
   analysis: AnalysisStep,
   track1: Track1Step,
+  direction: DirectionStep,
   track2: Track2Step,
-  picks: PicksStep,
+  browse: BrowseStep,
+  combos: CombosStep,
   draft: DraftStep,
 };

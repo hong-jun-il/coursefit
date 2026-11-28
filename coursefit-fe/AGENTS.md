@@ -7,3 +7,96 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+# coursefit-fe 작업 안내
+
+Next.js 16(App Router) + React 19 + Tailwind 4 프런트엔드. 저장소 공통 규칙은 [../AGENTS.md](../AGENTS.md)에 있다.
+
+## 폴더 구조
+
+```
+coursefit-fe/src
+├─ app/                     라우트만 둔다. 화면 내용은 features에서 가져온다
+│  ├─ onboarding/layout.tsx 온보딩 공통 틀. 헤더(뒤로 가기)가 여기에 한 번만 있다
+│  ├─ onboarding/           종정시 로그인 → 수집·이용 동의 → 불러오기
+│  ├─ onboarding/flow/      단계 화면 (?step= 으로 구분)
+│  ├─ (main)/layout.tsx     온보딩을 마친 뒤의 공통 틀. 하단 네브바가 여기에 한 번만 있다
+│  ├─ (main)/home/          홈: 졸업요건 진행 현황과 로드맵 달성률
+│  ├─ (main)/roadmap, timetable, explore, my   아직 자리만 있는 페이지
+│  └─ providers.tsx         TanStack Query, Motion 설정
+├─ components/
+│  ├─ ui/                   공용 컴포넌트 (Button, OptionCard, PickCard, Notice, Chip, Meter, Tabs, Card, TextField, Spinner)
+│  └─ layout/               PhoneFrame, OnboardingHeader, BottomNav, StepLayout, PagePlaceholder
+├─ features/onboarding/     온보딩 화면 (steps/, components/, api.ts, LoginScreen, OnboardingFlow)
+├─ features/home/           홈 화면 (HomeScreen, components/, api.ts)
+├─ hooks/                   훅 (useFlowState, useStepData, useSubmitStep, useOnboardingHeader, useStudentId)
+├─ stores/                  zustand 스토어 (온보딩 헤더의 뒤로 가기와 테스트 문항 표시)
+├─ lib/                     바깥 것을 감싼 코드: fetch(api.ts), localStorage(session.ts), 캐시 키(queryKeys.ts)
+├─ utils/                   입력만으로 결과가 정해지는 작은 함수 (cn, format, korean)
+└─ types/                   백엔드 응답 타입
+```
+
+## 프로젝트 규칙
+
+- 새 기능은 `features/<이름>`을 만든다. 두 기능 이상에서 쓰는 컴포넌트만 `components/ui`로 올린다.
+- `app/`의 `page.tsx`는 화면 컴포넌트를 불러 그리기만 한다. 로직을 두지 않는다.
+- 서버에서 온 데이터는 전부 TanStack Query로 다룬다. 캐시 키는 `lib/queryKeys.ts`에 모은다.
+- zustand는 화면끼리 주고받는 상태에만 쓴다. 지금은 온보딩 헤더 하나다.
+- 여러 화면에 걸쳐 그대로 있어야 하는 것(온보딩 헤더, 하단 네브바)은 라우트의 `layout.tsx`에 둔다.
+- 색과 글꼴은 `app/globals.css`의 `@theme` 토큰을 쓴다 (`bg-primary`, `text-muted`). 색 값을 직접 쓰지 않고, 시안에 새 색이 있으면 토큰을 더한다.
+- 움직임은 Motion으로 넣되 0.15~0.25초의 짧은 전환만 쓴다. 입력칸과 버튼의 포커스·선택 전환은 200ms로 맞춘다.
+- 백엔드는 숫자를 주고 프런트가 문구를 만든다. 문구는 시안과 같게 쓴다.
+- 고친 뒤에는 `npm run check`(lint + typecheck + prettier)를 돌린다. `layout.tsx`를 더하거나 옮겼으면 `npx next typegen`을 먼저 돌린다.
+
+## React 모범 사례
+
+### 컴포넌트와 렌더
+
+- **렌더는 순수하게 둔다.** 같은 props와 state면 같은 결과가 나와야 한다. 렌더 중에 props나 state를 고치지 않고, 요청·타이머·저장소 쓰기 같은 부수 효과를 일으키지 않는다.
+- **컴포넌트 안에서 컴포넌트를 정의하지 않는다.** 렌더마다 새 컴포넌트가 되어 state가 사라진다. 파일 최상위에 둔다.
+- **한 컴포넌트는 한 가지 일을 한다.** 길어지면 화면 조각으로 나누되, 한 곳에서만 쓰는 조각은 같은 파일이나 그 기능의 `components/`에 둔다.
+- **목록의 `key`는 데이터의 고유한 값으로 준다.** 순서가 바뀌거나 항목이 빠질 수 있는 목록에 배열 인덱스를 쓰지 않는다.
+- **조건부 렌더에서 숫자를 그대로 `&&`에 쓰지 않는다.** `count && <X />`는 0을 화면에 그린다. `count > 0 && <X />`로 쓴다.
+
+### 상태
+
+- **계산할 수 있는 값은 state로 두지 않는다.** props나 다른 state에서 나오는 값은 렌더 중에 계산한다. state로 복사해 두면 어긋난다.
+- **state는 쓰는 곳 가장 가까이에 둔다.** 두 컴포넌트가 같이 써야 할 때만 공통 부모로 올린다.
+- **state는 바꾸지 않고 새로 만든다.** 배열과 객체를 직접 고치지 않고 새 값을 넣는다 (`[...list, item]`, `{ ...obj, key }`).
+- **이전 값에 기대는 갱신은 함수로 넘긴다.** `setCount((c) => c + 1)`.
+- **props가 바뀔 때 state를 비워야 하면 `key`를 바꾼다.** Effect로 state를 되돌리지 않는다.
+- **서버 데이터를 `useState`에 옮겨 담지 않는다.** TanStack Query가 가진 값을 그대로 쓰고, 고칠 때는 mutation과 캐시 갱신(`setQueryData`, `invalidateQueries`)으로 한다.
+
+### Effect
+
+- **Effect는 바깥 시스템과 맞출 때만 쓴다.** 브라우저 API, 구독, 타이머, 라우터 이동 같은 것이다.
+- **이런 일에는 Effect를 쓰지 않는다.** 값 계산(렌더 중에 한다), 사용자 동작에 대한 반응(이벤트 핸들러에서 한다), 데이터 가져오기(TanStack Query로 한다), props에 맞춘 state 초기화(`key`로 한다).
+- **의존성 배열을 속이지 않는다.** Effect 안에서 쓰는 값은 모두 넣고, lint 경고를 끄지 않는다. 의존성이 너무 자주 바뀌면 Effect를 쪼개거나 값을 Effect 안으로 옮긴다.
+- **정리 함수를 돌려준다.** 구독, 타이머, 이벤트 리스너는 Effect가 다시 돌거나 컴포넌트가 사라질 때 걷어 낸다.
+- **이 버전의 Next.js는 떠난 라우트를 숨긴 채로 남겨 둔다.** 화면을 떠나도 컴포넌트 state가 남으므로, 돌아왔을 때 처음 상태여야 하는 화면은 이동 뒤에 state를 되돌린다 (`LoginScreen` 참고).
+
+### 훅
+
+- **훅은 최상위에서만 부른다.** 조건문, 반복문, 이른 `return` 뒤에서 부르지 않는다.
+- **반복되는 상태 로직은 `hooks/`의 커스텀 훅으로 뺀다.** 이름은 `use`로 시작하고, 한 가지 일을 한다.
+- **`useMemo`와 `useCallback`은 필요가 보일 때만 쓴다.** 계산이 실제로 무겁거나, 참조가 바뀌면 Effect나 메모된 자식이 다시 도는 경우다. 습관적으로 감싸지 않는다.
+- **ref는 렌더에 쓰이지 않는 값에만 쓴다.** 렌더 중에 `ref.current`를 읽거나 쓰지 않는다.
+
+### 서버 컴포넌트와 클라이언트 컴포넌트
+
+- **기본은 서버 컴포넌트다.** state, Effect, 이벤트 핸들러, 브라우저 API가 필요한 파일에만 `"use client"`를 붙인다.
+- **`"use client"`는 필요한 가장 안쪽에 붙인다.** 레이아웃과 페이지는 서버 컴포넌트로 두고, 상호작용이 있는 조각만 클라이언트로 만든다.
+- **브라우저에만 있는 값은 서버에서 읽지 않는다.** `localStorage` 같은 값은 `useSyncExternalStore`로 읽어 서버와 브라우저의 첫 화면이 어긋나지 않게 한다 (`useStudentId` 참고).
+
+### 접근성
+
+- **누를 수 있는 것은 `<button>`이나 `<a>`(`Link`)로 만든다.** `div`에 `onClick`을 달지 않는다. 페이지 이동은 `Link`, 동작은 `button`이다.
+- **입력칸에는 `label`을 잇는다.** 아이콘만 있는 버튼에는 `aria-label`을 준다.
+- **글자 없이 뜻을 전하는 그림에는 설명을 붙인다.** 막대와 차트는 `role="img"`와 `aria-label`로 값을 읽어 준다. 꾸밈용 아이콘은 `aria-hidden`으로 숨긴다.
+- **색만으로 상태를 전하지 않는다.** "충족 ✓", "남음"처럼 글자를 함께 쓴다.
+
+### 타입
+
+- **`any`를 쓰지 않는다.** 백엔드 응답 타입은 `types/`에 두고 API 함수에서 지정한다.
+- **상태가 여러 모양이면 구분된 유니언으로 쓴다.** `kind: "main" | "explore"`처럼 나누고, 화면에서 `kind`로 갈라 그린다.
+- **props 타입은 컴포넌트 옆에 둔다.** 여러 곳에서 쓰는 타입만 `types/`로 올린다.

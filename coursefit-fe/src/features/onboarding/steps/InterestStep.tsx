@@ -9,7 +9,7 @@ import { useSubmitStep } from "@/hooks/useSubmitStep";
 import type { InterestView, StepProps } from "@/types/onboarding";
 
 /** 3a-3 희망 진로: 분야를 여러 개 고르거나, 모르겠으면 테스트로 넘어간다. */
-export function InterestStep({ progress, onBack, onDone }: StepProps) {
+export function InterestStep({ onDone }: StepProps) {
   const { data, error } = useStepData<InterestView>("interest");
   const { submit, pending, error: submitError } = useSubmitStep("interest", onDone);
   const [picked, setPicked] = useState<string[] | null>(null);
@@ -25,8 +25,6 @@ export function InterestStep({ progress, onBack, onDone }: StepProps) {
 
   return (
     <StepLayout
-      progress={progress}
-      onBack={onBack}
       title="어떤 일을 해보고 싶나요?"
       description="여러 개 고를 수 있어요."
       footer={
@@ -60,7 +58,7 @@ export function InterestStep({ progress, onBack, onDone }: StepProps) {
             setPicked([]);
           }}
           title="아직 모르겠어요"
-          description="1분 테스트로 찾아드릴게요"
+          description="테스트로 찾아드릴게요"
         />
       </div>
     </StepLayout>

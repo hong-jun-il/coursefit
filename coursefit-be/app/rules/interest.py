@@ -52,7 +52,7 @@ def by_test(student: Student, ob: Onboarding, catalog: Catalog) -> list[dict]:
     top = [t["code"] for t in test_result(ob.test, catalog)["top"]]
     labels = catalog.test["types"]
     cards = []
-    for uid in catalog.first_track_options(student.admission_unit_id):
+    for uid in catalog.first_track_options(student.admission_unit_id, student.day_night):
         primary, secondary = catalog.unit_interest.get(uid, [None, None])
         score = (2 if primary in top else 0) + (1 if secondary in top else 0)
         hit = [labels[t]["label"] for t in (primary, secondary) if t in top]
@@ -67,7 +67,7 @@ def by_grades(student: Student, catalog: Catalog) -> list[dict]:
     1학년 전공기초는 여러 트랙이 함께 쓰는 경우가 많아 과목만으로는 구분이 약하다. 그래서 비교과 기록을 함께 본다.
     """
     cards = []
-    for uid in catalog.first_track_options(student.admission_unit_id):
+    for uid in catalog.first_track_options(student.admission_unit_id, student.day_night):
         score, reasons = 0.0, []
         for c in student.courses:
             hit = catalog.lookup(uid, c.code, c.name)
@@ -88,7 +88,9 @@ def by_grades(student: Student, catalog: Catalog) -> list[dict]:
 
 
 def browse(student: Student, catalog: Catalog) -> list[dict]:
-    return [_card(catalog, uid, 0, []) for uid in catalog.first_track_options(student.admission_unit_id)]
+    return [
+        _card(catalog, uid, 0, []) for uid in catalog.first_track_options(student.admission_unit_id, student.day_night)
+    ]
 
 
 def second_track_groups(track1: str, catalog: Catalog) -> dict:

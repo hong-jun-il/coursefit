@@ -1,0 +1,91 @@
+"use client";
+
+import { useState } from "react";
+import { StepLayout } from "@/components/layout/StepLayout";
+import { Button, Notice, PickCard } from "@/components/ui";
+import { useStepData } from "@/hooks/useStepData";
+import { useSubmitStep } from "@/hooks/useSubmitStep";
+import type { BrowseView, StepProps } from "@/types/onboarding";
+import { cn } from "@/utils/cn";
+import { StepStatus } from "../components/StepStatus";
+import { UnitBadges } from "../components/UnitBadges";
+
+/** 5a-6 트랙 둘러보기: 1트랙 후보를 3개까지 담는다. 상상력인재학부는 학부로 걸러 볼 수 있다. */
+export function BrowseStep({ onDone }: StepProps) {
+  const { data, error } = useStepData<BrowseView>("browse");
+  const { submit, pending, error: submitError } = useSubmitStep("browse", onDone);
+  const [picked, setPicked] = useState<string[] | null>(null);
+  const [filter, setFilter] = useState<string | null>(null);
+  if (!data) return <StepStatus error={error} />;
+
+  const selected = picked ?? data.selected;
+  const divisions = [...new Set(data.candidates.map((c) => c.division ?? "기타"))];
+  const shown = data.candidates.filter((c) => !filter || (c.division ?? "기타") === filter);
+  const toggle = (id: string) => {
+    if (selected.includes(id)) return setPicked(selected.filter((s) => s !== id));
+    if (selected.length < data.max) setPicked([...selected, id]);
+  };
+
+  return (
+    <StepLayout
+      title={
+        data.whole_school
+          ? `학교 전체 트랙 ${data.candidates.length}개`
+          : `${data.admission_unit} 트랙 ${data.candidates.length}개`
+      }
+      description={`1트랙 후보를 ${data.max}개까지 담을 수 있어요.`}
+      footer={
+        <>
+          {submitError && <Notice tone="danger">{submitError}</Notice>}
+          <Button
+            disabled={pending || selected.length === 0}
+            onClick={() => submit({ unit_ids: selected })}
+          >
+            {selected.length}개 담음 · 다음
+          </Button>
+        </>
+      }
+    >
+      {divisions.length > 1 && (
+        <div role="group" aria-label="학부로 거르기" className="flex flex-wrap gap-1.5">
+          {[null, ...divisions].map((d) => (
+            <button
+              key={d ?? "all"}
+              type="button"
+              aria-pressed={filter === d}
+              onClick={() => setFilter(d)}
+              className={cn(
+                "h-9 rounded-full px-3.5 text-[13.5px] font-bold",
+                filter === d ? "bg-ink text-white" : "bg-surface text-muted",
+              )}
+            >
+              {d ?? "전체"}
+            </button>
+          ))}
+        </div>
+      )}
+      {data.day_night_note && <Notice tone="warn">{data.day_night_note}</Notice>}
+      <div className="flex flex-col gap-2">
+        {shown.map((c) => {
+          const on = selected.includes(c.id);
+          return (
+            <PickCard
+              key={c.id}
+              title={c.name}
+              subtitle={
+                [data.whole_school ? c.division : null, c.careers.join(", ")]
+                  .filter(Boolean)
+                  .join(" · ") || undefined
+              }
+              selected={on}
+              disabled={!on && selected.length >= data.max}
+              onToggle={() => toggle(c.id)}
+            >
+              <UnitBadges unit={c} />
+            </PickCard>
+          );
+        })}
+      </div>
+    </StepLayout>
+  );
+}

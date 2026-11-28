@@ -33,6 +33,10 @@ class Catalog:
         self.unit_interest: dict[str, list[str]] = {
             by_name[norm(name)]: types for name, types in _load("unit_interest.json")["unit_interest"].items()
         }
+        # 주간에만, 야간에만 개설된 단위 (학사안내의 주·야 교차 선택 기준)
+        day_night = _load("day_night.json")
+        self.day_only: set[str] = {by_name[norm(n)] for n in day_night["day_only"]}
+        self.night_only: set[str] = {by_name[norm(n)] for n in day_night["night_only"]}
         self._index: dict[str, dict[str, dict]] = {}
         for uid, rows in self.curriculum.items():
             idx: dict[str, dict] = {}
@@ -58,12 +62,30 @@ class Catalog:
             "change_2027": u["change_2027"],
         }
 
-    def first_track_options(self, admission_unit_id: str) -> list[str]:
-        """1트랙으로 고를 수 있는 단위. 상상력인재학부는 학교 전체 학부의 트랙에서 고른다."""
+    def _first_track_pool(self, admission_unit_id: str) -> list[str]:
         au = self.admission_units[admission_unit_id]
         if au["kind"] == "undeclared":
             return [u["id"] for u in self.units.values() if u["type"] == "track" and u["admission_unit_id"] is not None]
         return list(au["unit_ids"])
+
+    def first_track_options(self, admission_unit_id: str, day_night: str) -> list[str]:
+        """1트랙으로 고를 수 있는 단위. 상상력인재학부는 학교 전체 학부의 트랙에서 고른다.
+
+        반대쪽(주간·야간)에만 개설된 트랙은 뺀다. 그런 트랙은 제2트랙으로만 고를 수 있다.
+        """
+        hidden = set(self.first_track_hidden(admission_unit_id, day_night))
+        return [u for u in self._first_track_pool(admission_unit_id) if u not in hidden]
+
+    def first_track_hidden(self, admission_unit_id: str, day_night: str) -> list[str]:
+        """소속 학부의 트랙이지만 반대쪽에만 열려 있어 1트랙 후보에서 빠진 단위."""
+        if self.admission_units[admission_unit_id]["kind"] in ("department", "major"):
+            return []  # 학과·전공 소속은 제1전공이 정해져 있다
+        closed = self.cross_only(day_night)
+        return [u for u in self._first_track_pool(admission_unit_id) if u in closed]
+
+    def cross_only(self, day_night: str) -> set[str]:
+        """이 학생에게는 반대쪽에만 열려 있어 제2트랙으로만 고를 수 있는 단위."""
+        return self.day_only if day_night == "야간" else self.night_only
 
     def selectable_units(self) -> list[str]:
         return [u["id"] for u in self.units.values() if u["selectable"]]

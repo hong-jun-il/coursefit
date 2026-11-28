@@ -11,7 +11,7 @@ type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
 
 const styles: Record<Variant, string> = {
   primary:
-    "h-14 rounded-2xl bg-primary px-5 text-[17px] font-bold text-white disabled:bg-line-strong",
+    "min-h-14 rounded-2xl bg-primary px-5 py-2 text-[17px] leading-snug font-bold text-white disabled:bg-line-strong",
   secondary: "h-14 rounded-2xl bg-surface px-5 text-base font-bold text-ink disabled:text-hint",
   text: "min-h-11 px-2 text-sm text-hint underline underline-offset-2",
 };

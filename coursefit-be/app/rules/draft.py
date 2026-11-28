@@ -208,4 +208,48 @@ def outline(track1: str, track2: str | None, catalog: Catalog) -> list[dict[str,
     return [{"year": y, "items": items} for y, items in sorted(years.items())]
 
 
-__all__ = ["plan", "outline", "assign_slots"]
+def yearly(result: dict[str, Any]) -> list[dict[str, Any]]:
+    """초안을 학년별로 줄여 보여준다 (5b-4). 전공기초·전공필수를 먼저, 그다음 전공선택을 몇 개만 보인다."""
+    years: dict[int, dict[str, Any]] = {}
+    for term in result["terms"]:
+        y = years.setdefault(term["year"], {"year": term["year"], "major": [], "elective": [], "liberal": 0.0})
+        for item in term["items"]:
+            if item["lane"] != "교과":
+                continue
+            if (
+                not item["code"]
+                and item["offered"] is None
+                and item["name"] in ("교양필수", "선택필수교양", "자유선택")
+            ):
+                y["liberal"] += item["credits"]
+            elif "전공기초" in item["reason"] or "전공필수" in item["reason"]:
+                y["major"].append(item["name"])
+            elif "학점 부족" in item["reason"]:
+                y["elective"].append(item["name"])
+            else:
+                y["liberal"] += item["credits"]
+    ordered = [years[k] for k in sorted(years)]
+    out = []
+    for i, y in enumerate(ordered):
+        last = i == len(ordered) - 1
+        tag = "졸업 요건" if last and len(ordered) > 1 else ("트랙 기초" if i == 0 else "트랙 심화")
+        shown = (y["major"] + y["elective"])[:4]
+        note = {
+            "트랙 기초": "2학년 진학 때 1·2트랙을 신청해요" if y["year"] == 2 else None,
+            "트랙 심화": "비교과는 학기당 200포인트까지 쌓을 수 있어요",
+            "졸업 요건": "트랙마다 졸업 인증 조건이 따로 있어요",
+        }[tag]
+        out.append(
+            {
+                "year": y["year"],
+                "tag": tag,
+                "courses": shown,
+                "more": len(y["major"]) + len(y["elective"]) - len(shown),
+                "other_credits": y["liberal"],
+                "note": note,
+            }
+        )
+    return out
+
+
+__all__ = ["plan", "outline", "yearly", "assign_slots"]

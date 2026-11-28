@@ -1,4 +1,4 @@
-/** 목데이터 단계의 세션: 학번만 브라우저에 보관한다. 실제 인증을 붙일 때 이 파일을 바꾼다. */
+/** 임시 세션: 학번만 브라우저에 보관한다. 실제 인증을 붙일 때 이 파일을 바꾼다. */
 const KEY = "coursefit.studentId";
 
 export function getStudentId(): string | null {

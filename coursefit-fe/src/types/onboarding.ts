@@ -1,7 +1,17 @@
 /** 백엔드(coursefit-be) 응답 형태. app/api/views.py, app/rules/*.py와 맞춰 둔다. */
 
 export type StepId =
-  "summary" | "interest" | "test" | "rules" | "analysis" | "track1" | "track2" | "picks" | "draft";
+  | "summary"
+  | "interest"
+  | "test"
+  | "rules"
+  | "analysis"
+  | "track1"
+  | "direction"
+  | "track2"
+  | "browse"
+  | "combos"
+  | "draft";
 
 export type Branch = "confirmed" | "freshman" | "first_year_done" | "undeclared" | "dept_major";
 
@@ -36,18 +46,12 @@ export type StudentBrief = {
     type: string;
     label: string;
     summary: string;
+    /** 학점 구성만 짧게 (예: 39 + 39) */
+    short: string;
     status: "confirmed" | "planned" | "none";
     track1: Unit | null;
     track2: Unit | null;
   };
-};
-
-export type MockStudent = {
-  id: string;
-  name: string;
-  label: string;
-  admission_unit: string;
-  day_night: string;
 };
 
 export type Line = {
@@ -85,6 +89,7 @@ export type GraduationCheck = {
   points: { earned: number; required: number; short: number; met: boolean };
   gpa: { value: number | null; required: number; met: boolean };
   remaining_credits: number;
+  /** 판정에 쓴 가정. 개발자 확인용이며 화면에는 보여주지 않는다. */
   notes: string[];
 };
 
@@ -139,7 +144,7 @@ export type TestView = {
 export type TrackCard = Unit & { score: number; reasons: string[]; careers: string[] };
 
 export type Track1View = {
-  mode: "test" | "grades" | "browse";
+  mode: "test" | "grades";
   types: InterestType[];
   scope: string;
   candidates: TrackCard[];
@@ -152,30 +157,44 @@ export type Track1View = {
 export type LinkedUnit = Unit & { rank: number | null; career: string | null };
 export type LinkKind = "deepen" | "widen" | "mix";
 
+export type DirectionView = {
+  track1: Unit;
+  options: { id: LinkKind; label: string; tag: string; desc: string; examples: string[] }[];
+  selected: LinkKind | null;
+  source: string | null;
+};
+
 export type Track2View = {
   track1: Unit;
   groups: Record<LinkKind, LinkedUnit[]>;
   verified: boolean;
   all: Unit[];
+  /** list: 고른 방향의 후보를 담는 목록(5a-5). tabs: 방향을 탭으로 바꿔 보며 하나를 고른다(5b-3). */
+  mode: "list" | "tabs";
+  direction: LinkKind | null;
   selected: string[];
   max: number;
   day_night_note: string | null;
-  source: string;
 };
 
-export type OutlineYear = {
-  year: number;
-  items: { slot: number; name: string; semester: number | null; category: string }[];
+export type BrowseView = {
+  admission_unit: string;
+  whole_school: boolean;
+  candidates: TrackCard[];
+  selected: string[];
+  max: number;
+  day_night_note: string | null;
 };
 
-export type PicksView = {
+export type CombosView = {
   combos: {
     label: string;
     track1: Unit;
-    track2: Unit;
-    career: string | null;
-    outline: OutlineYear[];
+    track2: LinkedUnit | null;
+    recommended: boolean;
+    options: LinkedUnit[];
   }[];
+  all: Unit[];
 };
 
 export type PlanItem = {
@@ -199,6 +218,17 @@ export type DraftView = {
   };
   basis: string[];
   check: GraduationCheck;
+  /** 학년별 요약 (1학년 수료 갈래에서만) */
+  yearly:
+    | {
+        year: number;
+        tag: string;
+        courses: string[];
+        more: number;
+        other_credits: number;
+        note: string | null;
+      }[]
+    | null;
 };
 
 export type StepBody = {
@@ -208,14 +238,12 @@ export type StepBody = {
   unknown?: boolean;
   unit_id?: string;
   unit_ids?: string[];
+  direction?: LinkKind;
+  combos?: { track1: string; track2: string }[];
 };
 
 /** 단계 화면 컴포넌트가 공통으로 받는 값 */
 export type StepProps = {
-  /** 0~1 진행 정도 */
-  progress: number;
-  /** 첫 단계면 없다 */
-  onBack?: () => void;
   /** 단계를 마친 뒤 서버가 돌려준 새 상태를 넘긴다 */
   onDone: (state: FlowState) => void;
 };
