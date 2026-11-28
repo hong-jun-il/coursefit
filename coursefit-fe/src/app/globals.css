@@ -21,11 +21,14 @@
   --color-line-strong: #cfd5dc;
   --color-surface: #f3f5f8;
   --color-surface-2: #eef1f4;
+  --color-track: #e2e6eb;
+  --color-icon: #a3abb5;
 
   --color-primary: #3a74d0;
   --color-primary-strong: #2a5bab;
   --color-primary-deep: #032e6e;
   --color-primary-soft: #e8f0fb;
+  --color-primary-light: #9dbcec;
   --color-progress: #049ed8;
 
   --color-success: #0a8a5a;
@@ -34,6 +37,7 @@
   --color-warn: #8a4b00;
   --color-warn-soft: #fff4e5;
   --color-danger: #d6451f;
+  --color-danger-strong: #c23d17;
   --color-danger-soft: #fdece7;
 }
 

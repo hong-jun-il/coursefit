@@ -1,29 +1,45 @@
-import type { InputHTMLAttributes } from "react";
+import type { InputHTMLAttributes, ReactNode } from "react";
 import { useId } from "react";
 import { cn } from "@/utils/cn";
 
-type Props = InputHTMLAttributes<HTMLInputElement> & { label: string; error?: string | null };
+type Props = InputHTMLAttributes<HTMLInputElement> & {
+  label: string;
+  error?: string | null;
+  /** 입력칸 오른쪽에 붙는 버튼 (예: 비밀번호 보기) */
+  trailing?: ReactNode;
+};
 
-export function TextField({ label, error, className, ...rest }: Props) {
+export function TextField({ label, error, trailing, className, ...rest }: Props) {
   const id = useId();
   return (
     <div className="flex flex-col gap-2">
       <label htmlFor={id} className="text-muted text-sm font-semibold">
         {label}
       </label>
-      <input
-        id={id}
-        aria-invalid={Boolean(error)}
-        aria-describedby={error ? `${id}-error` : undefined}
+      <div
         className={cn(
-          "bg-surface placeholder:text-hint focus:border-primary h-14 rounded-[14px] border-2 px-4 text-[17px] font-semibold outline-none placeholder:font-normal focus:bg-white",
-          error ? "border-danger" : "border-transparent",
-          className,
+          "bg-surface focus-within:border-primary flex h-14 items-center gap-2 rounded-[14px] border-2 px-4 transition-colors duration-200 focus-within:bg-white",
+          error ? "border-danger bg-white" : "border-transparent",
         )}
-        {...rest}
-      />
+      >
+        <input
+          id={id}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? `${id}-error` : undefined}
+          className={cn(
+            "placeholder:text-hint min-w-0 flex-1 bg-transparent text-[17px] font-semibold outline-none placeholder:font-normal",
+            className,
+          )}
+          {...rest}
+        />
+        {trailing}
+      </div>
       {error && (
-        <p id={`${id}-error`} role="alert" className="text-danger text-[13px]">
+        <p
+          id={`${id}-error`}
+          role="alert"
+          className="text-danger-strong text-[13.5px] leading-normal font-semibold"
+        >
           {error}
         </p>
       )}

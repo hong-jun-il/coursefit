@@ -4,7 +4,7 @@ export { Chip } from "./Chip";
 export { Meter } from "./Meter";
 export { Notice } from "./Notice";
 export { OptionCard } from "./OptionCard";
-export { ProgressBar } from "./ProgressBar";
+export { PickCard } from "./PickCard";
 export { Spinner } from "./Spinner";
 export { Tabs } from "./Tabs";
 export { TextField } from "./TextField";

@@ -1,21 +1,13 @@
 import { api } from "@/lib/api";
-import type {
-  FlowState,
-  MockStudent,
-  StepBody,
-  StepId,
-  StudentBrief,
-  TestView,
-} from "@/types/onboarding";
+import type { FlowState, StepBody, StepId, StudentBrief, TestView } from "@/types/onboarding";
 
 export const onboardingApi = {
-  mockStudents: () => api<MockStudent[]>("/auth/mock-students"),
-  login: (studentNo: string, consent: boolean) =>
-    api<{ student: StudentBrief; state: FlowState }>("/auth/login", {
+  login: (studentNo: string, password: string) =>
+    api<{ student: StudentBrief; consented: boolean; state: FlowState }>("/auth/login", {
       method: "POST",
-      body: { student_no: studentNo, consent },
+      body: { student_no: studentNo, password },
     }),
-  reset: () => api<{ ok: boolean }>("/auth/reset", { method: "POST" }),
+  consent: () => api<FlowState>("/onboarding/consent", { method: "POST" }),
   me: () => api<{ student: StudentBrief; state: FlowState; roadmaps: unknown[] }>("/me"),
   state: () => api<FlowState>("/onboarding/state"),
   step: <T>(step: StepId) => api<T>(`/onboarding/steps/${step}`),

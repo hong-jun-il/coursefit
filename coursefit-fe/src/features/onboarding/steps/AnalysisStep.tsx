@@ -9,15 +9,13 @@ import { useSubmitStep } from "@/hooks/useSubmitStep";
 import type { AnalysisView, StepProps } from "@/types/onboarding";
 
 /** 5b-1 이수내역 분석: 1학년 기록 중 트랙 추천에 쓴 것을 보여준다. */
-export function AnalysisStep({ progress, onBack, onDone }: StepProps) {
+export function AnalysisStep({ onDone }: StepProps) {
   const { data, error } = useStepData<AnalysisView>("analysis");
   const { submit, pending, error: submitError } = useSubmitStep("analysis", onDone);
   if (!data) return <StepStatus error={error} />;
 
   return (
     <StepLayout
-      progress={progress}
-      onBack={onBack}
       title={
         <>
           1학년 동안{"\n"}

@@ -1,40 +1,108 @@
 "use client";
 
+import { useState } from "react";
 import { StepLayout } from "@/components/layout/StepLayout";
 import { Button, Card, Chip, Notice } from "@/components/ui";
-import { credits } from "@/utils/format";
-import { StepStatus } from "../components/StepStatus";
 import { useStepData } from "@/hooks/useStepData";
 import { useSubmitStep } from "@/hooks/useSubmitStep";
 import type { DraftView, StepProps } from "@/types/onboarding";
+import { credits } from "@/utils/format";
+import { shortUnitName } from "@/utils/korean";
+import { StepStatus } from "../components/StepStatus";
 
-/** 3a-4, 5b-4 추천 로드맵: 부족한 요건을 남은 학기에 채운 초안을 보여준다. */
-export function DraftStep({ progress, onBack, onDone }: StepProps) {
+/**
+ * 로드맵 초안. 부족한 요건을 남은 학기에 채운 결과를 보여준다.
+ * - 3a-4: 남은 학기가 짧은 학생에게 학기별로 보여준다.
+ * - 5b-4: 2~4학년이 남은 학생에게 학년별로 줄여 보여준다.
+ */
+export function DraftStep({ onDone }: StepProps) {
   const { data, error } = useStepData<DraftView>("draft");
   const { submit, pending, error: submitError } = useSubmitStep("draft", onDone);
+  const [adjustClicked, setAdjustClicked] = useState(false);
   if (!data) return <StepStatus error={error} />;
-  const { plan, basis } = data;
+  const { plan, basis, yearly } = data;
   const { graduation } = plan;
-  const tracks = [plan.program.track1, plan.program.track2].filter(Boolean).join(" × ");
+  const tracks = [plan.program.track1, plan.program.track2]
+    .filter((t) => t !== null)
+    .map(shortUnitName)
+    .join(" × ");
+
+  const footer = (
+    <>
+      {submitError && <Notice tone="danger">{submitError}</Notice>}
+      {adjustClicked && (
+        <p role="status" className="text-muted text-center text-[13px]">
+          조정 화면은 준비 중이에요.
+        </p>
+      )}
+      <div className="flex gap-2">
+        <Button
+          variant="secondary"
+          block={false}
+          className="w-[120px] flex-none"
+          onClick={() => setAdjustClicked(true)}
+        >
+          조정할래요
+        </Button>
+        <Button className="flex-1" disabled={pending} onClick={() => submit()}>
+          이대로 시작하기
+        </Button>
+      </div>
+    </>
+  );
+
+  if (yearly) {
+    return (
+      <StepLayout
+        title={`${tracks}로\n${yearly[0].year}~${yearly[yearly.length - 1].year}학년을 채워봤어요`}
+        description="트랙마다 39학점씩, 교과 130학점과 비교과 800포인트를 기준으로 했어요."
+        footer={footer}
+      >
+        {yearly.map((y) => (
+          <section
+            key={y.year}
+            className="bg-surface flex flex-col gap-2 rounded-[18px] px-4 py-3.5"
+          >
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-bold">{y.year}학년</h2>
+              <Chip size="sm" tone={y.tag === "졸업 요건" ? "success" : "primary"}>
+                {y.tag}
+              </Chip>
+            </div>
+            <ul className="flex flex-wrap gap-1.5">
+              {y.courses.map((name) => (
+                <li
+                  key={name}
+                  className="rounded-[9px] bg-white px-[9px] py-[5px] text-[13px] font-semibold"
+                >
+                  {name}
+                </li>
+              ))}
+              {y.more > 0 && (
+                <li className="text-muted px-1 py-[5px] text-[13px]">외 {y.more}과목</li>
+              )}
+            </ul>
+            {y.note && <p className="text-hint text-[12.5px]">{y.note}</p>}
+          </section>
+        ))}
+        {plan.warnings.map((w) => (
+          <Notice key={w} tone="warn">
+            {w}
+          </Notice>
+        ))}
+      </StepLayout>
+    );
+  }
 
   return (
     <StepLayout
-      progress={progress}
-      onBack={onBack}
       title={"졸업요건에 맞춰\n남은 학기를 채워봤어요"}
       description={
         basis.length > 0
-          ? `${basis.join(", ")} 기준이에요. 언제든 바꿀 수 있어요.`
+          ? `${basis.join(", ")} ${basis.every((b) => b.endsWith("형")) ? "흥미" : "진로"} 기준이에요. 언제든 바꿀 수 있어요.`
           : `${tracks} 기준이에요. 언제든 바꿀 수 있어요.`
       }
-      footer={
-        <>
-          {submitError && <Notice tone="danger">{submitError}</Notice>}
-          <Button disabled={pending} onClick={() => submit()}>
-            이대로 시작하기
-          </Button>
-        </>
-      }
+      footer={footer}
     >
       <Notice tone={graduation.delayed ? "warn" : "success"}>
         <b>

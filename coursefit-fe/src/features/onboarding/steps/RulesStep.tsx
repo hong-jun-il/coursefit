@@ -21,7 +21,7 @@ function RuleRow({ badge, title, sub }: { badge: string; title: string; sub: str
 }
 
 /** 5a-1, 5c-1, 5d-1 규칙 안내: 소속에 따라 트랙을 고르는 규칙이 다르다. */
-export function RulesStep({ progress, onBack, onDone }: StepProps) {
+export function RulesStep({ onDone }: StepProps) {
   const { data, error } = useStepData<RulesView>("rules");
   const { submit, pending, error: submitError } = useSubmitStep("rules", onDone);
   const [choice, setChoice] = useState<string | null>(null);
@@ -50,9 +50,7 @@ export function RulesStep({ progress, onBack, onDone }: StepProps) {
   if (isDept) {
     return (
       <StepLayout
-        progress={progress}
-        onBack={onBack}
-        title={`${name}\n입학을 축하해요 :)`}
+        title={`${[data.own_unit?.division, name].filter(Boolean).join(" ")}\n입학을 축하해요 :)`}
         description="제1전공은 소속 전공이에요. 제2전공은 다른 트랙·학과에서 자유롭게 고르거나, 하나만 할 수도 있어요."
         footer={footer(picked === "single" ? "로드맵 초안 만들기" : "제2전공 고르러 가기", () =>
           submit({ single: picked === "single" }),
@@ -71,13 +69,13 @@ export function RulesStep({ progress, onBack, onDone }: StepProps) {
             selected={picked === "more"}
             onSelect={() => setChoice("more")}
             title="하나 더 고르기"
-            description="융합전공Ⅰ · 전공마다 39학점씩"
+            description="어떤 방향으로 고를지부터 정해요"
           />
           <OptionCard
             selected={picked === "single"}
             onSelect={() => setChoice("single")}
             title="하나만 하기"
-            description="심화전공 · 제1전공만 78학점"
+            description="제1전공만으로 바로 로드맵 초안을 만들어요"
           />
         </div>
       </StepLayout>
@@ -87,8 +85,6 @@ export function RulesStep({ progress, onBack, onDone }: StepProps) {
   const undeclared = kind === "undeclared";
   return (
     <StepLayout
-      progress={progress}
-      onBack={onBack}
       title={`${name} 입학을\n축하해요 :)`}
       description={
         undeclared
@@ -123,7 +119,11 @@ export function RulesStep({ progress, onBack, onDone }: StepProps) {
         <OptionCard
           selected={picked === "test"}
           onSelect={() => setChoice("test")}
-          title="1분 테스트로 추천받기"
+          title={
+            <>
+              1분 테스트로 추천받기 <Chip size="sm">추천</Chip>
+            </>
+          }
           description="12문항으로 흥미 유형을 찾고 맞는 트랙을 보여드려요"
         />
         <OptionCard
@@ -132,7 +132,11 @@ export function RulesStep({ progress, onBack, onDone }: StepProps) {
           title={
             undeclared ? "학부별로 직접 둘러보기" : `${data.first_track_count}개 트랙 직접 둘러보기`
           }
-          description="트랙마다 졸업 후 진로를 살펴봐요"
+          description={
+            undeclared
+              ? "학부마다 어떤 트랙이 있는지 살펴봐요"
+              : "트랙마다 배우는 것과 졸업 후 진로를 살펴봐요"
+          }
         />
       </div>
     </StepLayout>

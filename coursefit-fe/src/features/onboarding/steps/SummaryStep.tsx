@@ -2,26 +2,29 @@
 
 import { StepLayout } from "@/components/layout/StepLayout";
 import { Button, Card, Notice, Row } from "@/components/ui";
-import { credits } from "@/utils/format";
-import { GraduationCard } from "../components/GraduationCard";
-import { StepStatus } from "../components/StepStatus";
 import { useStepData } from "@/hooks/useStepData";
 import { useSubmitStep } from "@/hooks/useSubmitStep";
 import type { StepProps, SummaryView } from "@/types/onboarding";
+import { credits } from "@/utils/format";
+import { shortUnitName } from "@/utils/korean";
+import { GraduationCard } from "../components/GraduationCard";
+import { PendingLink } from "../components/PendingLink";
+import { StepStatus } from "../components/StepStatus";
 
 /** 3a-2 불러오기 완료: 학적과 졸업요건 판정 결과를 확인한다. */
-export function SummaryStep({ progress, onBack, onDone }: StepProps) {
+export function SummaryStep({ onDone }: StepProps) {
   const { data, error } = useStepData<SummaryView>("summary");
   const { submit, pending, error: submitError } = useSubmitStep("summary", onDone);
   if (!data) return <StepStatus error={error} />;
   const { counts, student, check } = data;
   const { program } = student;
-  const tracks = [program.track1?.name, program.track2?.name].filter(Boolean).join(" × ");
+  const tracks = [program.track1, program.track2]
+    .filter((t) => t !== null)
+    .map((t) => shortUnitName(t.name))
+    .join(" × ");
 
   return (
     <StepLayout
-      progress={progress}
-      onBack={onBack}
       title={
         <>
           <span className="text-primary">
@@ -38,6 +41,7 @@ export function SummaryStep({ progress, onBack, onDone }: StepProps) {
       footer={
         <>
           {submitError && <Notice tone="danger">{submitError}</Notice>}
+          <PendingLink>정보가 달라요</PendingLink>
           <Button disabled={pending} onClick={() => submit()}>
             맞아요
           </Button>
@@ -47,20 +51,9 @@ export function SummaryStep({ progress, onBack, onDone }: StepProps) {
       <Card>
         <Row label="이름" value={student.name} />
         <Row label="학과" value={student.admission_unit.name} />
-        <Row
-          label="학년"
-          value={`${student.cohort % 100}학번 · ${student.year}학년 ${student.term}학기 · ${student.day_night}`}
-        />
+        <Row label="학년" value={`${student.year}학년 ${student.term}학기`} />
         <Row label="트랙" value={tracks || "아직 없어요"} />
-        <Row
-          label="이수 유형"
-          value={
-            <>
-              {program.label}
-              <span className="text-muted block text-xs font-normal">{program.summary}</span>
-            </>
-          }
-        />
+        <Row label="이수 유형" value={`${program.label} (${program.short})`} />
       </Card>
       <GraduationCard check={check} />
     </StepLayout>
