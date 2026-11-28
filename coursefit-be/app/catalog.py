@@ -1,0 +1,107 @@
+"""기준 데이터(data/catalog)를 읽어 조회 함수를 제공한다. 나중에 DB 테이블로 옮길 부분이다."""
+
+import json
+import re
+from functools import lru_cache
+from pathlib import Path
+from typing import Any
+
+DATA = Path(__file__).resolve().parent.parent / "data"
+CATEGORY_KO = {"basic": "전기", "required": "전필", "elective": "전선"}
+
+
+def norm(name: str) -> str:
+    return re.sub(r"[\sㆍ·・]", "", name)
+
+
+def _load(name: str) -> dict[str, Any]:
+    return json.loads((DATA / "catalog" / name).read_text())
+
+
+class Catalog:
+    def __init__(self) -> None:
+        raw = _load("units.json")
+        self.units: dict[str, dict] = {u["id"]: u for u in raw["units"]}
+        self.admission_units: dict[str, dict] = {a["id"]: a for a in raw["admission_units"]}
+        self.curriculum: dict[str, list[dict]] = _load("curriculum.json")["curriculum"]
+        self.careers: dict[str, dict] = _load("careers.json")["careers"]
+        self.linked: dict[str, list[dict]] = _load("linked.json")["linked"]
+        self.rules: dict[str, Any] = _load("graduation_rules.json")
+        self.test: dict[str, Any] = _load("test_questions.json")
+        self.career_fields: list[dict] = _load("career_fields.json")["fields"]
+        by_name = {norm(u["name"]): u["id"] for u in self.units.values()}
+        self.unit_interest: dict[str, list[str]] = {
+            by_name[norm(name)]: types for name, types in _load("unit_interest.json")["unit_interest"].items()
+        }
+        self._index: dict[str, dict[str, dict]] = {}
+        for uid, rows in self.curriculum.items():
+            idx: dict[str, dict] = {}
+            for r in rows:
+                for key in (r["code"], norm(r["name"])):
+                    if key and key not in idx:
+                        idx[key] = r
+            self._index[uid] = idx
+
+    # --- 단위 ---
+    def unit_name(self, unit_id: str | None) -> str | None:
+        return self.units[unit_id]["name"] if unit_id else None
+
+    def unit_brief(self, unit_id: str) -> dict:
+        u = self.units[unit_id]
+        return {
+            "id": u["id"],
+            "name": u["name"],
+            "type": u["type"],
+            "division": u["division"],
+            "college": u["college_2027"] or u["college"],
+            "restriction": u["restriction"],
+            "change_2027": u["change_2027"],
+        }
+
+    def first_track_options(self, admission_unit_id: str) -> list[str]:
+        """1트랙으로 고를 수 있는 단위. 상상력인재학부는 학교 전체 학부의 트랙에서 고른다."""
+        au = self.admission_units[admission_unit_id]
+        if au["kind"] == "undeclared":
+            return [u["id"] for u in self.units.values() if u["type"] == "track" and u["admission_unit_id"] is not None]
+        return list(au["unit_ids"])
+
+    def selectable_units(self) -> list[str]:
+        return [u["id"] for u in self.units.values() if u["selectable"]]
+
+    # --- 교육과정 ---
+    def lookup(self, unit_id: str | None, code: str | None, name: str) -> dict | None:
+        """과목이 그 단위의 편성표에 있으면 편성 정보를 돌려준다. 코드가 없으면 이름으로 찾는다."""
+        if not unit_id:
+            return None
+        idx = self._index.get(unit_id, {})
+        return (idx.get(code) if code else None) or idx.get(norm(name))
+
+    def unit_courses(self, unit_id: str) -> list[dict]:
+        """편성표에서 같은 과목이 두 학기에 올라 있으면 첫 번째만 남긴다."""
+        seen, out = set(), []
+        for r in sorted(self.curriculum.get(unit_id, []), key=lambda r: (r["year"] or 9, r["semester"] or 9)):
+            key = r["code"] or norm(r["name"])
+            if key not in seen:
+                seen.add(key)
+                out.append(r)
+        return out
+
+    def offered_semesters(self, unit_id: str, code: str | None, name: str) -> set[int]:
+        key = code or norm(name)
+        return {
+            r["semester"]
+            for r in self.curriculum.get(unit_id, [])
+            if (r["code"] or norm(r["name"])) == key and r["semester"]
+        }
+
+    # --- 졸업 기준 ---
+    def liberal_rule(self, cohort: int) -> dict | None:
+        for r in self.rules["liberal"]:
+            if r["cohort_from"] <= cohort and (r["cohort_to"] is None or cohort <= r["cohort_to"]):
+                return r
+        return None
+
+
+@lru_cache
+def get_catalog() -> Catalog:
+    return Catalog()

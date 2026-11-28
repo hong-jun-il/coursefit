@@ -1,0 +1,1856 @@
+{
+ "meta": {
+  "builtFrom": "한성대_교육과정_자료/seed",
+  "collectedOn": "2026-11-27"
+ },
+ "linked": {
+  "hmnart-5643": [
+   {
+    "target": "hmnart-5579",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "hmnart-5586",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "hmnart-5636",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "sclscn-5269",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "sclscn-5330",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5119",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "crecon-2770",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   }
+  ],
+  "hmnart-5579": [
+   {
+    "target": "hmnart-5586",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "hmnart-5622",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "hmnart-5643",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "sclscn-5262",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   }
+  ],
+  "hmnart-5586": [
+   {
+    "target": "hmnart-5579",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "hmnart-5615",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "sclscn-5297",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5126",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "eng-4903",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "crecon-2770",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   }
+  ],
+  "hmnart-5629": [
+   {
+    "target": "hmnart-5622",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "hmnart-5636",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "hmnart-5643",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5133",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "eng-4903",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "crecon-2770",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   }
+  ],
+  "hmnart-5636": [
+   {
+    "target": "hmnart-5622",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "hmnart-5629",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "hmnart-5643",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5133",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "eng-4903",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   }
+  ],
+  "hmnart-5615": [
+   {
+    "target": "hmnart-5629",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "hmnart-5636",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "sclscn-5297",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "sclscn-5305",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "crecon-2770",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   }
+  ],
+  "hmnart-5622": [
+   {
+    "target": "hmnart-5615",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "hmnart-5629",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "hmnart-5636",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "eng-4896",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "eng-4903",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "crecon-2770",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   }
+  ],
+  "hmnart-5650": [
+   {
+    "target": "hmnart-5657",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5112",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5154",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   }
+  ],
+  "hmnart-5657": [
+   {
+    "target": "hmnart-5650",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5112",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5154",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   }
+  ],
+  "hmnart-5664": [
+   {
+    "target": "hmnart-5636",
+    "kind": "widen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "hmnart-5671",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "hmnart-5678",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5112",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5161",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5182",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "crecon-2770",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   }
+  ],
+  "hmnart-5671": [
+   {
+    "target": "hmnart-5636",
+    "kind": "widen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "hmnart-5678",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5112",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5161",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5182",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "crecon-2770",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   }
+  ],
+  "hmnart-5678": [
+   {
+    "target": "hmnart-5636",
+    "kind": "widen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "hmnart-5664",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "hmnart-5671",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5112",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5161",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5182",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   }
+  ],
+  "sclscn-5262": [
+   {
+    "target": "hmnart-5579",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "hmnart-5643",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "sclscn-5269",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "sclscn-5330",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "sclscn-5346",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5105",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   }
+  ],
+  "sclscn-5269": [
+   {
+    "target": "hmnart-5643",
+    "kind": "mix",
+    "rank": 1,
+    "career": "글로벌 문화콘텐츠 마케팅 전문가",
+    "verified": true
+   },
+   {
+    "target": "design-5105",
+    "kind": "mix",
+    "rank": 2,
+    "career": "글로벌 패션 마케터",
+    "verified": true
+   },
+   {
+    "target": "eng-4994",
+    "kind": "mix",
+    "rank": 3,
+    "career": "글로벌 데이터서비스 전문가",
+    "verified": true
+   },
+   {
+    "target": "sclscn-5330",
+    "kind": "widen",
+    "rank": 1,
+    "career": "글로벌 마케팅 전문가",
+    "verified": true
+   },
+   {
+    "target": "sclscn-5283",
+    "kind": "widen",
+    "rank": 2,
+    "career": "글로벌 금융 전문가",
+    "verified": true
+   },
+   {
+    "target": "sclscn-5262",
+    "kind": "deepen",
+    "rank": 1,
+    "career": "글로벌 무역서비스 전문가",
+    "verified": true
+   }
+  ],
+  "sclscn-5276": [
+   {
+    "target": "hmnart-5615",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "sclscn-5262",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "sclscn-5283",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "sclscn-5315",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "crecon-2770",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "crecon-2779",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   }
+  ],
+  "sclscn-5283": [
+   {
+    "target": "hmnart-5615",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "sclscn-5262",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "sclscn-5276",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "sclscn-5315",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "eng-4994",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   }
+  ],
+  "sclscn-5297": [
+   {
+    "target": "hmnart-5615",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "hmnart-5622",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "hmnart-5636",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "sclscn-5305",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "sclscn-5315",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "crecon-2779",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   }
+  ],
+  "sclscn-5305": [
+   {
+    "target": "hmnart-5615",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "sclscn-5297",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "sclscn-5315",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "sclscn-5323",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "eng-4896",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "crecon-2770",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   }
+  ],
+  "sclscn-5315": [
+   {
+    "target": "sclscn-5323",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "sclscn-5330",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "sclscn-5346",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5161",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "eng-4896",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "crecon-2779",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   }
+  ],
+  "sclscn-5323": [
+   {
+    "target": "sclscn-5305",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "sclscn-5315",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "sclscn-5338",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5161",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "eng-4896",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "crecon-2798",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   }
+  ],
+  "sclscn-5330": [
+   {
+    "target": "design-5105",
+    "kind": "mix",
+    "rank": 1,
+    "career": "패션 기업 마케터",
+    "verified": true
+   },
+   {
+    "target": "hmnart-5579",
+    "kind": "mix",
+    "rank": 2,
+    "career": "글로벌 경영자",
+    "verified": true
+   },
+   {
+    "target": "crecon-2770",
+    "kind": "mix",
+    "rank": 3,
+    "career": "문화예술 경영자",
+    "verified": true
+   },
+   {
+    "target": "sclscn-5269",
+    "kind": "widen",
+    "rank": 1,
+    "career": "글로벌 경영자",
+    "verified": true
+   },
+   {
+    "target": "sclscn-5315",
+    "kind": "widen",
+    "rank": 2,
+    "career": "부동산 경영자",
+    "verified": true
+   },
+   {
+    "target": "sclscn-5346",
+    "kind": "deepen",
+    "rank": 1,
+    "career": "일반 기업 경영자",
+    "verified": true
+   },
+   {
+    "target": "sclscn-5338",
+    "kind": "deepen",
+    "rank": 2,
+    "career": "디지털 비즈니스 창업가",
+    "verified": true
+   }
+  ],
+  "sclscn-5346": [
+   {
+    "target": "sclscn-5269",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "sclscn-5330",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "sclscn-5338",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "eng-4896",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   }
+  ],
+  "sclscn-5338": [
+   {
+    "target": "eng-4896",
+    "kind": "mix",
+    "rank": 1,
+    "career": "경영 데이터 분석가",
+    "verified": true
+   },
+   {
+    "target": "eng-4889",
+    "kind": "mix",
+    "rank": 2,
+    "career": "IT 분야 하이테크 기업 창업",
+    "verified": true
+   },
+   {
+    "target": "sclscn-5276",
+    "kind": "widen",
+    "rank": 1,
+    "career": "벤처창업 및 하이테크 산업 정책",
+    "verified": true
+   },
+   {
+    "target": "sclscn-5330",
+    "kind": "deepen",
+    "rank": 1,
+    "career": "일반 기업 경영자",
+    "verified": true
+   },
+   {
+    "target": "sclscn-5346",
+    "kind": "deepen",
+    "rank": 2,
+    "career": null,
+    "verified": true
+   }
+  ],
+  "design-5105": [
+   {
+    "target": "sclscn-5262",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "sclscn-5269",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "sclscn-5330",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5112",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5119",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5126",
+    "kind": "widen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5147",
+    "kind": "widen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   }
+  ],
+  "design-5112": [
+   {
+    "target": "hmnart-5657",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "sclscn-5269",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5105",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5119",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5154",
+    "kind": "widen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5182",
+    "kind": "widen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "eng-4889",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   }
+  ],
+  "design-5119": [
+   {
+    "target": "sclscn-5330",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5105",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5112",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5126",
+    "kind": "widen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5133",
+    "kind": "widen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "eng-4903",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "crecon-2770",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   }
+  ],
+  "design-5126": [
+   {
+    "target": "hmnart-5622",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "sclscn-5330",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5133",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5147",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5175",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "crecon-2770",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   }
+  ],
+  "design-5133": [
+   {
+    "target": "hmnart-5643",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5126",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5147",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5168",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5175",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "eng-4903",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   }
+  ],
+  "design-5147": [
+   {
+    "target": "hmnart-5622",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "sclscn-5330",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5126",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5133",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5175",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "crecon-2770",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   }
+  ],
+  "design-5175": [
+   {
+    "target": "design-5161",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   }
+  ],
+  "design-5154": [
+   {
+    "target": "hmnart-5579",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "hmnart-5657",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "sclscn-5330",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5105",
+    "kind": "widen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5126",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5161",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   }
+  ],
+  "design-5161": [
+   {
+    "target": "hmnart-5657",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "sclscn-5330",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5154",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "eng-4903",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   }
+  ],
+  "design-5168": [
+   {
+    "target": "hmnart-5636",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5126",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5147",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "eng-4903",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "crecon-2770",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   }
+  ],
+  "design-5182": [
+   {
+    "target": "hmnart-5650",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5126",
+    "kind": "widen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5154",
+    "kind": "widen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "eng-4994",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   }
+  ],
+  "eng-4889": [
+   {
+    "target": "sclscn-5330",
+    "kind": "mix",
+    "rank": 1,
+    "career": "ERP, CRM 소프트웨어 개발",
+    "verified": true
+   },
+   {
+    "target": "sclscn-5346",
+    "kind": "mix",
+    "rank": 2,
+    "career": "회계, 재무 소프트웨어 개발",
+    "verified": true
+   },
+   {
+    "target": "eng-4917",
+    "kind": "widen",
+    "rank": 1,
+    "career": "임베디드 시스템 분야",
+    "verified": true
+   },
+   {
+    "target": "eng-4910",
+    "kind": "deepen",
+    "rank": 1,
+    "career": "웹, 앱 연동 분야",
+    "verified": true
+   },
+   {
+    "target": "eng-4896",
+    "kind": "deepen",
+    "rank": 2,
+    "career": "IoT 빅데이터 분석 분야",
+    "verified": true
+   },
+   {
+    "target": "eng-4903",
+    "kind": "deepen",
+    "rank": 3,
+    "career": "모바일게임, AR, VR 분야",
+    "verified": true
+   }
+  ],
+  "eng-4896": [
+   {
+    "target": "sclscn-5330",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "eng-4889",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "eng-4910",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "eng-4994",
+    "kind": "widen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "crecon-2779",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   }
+  ],
+  "eng-4903": [
+   {
+    "target": "design-5133",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "eng-4889",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "eng-4896",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "eng-4910",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "crecon-2770",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "crecon-2779",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   }
+  ],
+  "eng-4910": [
+   {
+    "target": "sclscn-5269",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "eng-4889",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "eng-4896",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "eng-4903",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "eng-5022",
+    "kind": "widen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "crecon-2779",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "crecon-2789",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   }
+  ],
+  "eng-4917": [
+   {
+    "target": "eng-4889",
+    "kind": "widen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "eng-4924",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "crecon-2798",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   }
+  ],
+  "eng-4924": [
+   {
+    "target": "eng-4917",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "eng-4931",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "eng-4938",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   }
+  ],
+  "eng-4938": [
+   {
+    "target": "crecon-2779",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "crecon-2798",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   }
+  ],
+  "eng-4931": [
+   {
+    "target": "crecon-2798",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   }
+  ],
+  "eng-4994": [
+   {
+    "target": "sclscn-5330",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "sclscn-5338",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "sclscn-5346",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "eng-4896",
+    "kind": "widen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "eng-4931",
+    "kind": "widen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "eng-5022",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   }
+  ],
+  "eng-5022": [
+   {
+    "target": "sclscn-5330",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "sclscn-5338",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "eng-4896",
+    "kind": "widen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "eng-4931",
+    "kind": "widen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "eng-4994",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "crecon-2779",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   }
+  ],
+  "crecon-2770": [
+   {
+    "target": "sclscn-5330",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5126",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "design-5133",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "crecon-2779",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   }
+  ],
+  "crecon-2779": [
+   {
+    "target": "sclscn-5330",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "eng-4896",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "eng-4903",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "crecon-2789",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "crecon-2798",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   }
+  ],
+  "crecon-2789": [
+   {
+    "target": "eng-4889",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "eng-4896",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "eng-4910",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "crecon-2779",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "crecon-2798",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   }
+  ],
+  "crecon-2798": [
+   {
+    "target": "eng-4917",
+    "kind": "mix",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "crecon-2779",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "crecon-2789",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   }
+  ],
+  "crecon-7500": [
+   {
+    "target": "crecon-2779",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   },
+   {
+    "target": "crecon-2798",
+    "kind": "deepen",
+    "rank": null,
+    "career": null,
+    "verified": false
+   }
+  ]
+ }
+}

@@ -1,0 +1,801 @@
+{
+ "meta": {
+  "builtFrom": "한성대_교육과정_자료/seed",
+  "collectedOn": "2026-11-27"
+ },
+ "admission_units": [
+  {
+   "id": "au-hmnart-크리에이티브인문학부",
+   "name": "크리에이티브인문학부",
+   "kind": "track_division",
+   "college": "크리에이티브인문예술대학",
+   "unit_ids": [
+    "hmnart-5579",
+    "hmnart-5586",
+    "hmnart-5615",
+    "hmnart-5622",
+    "hmnart-5629",
+    "hmnart-5636",
+    "hmnart-5643"
+   ]
+  },
+  {
+   "id": "au-hmnart-5650",
+   "name": "동양화전공",
+   "kind": "major",
+   "college": "크리에이티브인문예술대학",
+   "unit_ids": [
+    "hmnart-5650"
+   ]
+  },
+  {
+   "id": "au-hmnart-5657",
+   "name": "서양화전공",
+   "kind": "major",
+   "college": "크리에이티브인문예술대학",
+   "unit_ids": [
+    "hmnart-5657"
+   ]
+  },
+  {
+   "id": "au-hmnart-5664",
+   "name": "한국무용전공",
+   "kind": "major",
+   "college": "크리에이티브인문예술대학",
+   "unit_ids": [
+    "hmnart-5664"
+   ]
+  },
+  {
+   "id": "au-hmnart-5671",
+   "name": "현대무용전공",
+   "kind": "major",
+   "college": "크리에이티브인문예술대학",
+   "unit_ids": [
+    "hmnart-5671"
+   ]
+  },
+  {
+   "id": "au-hmnart-5678",
+   "name": "발레전공",
+   "kind": "major",
+   "college": "크리에이티브인문예술대학",
+   "unit_ids": [
+    "hmnart-5678"
+   ]
+  },
+  {
+   "id": "au-sclscn-사회과학부",
+   "name": "사회과학부",
+   "kind": "track_division",
+   "college": "미래융합사회과학대학",
+   "unit_ids": [
+    "sclscn-5262",
+    "sclscn-5269",
+    "sclscn-5276",
+    "sclscn-5283",
+    "sclscn-5297",
+    "sclscn-5305",
+    "sclscn-5315",
+    "sclscn-5323",
+    "sclscn-5330",
+    "sclscn-5338",
+    "sclscn-5346"
+   ]
+  },
+  {
+   "id": "au-design-글로벌패션산업학부",
+   "name": "글로벌패션산업학부",
+   "kind": "track_division",
+   "college": "디자인대학",
+   "unit_ids": [
+    "design-5105",
+    "design-5112",
+    "design-5119"
+   ]
+  },
+  {
+   "id": "au-design-ICT디자인학부",
+   "name": "ICT디자인학부",
+   "kind": "track_division",
+   "college": "디자인대학",
+   "unit_ids": [
+    "design-5126",
+    "design-5133",
+    "design-5147",
+    "design-5154",
+    "design-5161",
+    "design-5168",
+    "design-5175"
+   ]
+  },
+  {
+   "id": "au-design-5182",
+   "name": "뷰티디자인매니지먼트학과",
+   "kind": "department",
+   "college": "디자인대학",
+   "unit_ids": [
+    "design-5182"
+   ]
+  },
+  {
+   "id": "au-eng-컴퓨터공학부",
+   "name": "컴퓨터공학부",
+   "kind": "track_division",
+   "college": "IT공과대학",
+   "unit_ids": [
+    "eng-4889",
+    "eng-4896",
+    "eng-4903",
+    "eng-4910"
+   ]
+  },
+  {
+   "id": "au-eng-기계전자공학부",
+   "name": "기계전자공학부",
+   "kind": "track_division",
+   "college": "IT공과대학",
+   "unit_ids": [
+    "eng-4917",
+    "eng-4924",
+    "eng-4931",
+    "eng-4938"
+   ]
+  },
+  {
+   "id": "au-eng-산업시스템공학부",
+   "name": "산업시스템공학부",
+   "kind": "track_division",
+   "college": "IT공과대학",
+   "unit_ids": [
+    "eng-4994",
+    "eng-5022"
+   ]
+  },
+  {
+   "id": "au-crecon-2762",
+   "name": "상상력인재학부",
+   "kind": "undeclared",
+   "college": "창의융합대학",
+   "unit_ids": []
+  },
+  {
+   "id": "au-crecon-2770",
+   "name": "문학문화콘텐츠학과",
+   "kind": "department",
+   "college": "창의융합대학",
+   "unit_ids": [
+    "crecon-2770"
+   ]
+  },
+  {
+   "id": "au-crecon-2779",
+   "name": "AI응용학과",
+   "kind": "department",
+   "college": "창의융합대학",
+   "unit_ids": [
+    "crecon-2779"
+   ]
+  },
+  {
+   "id": "au-crecon-2789",
+   "name": "융합보안학과",
+   "kind": "department",
+   "college": "창의융합대학",
+   "unit_ids": [
+    "crecon-2789"
+   ]
+  },
+  {
+   "id": "au-crecon-2798",
+   "name": "미래모빌리티학과",
+   "kind": "department",
+   "college": "창의융합대학",
+   "unit_ids": [
+    "crecon-2798"
+   ]
+  }
+ ],
+ "units": [
+  {
+   "id": "hmnart-5579",
+   "name": "영미언어정보트랙",
+   "type": "track",
+   "college": "크리에이티브인문예술대학",
+   "college_2027": null,
+   "division": "크리에이티브인문학부",
+   "admission_unit_id": "au-hmnart-크리에이티브인문학부",
+   "selectable": true,
+   "restriction": null,
+   "change_2027": null
+  },
+  {
+   "id": "hmnart-5586",
+   "name": "한국어교육트랙",
+   "type": "track",
+   "college": "크리에이티브인문예술대학",
+   "college_2027": null,
+   "division": "크리에이티브인문학부",
+   "admission_unit_id": "au-hmnart-크리에이티브인문학부",
+   "selectable": true,
+   "restriction": null,
+   "change_2027": null
+  },
+  {
+   "id": "hmnart-5615",
+   "name": "지식정보문화트랙",
+   "type": "track",
+   "college": "크리에이티브인문예술대학",
+   "college_2027": null,
+   "division": "크리에이티브인문학부",
+   "admission_unit_id": "au-hmnart-크리에이티브인문학부",
+   "selectable": true,
+   "restriction": null,
+   "change_2027": null
+  },
+  {
+   "id": "hmnart-5622",
+   "name": "디지털인문정보학트랙",
+   "type": "track",
+   "college": "크리에이티브인문예술대학",
+   "college_2027": null,
+   "division": "크리에이티브인문학부",
+   "admission_unit_id": "au-hmnart-크리에이티브인문학부",
+   "selectable": true,
+   "restriction": null,
+   "change_2027": null
+  },
+  {
+   "id": "hmnart-5629",
+   "name": "역사문화큐레이션트랙",
+   "type": "track",
+   "college": "크리에이티브인문예술대학",
+   "college_2027": null,
+   "division": "크리에이티브인문학부",
+   "admission_unit_id": "au-hmnart-크리에이티브인문학부",
+   "selectable": true,
+   "restriction": null,
+   "change_2027": null
+  },
+  {
+   "id": "hmnart-5636",
+   "name": "역사콘텐츠트랙",
+   "type": "track",
+   "college": "크리에이티브인문예술대학",
+   "college_2027": null,
+   "division": "크리에이티브인문학부",
+   "admission_unit_id": "au-hmnart-크리에이티브인문학부",
+   "selectable": true,
+   "restriction": null,
+   "change_2027": null
+  },
+  {
+   "id": "hmnart-5643",
+   "name": "영미문화콘텐츠트랙",
+   "type": "track",
+   "college": "크리에이티브인문예술대학",
+   "college_2027": null,
+   "division": "크리에이티브인문학부",
+   "admission_unit_id": "au-hmnart-크리에이티브인문학부",
+   "selectable": true,
+   "restriction": null,
+   "change_2027": null
+  },
+  {
+   "id": "hmnart-5650",
+   "name": "동양화전공",
+   "type": "major",
+   "college": "크리에이티브인문예술대학",
+   "college_2027": null,
+   "division": "예술학부",
+   "admission_unit_id": "au-hmnart-5650",
+   "selectable": true,
+   "restriction": null,
+   "change_2027": null
+  },
+  {
+   "id": "hmnart-5657",
+   "name": "서양화전공",
+   "type": "major",
+   "college": "크리에이티브인문예술대학",
+   "college_2027": null,
+   "division": "예술학부",
+   "admission_unit_id": "au-hmnart-5657",
+   "selectable": true,
+   "restriction": null,
+   "change_2027": null
+  },
+  {
+   "id": "hmnart-5664",
+   "name": "한국무용전공",
+   "type": "major",
+   "college": "크리에이티브인문예술대학",
+   "college_2027": null,
+   "division": "예술학부",
+   "admission_unit_id": "au-hmnart-5664",
+   "selectable": true,
+   "restriction": null,
+   "change_2027": null
+  },
+  {
+   "id": "hmnart-5671",
+   "name": "현대무용전공",
+   "type": "major",
+   "college": "크리에이티브인문예술대학",
+   "college_2027": null,
+   "division": "예술학부",
+   "admission_unit_id": "au-hmnart-5671",
+   "selectable": true,
+   "restriction": null,
+   "change_2027": null
+  },
+  {
+   "id": "hmnart-5678",
+   "name": "발레전공",
+   "type": "major",
+   "college": "크리에이티브인문예술대학",
+   "college_2027": null,
+   "division": "예술학부",
+   "admission_unit_id": "au-hmnart-5678",
+   "selectable": true,
+   "restriction": null,
+   "change_2027": null
+  },
+  {
+   "id": "sclscn-5262",
+   "name": "국제무역트랙",
+   "type": "track",
+   "college": "미래융합사회과학대학",
+   "college_2027": null,
+   "division": "사회과학부",
+   "admission_unit_id": "au-sclscn-사회과학부",
+   "selectable": true,
+   "restriction": null,
+   "change_2027": null
+  },
+  {
+   "id": "sclscn-5269",
+   "name": "글로벌비즈니스트랙",
+   "type": "track",
+   "college": "미래융합사회과학대학",
+   "college_2027": null,
+   "division": "사회과학부",
+   "admission_unit_id": "au-sclscn-사회과학부",
+   "selectable": true,
+   "restriction": null,
+   "change_2027": null
+  },
+  {
+   "id": "sclscn-5276",
+   "name": "기업ㆍ경제분석트랙",
+   "type": "track",
+   "college": "미래융합사회과학대학",
+   "college_2027": null,
+   "division": "사회과학부",
+   "admission_unit_id": "au-sclscn-사회과학부",
+   "selectable": true,
+   "restriction": null,
+   "change_2027": null
+  },
+  {
+   "id": "sclscn-5283",
+   "name": "경제금융투자트랙",
+   "type": "track",
+   "college": "미래융합사회과학대학",
+   "college_2027": null,
+   "division": "사회과학부",
+   "admission_unit_id": "au-sclscn-사회과학부",
+   "selectable": true,
+   "restriction": null,
+   "change_2027": null
+  },
+  {
+   "id": "sclscn-5297",
+   "name": "공공행정트랙",
+   "type": "track",
+   "college": "미래융합사회과학대학",
+   "college_2027": null,
+   "division": "사회과학부",
+   "admission_unit_id": "au-sclscn-사회과학부",
+   "selectable": true,
+   "restriction": null,
+   "change_2027": null
+  },
+  {
+   "id": "sclscn-5305",
+   "name": "법&정책트랙",
+   "type": "track",
+   "college": "미래융합사회과학대학",
+   "college_2027": null,
+   "division": "사회과학부",
+   "admission_unit_id": "au-sclscn-사회과학부",
+   "selectable": true,
+   "restriction": null,
+   "change_2027": null
+  },
+  {
+   "id": "sclscn-5315",
+   "name": "부동산트랙",
+   "type": "track",
+   "college": "미래융합사회과학대학",
+   "college_2027": null,
+   "division": "사회과학부",
+   "admission_unit_id": "au-sclscn-사회과학부",
+   "selectable": true,
+   "restriction": null,
+   "change_2027": null
+  },
+  {
+   "id": "sclscn-5323",
+   "name": "스마트도시ㆍ교통계획트랙",
+   "type": "track",
+   "college": "미래융합사회과학대학",
+   "college_2027": null,
+   "division": "사회과학부",
+   "admission_unit_id": "au-sclscn-사회과학부",
+   "selectable": true,
+   "restriction": null,
+   "change_2027": null
+  },
+  {
+   "id": "sclscn-5330",
+   "name": "기업경영트랙",
+   "type": "track",
+   "college": "미래융합사회과학대학",
+   "college_2027": null,
+   "division": "사회과학부",
+   "admission_unit_id": "au-sclscn-사회과학부",
+   "selectable": true,
+   "restriction": null,
+   "change_2027": null
+  },
+  {
+   "id": "sclscn-5338",
+   "name": "비즈니스애널리틱스트랙",
+   "type": "track",
+   "college": "미래융합사회과학대학",
+   "college_2027": null,
+   "division": "사회과학부",
+   "admission_unit_id": "au-sclscn-사회과학부",
+   "selectable": true,
+   "restriction": null,
+   "change_2027": null
+  },
+  {
+   "id": "sclscn-5346",
+   "name": "회계ㆍ재무경영트랙",
+   "type": "track",
+   "college": "미래융합사회과학대학",
+   "college_2027": null,
+   "division": "사회과학부",
+   "admission_unit_id": "au-sclscn-사회과학부",
+   "selectable": true,
+   "restriction": null,
+   "change_2027": null
+  },
+  {
+   "id": "design-5105",
+   "name": "패션마케팅트랙",
+   "type": "track",
+   "college": "디자인대학",
+   "college_2027": "AI디자인대학",
+   "division": "글로벌패션산업학부",
+   "admission_unit_id": "au-design-글로벌패션산업학부",
+   "selectable": true,
+   "restriction": null,
+   "change_2027": null
+  },
+  {
+   "id": "design-5112",
+   "name": "패션디자인트랙",
+   "type": "track",
+   "college": "디자인대학",
+   "college_2027": "AI디자인대학",
+   "division": "글로벌패션산업학부",
+   "admission_unit_id": "au-design-글로벌패션산업학부",
+   "selectable": true,
+   "restriction": null,
+   "change_2027": null
+  },
+  {
+   "id": "design-5119",
+   "name": "패션크리에이티브디렉션트랙",
+   "type": "track",
+   "college": "디자인대학",
+   "college_2027": "AI디자인대학",
+   "division": "글로벌패션산업학부",
+   "admission_unit_id": "au-design-글로벌패션산업학부",
+   "selectable": true,
+   "restriction": null,
+   "change_2027": null
+  },
+  {
+   "id": "design-5126",
+   "name": "미디어디자인트랙",
+   "type": "track",
+   "college": "디자인대학",
+   "college_2027": "AI디자인대학",
+   "division": "ICT디자인학부",
+   "admission_unit_id": "au-design-ICT디자인학부",
+   "selectable": true,
+   "restriction": null,
+   "change_2027": null
+  },
+  {
+   "id": "design-5133",
+   "name": "영상ㆍ애니메이션디자인트랙",
+   "type": "track",
+   "college": "디자인대학",
+   "college_2027": "AI디자인대학",
+   "division": "ICT디자인학부",
+   "admission_unit_id": "au-design-ICT디자인학부",
+   "selectable": true,
+   "restriction": null,
+   "change_2027": null
+  },
+  {
+   "id": "design-5147",
+   "name": "시각디자인트랙",
+   "type": "track",
+   "college": "디자인대학",
+   "college_2027": "AI디자인대학",
+   "division": "ICT디자인학부",
+   "admission_unit_id": "au-design-ICT디자인학부",
+   "selectable": true,
+   "restriction": null,
+   "change_2027": null
+  },
+  {
+   "id": "design-5154",
+   "name": "VMDㆍ전시디자인트랙",
+   "type": "track",
+   "college": "디자인대학",
+   "college_2027": "AI디자인대학",
+   "division": "ICT디자인학부",
+   "admission_unit_id": "au-design-ICT디자인학부",
+   "selectable": true,
+   "restriction": null,
+   "change_2027": null
+  },
+  {
+   "id": "design-5161",
+   "name": "인테리어디자인트랙",
+   "type": "track",
+   "college": "디자인대학",
+   "college_2027": "AI디자인대학",
+   "division": "ICT디자인학부",
+   "admission_unit_id": "au-design-ICT디자인학부",
+   "selectable": true,
+   "restriction": null,
+   "change_2027": null
+  },
+  {
+   "id": "design-5168",
+   "name": "게임그래픽디자인트랙",
+   "type": "track",
+   "college": "디자인대학",
+   "college_2027": "AI디자인대학",
+   "division": "ICT디자인학부",
+   "admission_unit_id": "au-design-ICT디자인학부",
+   "selectable": true,
+   "restriction": null,
+   "change_2027": null
+  },
+  {
+   "id": "design-5175",
+   "name": "UX/UI디자인트랙",
+   "type": "track",
+   "college": "디자인대학",
+   "college_2027": "AI디자인대학",
+   "division": "ICT디자인학부",
+   "admission_unit_id": "au-design-ICT디자인학부",
+   "selectable": true,
+   "restriction": null,
+   "change_2027": null
+  },
+  {
+   "id": "design-5182",
+   "name": "뷰티디자인매니지먼트학과",
+   "type": "department",
+   "college": "디자인대학",
+   "college_2027": "AI디자인대학",
+   "division": "뷰티디자인매니지먼트학과",
+   "admission_unit_id": "au-design-5182",
+   "selectable": true,
+   "restriction": null,
+   "change_2027": "2027학년도부터 AI뷰티디자인학과로 개편"
+  },
+  {
+   "id": "eng-4889",
+   "name": "모바일소프트웨어트랙",
+   "type": "track",
+   "college": "IT공과대학",
+   "college_2027": null,
+   "division": "컴퓨터공학부",
+   "admission_unit_id": "au-eng-컴퓨터공학부",
+   "selectable": true,
+   "restriction": "cs_condition",
+   "change_2027": null
+  },
+  {
+   "id": "eng-4896",
+   "name": "빅데이터트랙",
+   "type": "track",
+   "college": "IT공과대학",
+   "college_2027": null,
+   "division": "컴퓨터공학부",
+   "admission_unit_id": "au-eng-컴퓨터공학부",
+   "selectable": true,
+   "restriction": "cs_condition",
+   "change_2027": null
+  },
+  {
+   "id": "eng-4903",
+   "name": "디지털콘텐츠ㆍ가상현실트랙",
+   "type": "track",
+   "college": "IT공과대학",
+   "college_2027": null,
+   "division": "컴퓨터공학부",
+   "admission_unit_id": "au-eng-컴퓨터공학부",
+   "selectable": true,
+   "restriction": "cs_condition",
+   "change_2027": "2027학년도 11월 트랙 선택부터 지능형실감미디어공학트랙으로 명칭 변경"
+  },
+  {
+   "id": "eng-4910",
+   "name": "웹공학트랙",
+   "type": "track",
+   "college": "IT공과대학",
+   "college_2027": null,
+   "division": "컴퓨터공학부",
+   "admission_unit_id": "au-eng-컴퓨터공학부",
+   "selectable": true,
+   "restriction": "cs_condition",
+   "change_2027": null
+  },
+  {
+   "id": "eng-4917",
+   "name": "전자트랙",
+   "type": "track",
+   "college": "IT공과대학",
+   "college_2027": null,
+   "division": "기계전자공학부",
+   "admission_unit_id": "au-eng-기계전자공학부",
+   "selectable": true,
+   "restriction": null,
+   "change_2027": null
+  },
+  {
+   "id": "eng-4924",
+   "name": "시스템반도체트랙",
+   "type": "track",
+   "college": "IT공과대학",
+   "college_2027": null,
+   "division": "기계전자공학부",
+   "admission_unit_id": "au-eng-기계전자공학부",
+   "selectable": true,
+   "restriction": null,
+   "change_2027": null
+  },
+  {
+   "id": "eng-4931",
+   "name": "기계시스템디자인트랙",
+   "type": "track",
+   "college": "IT공과대학",
+   "college_2027": null,
+   "division": "기계전자공학부",
+   "admission_unit_id": "au-eng-기계전자공학부",
+   "selectable": true,
+   "restriction": null,
+   "change_2027": null
+  },
+  {
+   "id": "eng-4938",
+   "name": "AI로봇융합트랙",
+   "type": "track",
+   "college": "IT공과대학",
+   "college_2027": null,
+   "division": "기계전자공학부",
+   "admission_unit_id": "au-eng-기계전자공학부",
+   "selectable": true,
+   "restriction": null,
+   "change_2027": null
+  },
+  {
+   "id": "eng-4994",
+   "name": "산업공학트랙",
+   "type": "track",
+   "college": "IT공과대학",
+   "college_2027": null,
+   "division": "산업시스템공학부",
+   "admission_unit_id": "au-eng-산업시스템공학부",
+   "selectable": true,
+   "restriction": null,
+   "change_2027": null
+  },
+  {
+   "id": "eng-5022",
+   "name": "응용산업데이터공학트랙",
+   "type": "track",
+   "college": "IT공과대학",
+   "college_2027": null,
+   "division": "산업시스템공학부",
+   "admission_unit_id": "au-eng-산업시스템공학부",
+   "selectable": true,
+   "restriction": null,
+   "change_2027": null
+  },
+  {
+   "id": "crecon-2762",
+   "name": "상상력인재학부",
+   "type": "school",
+   "college": "창의융합대학",
+   "college_2027": "AI융합대학",
+   "division": null,
+   "admission_unit_id": "au-crecon-2762",
+   "selectable": false,
+   "restriction": null,
+   "change_2027": null
+  },
+  {
+   "id": "crecon-2770",
+   "name": "문학문화콘텐츠학과",
+   "type": "department",
+   "college": "창의융합대학",
+   "college_2027": "AI융합대학",
+   "division": null,
+   "admission_unit_id": "au-crecon-2770",
+   "selectable": true,
+   "restriction": "quota30",
+   "change_2027": "2027학년도부터 AI융합대학 AI융합학부 소속"
+  },
+  {
+   "id": "crecon-2779",
+   "name": "AI응용학과",
+   "type": "department",
+   "college": "창의융합대학",
+   "college_2027": "AI융합대학",
+   "division": null,
+   "admission_unit_id": "au-crecon-2779",
+   "selectable": true,
+   "restriction": "quota30",
+   "change_2027": "2027학년도부터 AI융합대학 AI학부 소속"
+  },
+  {
+   "id": "crecon-2789",
+   "name": "융합보안학과",
+   "type": "department",
+   "college": "창의융합대학",
+   "college_2027": "AI융합대학",
+   "division": null,
+   "admission_unit_id": "au-crecon-2789",
+   "selectable": true,
+   "restriction": "quota30",
+   "change_2027": "2027학년도부터 AI융합대학 AI학부 소속"
+  },
+  {
+   "id": "crecon-2798",
+   "name": "미래모빌리티학과",
+   "type": "department",
+   "college": "창의융합대학",
+   "college_2027": "AI융합대학",
+   "division": null,
+   "admission_unit_id": "au-crecon-2798",
+   "selectable": true,
+   "restriction": "quota30",
+   "change_2027": "2027학년도부터 AI융합대학 AI융합학부 소속"
+  },
+  {
+   "id": "crecon-7500",
+   "name": "창업트랙",
+   "type": "track",
+   "college": "창의융합대학",
+   "college_2027": "AI융합대학",
+   "division": null,
+   "admission_unit_id": null,
+   "selectable": true,
+   "restriction": null,
+   "change_2027": null
+  }
+ ]
+}

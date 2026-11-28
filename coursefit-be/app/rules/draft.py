@@ -1,0 +1,211 @@
+"""로드맵 초안. 부족한 요건을 남은 학기에 채워 넣는다.
+
+과목은 편성표의 학기(1학기·2학기)에 맞춰 놓는다. 편성 학기가 실제 개설 학기와 같다고 가정한 것이다.
+"""
+
+from typing import Any
+
+from app.catalog import Catalog, norm
+from app.models import Program, Student
+from app.rules.graduation import assign_slots, check
+
+EXTRA_TERMS = 4
+
+
+def _next(year: int, term: int, cy: int, ct: int) -> tuple[int, int, int, int]:
+    """다음 학기. 휴학 등으로 학년 학기와 달력 학기가 어긋날 수 있어 따로 센다."""
+    year, term = (year, 2) if term == 1 else (year + 1, 1)
+    cy, ct = (cy, 2) if ct == 1 else (cy + 1, 1)
+    return year, term, cy, ct
+
+
+def _terms(student: Student) -> list[dict[str, Any]]:
+    cur = (student.year, student.term, student.calendar_year, student.calendar_term)
+    if any(c.state == "in_progress" for c in student.courses):
+        cur = _next(*cur)  # 이번 학기는 이미 듣고 있으므로 다음 학기부터 채운다
+    out = []
+    for _ in range(8 + EXTRA_TERMS):
+        year, term, cy, ct = cur
+        out.append(
+            {
+                "year": year,
+                "term": term,
+                "calendar_year": cy,
+                "calendar_term": ct,
+                "extra": year > 4,
+                "credits": 0.0,
+                "points": 0,
+                "items": [],
+            }
+        )
+        cur = _next(*cur)
+    return out
+
+
+def plan(student: Student, catalog: Catalog, program: Program | None = None) -> dict[str, Any]:
+    program = program or student.program
+    result = check(student, catalog, program)
+    cap = catalog.rules["common"]["max_credits_per_term"]
+    terms = _terms(student)
+    first_year = terms[0]["year"]
+    taken = {c.code or norm(c.name) for c in student.courses}
+    taken_names = {norm(c.name) for c in student.courses}
+    chosen: set[str] = set()
+    warnings: list[str] = []
+
+    def place(item: dict[str, Any], semester: int | None, min_year: int = 0) -> None:
+        for strict in (True, False):
+            for t in terms:
+                if semester and t["calendar_term"] != semester:
+                    continue
+                if strict and t["year"] < min_year:
+                    continue
+                if t["credits"] + item["credits"] <= cap:
+                    t["items"].append(item)
+                    t["credits"] += item["credits"]
+                    return
+
+    # 1) 전공: 트랙마다 기초 → 필수 → 선택 순으로 부족분을 채운다.
+    for tr in result["tracks"]:
+        unit_id = tr["unit_id"]
+        pool = [r for r in catalog.unit_courses(unit_id) if (r["code"] or norm(r["name"])) not in taken]
+        # 이미 지난 학년의 전공선택은 뒤로 미룬다 (2학년에게 1학년 과목을 먼저 권하지 않는다).
+        pool.sort(key=lambda r: r["category"] == "elective" and (r["year"] or 0) < first_year)
+        prefix = f"{tr['slot']}트랙 " if len(result["tracks"]) > 1 else ""
+        need = {"basic": tr["basic"]["short"], "required": tr["required"]["short"]}
+        need["elective"] = max(0, tr["subtotal"]["short"] - need["basic"] - need["required"])
+        why = {
+            "basic": f"{prefix}전공기초",
+            "required": f"{prefix}전공필수",
+            "elective": f"{prefix}학점 부족" if prefix else "전공 학점 부족",
+        }
+        for cat in ("basic", "required", "elective"):
+            for r in pool:
+                key = r["code"] or norm(r["name"])
+                if need[cat] <= 0:
+                    break
+                if r["category"] != cat or key in chosen:
+                    continue
+                chosen.add(key)
+                need[cat] -= r["credits"]
+                place(
+                    {
+                        "lane": "교과",
+                        "code": r["code"],
+                        "name": r["name"],
+                        "credits": r["credits"],
+                        "reason": why[cat],
+                        "offered": f"{r['year']}학년 {r['semester']}학기 편성",
+                    },
+                    r["semester"],
+                    r["year"] or 0,
+                )
+            if need[cat] > 0:
+                warnings.append(
+                    f"{tr['name']}의 {why[cat]} {int(need[cat])}학점을 채울 과목을 편성표에서 찾지 못했어요."
+                )
+
+    # 2) 교양과 자유선택: 과목을 특정할 수 없어 학점 자리만 잡아 둔다.
+    def placeholders(credits: float, name: str, reason: str) -> None:
+        while credits > 0:
+            chunk = min(3, credits)
+            place(
+                {
+                    "lane": "교과",
+                    "code": None,
+                    "name": name,
+                    "credits": chunk,
+                    "reason": reason,
+                    "offered": None,
+                },
+                None,
+            )
+            credits -= chunk
+
+    lib = result["liberal"]
+    if lib:
+        rule = catalog.liberal_rule(student.cohort) or {}
+        undeclared = catalog.admission_units[student.admission_unit_id]["kind"] == "undeclared"
+        left = lib["basic"]["short"]
+        # 교양필수 과목 이름이 정해진 학번(24학번 이후)은 안 들은 과목을 이름으로 넣는다.
+        for course in rule.get("basic_courses", []):
+            name = (undeclared and course.get("undeclared_alt")) or course["name"]
+            if left <= 0 or norm(name) in taken_names or norm(course["name"]) in taken_names:
+                continue
+            item = {"lane": "교과", "code": None, "name": name, "credits": course["credits"]}
+            place({**item, "reason": "교양필수", "offered": course.get("note")}, None)
+            left -= course["credits"]
+        placeholders(max(0, left), "교양필수", "교양 부족")
+        # 선택필수교양: 아직 안 들은 분야부터 채우고, 남는 학점은 분야와 상관없이 채운다.
+        new_area = max(0, lib["areas"]["required"] - lib["areas"]["earned"]) * 3
+        sel_need = max(lib["selective"]["short"], new_area)
+        placeholders(min(sel_need, new_area), "선택필수교양", "새 분야에서 듣기")
+        placeholders(max(0, sel_need - new_area), "선택필수교양", "교양 부족")
+    planned = sum(t["credits"] for t in terms)
+    placeholders(max(0, result["total"]["short"] - planned), "자유선택", "졸업학점 부족")
+
+    # 3) 비교과: 학기당 200포인트까지만 인정된다.
+    points_cap = catalog.rules["common"]["points_per_term_cap"]
+    left = result["points"]["short"]
+    for t in terms:
+        if left <= 0:
+            break
+        got = min(points_cap, left)
+        t["items"].append(
+            {
+                "lane": "비교과",
+                "code": None,
+                "name": "비교과 프로그램",
+                "credits": 0,
+                "points": got,
+                "reason": f"비교과 {got}포인트",
+                "offered": None,
+            }
+        )
+        t["points"] = got
+        left -= got
+
+    used = [i for i, t in enumerate(terms) if t["items"]]
+    end = max(used, default=0)
+    shown = terms[: end + 1]
+    final = shown[-1]
+    month = 8 if final["calendar_term"] == 1 else 2
+    grad_year = final["calendar_year"] if final["calendar_term"] == 1 else final["calendar_year"] + 1
+    return {
+        "program": {
+            "type": program.type,
+            "track1": catalog.unit_name(program.track1),
+            "track2": catalog.unit_name(program.track2),
+        },
+        "terms": [{**t, "label": f"{t['year']}학년 {t['term']}학기" if not t["extra"] else "초과학기"} for t in shown],
+        "graduation": {"year": grad_year, "month": month, "delayed": final["extra"]},
+        "remaining_credits": result["remaining_credits"],
+        "warnings": warnings,
+        "assumption": "과목은 편성표의 학기에 맞춰 넣었어요. 실제 개설 학기는 수강신청 때 확인하세요.",
+    }
+
+
+def outline(track1: str, track2: str | None, catalog: Catalog) -> list[dict[str, Any]]:
+    """탐색 로드맵: 두 트랙의 전공기초·전공필수를 학년별로 보여준다."""
+    years: dict[int, list[dict]] = {}
+    seen: set[str] = set()
+    for slot, unit_id in ((1, track1), (2, track2)):
+        if not unit_id:
+            continue
+        for r in catalog.unit_courses(unit_id):
+            key = r["code"] or norm(r["name"])
+            if r["category"] == "elective" or key in seen:
+                continue
+            seen.add(key)
+            years.setdefault(r["year"] or 1, []).append(
+                {
+                    "slot": slot,
+                    "name": r["name"],
+                    "semester": r["semester"],
+                    "category": "전공기초" if r["category"] == "basic" else "전공필수",
+                }
+            )
+    return [{"year": y, "items": items} for y, items in sorted(years.items())]
+
+
+__all__ = ["plan", "outline", "assign_slots"]

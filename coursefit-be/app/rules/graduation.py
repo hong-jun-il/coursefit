@@ -1,0 +1,235 @@
+"""졸업요건 판정. 결과는 저장하지 않고 이수 과목과 기준표로 매번 계산한다."""
+
+from typing import Any
+
+from app.catalog import CATEGORY_KO, Catalog
+from app.models import MAJOR_CATEGORIES, Program, Student, TakenCourse
+
+GRADE_POINTS = {
+    "A+": 4.5,
+    "A0": 4.0,
+    "B+": 3.5,
+    "B0": 3.0,
+    "C+": 2.5,
+    "C0": 2.0,
+    "D+": 1.5,
+    "D0": 1.0,
+    "F": 0.0,
+}
+
+
+def _line(earned: float, in_progress: float, required: float | None) -> dict[str, Any]:
+    total = earned + in_progress
+    return {
+        "earned": earned,
+        "in_progress": in_progress,
+        "required": required,
+        "short": max(0, required - total) if required is not None else 0,
+        "met": required is None or total >= required,
+    }
+
+
+def _sum(courses: list[TakenCourse], state: str) -> float:
+    return sum(c.credits for c in courses if c.state == state)
+
+
+def assign_slots(courses: list[TakenCourse], program: Program, catalog: Catalog) -> list[TakenCourse]:
+    """귀속 트랙이 비어 있는 전공 과목을 편성표로 찾아 배정한다 (종합정보시스템 기록이 없는 경우).
+
+    두 트랙에 모두 있는 과목은 학점이 적은 쪽에 넣는다.
+    """
+    tracks = {1: program.track1, 2: program.track2}
+    load = {1: 0.0, 2: 0.0}
+    out: list[TakenCourse] = []
+    for c in courses:
+        if c.slot and c.category in MAJOR_CATEGORIES:
+            load[c.slot] += c.credits
+    for c in courses:
+        if c.slot or c.category not in MAJOR_CATEGORIES:
+            out.append(c)
+            continue
+        found = {s: catalog.lookup(u, c.code, c.name) for s, u in tracks.items() if u}
+        hits: dict[int, dict] = {s: h for s, h in found.items() if h}
+        if not hits:
+            out.append(c.model_copy(update={"category": "일선"}))
+            continue
+        basic = [s for s, h in hits.items() if h["category"] == "basic"]
+        slot = basic[0] if basic else min(hits, key=lambda s: load[s])
+        load[slot] += c.credits
+        out.append(c.model_copy(update={"slot": slot, "category": CATEGORY_KO[hits[slot]["category"]]}))
+    return out
+
+
+def gpa(courses: list[TakenCourse]) -> float | None:
+    graded = [c for c in courses if c.state == "done" and c.grade in GRADE_POINTS]
+    credits = sum(c.credits for c in graded)
+    if not credits:
+        return None
+    points = sum(GRADE_POINTS[c.grade or ""] * c.credits for c in graded)
+    return int(points / credits * 100) / 100
+
+
+def check(
+    student: Student,
+    catalog: Catalog,
+    program: Program | None = None,
+    courses: list[TakenCourse] | None = None,
+) -> dict[str, Any]:
+    program = program or student.program
+    rules = catalog.rules
+    common = rules["common"]
+    notes: list[str] = []
+    courses = assign_slots(courses if courses is not None else student.courses, program, catalog)
+
+    # 전공: 이수 유형이 정한 묶음(트랙)마다 기초·필수·소계를 본다.
+    tracks: list[dict[str, Any]] = []
+    major_need = 0.0
+    if program.status != "none" and program.track1:
+        parts = rules["program_types"][program.type]["parts"]
+        unit_of = {1: program.track1, 2: program.track2}
+        for part in parts:
+            slot, unit_id = part["slot"], unit_of[part["slot"]]
+            if not unit_id:
+                continue
+            mine = [c for c in courses if c.slot == slot and c.category in MAJOR_CATEGORIES]
+            by = {cat: [c for c in mine if c.category == cat] for cat in MAJOR_CATEGORIES}
+            basic = _line(_sum(by["전기"], "done"), _sum(by["전기"], "in_progress"), part["basic"])
+            shared = False
+            if not basic["met"] and rules["options"]["shared_basic_counts_for_both_tracks"]:
+                # 다른 트랙에 넣어 둔 전공기초가 이 트랙에서도 전공기초인 경우
+                for c in courses:
+                    hit = catalog.lookup(unit_id, c.code, c.name)
+                    if c.category == "전기" and c.slot != slot and hit and hit["category"] == "basic":
+                        shared = True
+                if shared:
+                    basic.update(short=0, met=True)
+                    notes.append(rules["options"]["shared_basic_note"])
+            required = _line(_sum(by["전필"], "done"), _sum(by["전필"], "in_progress"), part["required"])
+            subtotal = _line(_sum(mine, "done"), _sum(mine, "in_progress"), part["subtotal"])
+            need = max(subtotal["short"], basic["short"] + required["short"])
+            major_need += need
+            tracks.append(
+                {
+                    "slot": slot,
+                    "role": part["role"],
+                    "unit_id": unit_id,
+                    "name": catalog.unit_name(unit_id),
+                    "basic": basic,
+                    "basic_shared": shared,
+                    "required": required,
+                    "elective": _line(_sum(by["전선"], "done"), _sum(by["전선"], "in_progress"), None),
+                    "subtotal": subtotal,
+                    "need": need,
+                }
+            )
+
+    # 교양: 학번에 따라 기준이 다르다.
+    lib_rule = catalog.liberal_rule(student.cohort)
+    liberal: dict[str, Any] | None = None
+    liberal_need = 0.0
+    if lib_rule is None:
+        notes.append(f"{student.cohort % 100}학번 교양 기준은 자료에 없어 교양 요건을 판정하지 않았어요.")
+    else:
+        lib = [c for c in courses if c.liberal_group]
+        grp = {g: [c for c in lib if c.liberal_group == g] for g in ("basic", "selective", "free")}
+        areas = sorted({c.liberal_area for c in grp["selective"] if c.liberal_area})
+        basic_l = _line(_sum(grp["basic"], "done"), _sum(grp["basic"], "in_progress"), lib_rule["basic"])
+        sel = _line(_sum(grp["selective"], "done"), _sum(grp["selective"], "in_progress"), lib_rule["selective"])
+        total_l = _line(_sum(lib, "done"), _sum(lib, "in_progress"), lib_rule["total"])
+        area_short = max(0, lib_rule["areas"] - len(areas))
+        liberal_need = max(total_l["short"], basic_l["short"] + max(sel["short"], area_short * 2))
+        liberal = {
+            "basic": basic_l,
+            "selective": sel,
+            "areas": {
+                "earned": len(areas),
+                "required": lib_rule["areas"],
+                "names": areas,
+                "met": area_short == 0,
+            },
+            "total": total_l,
+            "need": liberal_need,
+            "rule_label": f"{lib_rule['cohort_from'] % 100}학번"
+            + ("~" + str(lib_rule["cohort_to"] % 100) + "학번" if lib_rule["cohort_to"] else " 이후")
+            + " 기준",
+        }
+        # 끝이 열린 기준(24학번 이후)은 그 뒤 학번에게만 가정임을 알린다.
+        open_ended = lib_rule["cohort_to"] is None
+        if lib_rule.get("assumed") and (not open_ended or student.cohort > lib_rule["cohort_from"]):
+            notes.append(lib_rule["assumed"])
+
+    total = _line(_sum(courses, "done"), _sum(courses, "in_progress"), common["total_credits"])
+    remaining = max(total["short"], major_need + liberal_need)
+    grade = gpa(courses)
+    return {
+        "program": {
+            "type": program.type,
+            "label": rules["program_types"][program.type]["label"],
+            "status": program.status,
+        },
+        "total": total,
+        "tracks": tracks,
+        "liberal": liberal,
+        "points": {
+            "earned": student.points,
+            "required": common["points"],
+            "short": max(0, common["points"] - student.points),
+            "met": student.points >= common["points"],
+        },
+        "gpa": {
+            "value": grade,
+            "required": common["min_gpa"],
+            "met": grade is None or grade >= common["min_gpa"],
+        },
+        "remaining_credits": remaining,
+        "free_credits_needed": max(0, total["short"] - major_need - liberal_need),
+        "notes": sorted(set(notes)),
+    }
+
+
+def reclassify(student: Student, new_program: Program, catalog: Catalog) -> tuple[list[TakenCourse], list[dict]]:
+    """트랙을 바꿨을 때 들은 과목의 이수구분이 어떻게 바뀌는지 계산한다.
+
+    새 트랙 편성표에 있으면 그 구분으로, 없으면 일반선택으로 바뀐다 (학교 규정: 트랙 변경 시 기존 트랙
+    전공학점은 일반선택으로 변환).
+    """
+    old = student.program
+    old_units = {1: old.track1, 2: old.track2}
+    new_units = {1: new_program.track1, 2: new_program.track2}
+    out: list[TakenCourse] = []
+    changes: list[dict] = []
+    for c in assign_slots(student.courses, old, catalog):
+        if c.category not in MAJOR_CATEGORIES or not c.slot or old_units[c.slot] == new_units[c.slot]:
+            out.append(c)
+            continue
+        hit = catalog.lookup(new_units[c.slot], c.code, c.name)
+        other = 2 if c.slot == 1 else 1
+        other_hit = catalog.lookup(new_units[other], c.code, c.name)
+        if hit:
+            new = c.model_copy(update={"category": CATEGORY_KO[hit["category"]]})
+        else:
+            new = c.model_copy(update={"category": "일선", "slot": None})
+        out.append(new)
+        if new.category != c.category:
+            changes.append(
+                {
+                    "code": c.code,
+                    "name": c.name,
+                    "credits": c.credits,
+                    "taken_year": c.taken_year,
+                    "taken_term": c.taken_term,
+                    "from": c.category,
+                    "to": new.category,
+                    "movable_to": other if (not hit and other_hit) else None,
+                }
+            )
+    return out, changes
+
+
+def simulate(student: Student, new_program: Program, catalog: Catalog) -> dict[str, Any]:
+    courses, changes = reclassify(student, new_program, catalog)
+    return {
+        "before": check(student, catalog),
+        "after": check(student, catalog, new_program, courses),
+        "changes": changes,
+    }

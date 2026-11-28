@@ -1,0 +1,40 @@
+{
+  "meta": {
+    "source": "2026 유연학사제 및 트랙가이드북의 연계트랙 표를 사람이 읽고 옮긴 것",
+    "note": "현행 목록에 없는 트랙(벤처경영, 사이버보안 등)은 뺐다. 여기에 없는 트랙은 linked.json의 구조 기반 추정값을 쓴다."
+  },
+  "overrides": {
+    "기업경영트랙": [
+      {"target": "패션마케팅트랙", "kind": "mix", "rank": 1, "career": "패션 기업 마케터"},
+      {"target": "영미언어정보트랙", "kind": "mix", "rank": 2, "career": "글로벌 경영자"},
+      {"target": "문학문화콘텐츠학과", "kind": "mix", "rank": 3, "career": "문화예술 경영자"},
+      {"target": "글로벌비즈니스트랙", "kind": "widen", "rank": 1, "career": "글로벌 경영자"},
+      {"target": "부동산트랙", "kind": "widen", "rank": 2, "career": "부동산 경영자"},
+      {"target": "회계ㆍ재무경영트랙", "kind": "deepen", "rank": 1, "career": "일반 기업 경영자"},
+      {"target": "비즈니스애널리틱스트랙", "kind": "deepen", "rank": 2, "career": "디지털 비즈니스 창업가"}
+    ],
+    "비즈니스애널리틱스트랙": [
+      {"target": "빅데이터트랙", "kind": "mix", "rank": 1, "career": "경영 데이터 분석가"},
+      {"target": "모바일소프트웨어트랙", "kind": "mix", "rank": 2, "career": "IT 분야 하이테크 기업 창업"},
+      {"target": "기업ㆍ경제분석트랙", "kind": "widen", "rank": 1, "career": "벤처창업 및 하이테크 산업 정책"},
+      {"target": "기업경영트랙", "kind": "deepen", "rank": 1, "career": "일반 기업 경영자"},
+      {"target": "회계ㆍ재무경영트랙", "kind": "deepen", "rank": 2, "career": null}
+    ],
+    "글로벌비즈니스트랙": [
+      {"target": "영미문화콘텐츠트랙", "kind": "mix", "rank": 1, "career": "글로벌 문화콘텐츠 마케팅 전문가"},
+      {"target": "패션마케팅트랙", "kind": "mix", "rank": 2, "career": "글로벌 패션 마케터"},
+      {"target": "산업공학트랙", "kind": "mix", "rank": 3, "career": "글로벌 데이터서비스 전문가"},
+      {"target": "기업경영트랙", "kind": "widen", "rank": 1, "career": "글로벌 마케팅 전문가"},
+      {"target": "경제금융투자트랙", "kind": "widen", "rank": 2, "career": "글로벌 금융 전문가"},
+      {"target": "국제무역트랙", "kind": "deepen", "rank": 1, "career": "글로벌 무역서비스 전문가"}
+    ],
+    "모바일소프트웨어트랙": [
+      {"target": "기업경영트랙", "kind": "mix", "rank": 1, "career": "ERP, CRM 소프트웨어 개발"},
+      {"target": "회계ㆍ재무경영트랙", "kind": "mix", "rank": 2, "career": "회계, 재무 소프트웨어 개발"},
+      {"target": "전자트랙", "kind": "widen", "rank": 1, "career": "임베디드 시스템 분야"},
+      {"target": "웹공학트랙", "kind": "deepen", "rank": 1, "career": "웹, 앱 연동 분야"},
+      {"target": "빅데이터트랙", "kind": "deepen", "rank": 2, "career": "IoT 빅데이터 분석 분야"},
+      {"target": "디지털콘텐츠ㆍ가상현실트랙", "kind": "deepen", "rank": 3, "career": "모바일게임, AR, VR 분야"}
+    ]
+  }
+}

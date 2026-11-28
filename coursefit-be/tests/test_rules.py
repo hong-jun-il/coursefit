@@ -1,0 +1,170 @@
+"""규칙 엔진 테스트. 기대값은 종합정보시스템 '교육과정 이수 현황' 화면과 같은 구조의 목데이터에서 나온다."""
+
+import pytest
+
+from app.catalog import get_catalog
+from app.models import InterestTest, Onboarding, Program
+from app.rules import draft, flow, interest
+from app.rules.graduation import check, simulate
+from app.store import Store
+
+WEB, BIGDATA, MOBILE = "eng-4910", "eng-4896", "eng-4889"
+
+
+@pytest.fixture
+def catalog():
+    return get_catalog()
+
+
+@pytest.fixture
+def students():
+    return Store().students
+
+
+def test_21학번_웹공학_빅데이터_판정(catalog, students):
+    r = check(students["2171001"], catalog)
+    t1, t2 = r["tracks"]
+    assert r["total"]["earned"] == 125
+    assert (t1["basic"]["earned"], t1["required"]["earned"], t1["subtotal"]["earned"]) == (3, 15, 45)
+    assert (t2["basic"]["earned"], t2["required"]["earned"], t2["subtotal"]["earned"]) == (3, 12, 36)
+    assert t2["required"]["short"] == 3 and t2["subtotal"]["short"] == 3
+    # 19~23학번 교양: 필수 8, 선택필수 7 이상, 3개 분야
+    lib = r["liberal"]
+    assert (lib["basic"]["earned"], lib["basic"]["required"]) == (10, 8)
+    assert (lib["selective"]["earned"], lib["areas"]["earned"], lib["areas"]["required"]) == (12, 3, 3)
+    assert (lib["total"]["earned"], lib["total"]["required"]) == (32, 28)
+    # 남은 것은 빅데이터 전공필수 1과목과 그 외 2학점
+    assert r["remaining_credits"] == 5 and r["free_credits_needed"] == 2
+
+
+def test_24학번은_교양_31학점_기준(catalog, students):
+    r = check(students["2471002"], catalog)
+    lib = r["liberal"]
+    assert (lib["basic"]["required"], lib["selective"]["required"], lib["total"]["required"]) == (13, 15, 31)
+    assert lib["areas"] == {"earned": 4, "required": 4, "met": True, "names": lib["areas"]["names"]}
+    assert lib["total"]["earned"] == 28
+    t1, t2 = r["tracks"]
+    assert (t1["subtotal"]["earned"], t1["subtotal"]["in_progress"]) == (30, 6)
+    assert (t2["subtotal"]["earned"], t2["subtotal"]["in_progress"]) == (24, 6)
+    # 두 트랙의 전공기초가 같은 과목(컴퓨터프로그래밍): 양쪽 인정으로 가정하고 그 사실을 알린다
+    assert t2["basic"]["earned"] == 0 and t2["basic"]["met"] and t2["basic_shared"]
+    assert any("전공기초" in n for n in r["notes"])
+
+
+def test_트랙을_바꾸면_이수구분이_바뀐다(catalog, students):
+    s = students["2171001"]
+    r = simulate(s, Program(track1=MOBILE, track2=BIGDATA, status="planned"), catalog)
+    changed = {c["name"]: (c["from"], c["to"]) for c in r["changes"]}
+    assert changed == {
+        "웹프로그래밍기초": ("전기", "일선"),
+        "웹프로그래밍": ("전필", "일선"),
+        "웹서버프로그래밍": ("전필", "전선"),
+        "웹프레임워크1": ("전필", "일선"),
+        "웹프레임워크2": ("전필", "일선"),
+        "웹공학 캡스톤디자인": ("전필", "일선"),
+    }
+    # 웹프로그래밍은 빅데이터 편성표에 전공선택으로 있어 2트랙으로 옮길 수 있다
+    assert next(c for c in r["changes"] if c["name"] == "웹프로그래밍")["movable_to"] == 2
+    t1 = r["after"]["tracks"][0]
+    assert (t1["required"]["earned"], t1["elective"]["earned"], t1["subtotal"]["earned"]) == (0, 30, 30)
+    assert t1["need"] == 15 and r["after"]["tracks"][1]["subtotal"]["earned"] == 36
+
+
+def test_이수유형을_바꾸면_요구학점이_바뀐다(catalog, students):
+    s = students["2471002"]
+    r = check(s, catalog, Program(type="conv2", track1=MOBILE, track2=BIGDATA, status="planned"))
+    assert [t["subtotal"]["required"] for t in r["tracks"]] == [57, 21]
+    assert r["tracks"][1]["required"]["required"] == 12
+
+
+@pytest.mark.parametrize(
+    ("student_no", "branch"),
+    [
+        ("2171001", "confirmed"),
+        ("2471002", "confirmed"),
+        ("2771003", "freshman"),
+        ("2671004", "first_year_done"),
+        ("2771005", "undeclared"),
+        ("2771006", "dept_major"),
+    ],
+)
+def test_갈래_결정(catalog, students, student_no, branch):
+    assert flow.decide_branch(students[student_no], catalog) == branch
+
+
+def test_단계는_데이터로_완료를_판단한다(catalog):
+    ob = Onboarding(branch="freshman", consent=True)
+    assert flow.state(ob, catalog)["current"] == "rules"
+    ob.way, ob.passed = "browse", ["rules"]
+    assert [s["id"] for s in flow.state(ob, catalog)["steps"]] == ["rules", "track1", "track2", "picks"]
+    ob.way = "test"
+    assert flow.state(ob, catalog)["current"] == "test"
+
+
+def test_흥미_탐색_상위_두_유형(catalog):
+    answers = dict.fromkeys(range(1, 13), 0) | {5: 2, 11: 2, 2: 2, 8: 1}
+    r = interest.test_result(InterestTest(answers=answers), catalog)
+    assert [t["code"] for t in r["top"]] == ["E", "I"] and not r["needs_choice"]
+
+
+def test_흥미_탐색_동점이면_고르게_한다(catalog):
+    answers = dict.fromkeys(range(1, 13), 0) | {5: 2, 11: 2, 2: 1, 3: 1, 4: 1}  # E 4점, I·A·S 1점
+    r = interest.test_result(InterestTest(answers=answers), catalog)
+    assert r["needs_choice"] and r["choose_count"] == 1
+    assert [t["code"] for t in r["fixed"]] == ["E"] and len(r["candidates"]) == 3
+    picked = interest.test_result(InterestTest(answers=answers, chosen=["S"]), catalog)
+    assert [t["code"] for t in picked["top"]] == ["E", "S"] and not picked["needs_choice"]
+
+
+def test_2트랙_후보는_가이드북_연계트랙(catalog):
+    g = interest.second_track_groups("sclscn-5330", catalog)  # 기업경영
+    assert g["verified"]
+    assert [u["name"] for u in g["groups"]["mix"]] == [
+        "패션마케팅트랙",
+        "영미언어정보트랙",
+        "문학문화콘텐츠학과",
+    ]
+    assert g["groups"]["mix"][2]["restriction"] == "quota30"
+
+
+def test_초안은_편성_학기에_맞춰_넣는다(catalog, students):
+    p = draft.plan(students["2171001"], catalog)
+    assert len(p["terms"]) == 1 and p["graduation"] == {"year": 2027, "month": 8, "delayed": False}
+    majors = [i for i in p["terms"][0]["items"] if i["code"]]
+    assert len(majors) == 1 and majors[0]["reason"] == "2트랙 전공필수"
+    assert "1학기 편성" in majors[0]["offered"]  # 2027년 1학기에 듣는다
+    assert p["terms"][0]["credits"] == 5
+
+    p = draft.plan(students["2471002"], catalog)
+    assert [t["label"] for t in p["terms"]] == ["4학년 1학기", "4학년 2학기"]
+    assert all(t["credits"] <= 18 for t in p["terms"])
+    for t in p["terms"]:  # 1학기 편성 과목은 1학기에만
+        for i in t["items"]:
+            if i["offered"]:
+                assert f"{t['calendar_term']}학기 편성" in i["offered"]
+
+
+def test_초안은_교양필수를_과목_이름으로_넣는다(catalog, students):
+    # 24학번 이후는 교양필수 5과목이 정해져 있다. 상상력인재학부는 한성 이마기난스 대신 창의융합 전공탐색.
+    p = draft.plan(students["2771006"], catalog, Program(type="intensive", track1="hmnart-5650", status="planned"))
+    names = [i["name"] for t in p["terms"] for i in t["items"] if i["reason"] == "교양필수"]
+    assert names == [
+        "사고와 표현",
+        "영어커뮤니케이션 독해·작문",
+        "영어커뮤니케이션 청취·회화",
+        "AI와 SW 기초",
+        "한성 이마기난스",
+    ]
+    assert p["terms"][0]["items"][0]["reason"] == "전공기초"  # 전공이 하나면 '1트랙' 같은 말을 붙이지 않는다
+
+    p = draft.plan(students["2771005"], catalog, Program(track1="design-5105", track2="eng-4896", status="planned"))
+    names = [i["name"] for t in p["terms"] for i in t["items"] if i["reason"] == "교양필수"]
+    assert "창의융합 전공탐색" in names and "한성 이마기난스" not in names
+
+
+def test_초안은_지난_학년_전공선택을_먼저_권하지_않는다(catalog, students):
+    program = Program(track1="eng-4889", track2="eng-4896", status="planned")
+    p = draft.plan(students["2671004"], catalog, program)  # 2학년 1학기부터 채운다
+    first = [i for i in p["terms"][0]["items"] if i["offered"]]
+    assert first and all(i["offered"].startswith("2학년 1학기") for i in first)
+    assert sum(t["credits"] for t in p["terms"]) + 31 == 130

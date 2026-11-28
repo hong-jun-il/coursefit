@@ -1,0 +1,123 @@
+{
+  "meta": {
+    "source": "한성대학교 홈페이지 교육정보 메뉴, 2026 유연학사제 및 트랙가이드북, 종합정보시스템 교육과정 이수 현황 화면",
+    "note": "학교 자료에서 확인한 값만 넣었다. assumed가 붙은 값은 확인하지 못해 가정한 것이다."
+  },
+  "common": {
+    "total_credits": 130,
+    "points": 800,
+    "points_per_term_cap": 200,
+    "min_gpa": 2.0,
+    "max_credits_per_term": 18
+  },
+  "program_types": {
+    "conv1": {
+      "label": "융합전공Ⅰ",
+      "summary": "트랙 2개 · 39 + 39학점",
+      "parts": [
+        {
+          "slot": 1,
+          "role": "제1트랙",
+          "basic": 3,
+          "required": 15,
+          "subtotal": 39
+        },
+        {
+          "slot": 2,
+          "role": "제2트랙",
+          "basic": 3,
+          "required": 15,
+          "subtotal": 39
+        }
+      ]
+    },
+    "conv2": {
+      "label": "융합전공Ⅱ",
+      "summary": "1트랙 57학점 + 부전공 21학점",
+      "parts": [
+        {
+          "slot": 1,
+          "role": "주전공",
+          "basic": 3,
+          "required": 15,
+          "subtotal": 57
+        },
+        {
+          "slot": 2,
+          "role": "부전공",
+          "basic": 3,
+          "required": 12,
+          "subtotal": 21
+        }
+      ]
+    },
+    "intensive": {
+      "label": "심화전공",
+      "summary": "전공 1개 · 78학점",
+      "parts": [
+        {
+          "slot": 1,
+          "role": "심화전공",
+          "basic": 3,
+          "required": 15,
+          "subtotal": 78
+        }
+      ]
+    }
+  },
+  "liberal": [
+    {
+      "cohort_from": 2024,
+      "cohort_to": null,
+      "basic": 13,
+      "selective": 15,
+      "areas": 4,
+      "total": 31,
+      "assumed": "홈페이지 표는 24학번으로만 적혀 있어요. 25학번 이후에도 같은 표를 적용한다고 봤어요.",
+      "basic_courses": [
+        {
+          "name": "사고와 표현",
+          "credits": 3
+        },
+        {
+          "name": "영어커뮤니케이션 독해·작문",
+          "credits": 2,
+          "note": "영어 우수자 면제 제도가 있어요"
+        },
+        {
+          "name": "영어커뮤니케이션 청취·회화",
+          "credits": 2
+        },
+        {
+          "name": "AI와 SW 기초",
+          "credits": 3
+        },
+        {
+          "name": "한성 이마기난스",
+          "credits": 3,
+          "undeclared_alt": "창의융합 전공탐색"
+        }
+      ]
+    },
+    {
+      "cohort_from": 2019,
+      "cohort_to": 2023,
+      "basic": 8,
+      "selective": 7,
+      "areas": 3,
+      "total": 28,
+      "assumed": "홈페이지 표의 교양필수 8~10, 선택필수 7~9학점 중 최솟값을 기준으로 썼어요."
+    }
+  ],
+  "liberal_areas": [
+    "인문학적 상상력",
+    "사회과학적 상상력",
+    "과학기술 상상력",
+    "예술과 스포츠 상상력",
+    "융합적 상상력"
+  ],
+  "options": {
+    "shared_basic_counts_for_both_tracks": true,
+    "shared_basic_note": "두 트랙의 전공기초가 같은 과목이라 양쪽 요건을 채운 것으로 봤어요. 학사팀 확인이 필요해요."
+  }
+}
