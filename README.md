@@ -12,7 +12,13 @@
 
 ## 실행
 
-Docker와 터미널 두 개가 필요하다. 먼저 저장소 최상위에서 PostgreSQL을 띄운다.
+Docker와 터미널 두 개가 필요하다. 처음 한 번, 저장소 최상위에서 설정 파일을 만들고 DB 비밀번호를 정해 적는다.
+
+```bash
+cp .env.example .env
+```
+
+`.env`의 `POSTGRES_PASSWORD`에 값을 적은 뒤 PostgreSQL을 띄운다. `.env`는 저장소에 올라가지 않는다.
 
 ```bash
 docker compose up -d db

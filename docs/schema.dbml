@@ -1,0 +1,140 @@
+// CourseFit 데이터베이스 (PostgreSQL)
+// coursefit-be/scripts/export_dbml.py가 app/db.py에서 만든 파일이다. 직접 고치지 않는다.
+// 기준 데이터(편성표, 졸업 기준, 트랙)는 테이블이 아니다.
+// coursefit-be/data/catalog의 파일에 있다.
+
+Table job_run {
+  name varchar(40) [note: '작업 이름. 예: programs(비교과 수집)']
+  slot varchar(32) [note: '돌기로 한 시각 (한국 시간). 예: 2026-12-04T05:00+09:00']
+  started_at timestamptz [not null]
+  finished_at timestamptz
+  status varchar(20) [not null, note: 'running | ok | failed']
+  detail text [note: '결과 요약이나 실패 이유']
+
+  indexes {
+    (name, slot) [pk]
+  }
+
+  Note: '정해진 시각에 도는 작업의 실행 기록. 한 회차가 한 번만 돌게 한다'
+}
+
+Table program {
+  id integer [pk, note: '스마트자기관리시스템의 프로그램 번호']
+  title varchar(300) [not null]
+  url varchar(300) [not null, note: '스마트자기관리시스템의 프로그램 화면. 신청은 여기서 한다']
+  topic varchar(300) [note: '회차나 주제 이름']
+  institution varchar(100) [note: '운영 기관. 예: 행정부서 학생진로취업처']
+  department varchar(100) [note: '운영 부서의 세부 이름']
+  category varchar(40) [note: '대분류. 예: 학습역량강화, 진로·취업지원']
+  subcategory varchar(40) [note: '소분류. 예: 특강·워크숍, 상담·검사']
+  points integer [note: '비교과 포인트']
+  kind varchar(10) [note: '개인 | 팀']
+  capacity integer [note: '정원. 제한이 없으면 비운다']
+  apply_start timestamptz [note: '신청 시작']
+  apply_end timestamptz [note: '신청 마감']
+  run_start timestamptz [note: '운영 시작']
+  run_end timestamptz [note: '운영 끝']
+  target varchar(200) [note: '모집대상. 예: 전체 학생, 재학생']
+  target_grade varchar(200) [note: '대상 학년. 예: 전체 학년']
+  target_gender varchar(40) [note: '대상 성별. 예: 전체 성별']
+  target_department text [note: '대상 학과. 예: 전체 학과']
+  place varchar(300) [note: '장소']
+  summary text [note: '프로그램 목적 요약']
+  cover_url varchar(500) [note: '대표 이미지 주소 (500x296). 파일은 저장하지 않는다']
+  poster_urls jsonb [not null, note: '본문 속 포스터 이미지 주소 목록']
+  hashtags jsonb [not null, note: '해시태그 목록']
+  tags jsonb [not null, note: '표시 목록. 예: 인재인증']
+  detail_at timestamptz [note: '상세 화면을 읽은 시각. 비어 있으면 목록 화면의 값만 있다']
+  synced_at timestamptz [not null, note: '수집 파일에서 옮겨 담은 시각']
+
+  indexes {
+    apply_end
+  }
+
+  Note: '비교과 프로그램. 스마트자기관리시스템에서 수집한 파일(data/catalog/programs.json)을 옮겨 담는다'
+}
+
+Table student {
+  id varchar(20) [pk, note: '학번']
+  password_hash varchar(64) [note: '시드 계정용. 실제 인증을 붙이면 없앤다']
+  name varchar(50) [not null]
+  cohort integer [not null, note: '입학 연도']
+  admission_unit_id varchar(80) [not null, note: '입학 모집단위. data/catalog/units.json의 admission_units']
+  day_night varchar(10) [not null, note: '주간 | 야간']
+  year integer [not null, note: '지금 다니는(또는 곧 시작할) 학년']
+  term integer [not null, note: '학기 (1, 2)']
+  calendar_year integer [not null, note: '지금 학기의 달력 연도']
+  calendar_term integer [not null, note: '지금 학기의 달력 학기 (1, 2)']
+  points integer [not null, note: '비교과 포인트']
+  program_type varchar(20) [not null, note: '이수 유형: conv1(융합전공Ⅰ) | conv2(융합전공Ⅱ) | intensive(심화전공)']
+  track1_id varchar(40) [note: '제1트랙. data/catalog/units.json의 units']
+  track2_id varchar(40) [note: '제2트랙. data/catalog/units.json의 units']
+  program_status varchar(20) [not null, note: 'confirmed(확정) | planned(온보딩에서 고름) | none(없음)']
+  activities jsonb [not null, note: '비교과 활동 기록 [{name, kind, note, related_units}]']
+  certified_slots jsonb [not null, default: '[]', note: '졸업 인증을 통과한 트랙 번호 목록 (1, 2)']
+
+  Note: '학생. 종합정보시스템에서 불러오는 학적과 트랙 (지금은 개발용 가상 학생)'
+}
+
+Table onboarding {
+  student_id varchar(20) [pk]
+  branch varchar(30) [not null, note: '갈래: confirmed | freshman | first_year_done | undeclared | dept_major']
+  consent boolean [not null, note: '성적·이수내역 수집·이용 동의']
+  completed_at timestamptz [note: '온보딩을 마친 시각. 비어 있으면 진행 중']
+  answers jsonb [not null, note: '단계에서 답한 내용 {passed, way, single, interest_fields, interest_unknown, track1, direction, track2_ids, browse_ids, test}']
+
+  Note: '온보딩 상태. 학생당 1행'
+}
+
+Table roadmap {
+  id integer [pk, increment]
+  student_id varchar(20) [not null]
+  kind varchar(20) [not null, note: 'explore(탐색) | main(확정)']
+  data jsonb [not null, note: '로드맵 내용. explore: {track1, track2, outline}, main: {plan}']
+
+  indexes {
+    student_id
+  }
+
+  Note: '온보딩을 마치며 만든 로드맵. 탐색 로드맵 여러 개 또는 확정 로드맵 1개'
+}
+
+Table saved_program {
+  student_id varchar(20)
+  program_id integer [note: '비교과 프로그램 번호']
+  created_at timestamptz [not null, note: '담은 시각']
+
+  indexes {
+    (student_id, program_id) [pk]
+  }
+
+  Note: '학생이 담아 둔 비교과 프로그램'
+}
+
+Table taken_course {
+  id integer [pk, increment]
+  student_id varchar(20) [not null]
+  code varchar(20) [note: '교과목 코드. 모르면 비운다']
+  name varchar(100) [not null]
+  credits float [not null]
+  grade varchar(4) [note: 'A+ ~ F. 수강 중이면 비운다']
+  category varchar(10) [not null, note: '이수구분: 교필 | 선필교 | 일교 | 전기 | 전필 | 전선 | 일선']
+  slot integer [note: '귀속 트랙 (1, 2). 전공 과목만']
+  liberal_group varchar(20) [note: '교양 묶음: basic(필수) | selective(선택필수) | free(자율)']
+  liberal_area varchar(40) [note: '선택필수교양의 분야']
+  taken_year integer [not null, note: '수강한 달력 연도']
+  taken_term integer [not null, note: '수강한 학기 (1, 2)']
+  state varchar(20) [not null, note: 'done(이수) | in_progress(수강 중)']
+
+  indexes {
+    student_id
+  }
+
+  Note: '들은 과목과 듣고 있는 과목'
+}
+
+Ref: onboarding.student_id - student.id [delete: cascade]
+Ref: roadmap.student_id > student.id [delete: cascade]
+Ref: saved_program.student_id > student.id [delete: cascade]
+Ref: saved_program.program_id > program.id [delete: cascade]
+Ref: taken_course.student_id > student.id [delete: cascade]

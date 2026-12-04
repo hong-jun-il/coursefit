@@ -1,7 +1,7 @@
 # 데이터베이스
 
 PostgreSQL은 Docker로만 관리한다 (`docker-compose.yml`, 컨테이너 `coursefit-db`, 포트 5432, 데이터는 `coursefit-db` 볼륨).
-계정과 비밀번호는 로컬 개발 전용 값이고, 다른 DB에 붙을 때는 `DATABASE_URL` 환경 변수로 바꾼다 (`coursefit-be/.env.example` 참고).
+계정과 비밀번호는 저장소에 적지 않는다. 저장소 최상위의 `.env`에 두고(`.env.example`을 복사해 만든다), docker compose와 백엔드가 함께 읽는다. 다른 DB에 붙을 때는 `DATABASE_URL`을 넣는다.
 
 ```bash
 docker compose up -d db
@@ -15,15 +15,19 @@ docker compose up -d db
 ## 테이블
 
 정의는 `coursefit-be/app/db.py`에 있다 (SQLAlchemy Core).
+그림으로 보려면 [schema.dbml](schema.dbml)을 dbdiagram.io에 붙여 넣는다. 테이블을 바꾸면 `uv run python scripts/export_dbml.py`로 다시 만든다.
 
-| 테이블         | 내용                                                                   |
-| -------------- | ---------------------------------------------------------------------- |
-| `student`      | 학번, 소속, 주야, 학년·학기, 이수 유형과 트랙, 비교과, 졸업 인증       |
-| `taken_course` | 들은 과목 (이수구분, 귀속 트랙, 성적, 수강 학기, 상태)                 |
-| `onboarding`   | 학생당 1행. 갈래, 동의, 완료 시각, 단계에서 답한 내용(JSON)            |
-| `roadmap`      | 온보딩을 마치며 만든 로드맵 (탐색 로드맵 여러 개 또는 확정 로드맵 1개) |
+| 테이블          | 내용                                                                                      |
+| --------------- | ----------------------------------------------------------------------------------------- |
+| `student`       | 학번, 소속, 주야, 학년·학기, 이수 유형과 트랙, 비교과, 졸업 인증                          |
+| `taken_course`  | 들은 과목 (이수구분, 귀속 트랙, 성적, 수강 학기, 상태)                                    |
+| `onboarding`    | 학생당 1행. 갈래, 동의, 완료 시각, 단계에서 답한 내용(JSON)                               |
+| `roadmap`       | 온보딩을 마치며 만든 로드맵 (탐색 로드맵 여러 개 또는 확정 로드맵 1개)                    |
+| `program`       | 비교과 프로그램. 수집 파일(`data/catalog/programs.json`)을 백엔드가 시작할 때 옮겨 담는다 |
+| `saved_program` | 학생이 담아 둔 비교과 프로그램 (학번, 프로그램 번호)                                      |
+| `job_run`       | 정해진 시각에 도는 작업의 실행 기록. 한 회차가 한 번만 돌게 한다                          |
 
-- 기준 데이터(편성표, 졸업 기준, 연계트랙, 문항)는 DB가 아니라 `coursefit-be/data/catalog`의 파일에 있다.
+- 기준 데이터(편성표, 졸업 기준, 연계트랙, 문항)는 DB가 아니라 `coursefit-be/data/catalog`의 파일에 있다. 비교과 프로그램만 파일에서 테이블로 옮겨 담는다 (담아 둔 프로그램과 이어야 해서).
 - 졸업요건 판정 결과는 저장하지 않는다. 들은 과목과 기준표로 요청마다 다시 계산한다.
 - 마이그레이션 도구는 아직 없다. 칼럼을 바꾸면 개발 DB를 초기화하거나 직접 `ALTER TABLE`을 한다.
 
@@ -41,12 +45,50 @@ docker compose down -v && docker compose up -d --wait db
 
 두 번째 방법은 컨테이너와 볼륨을 새로 만든다. 그 뒤 백엔드를 다시 켜야 시드가 들어간다.
 
-## 테스트
+## 비교과 프로그램 갱신
 
-백엔드 테스트는 기본으로 메모리 SQLite에서 돌아서 Docker 없이도 된다 (`coursefit-be/tests/conftest.py`). PostgreSQL에서 돌리려면 `TEST_DATABASE_URL`을 준다.
+비교과 프로그램은 학교 사이트에서 수집해 파일로 만들고, 그 파일을 `program` 테이블에 옮겨 담는다.
+옮겨 담으면 켜져 있는 백엔드에 바로 반영된다 (다시 켤 필요가 없다).
 
 ```bash
-cd coursefit-be && TEST_DATABASE_URL=postgresql+psycopg://coursefit:coursefit@localhost:5432/coursefit_test uv run pytest
+cd coursefit-be && ./scripts/update_programs.sh
+```
+
+이 파일은 두 가지를 차례로 한다.
+
+| 단계 | 명령                                                 | 하는 일                                                    |
+| ---- | ---------------------------------------------------- | ---------------------------------------------------------- |
+| 수집 | `uv run python scripts/crawl_programs.py --approved` | 학교 사이트를 읽어 `data/catalog/programs.json`을 갱신한다 |
+| 반영 | `uv run python scripts/sync_programs.py`             | 그 파일을 `DATABASE_URL`이 가리키는 DB에 옮겨 담는다       |
+
+- 수집이 실패하면 반영은 하지 않는다.
+- 백엔드가 시작할 때도 같은 반영을 한 번 한다.
+- 반영은 DB가 있는 곳에서 돌려야 한다. 로컬에서 돌리면 로컬 DB에, 서버에서 돌리면 서버 DB에 들어간다.
+
+**예약 실행**
+
+백엔드가 켜져 있는 동안 정해진 시각에 스스로 수집해서 DB에 넣는다 (`coursefit-be/app/scheduler.py`).
+따로 걸어 둘 예약 작업(cron)이 없어도 된다.
+
+- 기본은 매일 05:00과 12:00(한국 시간)이다. `PROGRAM_SCHEDULE=06:00,13:00`처럼 바꾸고, `off`로 끈다.
+- 꺼져 있던 동안 지나간 회차는 켜질 때 가장 최근 것 하나만 따라잡는다. 그래서 가끔만 켜는 로컬에서도 켤 때 한 번 갱신된다.
+- 한 회차는 한 번만 돈다. 실행 기록을 `job_run` 테이블에 남기고, 백엔드가 여러 개 떠 있거나 다시 켜져도 이 기록으로 겹치지 않게 한다.
+- 실패해도 백엔드는 계속 돈다. 실패 이유는 `job_run`의 `detail`에 남고, 다음 회차에 다시 시도한다.
+- 이 방식은 파일을 쓰지 않고 DB에 바로 넣는다. 이미 읽은 프로그램의 상세 화면은 DB에 있는 값을 그대로 쓴다.
+- 넣은 뒤에는 운영이 끝난 지 180일이 지난 프로그램을 지운다. 누군가 담아 둔 것과 끝나는 날을 모르는 것은 남긴다. 지운 건수는 `job_run`의 `detail`에 남는다.
+
+최근 실행 기록은 이렇게 본다.
+
+```bash
+docker exec coursefit-db psql -U coursefit -d coursefit -c "select slot, status, detail from job_run order by slot desc limit 5"
+```
+
+## 테스트
+
+백엔드 테스트는 기본으로 메모리 SQLite에서 돌아서 Docker 없이도 된다 (`coursefit-be/tests/conftest.py`). PostgreSQL에서 돌리려면 `TEST_DB=postgres`를 준다. 로컬 Docker의 `coursefit_test` 데이터베이스에서 돌고, 계정은 `.env`에서 읽는다.
+
+```bash
+cd coursefit-be && TEST_DB=postgres uv run pytest
 ```
 
 백엔드 CI는 PostgreSQL 서비스 컨테이너에서 테스트한다.
