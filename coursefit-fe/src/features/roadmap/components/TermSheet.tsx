@@ -2,9 +2,10 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui";
 import { useSaveProgram } from "@/hooks/usePrograms";
+import { useSheet } from "@/hooks/useSheet";
 import { errorMessage } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
 import type { RoadmapItem, RoadmapTerm } from "@/types/roadmap";
@@ -19,10 +20,19 @@ const BADGE = {
   planned: { text: "계획", className: "bg-primary-soft text-primary-strong" },
 } as const;
 
-/** 3b-3 · 3b-4 학기 상세: 지난 학기는 보기만, 앞으로의 학기는 계획에서 뺄 수 있다. */
-export function TermSheet({ term, onClose }: { term: RoadmapTerm; onClose: () => void }) {
+/** 3a-3 · 3a-4 학기 상세: 지난 학기는 보기만, 앞으로의 학기는 계획에 담거나 뺄 수 있다. */
+export function TermSheet({
+  term,
+  onClose,
+  onAdd,
+}: {
+  term: RoadmapTerm;
+  onClose: () => void;
+  /** 담기 시트를 연다 */
+  onAdd: () => void;
+}) {
   const client = useQueryClient();
-  const sheet = useRef<HTMLDivElement>(null);
+  const sheet = useSheet(onClose);
   const [error, setError] = useState<string | null>(null);
   const editable = term.state !== "done";
   const courses = term.items.filter((item) => item.credits !== null);
@@ -37,20 +47,6 @@ export function TermSheet({ term, onClose }: { term: RoadmapTerm; onClose: () =>
     onError: (e) => setError(errorMessage(e)),
   });
   const saveProgram = useSaveProgram();
-
-  useEffect(() => {
-    sheet.current?.focus();
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = overflow;
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [onClose]);
 
   const remove = (item: RoadmapItem) => {
     if (item.kind === "program" && item.program_id !== undefined) {
@@ -180,9 +176,13 @@ export function TermSheet({ term, onClose }: { term: RoadmapTerm; onClose: () =>
         )}
         {editable ? (
           <>
-            <Pending className="border-line-strong text-primary-strong mt-2 flex min-h-[52px] w-full flex-none items-center justify-center rounded-[14px] border-[1.5px] border-dashed text-[14.5px] font-bold">
+            <button
+              type="button"
+              onClick={onAdd}
+              className="border-line-strong text-primary-strong mt-2 flex min-h-[52px] w-full flex-none items-center justify-center rounded-[14px] border-[1.5px] border-dashed text-[14.5px] font-bold transition-opacity duration-150 active:opacity-60"
+            >
               + 과목·활동 담기
-            </Pending>
+            </button>
             <Pending className="text-primary-strong flex min-h-[52px] w-full flex-none items-center gap-2.5 text-left text-[14.5px] font-bold">
               <span className="flex-1">선배들이 이 학기에 들은 과목 보기</span>
               <span className="text-lg">›</span>

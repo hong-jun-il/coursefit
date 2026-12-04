@@ -1,10 +1,25 @@
 import { api } from "@/lib/api";
-import type { RoadmapView, SimulateResult, TrackChangeOptions } from "@/types/roadmap";
+import type {
+  AddItemBody,
+  CourseOptions,
+  NamedOptions,
+  RoadmapView,
+  SimulateResult,
+  TrackChangeOptions,
+} from "@/types/roadmap";
+
+const options = (year: number, term: number, tab: string, q: string) =>
+  `/roadmap/add-options?year=${year}&term=${term}&tab=${tab}&q=${encodeURIComponent(q)}`;
 
 export const roadmapApi = {
   view: () => api<RoadmapView>("/roadmap"),
   removeItem: (body: { year: number; term: number; index: number; name: string }) =>
     api<{ ok: boolean }>("/roadmap/items/remove", { method: "POST", body }),
+  courseOptions: (year: number, term: number, q: string) =>
+    api<CourseOptions>(options(year, term, "course", q)),
+  namedOptions: (year: number, term: number, tab: "program" | "certificate", q: string) =>
+    api<NamedOptions>(options(year, term, tab, q)),
+  addItem: (body: AddItemBody) => api<{ ok: boolean }>("/roadmap/items", { method: "POST", body }),
   trackChange: () => api<TrackChangeOptions>("/roadmap/track-change"),
   simulate: (body: { type: string; track1: string; track2: string | null }) =>
     api<SimulateResult>("/graduation/simulate", { method: "POST", body }),

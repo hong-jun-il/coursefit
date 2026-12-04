@@ -16,6 +16,51 @@ export type RoadmapItem = {
   program_id?: number;
 };
 
+/** 담기 시트의 과목 한 줄. state: 담을 수 있음, 이 학기에 담음, 이미 들음, 다른 학기에 담음 */
+export type CourseOption = {
+  code: string | null;
+  name: string;
+  credits: number;
+  /** 1트랙 전공필수, 웹공학트랙 전공선택 등 */
+  tag: string;
+  unit_id: string;
+  state: "open" | "added" | "taken" | "elsewhere";
+  plan_index?: number;
+  planned_term?: { year: number; term: number };
+};
+
+export type CourseOptions = {
+  /** 졸업요건에 부족한 과목. label은 "전공필수 9학점 남음" 같은 말 */
+  lacking: { label: string; items: CourseOption[] } | null;
+  /** 편성표에서 이 학기에 놓인 과목 */
+  offered: CourseOption[];
+  /** 검색어가 있을 때의 결과. 없으면 null */
+  results: CourseOption[] | null;
+};
+
+/** 이름으로 담는 것(자격증, 비교과)의 검색 결과 한 줄 */
+export type NamedOption = {
+  name: string;
+  label: string | null;
+  state: "open" | "added";
+  program_id?: number;
+};
+
+export type NamedOptions = { results: NamedOption[] };
+
+export type AddLane = "교과" | "비교과" | "자격증" | "교외";
+
+export type AddItemBody = {
+  year: number;
+  term: number;
+  lane: AddLane;
+  name: string;
+  code?: string | null;
+  unit_id?: string;
+  activity?: string;
+  program_id?: number;
+};
+
 export type RoadmapTerm = {
   year: number;
   term: number;
