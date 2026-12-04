@@ -18,6 +18,20 @@ def _load(name: str) -> dict[str, Any]:
     return json.loads((DATA / "catalog" / name).read_text())
 
 
+def _certificates() -> list[dict[str, Any]]:
+    """자격증 목록: 국가자격 종목과, 트랙 가이드북에 나오는 그 밖의 자격. 파일이 아직 없으면 빈 목록이다."""
+    out: list[dict[str, Any]] = []
+    if (DATA / "catalog" / "certificates.json").exists():
+        for c in _load("certificates.json")["certificates"]:
+            # 원본은 산업기사를 '기사' 계열로 묶어 둔다. 종목명이 산업기사로 끝나면 그렇게 보여준다.
+            series = "산업기사" if c["series"] == "기사" and c["name"].endswith("산업기사") else c["series"]
+            out.append({"name": c["name"], "label": f"{c['kind']} · {series}"})
+    if (DATA / "catalog" / "certificates_extra.json").exists():
+        # 가이드북에는 국가·민간 구분이 없는 자격이 많다. 모르는 것은 비워 둔다.
+        out += [{"name": c["name"], "label": None} for c in _load("certificates_extra.json")["extra"]]
+    return out
+
+
 class Catalog:
     def __init__(self) -> None:
         raw = _load("units.json")
@@ -33,6 +47,7 @@ class Catalog:
         programs = _load("programs.json") if (DATA / "catalog" / "programs.json").exists() else {}
         self.programs: list[dict] = programs.get("programs", [])
         self.programs_updated_at: str | None = programs.get("meta", {}).get("updated_at")
+        self.certificates: list[dict] = _certificates()
         by_name = {norm(u["name"]): u["id"] for u in self.units.values()}
         self.unit_interest: dict[str, list[str]] = {
             by_name[norm(name)]: types for name, types in _load("unit_interest.json")["unit_interest"].items()
@@ -119,6 +134,38 @@ class Catalog:
             for r in self.curriculum.get(unit_id, [])
             if (r["code"] or norm(r["name"])) == key and r["semester"]
         }
+
+    # --- 찾기 ---
+    def search_courses(self, query: str, prefer: list[str], limit: int) -> list[tuple[str, dict]]:
+        """편성표 전체에서 과목명이나 과목코드로 찾는다. prefer의 단위에 있는 과목을 먼저 돌려준다.
+
+        교양 과목은 편성표 자료에 없어서 찾지 못한다.
+        """
+        q = norm(query).lower()
+        if not q:
+            return []
+        seen: set[str] = set()
+        out: list[tuple[str, dict]] = []
+        for unit_id in [*prefer, *(u for u in self.curriculum if u not in prefer)]:
+            for r in self.curriculum.get(unit_id, []):
+                key = r["code"] or norm(r["name"])
+                if key in seen:
+                    continue
+                if q in norm(r["name"]).lower() or (r["code"] or "").lower().startswith(q):
+                    seen.add(key)
+                    out.append((unit_id, r))
+                    if len(out) >= limit:
+                        return out
+        return out
+
+    def search_certificates(self, query: str, limit: int) -> list[dict]:
+        """자격증을 이름으로 찾는다. 이름이 검색어로 시작하는 것을 먼저 돌려준다."""
+        q = norm(query).lower()
+        if not q:
+            return []
+        hits = [c for c in self.certificates if q in norm(c["name"]).lower()]
+        hits.sort(key=lambda c: (not norm(c["name"]).lower().startswith(q), len(c["name"])))
+        return hits[:limit]
 
     # --- 졸업 기준 ---
     def liberal_rule(self, cohort: int) -> dict | None:

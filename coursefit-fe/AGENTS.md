@@ -37,9 +37,9 @@ coursefit-fe/src
 │  └─ layout/               PhoneFrame, OnboardingHeader, BottomNav, SubHeader, StepLayout, PagePlaceholder
 ├─ features/onboarding/     온보딩 화면 (steps/, components/, api.ts, LoginScreen, OnboardingFlow)
 ├─ features/home/           홈 화면과 그 아래 화면 (HomeScreen, ProgramsScreen, NoticesScreen, components/, api.ts)
-├─ features/roadmap/        로드맵 화면 (RoadmapScreen, TrackChangeScreen, components/, api.ts)
+├─ features/roadmap/        로드맵 화면 (RoadmapScreen, TrackChangeScreen, components/, api.ts). 담기 시트는 components/AddSheet와 components/add/
 ├─ features/my/             MY 화면 (MyScreen, ConsentScreen, components/, api.ts)
-├─ hooks/                   훅 (useFlowState, useStepData, useSubmitStep, useOnboardingHeader, useStudentId, useRequireStudent, usePrograms, useNotices, useMe)
+├─ hooks/                   훅 (useFlowState, useStepData, useSubmitStep, useOnboardingHeader, useStudentId, useRequireStudent, usePrograms, useNotices, useMe, useSheet, useDebounced)
 ├─ stores/                  zustand 스토어 (온보딩 헤더의 뒤로 가기와 테스트 문항 표시)
 ├─ lib/                     바깥 것을 감싼 코드: fetch(api.ts), localStorage(session.ts), 캐시 키(queryKeys.ts)
 ├─ utils/                   입력만으로 결과가 정해지는 작은 함수 (cn, format, korean, date)

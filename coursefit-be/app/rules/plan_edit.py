@@ -1,0 +1,263 @@
+"""로드맵의 학기에 항목을 담는다.
+
+교과는 편성표에 있는 과목만 담는다. 비교과·자격증·교외 활동은 이름으로 담고, 졸업요건 계산에는 넣지 않는다.
+이번 학기에 열리는 과목은 편성표의 학기로 본다. 실제 개설 학기와 다를 수 있다.
+"""
+
+import copy
+from typing import Any
+
+from app.catalog import Catalog, norm
+from app.models import Student
+from app.rules.progress import term_index
+
+LANES = ("교과", "비교과", "자격증", "교외")
+ACTIVITIES = ("인턴십", "동아리", "공모전", "대외활동", "어학", "기타")
+CATEGORY = {"basic": "전공기초", "required": "전공필수", "elective": "전공선택"}
+OFFERED_LIMIT = 15
+SEARCH_LIMIT = 20
+
+
+def term_state(student: Student, year: int, term: int) -> str:
+    """그 학기가 지난 학기(done)인지, 수강 중(current)인지, 앞으로의 학기(planned)인지."""
+    now, index = term_index(student.year, student.term), term_index(year, term)
+    if index < now:
+        return "done"
+    studying = any(c.state == "in_progress" for c in student.courses)
+    return "current" if index == now and studying else "planned"
+
+
+def _keys(code: str | None, name: str) -> set[str]:
+    return {k for k in (code, norm(name)) if k}
+
+
+def _taken(student: Student) -> set[str]:
+    return {k for c in student.courses for k in _keys(c.code, c.name)}
+
+
+def _planned_courses(plan: dict[str, Any]) -> dict[str, tuple[int, int, int]]:
+    """계획에 담긴 과목 → (학년, 학기, 그 학기 안의 순번)."""
+    out: dict[str, tuple[int, int, int]] = {}
+    for t in plan.get("terms", []):
+        for index, item in enumerate(t["items"]):
+            if item["lane"] == "교과" and item.get("name"):
+                for key in _keys(item.get("code"), item["name"]):
+                    out.setdefault(key, (t["year"], t["term"], index))
+    return out
+
+
+def _calendar(student: Student, year: int, term: int) -> tuple[int, int]:
+    """그 학년·학기의 달력 연도와 학기. 학생의 지금 학기에서 떨어진 만큼 옮긴다."""
+    steps = term_index(year, term) - term_index(student.year, student.term)
+    index = student.calendar_year * 2 + (student.calendar_term - 1) + steps
+    return index // 2, index % 2 + 1
+
+
+def _tracks(result: dict[str, Any]) -> list[tuple[dict[str, Any], str]]:
+    """학생의 트랙과, 이름 앞에 붙일 말 ("1트랙 " 등. 트랙이 하나면 붙이지 않는다)."""
+    tracks = result["tracks"]
+    return [(tr, f"{tr['slot']}트랙 " if len(tracks) > 1 else "") for tr in tracks]
+
+
+def course_options(
+    student: Student, plan: dict[str, Any], catalog: Catalog, result: dict[str, Any], year: int, term: int, query: str
+) -> dict[str, Any]:
+    """교과 탭: 졸업요건에 부족한 과목, 이 학기에 열리는 과목, 검색 결과."""
+    taken, planned = _taken(student), _planned_courses(plan)
+    semester = _calendar(student, year, term)[1]
+
+    def row(r: dict[str, Any], tag: str, unit_id: str) -> dict[str, Any]:
+        keys = _keys(r["code"], r["name"])
+        out: dict[str, Any] = {
+            "code": r["code"],
+            "name": r["name"],
+            "credits": r["credits"],
+            "tag": tag,
+            "unit_id": unit_id,
+            "state": "open",
+        }
+        hit = next((planned[k] for k in keys if k in planned), None)
+        if keys & taken:
+            out["state"] = "taken"
+        elif hit and hit[:2] == (year, term):
+            out.update(state="added", plan_index=hit[2])
+        elif hit:
+            out.update(state="elsewhere", planned_term={"year": hit[0], "term": hit[1]})
+        return out
+
+    lacking: list[dict[str, Any]] = []
+    short: dict[str, float] = {}
+    shown: set[str] = set()
+    for tr, prefix in _tracks(result):
+        for category in ("basic", "required"):
+            if tr[category]["short"] <= 0:
+                continue
+            short[category] = short.get(category, 0) + tr[category]["short"]
+            for r in catalog.unit_courses(tr["unit_id"]):
+                keys = _keys(r["code"], r["name"])
+                if r["category"] == category and not keys & taken and not keys & shown:
+                    shown |= keys
+                    lacking.append(row(r, prefix + CATEGORY[category], tr["unit_id"]))
+
+    offered: list[dict[str, Any]] = []
+    for tr, prefix in _tracks(result):
+        for r in catalog.curriculum.get(tr["unit_id"], []):
+            keys = _keys(r["code"], r["name"])
+            if r["semester"] == semester and not keys & shown:
+                shown |= keys
+                offered.append({**row(r, prefix + CATEGORY[r["category"]], tr["unit_id"]), "year": r["year"] or 0})
+    # 담을 수 있는 과목을 먼저, 그 안에서는 이 학년에 가까운 과목을 먼저 보여준다
+    offered.sort(key=lambda o: (o["state"] == "taken", abs(o.pop("year") - year), o["name"]))
+
+    results = None
+    if query.strip():
+        mine = {tr["unit_id"]: prefix for tr, prefix in _tracks(result)}
+        results = []
+        for unit_id, r in catalog.search_courses(query, prefer=list(mine), limit=SEARCH_LIMIT):
+            where = mine[unit_id] if unit_id in mine else f"{catalog.unit_name(unit_id)} "
+            results.append(row(r, where + CATEGORY[r["category"]], unit_id))
+
+    labels = [f"{CATEGORY[c]} {int(v) if float(v).is_integer() else v}학점" for c, v in short.items()]
+    return {
+        "lacking": {"label": " · ".join(labels) + " 남음", "items": lacking} if lacking else None,
+        "offered": offered[:OFFERED_LIMIT],
+        "results": results,
+    }
+
+
+def _named(plan: dict[str, Any], lane: str) -> set[str]:
+    return {norm(i["name"]) for t in plan.get("terms", []) for i in t["items"] if i["lane"] == lane}
+
+
+def certificate_options(plan: dict[str, Any], catalog: Catalog, query: str) -> dict[str, Any]:
+    """자격증 탭: 목록에서 찾은 자격증. 검색어가 없으면 아무것도 보여주지 않는다."""
+    added = _named(plan, "자격증")
+    found = catalog.search_certificates(query, SEARCH_LIMIT) if query.strip() else []
+    return {
+        "results": [
+            {"name": c["name"], "label": c["label"], "state": "added" if norm(c["name"]) in added else "open"}
+            for c in found
+        ]
+    }
+
+
+def program_options(
+    programs: list[dict[str, Any]], plan: dict[str, Any], saved: set[int], query: str
+) -> dict[str, Any]:
+    """비교과 탭: 수집해 둔 프로그램을 이름으로 찾는다."""
+    q = norm(query).lower()
+    added = _named(plan, "비교과")
+    found = [p for p in programs if q and q in norm(p["title"]).lower()]
+    found.sort(key=lambda p: p["id"], reverse=True)  # 최근에 올라온 것부터
+    return {
+        "results": [
+            {
+                "program_id": p["id"],
+                "name": p["title"],
+                "label": p.get("institution"),
+                "state": "added" if p["id"] in saved or norm(p["title"]) in added else "open",
+            }
+            for p in found[:SEARCH_LIMIT]
+        ]
+    }
+
+
+def _plan_term(plan: dict[str, Any], student: Student, year: int, term: int) -> dict[str, Any]:
+    """계획에서 그 학기를 찾는다. 없으면 만들어 순서에 맞게 끼운다 (수강 중인 학기는 초안에 없다)."""
+    for t in plan["terms"]:
+        if (t["year"], t["term"]) == (year, term):
+            return t
+    calendar_year, calendar_term = _calendar(student, year, term)
+    new = {
+        "year": year,
+        "term": term,
+        "calendar_year": calendar_year,
+        "calendar_term": calendar_term,
+        "extra": year > 4,
+        "credits": 0.0,
+        "points": 0,
+        "items": [],
+    }
+    plan["terms"].append(new)
+    plan["terms"].sort(key=lambda t: term_index(t["year"], t["term"]))
+    return new
+
+
+def _find_course(catalog: Catalog, units: list[str], code: str | None, name: str) -> tuple[str, dict[str, Any]] | None:
+    for unit_id in units:
+        hit = catalog.lookup(unit_id, code, name)
+        if hit:
+            return unit_id, hit
+    return None
+
+
+def add_item(
+    student: Student,
+    plan: dict[str, Any],
+    catalog: Catalog,
+    result: dict[str, Any],
+    year: int,
+    term: int,
+    lane: str,
+    name: str,
+    code: str | None = None,
+    unit_id: str | None = None,
+    activity: str | None = None,
+) -> dict[str, Any]:
+    """학기에 항목 하나를 담은 새 계획을 돌려준다. 담을 수 없으면 ValueError."""
+    state = term_state(student, year, term)
+    if state == "done":
+        raise ValueError("지난 학기에는 담을 수 없어요.")
+    if lane not in LANES:
+        raise ValueError("담을 수 없는 종류예요.")
+    name = name.strip()
+    if not name:
+        raise ValueError("이름을 적어 주세요.")
+    plan = copy.deepcopy(plan)
+
+    if lane == "교과":
+        if state == "current":
+            raise ValueError("수강 중인 학기에는 과목을 담을 수 없어요.")
+        mine = {tr["unit_id"]: prefix for tr, prefix in _tracks(result)}
+        units = [*mine, *([unit_id] if unit_id and unit_id not in mine else [])]
+        found = _find_course(catalog, units, code, name)
+        if not found:
+            raise ValueError("그 과목을 편성표에서 찾지 못했어요.")
+        owner, course = found
+        keys = _keys(course["code"], course["name"])
+        if keys & _taken(student):
+            raise ValueError("이미 들은 과목이에요.")
+        if keys & set(_planned_courses(plan)):
+            raise ValueError("이미 담은 과목이에요.")
+        target = _plan_term(plan, student, year, term)
+        cap = catalog.rules["common"]["max_credits_per_term"]
+        if target["credits"] + course["credits"] > cap:
+            raise ValueError(f"한 학기에 {cap}학점까지 담을 수 있어요.")
+        category = CATEGORY[course["category"]]
+        reason = mine[owner] + category if owner in mine else f"졸업학점 채우기 · {catalog.unit_name(owner)} {category}"
+        target["items"].append(
+            {
+                "lane": "교과",
+                "code": course["code"],
+                "name": course["name"],
+                "credits": course["credits"],
+                "reason": reason,
+                "offered": f"{course['year']}학년 {course['semester']}학기 편성" if course["year"] else None,
+                "added": True,
+            }
+        )
+        target["credits"] += course["credits"]
+        return plan
+
+    if lane == "교외" and activity not in ACTIVITIES:
+        raise ValueError("어떤 활동인지 골라 주세요.")
+    target = _plan_term(plan, student, year, term)
+    # 자격증은 한 번만 따면 되므로 어느 학기에 담았든 다시 담지 않는다
+    scope = plan["terms"] if lane == "자격증" else [target]
+    if any(i["lane"] == lane and norm(i["name"]) == norm(name) for t in scope for i in t["items"]):
+        raise ValueError("이미 담았어요.")
+    item: dict[str, Any] = {"lane": lane, "name": name, "added": True}
+    if lane == "교외":
+        item["activity"] = activity
+    target["items"].append(item)
+    return plan

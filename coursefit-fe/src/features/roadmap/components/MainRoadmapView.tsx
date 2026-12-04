@@ -7,6 +7,7 @@ import { CountUp, Fill, Intro, Rise, Track } from "@/components/ui";
 import type { MainRoadmap } from "@/types/roadmap";
 import { credits } from "@/utils/format";
 import { shortUnitName } from "@/utils/korean";
+import { AddSheet } from "./AddSheet";
 import { Pending } from "./Pending";
 import { TermCard } from "./TermCard";
 import { TermSheet } from "./TermSheet";
@@ -14,7 +15,7 @@ import { TermSheet } from "./TermSheet";
 const share = (value: number, total: number) =>
   `${Math.max(0, Math.min(100, (value / total) * 100))}%`;
 
-/** 3b-2 확정 로드맵: 평점과 학점, 학년별 학기 칸. */
+/** 3a-2 확정 로드맵: 평점과 학점, 학년별 학기 칸. */
 export function MainRoadmapView({
   data,
   intro,
@@ -24,7 +25,14 @@ export function MainRoadmapView({
   intro: boolean;
 }) {
   const [open, setOpen] = useState<{ year: number; term: number } | null>(null);
-  const close = useCallback(() => setOpen(null), []);
+  const [adding, setAdding] = useState(false);
+  const close = useCallback(() => {
+    setOpen(null);
+    setAdding(false);
+  }, []);
+  // 담기 시트를 닫으면 학기 상세로 돌아간다
+  const closeAdd = useCallback(() => setAdding(false), []);
+  const openAdd = useCallback(() => setAdding(true), []);
   const { summary, student } = data;
   const tracks = [student.program.track1, student.program.track2].filter((t) => t !== null);
   const terms = data.years.flatMap((y) => y.terms);
@@ -134,7 +142,7 @@ export function MainRoadmapView({
           <div className="border-line border-t">
             <Pending className="text-primary-strong flex min-h-[52px] w-full items-center gap-2.5 text-left">
               <span className="flex-1 text-[14.5px] font-bold">
-                같은 조합 선배 로드맵과 비교하기
+                선배들은 이번 학기를 어떻게 보냈을까
               </span>
               <span className="text-lg">›</span>
             </Pending>
@@ -155,8 +163,16 @@ export function MainRoadmapView({
       </Intro>
       {/* 학기 상세는 화면 전체를 덮으므로 등장 효과의 틀 밖에 둔다 */}
       <AnimatePresence>
-        {opened && (
-          <TermSheet key={`${opened.year}-${opened.term}`} term={opened} onClose={close} />
+        {opened && !adding && (
+          <TermSheet
+            key={`${opened.year}-${opened.term}`}
+            term={opened}
+            onClose={close}
+            onAdd={openAdd}
+          />
+        )}
+        {opened && adding && (
+          <AddSheet key={`add-${opened.year}-${opened.term}`} term={opened} onClose={closeAdd} />
         )}
       </AnimatePresence>
     </div>

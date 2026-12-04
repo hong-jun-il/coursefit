@@ -1,0 +1,38 @@
+"use client";
+
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { errorMessage } from "@/lib/api";
+import { queryKeys } from "@/lib/queryKeys";
+import type { AddItemBody, RoadmapTerm } from "@/types/roadmap";
+import { roadmapApi } from "../../api";
+
+/** 이 학기에 담고 빼는 동작. 끝나면 로드맵과 담기 목록, 홈을 다시 받는다. */
+export function useAddItem(term: RoadmapTerm) {
+  const client = useQueryClient();
+  const [error, setError] = useState<string | null>(null);
+  const settle = {
+    onSuccess: () => {
+      setError(null);
+      client.invalidateQueries({ queryKey: queryKeys.roadmap });
+      client.invalidateQueries({ queryKey: queryKeys.home });
+      // 수집해 둔 비교과를 담으면 비교과 화면의 담은 표시도 달라진다
+      client.invalidateQueries({ queryKey: ["programs"] });
+    },
+    onError: (e: unknown) => setError(errorMessage(e)),
+  };
+  const adding = useMutation({ mutationFn: roadmapApi.addItem, ...settle });
+  const removing = useMutation({ mutationFn: roadmapApi.removeItem, ...settle });
+
+  return {
+    error,
+    pending: adding.isPending || removing.isPending,
+    add: (item: Omit<AddItemBody, "year" | "term">) =>
+      adding.mutate({ year: term.year, term: term.term, ...item }),
+    /** 이 학기의 계획에서 뺀다. index는 그 학기 계획 안의 순번이다. */
+    remove: (index: number, name: string) =>
+      removing.mutate({ year: term.year, term: term.term, index, name }),
+  };
+}
+
+export type AddActions = ReturnType<typeof useAddItem>;

@@ -1,0 +1,3691 @@
+{
+ "meta": {
+  "source": "공공데이터포털 · 한국산업인력공단_국가자격 종목 목록 정보",
+  "source_url": "https://www.data.go.kr/data/15082998/fileData.do",
+  "license": "이용허락범위 제한 없음 (공공데이터포털 표기)",
+  "as_of": "2025-12-31",
+  "downloaded_on": "2026-12-04",
+  "count": 613,
+  "note": "한국산업인력공단이 시행하는 국가기술자격과 국가전문자격만 들어 있다. 다른 기관이 시행하는 국가자격(빅데이터분석기사, 유통관리사, 컴퓨터활용능력, 공인회계사 등)과 민간·국제 자격(SQLD, 토익, AWS 등)은 없다. 종목코드는 원본 파일에 없어 종목명을 식별자로 쓴다."
+ },
+ "certificates": [
+  {
+   "name": "가스기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "건설기계기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "건설안전기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "건축구조기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "건축기계설비기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "건축시공기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "건축전기설비기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "건축품질시험기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "공장관리기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "공조냉동기계기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "교통기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "금속가공기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "금속재료기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "금속제련기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "금형기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "기계기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "기계안전기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "기상예보기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "농어업토목기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "농화학기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "대기관리기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "도로및공항기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "도시계획기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "발송배전기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "비파괴검사기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "산림기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "산업계측제어기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "산업기계설비기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "산업위생관리기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "상하수도기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "섬유기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "세라믹기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "소방기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "소음진동기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "수산양식기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "수산제조기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "수자원개발기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "수질관리기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "시설원예기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "식품기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "어업기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "용접기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "의류기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "인간공학기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "자연환경관리기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "전기안전기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "전기응용기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "전기철도기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "전자응용기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "정보관리기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "제품디자인기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "조경기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "조선기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "종자기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "지적기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "지질및지반기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "차량기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "철도기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "철도신호기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "철도차량기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "축산기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "측량및지형공간정보기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "컴퓨터시스템응용기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "토목구조기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "토목시공기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "토목품질시험기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "토양환경기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "토질및기초기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "폐기물처리기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "포장기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "표면처리기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "품질관리기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "항공기관기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "항공기체기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "항만및해안기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "해양기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "화공기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "화공안전기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "화약류관리기술사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기술사"
+  },
+  {
+   "name": "가스기능장",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능장"
+  },
+  {
+   "name": "건설기계정비기능장",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능장"
+  },
+  {
+   "name": "건축목재시공기능장",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능장"
+  },
+  {
+   "name": "건축일반시공기능장",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능장"
+  },
+  {
+   "name": "귀금속가공기능장",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능장"
+  },
+  {
+   "name": "금속재료기능장",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능장"
+  },
+  {
+   "name": "금형기능장",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능장"
+  },
+  {
+   "name": "기계가공기능장",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능장"
+  },
+  {
+   "name": "미용장",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능장"
+  },
+  {
+   "name": "배관기능장",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능장"
+  },
+  {
+   "name": "산림기능장",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능장"
+  },
+  {
+   "name": "압연기능장",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능장"
+  },
+  {
+   "name": "에너지관리기능장",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능장"
+  },
+  {
+   "name": "용접기능장",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능장"
+  },
+  {
+   "name": "위험물기능장",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능장"
+  },
+  {
+   "name": "이용장",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능장"
+  },
+  {
+   "name": "자동차정비기능장",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능장"
+  },
+  {
+   "name": "잠수기능장",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능장"
+  },
+  {
+   "name": "전기기능장",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능장"
+  },
+  {
+   "name": "전자기능장",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능장"
+  },
+  {
+   "name": "제강기능장",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능장"
+  },
+  {
+   "name": "제과기능장",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능장"
+  },
+  {
+   "name": "제선기능장",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능장"
+  },
+  {
+   "name": "조리기능장",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능장"
+  },
+  {
+   "name": "주조기능장",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능장"
+  },
+  {
+   "name": "철도차량정비기능장",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능장"
+  },
+  {
+   "name": "판금제관기능장",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능장"
+  },
+  {
+   "name": "표면처리기능장",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능장"
+  },
+  {
+   "name": "한복기능장",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능장"
+  },
+  {
+   "name": "3D프린터개발산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "가구제작산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "가스기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "가스산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "객화차정비산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "건설기계설비기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "건설기계설비산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "건설기계정비기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "건설기계정비산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "건설안전기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "건설안전산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "건설재료시험기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "건설재료시험산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "건축기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "건축목공산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "건축산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "건축설비기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "건축설비산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "건축일반시공산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "공간정보융합산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "공공조달관리사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "공조냉동기계기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "공조냉동기계산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "광학기기산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "광학기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "교통기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "교통산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "국제의료관광코디네이터",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "궤도장비정비기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "궤도장비정비산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "귀금속가공산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "그린전동자동차기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "금속재료기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "금속재료산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "기계설계산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "기계조립산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "기상감정기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "기상기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "농림토양평가관리기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "농림토양평가관리산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "농업기계기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "농업기계산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "농작업안전보건기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "누설비파괴검사기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "대기환경기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "대기환경산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "도시계획기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "디지털인쇄산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "로봇기구개발기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "로봇소프트웨어개발기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "로봇하드웨어개발기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "멀티미디어콘텐츠제작전문가",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "메카트로닉스산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "바이오화학제품제조기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "바이오화학제품제조산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "반도체커스텀레이아웃산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "방사선비파괴검사기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "방사선비파괴검사산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "방수산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "방재기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "배관산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "버섯산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "보석감정산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "보석디자인산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "복어조리산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "사무자동화산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "사출금형기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "사출금형산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "사회조사분석사1급",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "사회조사분석사2급",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "산림기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "산림산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "산업안전기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "산업안전산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "산업위생관리기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "산업위생관리산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "생물분류기사(동물)",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "생물분류기사(식물)",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "설비보전기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "설비보전산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "섬유기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "섬유디자인산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "섬유산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "소방설비기사(기계분야)",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "소방설비기사(전기분야)",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "소방설비산업기사(기계분야)",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "소방설비산업기사(전기분야)",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "소비자전문상담사1급",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "소비자전문상담사2급",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "소음진동기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "소음진동산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "수산양식기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "수산양식산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "수산제조기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "수질환경기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "수질환경산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "스마트공장산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "스포츠경영관리사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "승강기기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "승강기산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "시각디자인기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "시각디자인산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "시설원예기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "식물보호기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "식물보호산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "식육가공기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "식품산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "식품안전기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "신발산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "신재생에너지발전설비기사(태양광)",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "신재생에너지발전설비산업기사(태양광)",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "실내건축기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "실내건축산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "양식조리산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "어로산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "어병기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "어업생산관리기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "에너지관리기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "에너지관리산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "온실가스관리기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "와전류비파괴검사기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "용접기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "용접산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "위험물산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "유기농업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "유기농업산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "응용지질기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "의공기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "의공산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "의류기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "이러닝운영관리사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "인간공학기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "인쇄설계기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "일반기계기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "일식조리산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "임베디드기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "임산가공기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "임상심리사1급",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "임상심리사2급",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "임업종묘기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "자기비파괴검사기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "자기비파괴검사산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "자동차정비기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "자동차정비산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "자동화설비산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "자연생태복원기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "자연생태복원산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "잠수산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "전기공사기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "전기공사산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "전기기기산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "전기기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "전기산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "전기철도기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "전기철도산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "전자기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "전자산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "전자회로설계산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "정밀측정산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "정밀화학기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "정보처리기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "정보처리산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "제과산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "제빵산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "제판기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "제품디자인기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "제품디자인산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "조경기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "조경산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "조선산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "조선선체기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "조선의장기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "종자기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "종자산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "주조산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "중식조리산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "지적기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "지적산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "직업상담사1급",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "직업상담사2급",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "철도동력차기관정비산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "철도동력차전기정비산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "철도신호기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "철도신호산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "철도운송산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "철도차량기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "철도차량산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "철도토목기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "초음파비파괴검사기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "초음파비파괴검사산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "축산기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "축산산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "측량및지형공간정보기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "측량및지형공간정보산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "침투비파괴검사기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "침투비파괴검사산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "컨벤션기획사1급",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "컨벤션기획사2급",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "컬러리스트기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "컬러리스트산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "컴퓨터시스템기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "컴퓨터응용가공산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "콘크리트기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "콘크리트산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "텔레마케팅관리사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "토목기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "토목산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "토양환경기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "판금제관산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "패션디자인산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "패션머천다이징산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "폐기물처리기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "폐기물처리산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "포장기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "포장산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "표면처리산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "품질경영기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "품질경영산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "프레스금형기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "프레스금형산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "피아노조율산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "한복산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "한식조리산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "항공기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "항공산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "항로표지기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "항로표지산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "해양공학기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "해양자원개발기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "해양조사산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "해양환경기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "화공기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "화약류관리기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "화약류관리산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "화약류제조기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "화약류제조산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "화재감식평가기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "화재감식평가산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "화학분석기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "화훼장식기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "화훼장식산업기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "환경위해관리기사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기사"
+  },
+  {
+   "name": "3D프린터운용기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "가구제작기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "가스기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "가스텅스텐아크용접기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "거푸집기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "건설기계정비기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "건설재료시험기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "건축도장기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "건축목공기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "공간정보융합기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "공구제작기능사보",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "공조냉동기계기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "광산보안기능사(화약분야)",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "광산차량기계운전기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "광산환경기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "굴착기운전기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "궤도장비정비기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "귀금속가공기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "금속도장기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "금속재료시험기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "금속재창호기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "금형기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "기계가공조립기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "기중기운전기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "남성복기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "농기계운전기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "농업기계정비기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "도배기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "도자공예기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "도화기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "떡제조기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "로더운전기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "롤러운전기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "메카트로닉스기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "모터그레이더운전기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "목공예기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "목재가공기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "목재창호기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "목질재료기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "미용사(네일)",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "미용사(메이크업)",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "미용사(일반)",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "미용사(피부)",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "미장기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "바이오공정기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "반도체설비보전기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "방사선비파괴검사기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "방수기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "배관기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "버섯종균기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "보석가공기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "보석감정사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "복어조리기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "봉제기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "불도저운전기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "비계기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "사진기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "사출금형기능사보",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "산림기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "석공기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "석공예기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "선박기관정비기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "선체건조기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "선체설계기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "설비보전기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "세탁기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "수산양식기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "스마트공장기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "승강기기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "식육처리기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "식품가공기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "신발제조기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "신재생에너지발전설비기능사(태양광)",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "실내건축기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "아스팔트피니셔운전기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "압연기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "양식조리기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "양화장치운전기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "에너지관리기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "여성복기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "열처리기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "염색기능사(날염)",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "염색기능사(침염)",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "온수온돌기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "원예기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "웹디자인개발기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "위험물기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "유기농업기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "유리시공기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "의료전자기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "이륜자동차정비기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "이산화탄소가스아크용접기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "이용사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "인쇄기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "일식조리기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "임베디드기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "임업종묘기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "자기비파괴검사기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "자동차보수도장기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "자동차정비기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "자동차차체수리기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "자동화설비기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "잠수기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "전기기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "전산응용건축제도기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "전산응용기계제도기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "전산응용토목제도기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "전자기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "전자출판기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "전자캐드기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "정밀측정기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "정보기기운용기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "제강기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "제과기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "제빵기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "제선기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "제품응용모델링기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "조경기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "조적기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "조주기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "종자기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "주조기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "중식조리기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "지게차운전기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "지도제작기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "지적기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "천공기운전기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "천장크레인운전기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "철근기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "철도전기신호기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "철도차량정비기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "철도토목기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "초음파비파괴검사기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "축로기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "축산기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "측량기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "침투비파괴검사기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "컨테이너크레인운전기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "컴퓨터그래픽기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "컴퓨터응용밀링기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "컴퓨터응용선반기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "콘크리트기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "타워크레인운전기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "타일기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "판금제관기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "펄프종이제조기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "표면실장장비기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "표면처리기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "프레스금형기능사보",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "프로그래밍기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "플라스틱창호기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "피복아크용접기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "피아노조율기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "한복기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "한식조리기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "항공기정비기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "항공사진기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "항공전기·전자정비기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "항로표지기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "화약취급기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "화학분석기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "화훼장식기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "환경기능사",
+   "kind": "국가기술자격",
+   "kind_code": "T",
+   "series": "기능사"
+  },
+  {
+   "name": "공인노무사",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "공인노무사"
+  },
+  {
+   "name": "가맹거래사",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "가맹거래사"
+  },
+  {
+   "name": "공인중개사",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "공인중개사"
+  },
+  {
+   "name": "기계경비지도사",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "경비지도사"
+  },
+  {
+   "name": "일반경비지도사",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "경비지도사"
+  },
+  {
+   "name": "세무사",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "세무사"
+  },
+  {
+   "name": "관세사",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "관세사"
+  },
+  {
+   "name": "외국어번역행정사",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "행정사"
+  },
+  {
+   "name": "일반행정사",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "행정사"
+  },
+  {
+   "name": "해사행정사",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "행정사"
+  },
+  {
+   "name": "소방안전교육사",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "소방안전교육사"
+  },
+  {
+   "name": "소방시설관리사",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "소방시설관리사"
+  },
+  {
+   "name": "박물관및미술관준학예사",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "박물관 및 미술관 준학예사"
+  },
+  {
+   "name": "한국어교육능력검정시험",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "한국어교육능력검정시험"
+  },
+  {
+   "name": "관광통역안내사(독어)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "관광통역안내사"
+  },
+  {
+   "name": "관광통역안내사(러시아어)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "관광통역안내사"
+  },
+  {
+   "name": "관광통역안내사(말레이/인도네시아어)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "관광통역안내사"
+  },
+  {
+   "name": "관광통역안내사(베트남어)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "관광통역안내사"
+  },
+  {
+   "name": "관광통역안내사(불어)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "관광통역안내사"
+  },
+  {
+   "name": "관광통역안내사(스페인어)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "관광통역안내사"
+  },
+  {
+   "name": "관광통역안내사(아랍어)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "관광통역안내사"
+  },
+  {
+   "name": "관광통역안내사(영어)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "관광통역안내사"
+  },
+  {
+   "name": "관광통역안내사(이탈리아어)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "관광통역안내사"
+  },
+  {
+   "name": "관광통역안내사(일본어)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "관광통역안내사"
+  },
+  {
+   "name": "관광통역안내사(중국어)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "관광통역안내사"
+  },
+  {
+   "name": "관광통역안내사(태국어)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "관광통역안내사"
+  },
+  {
+   "name": "호텔관리사",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "호텔관리사"
+  },
+  {
+   "name": "호텔경영사",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "호텔경영사"
+  },
+  {
+   "name": "국내여행안내사",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "국내여행안내사"
+  },
+  {
+   "name": "호텔서비스사",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "호텔서비스사"
+  },
+  {
+   "name": "국가유산수리기술자(단청)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "국가유산수리기술자"
+  },
+  {
+   "name": "국가유산수리기술자(보수)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "국가유산수리기술자"
+  },
+  {
+   "name": "국가유산수리기술자(보존과학)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "국가유산수리기술자"
+  },
+  {
+   "name": "국가유산수리기술자(식물보호)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "국가유산수리기술자"
+  },
+  {
+   "name": "국가유산수리기술자(실측설계)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "국가유산수리기술자"
+  },
+  {
+   "name": "국가유산수리기술자(조경)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "국가유산수리기술자"
+  },
+  {
+   "name": "국가유산수리기능자(가공석공)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "국가유산수리기능자"
+  },
+  {
+   "name": "국가유산수리기능자(대목수)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "국가유산수리기능자"
+  },
+  {
+   "name": "국가유산수리기능자(도금공)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "국가유산수리기능자"
+  },
+  {
+   "name": "국가유산수리기능자(드잡이공)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "국가유산수리기능자"
+  },
+  {
+   "name": "국가유산수리기능자(모사공)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "국가유산수리기능자"
+  },
+  {
+   "name": "국가유산수리기능자(목조각공)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "국가유산수리기능자"
+  },
+  {
+   "name": "국가유산수리기능자(박제및표본제작공)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "국가유산수리기능자"
+  },
+  {
+   "name": "국가유산수리기능자(번와와공)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "국가유산수리기능자"
+  },
+  {
+   "name": "국가유산수리기능자(보존처리공)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "국가유산수리기능자"
+  },
+  {
+   "name": "국가유산수리기능자(석조각공)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "국가유산수리기능자"
+  },
+  {
+   "name": "국가유산수리기능자(세척공)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "국가유산수리기능자"
+  },
+  {
+   "name": "국가유산수리기능자(소목수)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "국가유산수리기능자"
+  },
+  {
+   "name": "국가유산수리기능자(식물보호공)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "국가유산수리기능자"
+  },
+  {
+   "name": "국가유산수리기능자(실측설계사보)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "국가유산수리기능자"
+  },
+  {
+   "name": "국가유산수리기능자(쌓기석공)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "국가유산수리기능자"
+  },
+  {
+   "name": "국가유산수리기능자(온돌공)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "국가유산수리기능자"
+  },
+  {
+   "name": "국가유산수리기능자(제작와공)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "국가유산수리기능자"
+  },
+  {
+   "name": "국가유산수리기능자(조경공)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "국가유산수리기능자"
+  },
+  {
+   "name": "국가유산수리기능자(철물공)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "국가유산수리기능자"
+  },
+  {
+   "name": "국가유산수리기능자(칠공)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "국가유산수리기능자"
+  },
+  {
+   "name": "국가유산수리기능자(표구공)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "국가유산수리기능자"
+  },
+  {
+   "name": "국가유산수리기능자(한식미장공)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "국가유산수리기능자"
+  },
+  {
+   "name": "국가유산수리기능자(화공)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "국가유산수리기능자"
+  },
+  {
+   "name": "국가유산수리기능자(훈증공)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "국가유산수리기능자"
+  },
+  {
+   "name": "농산물품질관리사",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "농산물품질관리사"
+  },
+  {
+   "name": "경매사(수산)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "경매사"
+  },
+  {
+   "name": "경매사(약용)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "경매사"
+  },
+  {
+   "name": "경매사(양곡)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "경매사"
+  },
+  {
+   "name": "경매사(청과)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "경매사"
+  },
+  {
+   "name": "경매사(축산)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "경매사"
+  },
+  {
+   "name": "경매사(화훼)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "경매사"
+  },
+  {
+   "name": "경영지도사(1차공통)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "경영지도사"
+  },
+  {
+   "name": "경영지도사(마케팅)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "경영지도사"
+  },
+  {
+   "name": "경영지도사(생산관리)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "경영지도사"
+  },
+  {
+   "name": "경영지도사(인적자원관리)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "경영지도사"
+  },
+  {
+   "name": "경영지도사(재무관리)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "경영지도사"
+  },
+  {
+   "name": "기술지도사(1차공통)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "기술지도사"
+  },
+  {
+   "name": "기술지도사(기술혁신관리)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "기술지도사"
+  },
+  {
+   "name": "기술지도사(정보기술관리)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "기술지도사"
+  },
+  {
+   "name": "변리사",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "변리사"
+  },
+  {
+   "name": "사회복지사 1급",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "사회복지사 1급"
+  },
+  {
+   "name": "정수시설운영관리사1급",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "정수시설운영관리사"
+  },
+  {
+   "name": "정수시설운영관리사2급",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "정수시설운영관리사"
+  },
+  {
+   "name": "정수시설운영관리사3급",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "정수시설운영관리사"
+  },
+  {
+   "name": "산업안전지도사(건설안전)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "산업안전지도사"
+  },
+  {
+   "name": "산업안전지도사(기계안전)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "산업안전지도사"
+  },
+  {
+   "name": "산업안전지도사(전기안전)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "산업안전지도사"
+  },
+  {
+   "name": "산업안전지도사(화공안전)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "산업안전지도사"
+  },
+  {
+   "name": "산업보건지도사(산업위생공학)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "산업보건지도사"
+  },
+  {
+   "name": "산업보건지도사(직업환경의학)",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "산업보건지도사"
+  },
+  {
+   "name": "주택관리사보",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "주택관리사보"
+  },
+  {
+   "name": "감정평가사",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "감정평가사"
+  },
+  {
+   "name": "물류관리사",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "물류관리사"
+  },
+  {
+   "name": "검수사",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "검수사"
+  },
+  {
+   "name": "검량사",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "검량사"
+  },
+  {
+   "name": "감정사",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "감정사"
+  },
+  {
+   "name": "1급 청소년지도사",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "청소년지도사"
+  },
+  {
+   "name": "2급 청소년지도사",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "청소년지도사"
+  },
+  {
+   "name": "3급 청소년지도사",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "청소년지도사"
+  },
+  {
+   "name": "1급 청소년상담사",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "청소년상담사"
+  },
+  {
+   "name": "2급 청소년상담사",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "청소년상담사"
+  },
+  {
+   "name": "3급 청소년상담사",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "청소년상담사"
+  },
+  {
+   "name": "수산물품질관리사",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "수산물품질관리사"
+  },
+  {
+   "name": "손해평가사",
+   "kind": "국가전문자격",
+   "kind_code": "S",
+   "series": "손해평가사"
+  }
+ ]
+}

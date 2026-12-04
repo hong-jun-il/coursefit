@@ -23,9 +23,9 @@ COMBO_LABELS = "ABCDEFGH"
 
 
 def plan_tag(item: dict[str, Any]) -> str:
-    """계획 항목이 무엇을 채우는지 짧게: 1트랙, 2트랙, 전공, 교양, 자유선택, 비교과."""
+    """계획 항목이 무엇을 채우는지 짧게: 1트랙, 2트랙, 전공, 교양, 자유선택, 비교과, 자격증, 교외."""
     if item["lane"] != "교과":
-        return "비교과"
+        return item["lane"]  # 비교과, 자격증, 교외
     reason = item.get("reason") or ""
     for slot in ("1트랙", "2트랙"):
         if reason.startswith(slot):

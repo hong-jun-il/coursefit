@@ -1,0 +1,174 @@
+"""로드맵의 학기에 과목과 활동을 담는다 (담기 시트)."""
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.catalog import get_catalog
+from app.main import app
+from app.store import store
+from tests.test_api import finish_confirmed
+
+HAS_CERTIFICATES = bool(get_catalog().certificates)
+
+
+@pytest.fixture
+def client():
+    store.reset()
+    return TestClient(app)
+
+
+def terms(client, h):
+    return {
+        (t["year"], t["term"]): t for y in client.get("/api/roadmap", headers=h).json()["years"] for t in y["terms"]
+    }
+
+
+def options(client, h, **params):
+    r = client.get("/api/roadmap/add-options", headers=h, params={"year": 4, "term": 1, **params})
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def add(client, h, **body):
+    return client.post("/api/roadmap/items", headers=h, json={"year": 4, "term": 1, **body})
+
+
+def test_교과_탭은_부족한_과목과_이_학기_과목을_보여준다(client):
+    h = finish_confirmed(client, "2471002")  # 3학년 2학기 수강 중, 모바일소프트웨어 × 빅데이터
+    view = options(client, h)
+    lacking = view["lacking"]
+    assert lacking["label"].endswith("남음") and "전공필수" in lacking["label"]
+    assert all(i["tag"].endswith(("전공기초", "전공필수")) and i["state"] != "taken" for i in lacking["items"])
+    # 초안이 이미 넣어 둔 과목은 담은 것으로 나온다
+    planned = {i["name"] for i in terms(client, h)[(4, 1)]["items"] if i["kind"] == "plan"}
+    assert {i["name"] for i in lacking["items"] if i["state"] == "added"} <= planned
+    assert view["offered"] and view["results"] is None
+    names = [i["name"] for i in lacking["items"]] + [i["name"] for i in view["offered"]]
+    assert len(names) == len(set(names))  # 두 목록에 같은 과목이 겹치지 않는다
+
+
+def test_과목을_담고_두_번은_담지_못한다(client):
+    h = finish_confirmed(client, "2471002")
+    later = {"year": 4, "term": 2}  # 초안이 15학점을 넣어 둔 학기
+    view = client.get("/api/roadmap/add-options", headers=h, params=later).json()
+    pick = next(i for i in view["offered"] if i["state"] == "open")
+    before = terms(client, h)[(4, 2)]
+    body = {**later, "lane": "교과", "name": pick["name"], "code": pick["code"], "unit_id": pick["unit_id"]}
+    assert client.post("/api/roadmap/items", headers=h, json=body).status_code == 200
+    after = terms(client, h)[(4, 2)]
+    assert after["credits"] == before["credits"] + pick["credits"]
+    assert (pick["name"], pick["tag"].split()[0]) in [(i["name"], i["tag"]) for i in after["items"]]
+    assert client.post("/api/roadmap/items", headers=h, json=body).status_code == 409
+    again = client.get("/api/roadmap/add-options", headers=h, params=later).json()
+    assert {i["name"]: i["state"] for i in again["offered"]}[pick["name"]] == "added"
+    # 다른 학기에서 보면 어느 학기에 담았는지 알려준다
+    other = {i["name"]: i for i in options(client, h)["offered"] + options(client, h, q=pick["name"])["results"]}
+    assert other[pick["name"]]["state"] == "elsewhere"
+    assert other[pick["name"]]["planned_term"] == {"year": 4, "term": 2}
+
+
+def test_학기_최대_학점을_넘겨_담지_못한다(client):
+    h = finish_confirmed(client, "2471002")
+    full = terms(client, h)[(4, 1)]
+    assert full["credits"] == full["max_credits"]  # 초안이 꽉 채운 학기
+    pick = next(i for i in options(client, h)["offered"] if i["state"] == "open")
+    r = add(client, h, lane="교과", name=pick["name"], code=pick["code"], unit_id=pick["unit_id"])
+    assert r.status_code == 409 and "학점까지" in r.json()["detail"]
+    # 학점이 없는 활동은 꽉 찬 학기에도 담을 수 있다
+    assert add(client, h, lane="교외", name="하계 인턴십", activity="인턴십").status_code == 200
+
+
+def test_들은_과목과_편성표에_없는_과목은_담지_못한다(client):
+    h = finish_confirmed(client, "2471002")
+    taken = terms(client, h)[(1, 1)]["items"][0]["name"]
+    assert add(client, h, lane="교과", name="없는 과목 이름").status_code == 409
+    found = options(client, h, q=taken)["results"]
+    if found:  # 교양은 편성표에 없어서 찾지 못할 수 있다
+        assert found[0]["state"] == "taken"
+        r = add(client, h, lane="교과", name=found[0]["name"], code=found[0]["code"], unit_id=found[0]["unit_id"])
+        assert r.status_code == 409
+
+
+def test_지난_학기에는_담지_못하고_수강_중인_학기에는_활동만_담는다(client):
+    h = finish_confirmed(client, "2471002")
+    past = client.post("/api/roadmap/items", headers=h, json={"year": 1, "term": 1, "lane": "자격증", "name": "가"})
+    assert past.status_code == 409
+    now = {"year": 3, "term": 2}
+    pick = next(i for i in options(client, h)["offered"] if i["state"] == "open")
+    course = {"lane": "교과", "name": pick["name"], "code": pick["code"], "unit_id": pick["unit_id"]}
+    assert client.post("/api/roadmap/items", headers=h, json={**now, **course}).status_code == 409
+    club = {**now, "lane": "교외", "name": "앱 개발 동아리", "activity": "동아리"}
+    assert client.post("/api/roadmap/items", headers=h, json=club).status_code == 200
+    current = terms(client, h)[(3, 2)]
+    assert current["state"] == "current"
+    assert ("앱 개발 동아리", "교외") in [(i["name"], i["tag"]) for i in current["items"]]
+
+
+def test_자격증과_교외_활동과_비교과를_이름으로_담는다(client):
+    h = finish_confirmed(client, "2471002")
+    assert add(client, h, lane="자격증", name="내가 적은 자격증").status_code == 200
+    assert add(client, h, lane="자격증", name="내가 적은 자격증").status_code == 409
+    # 자격증은 다른 학기에도 다시 담지 않는다
+    again = {"year": 4, "term": 2, "lane": "자격증", "name": "내가 적은 자격증"}
+    assert client.post("/api/roadmap/items", headers=h, json=again).status_code == 409
+    assert add(client, h, lane="교외", name="하계 인턴십").status_code == 409  # 어떤 활동인지 골라야 한다
+    assert add(client, h, lane="교외", name="하계 인턴십", activity="인턴십").status_code == 200
+    assert add(client, h, lane="비교과", name="취업 캠프").status_code == 200
+    term = terms(client, h)[(4, 1)]
+    tags = {i["name"]: i["tag"] for i in term["items"]}
+    assert (tags["내가 적은 자격증"], tags["하계 인턴십"], tags["취업 캠프"]) == ("자격증", "교외", "비교과")
+    # 이름으로 담은 것은 학점에 들어가지 않고, 뺄 수 있다
+    item = next(i for i in term["items"] if i["name"] == "하계 인턴십")
+    assert item["credits"] is None and item["removable"]
+    body = {"year": 4, "term": 1, "index": item["plan_index"], "name": "하계 인턴십"}
+    assert client.post("/api/roadmap/items/remove", headers=h, json=body).status_code == 200
+    assert "하계 인턴십" not in [i["name"] for i in terms(client, h)[(4, 1)]["items"]]
+
+
+@pytest.mark.skipif(not HAS_CERTIFICATES, reason="자격증 목록 파일이 없다")
+def test_자격증을_목록에서_찾는다(client):
+    h = finish_confirmed(client, "2471002")
+    assert options(client, h, tab="certificate")["results"] == []  # 검색어가 없으면 보여주지 않는다
+    found = options(client, h, tab="certificate", q="정보처리")["results"]
+    by_name = {c["name"]: c for c in found}
+    assert by_name["정보처리기사"] == {"name": "정보처리기사", "label": "국가기술자격 · 기사", "state": "open"}
+    assert by_name["정보처리산업기사"]["label"] == "국가기술자격 · 산업기사"
+    assert add(client, h, lane="자격증", name="정보처리기사").status_code == 200
+    after = {c["name"]: c["state"] for c in options(client, h, tab="certificate", q="정보처리")["results"]}
+    assert after["정보처리기사"] == "added" and after["정보처리산업기사"] == "open"
+
+
+def test_비교과는_수집해_둔_프로그램에서_찾고_이번_학기_것은_프로그램으로_담는다(client):
+    h = finish_confirmed(client, "2471002")
+    store.sync_programs(
+        [
+            {
+                "id": 501,
+                "title": "코딩 역량 캠프",
+                "url": "https://example.test/501",
+                "points": 20,
+                "run_start": "2026-12-10T10:00:00+09:00",  # 이 학생의 3학년 2학기
+                "run_end": "2026-12-11T10:00:00+09:00",
+            }
+        ]
+    )
+    found = options(client, h, tab="program", q="역량")["results"]
+    assert [(p["program_id"], p["state"]) for p in found] == [(501, "open")]
+    now = {"year": 3, "term": 2, "lane": "비교과", "name": "코딩 역량 캠프", "program_id": 501}
+    assert client.post("/api/roadmap/items", headers=h, json=now).status_code == 200
+    assert store.saved_programs("2471002") == {501}
+    item = next(i for i in terms(client, h)[(3, 2)]["items"] if i["name"] == "코딩 역량 캠프")
+    assert (item["kind"], item["points"]) == ("program", 20)
+    # 다른 학기에 담으면 이름만 계획으로 들어간다
+    later = add(client, h, lane="비교과", name="코딩 역량 캠프", program_id=501)
+    assert later.status_code == 200
+    planned = next(i for i in terms(client, h)[(4, 1)]["items"] if i["name"] == "코딩 역량 캠프")
+    assert planned["kind"] == "plan" and planned["points"] is None
+
+
+def test_로드맵이_없거나_요청이_틀리면_알린다(client):
+    assert client.get("/api/roadmap/add-options", params={"year": 4, "term": 1}).status_code == 401
+    h = finish_confirmed(client, "2471002")
+    assert client.get("/api/roadmap/add-options", headers=h, params={"year": 9, "term": 1}).status_code == 422
+    assert add(client, h, lane="동아리", name="가").status_code == 422
+    assert add(client, h, lane="자격증", name="").status_code == 422
