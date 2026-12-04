@@ -10,7 +10,7 @@ export class ApiError extends Error {
   }
 }
 
-type Options = { method?: "GET" | "POST"; body?: unknown };
+type Options = { method?: "GET" | "POST" | "PUT"; body?: unknown };
 
 /** FastAPI 호출. 주소는 항상 /api로 시작하고 Next.js rewrites가 백엔드로 넘긴다. */
 export async function api<T>(path: string, { method = "GET", body }: Options = {}): Promise<T> {

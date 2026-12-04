@@ -9,6 +9,8 @@ import { ApiError, errorMessage } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
 import { clearStudentId } from "@/lib/session";
 import { homeApi } from "./api";
+import { NoticesCard } from "./components/NoticesCard";
+import { ProgramsCard } from "./components/ProgramsCard";
 import { ProfileHeader } from "./components/ProfileHeader";
 import { RequirementCard } from "./components/RequirementCard";
 import { RoadmapCard } from "./components/RoadmapCard";
@@ -54,6 +56,8 @@ export function HomeScreen() {
             <p className="text-[13px]">{data.alert.body}</p>
           </section>
         )}
+        <NoticesCard />
+        <ProgramsCard />
       </div>
     </div>
   );

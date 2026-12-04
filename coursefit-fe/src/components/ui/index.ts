@@ -1,6 +1,7 @@
 export { Button } from "./Button";
 export { Card, Row } from "./Card";
 export { Chip } from "./Chip";
+export { FilterChips } from "./FilterChips";
 export { Meter } from "./Meter";
 export { Notice } from "./Notice";
 export { OptionCard } from "./OptionCard";

@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
+import { Fragment } from "react";
 import type { BreakdownRow, HomeView } from "@/types/home";
 import { cn } from "@/utils/cn";
 import { credits } from "@/utils/format";
@@ -17,20 +18,26 @@ const TONE: Record<Tone, string> = {
 
 const ratio = (value: number, max: number) => `${Math.max(0, Math.min(100, (value / max) * 100))}%`;
 
-/** 졸업요건 한 가지: 이름, 큰 숫자, 막대, 상태 한 줄. */
+/** 졸업요건 한 가지: 이름, 큰 숫자, 막대, 상태 한 줄. 앞으로 채워질 몫은 막대에 연하게 잇는다. */
 function Tile({
   label,
   value,
   suffix,
   width,
+  extraWidth,
   status,
+  extra,
   tone,
 }: {
   label: string;
   value: string;
   suffix: string;
   width: string;
+  /** 아직 받지 않았지만 예정된 몫의 너비 */
+  extraWidth?: string;
   status: string;
+  /** 예정된 몫을 설명하는 짧은 글 */
+  extra?: string;
   tone: Tone;
 }) {
   return (
@@ -40,34 +47,43 @@ function Tile({
         {value}
         <span className="text-hint text-xs font-semibold">{suffix}</span>
       </span>
-      <div className="bg-track h-[5px] overflow-hidden rounded-full">
+      <div className="bg-track flex h-[5px] overflow-hidden rounded-full">
         <motion.div
-          className={cn("h-full rounded-full", tone === "success" ? "bg-success" : "bg-primary")}
+          className={cn("h-full", tone === "success" ? "bg-success" : "bg-primary")}
           initial={{ width: 0 }}
           animate={{ width }}
           transition={{ duration: 0.5, ease: "easeOut" }}
         />
+        {extraWidth && (
+          <motion.div
+            className="bg-primary-light h-full"
+            initial={{ width: 0 }}
+            animate={{ width: extraWidth }}
+            transition={{ duration: 0.5, ease: "easeOut", delay: 0.15 }}
+          />
+        )}
       </div>
-      <span className={cn("text-[12.5px] font-bold", TONE[tone])}>{status}</span>
+      <span className="flex flex-wrap gap-x-1.5 text-[12.5px] font-bold">
+        <span className={TONE[tone]}>{status}</span>
+        {extra && <span className="text-primary-strong">{extra}</span>}
+      </span>
     </li>
   );
 }
 
-/** 교과 학점을 채우는 묶음 한 줄: 이수한 만큼 진하게, 이번 학기 수강분은 연하게. */
+/**
+ * 교과 학점을 채우는 묶음 한 줄: 이수한 만큼 진하게, 이번 학기 수강분은 연하게.
+ * 아직 모자란 숫자는 빨간색으로, 채운 세부 요건은 ✓로 구분한다.
+ */
 function Breakdown({ row }: { row: BreakdownRow }) {
   const name = row.kind === "track" ? shortUnitName(row.name) : row.name;
   const total = row.earned + row.in_progress;
-  const detail =
-    row.kind === "free"
-      ? "전공·교양 구분 없이 채워요"
-      : row.parts
-          .map((p) => `${p.label} ${credits(p.earned)}/${credits(p.required)}${p.met ? " ✓" : ""}`)
-          .join(" · ");
+  const short = total < row.required;
   return (
     <li className="flex flex-col gap-1.5">
       <div className="flex justify-between gap-3 text-sm">
         <span className="font-semibold">{name}</span>
-        <span className="text-muted font-bold tabular-nums">
+        <span className={cn("font-bold tabular-nums", short ? "text-danger" : "text-muted")}>
           {credits(total)} / {credits(row.required)}
         </span>
       </div>
@@ -91,7 +107,19 @@ function Breakdown({ row }: { row: BreakdownRow }) {
           transition={{ duration: 0.5, ease: "easeOut", delay: 0.15 }}
         />
       </div>
-      <span className="text-hint text-[12.5px] leading-[1.45]">{detail}</span>
+      <span className="text-hint text-[12.5px] leading-[1.45]">
+        {row.kind === "free"
+          ? "전공·교양 구분 없이 채워요"
+          : row.parts.map((part, i) => (
+              <Fragment key={part.label}>
+                {i > 0 && " · "}
+                <span className={part.met ? undefined : "text-danger-strong font-semibold"}>
+                  {part.label} {credits(part.earned)}/{credits(part.required)}
+                  {part.met && " ✓"}
+                </span>
+              </Fragment>
+            ))}
+      </span>
     </li>
   );
 }
@@ -104,6 +132,8 @@ export function RequirementCard({
   const { credits: total, points, gpa, certs } = requirements;
   const left = Math.max(0, total.required - total.earned);
   const pointsLeft = Math.max(0, points.required - points.earned);
+  // 담아 둔 프로그램의 포인트는 남은 만큼까지만 막대에 잇는다
+  const pointsSaved = Math.min(points.saved, pointsLeft);
   const count = certs ? 4 : 3;
   return (
     <HomeCard
@@ -124,7 +154,9 @@ export function RequirementCard({
           value={String(points.earned)}
           suffix={`/${points.required}P`}
           width={ratio(points.earned, points.required)}
+          extraWidth={pointsSaved > 0 ? ratio(pointsSaved, points.required) : undefined}
           status={pointsLeft > 0 ? `${pointsLeft}P 남음` : "충족 ✓"}
+          extra={pointsSaved > 0 ? `담은 것 +${points.saved}P` : undefined}
           tone={pointsLeft > 0 ? "muted" : "success"}
         />
         {gpa.value === null ? (
