@@ -80,27 +80,43 @@
       "basic_courses": [
         {
           "name": "사고와 표현",
-          "credits": 3
+          "credits": 3,
+          "bulk": true
         },
         {
           "name": "영어커뮤니케이션 독해·작문",
           "credits": 2,
-          "note": "영어 우수자 면제 제도가 있어요"
+          "note": "영어 우수자 면제 제도가 있어요",
+          "bulk": true
         },
         {
           "name": "영어커뮤니케이션 청취·회화",
-          "credits": 2
+          "credits": 2,
+          "bulk": true
         },
         {
           "name": "AI와 SW 기초",
-          "credits": 3
+          "credits": 3,
+          "bulk": true
         },
         {
           "name": "한성 이마기난스",
           "credits": 3,
-          "undeclared_alt": "창의융합 전공탐색"
+          "undeclared_alt": "창의융합 전공탐색",
+          "bulk": true
         }
-      ]
+      ],
+      "bulk_enroll": {
+        "note": "그해 신입생의 교양필수는 학사운영팀이 반을 배정해 일괄 수강신청한다 (basic_courses에서 bulk가 true인 과목). 전공기초와 선택필수교양은 학생이 직접 신청한다. 같은 1학년이라도 이전 학번은 일괄 신청되지 않는다. 교양 편성표에는 이 과목들이 1학년 1학기와 2학기 양쪽에 올라 있어, 학생별 학기는 배정된 반에 달려 있다.",
+        "verified_cohorts": [
+          2026
+        ],
+        "sources": [
+          "https://www.hansung.ac.kr/bbs/hansung/2127/219672/artclView.do",
+          "https://www.hansung.ac.kr/bbs/hansung/2127/223881/artclView.do",
+          "https://www.hansung.ac.kr/LibArt/5427/subview.do"
+        ]
+      }
     },
     {
       "cohort_from": 2019,

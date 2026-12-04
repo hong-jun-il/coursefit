@@ -147,18 +147,20 @@ def test_초안은_편성_학기에_맞춰_넣는다(catalog, students):
 def test_초안은_교양필수를_과목_이름으로_넣는다(catalog, students):
     # 24학번 이후는 교양필수 5과목이 정해져 있다. 상상력인재학부는 한성 이마기난스 대신 창의융합 전공탐색.
     p = draft.plan(students["2771006"], catalog, Program(type="intensive", track1="hmnart-5650", status="planned"))
-    names = [i["name"] for t in p["terms"] for i in t["items"] if i["reason"] == "교양필수"]
-    assert names == [
-        "사고와 표현",
-        "영어커뮤니케이션 독해·작문",
-        "영어커뮤니케이션 청취·회화",
-        "AI와 SW 기초",
-        "한성 이마기난스",
-    ]
+    names = [i["name"] for t in p["terms"] for i in t["items"] if i["reason"].startswith("교양필수")]
+    assert sorted(names) == sorted(
+        [
+            "사고와 표현",
+            "영어커뮤니케이션 독해·작문",
+            "영어커뮤니케이션 청취·회화",
+            "AI와 SW 기초",
+            "한성 이마기난스",
+        ]
+    )
     assert p["terms"][0]["items"][0]["reason"] == "전공기초"  # 전공이 하나면 '1트랙' 같은 말을 붙이지 않는다
 
     p = draft.plan(students["2771005"], catalog, Program(track1="design-5105", track2="eng-4896", status="planned"))
-    names = [i["name"] for t in p["terms"] for i in t["items"] if i["reason"] == "교양필수"]
+    names = [i["name"] for t in p["terms"] for i in t["items"] if i["reason"].startswith("교양필수")]
     assert "창의융합 전공탐색" in names and "한성 이마기난스" not in names
 
 
@@ -208,3 +210,37 @@ def test_주야_안내_문구(catalog, students):
     assert day_night_note(students["2771003"], catalog) is None  # 사회과학부 주간: 뺀 트랙이 없다
     ict = students["2771003"].model_copy(update={"admission_unit_id": ICT})
     assert day_night_note(ict, catalog) == "게임그래픽디자인트랙은 야간에만 열려서 제2트랙으로만 고를 수 있어요."
+
+
+# ---------- 신입생 교양필수 일괄 수강신청 ----------
+def _liberal_basic(plan):
+    return [(t["year"], i) for t in plan["terms"] for i in t["items"] if i["reason"].startswith("교양필수")]
+
+
+def test_신입생의_교양필수는_1학년에_고정된다(catalog, students):
+    newbie = students["2771006"]  # 27학번, 2027년 1학년 (동양화전공)
+    plan = draft.plan(newbie, catalog, Program(type="intensive", track1="hmnart-5650", status="planned"))
+    rows = _liberal_basic(plan)
+    assert [i["name"] for _, i in rows if i.get("assigned")] != []
+    assert all(year == 1 and i["assigned"] for year, i in rows)
+    assert sum(i["credits"] for _, i in rows) == 13
+    assert all(t["credits"] <= 18 for t in plan["terms"])
+    # 전공기초와 선택필수교양은 학생이 직접 신청하므로 고정하지 않는다
+    assert not any(i.get("assigned") for t in plan["terms"] for i in t["items"] if "교양필수" not in i["reason"])
+
+
+def test_이전_학번과_대체_과목은_고정하지_않는다(catalog, students):
+    older = students["2671004"]  # 26학번, 2027년에는 2학년
+    plan = draft.plan(older, catalog, Program(type="conv1", track1="eng-4889", track2="eng-4910", status="planned"))
+    assert not any(i.get("assigned") for t in plan["terms"] for i in t["items"])
+    # 같은 1학년이라도 이전 학번이면 일괄 신청 대상이 아니다
+    repeat = students["2771006"].model_copy(update={"cohort": 2026})
+    plan = draft.plan(repeat, catalog, Program(type="intensive", track1="hmnart-5650", status="planned"))
+    assert not any(i.get("assigned") for t in plan["terms"] for i in t["items"])
+    # 상상력인재학부의 대체 과목은 일괄 신청 여부를 확인하지 못했다
+    undeclared = students["2771005"]
+    plan = draft.plan(
+        undeclared, catalog, Program(type="conv1", track1="eng-4889", track2="eng-4896", status="planned")
+    )
+    by_name = {i["name"]: i.get("assigned", False) for _, i in _liberal_basic(plan)}
+    assert by_name["창의융합 전공탐색"] is False and by_name["사고와 표현"] is True

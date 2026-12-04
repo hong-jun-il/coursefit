@@ -1,0 +1,34 @@
+"""DB 접속 정보는 환경 변수에서만 읽는다."""
+
+import pytest
+from sqlalchemy.engine import make_url
+
+from app import db
+
+
+def test_DATABASE_URL이_있으면_그것을_쓴다(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", "sqlite+pysqlite:///:memory:")
+    assert db.database_url() == "sqlite+pysqlite:///:memory:"
+
+
+def test_없으면_계정_값으로_로컬_주소를_만든다(monkeypatch):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.setenv("POSTGRES_USER", "someone")
+    monkeypatch.setenv("POSTGRES_PASSWORD", "p@ss/word:1")  # 주소에 그대로 넣으면 깨지는 글자
+    monkeypatch.setenv("POSTGRES_DB", "mydb")
+    url = make_url(db.database_url())
+    assert (url.username, url.password, url.host, url.port, url.database) == (
+        "someone",
+        "p@ss/word:1",
+        "localhost",
+        5432,
+        "mydb",
+    )
+    assert make_url(db.local_url("coursefit_test")).database == "coursefit_test"
+
+
+def test_비밀번호가_없으면_기본값으로_붙지_않고_멈춘다(monkeypatch):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.delenv("POSTGRES_PASSWORD", raising=False)
+    with pytest.raises(RuntimeError, match=".env"):
+        db.database_url()

@@ -1,16 +1,18 @@
 import hashlib
 import hmac
+from datetime import datetime
 from typing import Any
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
+from app import notices as notice_board
 from app.api.deps import CatalogDep, OnboardingDep, StudentDep
 from app.api.home import home_view
 from app.api.views import _track2_max, planned_program, step_view, student_brief
 from app.catalog import Catalog, get_catalog
-from app.models import Program, ProgramType
-from app.rules import draft, flow
+from app.models import Program, ProgramType, Student
+from app.rules import draft, flow, programs, roadmap
 from app.rules.graduation import check, simulate
 from app.store import store
 
@@ -59,7 +61,133 @@ def home(student: StudentDep, catalog: CatalogDep) -> dict[str, Any]:
     """홈 화면: 졸업요건 진행 현황과 로드맵 달성률. 온보딩을 마친 뒤에만 볼 수 있다."""
     if not store.get_onboarding(student).completed_at:
         raise HTTPException(status_code=409, detail="온보딩을 먼저 마쳐 주세요.")
-    return home_view(student, store.roadmaps(student.id), catalog)
+    points = _points(student, catalog, store.programs(), store.saved_programs(student.id))
+    return home_view(student, store.roadmaps(student.id), catalog, points)
+
+
+def _points(student: Student, catalog: Catalog, rows: list[dict[str, Any]], saved: set[int]) -> dict[str, int]:
+    """비교과 포인트: 이수한 것, 필요한 것, 남은 것, 담아 둔 프로그램을 마치면 받을 것."""
+    common = catalog.rules["common"]
+    pending = programs.saved_points(rows, saved, datetime.now(programs.KST), common["points_per_term_cap"])
+    return {
+        "earned": student.points,
+        "required": common["points"],
+        "short": max(0, common["points"] - student.points),
+        "saved": pending["points"],
+        "saved_count": pending["count"],
+    }
+
+
+# ---------- 로드맵 ----------
+def _saved_program_rows(student_id: str) -> list[dict[str, Any]]:
+    saved = store.saved_programs(student_id)
+    return [p for p in store.programs() if p["id"] in saved]
+
+
+@router.get("/roadmap")
+def roadmap_view(student: StudentDep, catalog: CatalogDep) -> dict[str, Any]:
+    """로드맵 화면. 확정 로드맵이 있으면 학기별 이수·계획을, 없으면 탐색 로드맵의 조합을 준다."""
+    if not store.get_onboarding(student).completed_at:
+        raise HTTPException(status_code=409, detail="온보딩을 먼저 마쳐 주세요.")
+    saved = store.roadmaps(student.id)
+    main = next((r["plan"] for r in saved if r["kind"] == "main"), None)
+    brief = student_brief(student, catalog)
+    if main is None:
+        return {"student": brief, **roadmap.explore_view(saved, catalog)}
+    view = roadmap.main_view(student, main, check(student, catalog), _saved_program_rows(student.id), catalog)
+    return {"student": brief, **view}
+
+
+class RemoveItemIn(BaseModel):
+    year: int
+    term: int
+    index: int
+    name: str
+
+
+@router.post("/roadmap/items/remove")
+def roadmap_remove_item(body: RemoveItemIn, student: StudentDep) -> dict[str, Any]:
+    """계획에서 과목 하나를 뺀다."""
+    saved = store.roadmaps(student.id)
+    main = next((r for r in saved if r["kind"] == "main"), None)
+    if main is None:
+        raise HTTPException(status_code=404, detail="확정 로드맵이 없어요.")
+    try:
+        plan = roadmap.remove_plan_item(main["plan"], body.year, body.term, body.index, body.name)
+    except ValueError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    store.replace_roadmap(student.id, "main", {**main, "plan": plan})
+    return {"ok": True}
+
+
+@router.get("/roadmap/track-change")
+def roadmap_track_change(student: StudentDep, catalog: CatalogDep) -> dict[str, Any]:
+    """트랙 바꿔보기의 후보. 실제로 바꾸지는 않는다."""
+    if not student.program.track1:
+        raise HTTPException(status_code=409, detail="아직 정한 트랙이 없어요.")
+    return roadmap.track_change_options(student, catalog)
+
+
+# ---------- 비교과 프로그램 ----------
+@router.get("/programs")
+def program_list(student: StudentDep, catalog: CatalogDep, only: str = Query("open", alias="filter")) -> dict[str, Any]:
+    """비교과 프로그램 목록. filter: open(신청 가능), closing(마감 임박), saved(담은 것)."""
+    if only not in programs.FILTERS:
+        raise HTTPException(status_code=422, detail="없는 보기예요.")
+    saved = store.saved_programs(student.id)
+    rows = store.programs()
+    return {
+        "points": _points(student, catalog, rows, saved),
+        "items": programs.listing(rows, datetime.now(programs.KST), saved, only),
+        "updated_at": store.programs_synced_at(),
+    }
+
+
+@router.get("/programs/{program_id}")
+def program_detail(program_id: int, student: StudentDep, catalog: CatalogDep) -> dict[str, Any]:
+    """비교과 프로그램 한 건. 신청은 스마트자기관리시스템에서 하므로 그쪽 주소를 함께 준다."""
+    row = store.program(program_id)
+    if row is None:
+        raise HTTPException(status_code=404, detail="없는 프로그램이에요.")
+    saved = store.saved_programs(student.id)
+    placed = roadmap.program_term(student, row)
+    return {
+        "points": _points(student, catalog, store.programs(), saved),
+        "program": programs.detail(row, datetime.now(programs.KST), program_id in saved),
+        # 담으면 로드맵의 어느 학기에 들어가는지
+        "roadmap_term": {"year": placed[0], "term": placed[1]} if placed else None,
+    }
+
+
+class SavedIn(BaseModel):
+    saved: bool
+
+
+@router.put("/programs/{program_id}/saved")
+def save_program(program_id: int, body: SavedIn, student: StudentDep) -> dict[str, Any]:
+    """프로그램을 담거나 뺀다."""
+    if not store.program_exists(program_id):
+        raise HTTPException(status_code=404, detail="없는 프로그램이에요.")
+    store.set_program_saved(student.id, program_id, body.saved)
+    return {"id": program_id, "saved": body.saved}
+
+
+# ---------- 학사공지 ----------
+@router.get("/notices")
+def notice_list(_: StudentDep, category: str = "all", q: str = Query("", max_length=50)) -> dict[str, Any]:
+    """학교 홈페이지 공지 게시판의 최근 글. 제목을 누르면 학교 홈페이지의 원문으로 간다."""
+    if category not in notice_board.CATEGORIES:
+        raise HTTPException(status_code=422, detail="없는 분류예요.")
+    try:
+        items = notice_board.board.items(category, q)
+    except notice_board.NoticeError as error:
+        raise HTTPException(
+            status_code=502, detail="학사공지를 불러오지 못했어요. 잠시 뒤에 다시 시도해 주세요."
+        ) from error
+    return {
+        "categories": [{"id": key, "label": label} for key, (label, _) in notice_board.CATEGORIES.items()],
+        "items": items,
+    }
 
 
 # ---------- 온보딩 ----------

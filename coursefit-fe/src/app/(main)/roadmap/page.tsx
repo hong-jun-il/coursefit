@@ -1,5 +1,5 @@
-import { PagePlaceholder } from "@/components/layout/PagePlaceholder";
+import { RoadmapScreen } from "@/features/roadmap/RoadmapScreen";
 
 export default function RoadmapPage() {
-  return <PagePlaceholder name="로드맵" />;
+  return <RoadmapScreen />;
 }

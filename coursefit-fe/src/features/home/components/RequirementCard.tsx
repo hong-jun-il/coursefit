@@ -1,6 +1,7 @@
 "use client";
 
-import { motion } from "motion/react";
+import { Fragment, type ReactNode } from "react";
+import { CountUp, Fill, Track } from "@/components/ui";
 import type { BreakdownRow, HomeView } from "@/types/home";
 import { cn } from "@/utils/cn";
 import { credits } from "@/utils/format";
@@ -17,20 +18,26 @@ const TONE: Record<Tone, string> = {
 
 const ratio = (value: number, max: number) => `${Math.max(0, Math.min(100, (value / max) * 100))}%`;
 
-/** 졸업요건 한 가지: 이름, 큰 숫자, 막대, 상태 한 줄. */
+/** 졸업요건 한 가지: 이름, 큰 숫자, 막대, 상태 한 줄. 앞으로 채워질 몫은 막대에 연하게 잇는다. */
 function Tile({
   label,
   value,
   suffix,
   width,
+  extraWidth,
   status,
+  extra,
   tone,
 }: {
   label: string;
-  value: string;
+  value: ReactNode;
   suffix: string;
   width: string;
+  /** 아직 받지 않았지만 예정된 몫의 너비 */
+  extraWidth?: string;
   status: string;
+  /** 예정된 몫을 설명하는 짧은 글 */
+  extra?: string;
   tone: Tone;
 }) {
   return (
@@ -40,58 +47,61 @@ function Tile({
         {value}
         <span className="text-hint text-xs font-semibold">{suffix}</span>
       </span>
-      <div className="bg-track h-[5px] overflow-hidden rounded-full">
-        <motion.div
-          className={cn("h-full rounded-full", tone === "success" ? "bg-success" : "bg-primary")}
-          initial={{ width: 0 }}
-          animate={{ width }}
-          transition={{ duration: 0.5, ease: "easeOut" }}
+      <Track className="bg-track flex h-[5px] overflow-hidden rounded-full">
+        <Fill
+          size={width}
+          className={cn("h-full", tone === "success" ? "bg-success" : "bg-primary")}
         />
-      </div>
-      <span className={cn("text-[12.5px] font-bold", TONE[tone])}>{status}</span>
+        {extraWidth && <Fill size={extraWidth} delay={0.15} className="bg-primary-light h-full" />}
+      </Track>
+      <span className="flex flex-wrap gap-x-1.5 text-[12.5px] font-bold">
+        <span className={TONE[tone]}>{status}</span>
+        {extra && <span className="text-primary-strong">{extra}</span>}
+      </span>
     </li>
   );
 }
 
-/** 교과 학점을 채우는 묶음 한 줄: 이수한 만큼 진하게, 이번 학기 수강분은 연하게. */
+/**
+ * 교과 학점을 채우는 묶음 한 줄: 이수한 만큼 진하게, 이번 학기 수강분은 연하게.
+ * 아직 모자란 숫자는 빨간색으로, 채운 세부 요건은 ✓로 구분한다.
+ */
 function Breakdown({ row }: { row: BreakdownRow }) {
   const name = row.kind === "track" ? shortUnitName(row.name) : row.name;
   const total = row.earned + row.in_progress;
-  const detail =
-    row.kind === "free"
-      ? "전공·교양 구분 없이 채워요"
-      : row.parts
-          .map((p) => `${p.label} ${credits(p.earned)}/${credits(p.required)}${p.met ? " ✓" : ""}`)
-          .join(" · ");
+  const short = total < row.required;
   return (
     <li className="flex flex-col gap-1.5">
       <div className="flex justify-between gap-3 text-sm">
         <span className="font-semibold">{name}</span>
-        <span className="text-muted font-bold tabular-nums">
+        <span className={cn("font-bold tabular-nums", short ? "text-danger" : "text-muted")}>
           {credits(total)} / {credits(row.required)}
         </span>
       </div>
-      <div
-        role="img"
-        aria-label={`${name} ${credits(row.required)}학점 중 ${credits(total)}학점`}
+      <Track
+        label={`${name} ${credits(row.required)}학점 중 ${credits(total)}학점`}
         className="bg-track flex h-[7px] overflow-hidden rounded-full"
       >
-        <motion.div
-          className="bg-primary"
-          initial={{ width: 0 }}
-          animate={{ width: ratio(row.earned, row.required) }}
-          transition={{ duration: 0.5, ease: "easeOut" }}
-        />
-        <motion.div
+        <Fill size={ratio(row.earned, row.required)} className="bg-primary" />
+        <Fill
+          size={ratio(Math.min(row.in_progress, row.required - row.earned), row.required)}
+          delay={0.15}
           className="bg-primary-light"
-          initial={{ width: 0 }}
-          animate={{
-            width: ratio(Math.min(row.in_progress, row.required - row.earned), row.required),
-          }}
-          transition={{ duration: 0.5, ease: "easeOut", delay: 0.15 }}
         />
-      </div>
-      <span className="text-hint text-[12.5px] leading-[1.45]">{detail}</span>
+      </Track>
+      <span className="text-hint text-[12.5px] leading-[1.45]">
+        {row.kind === "free"
+          ? "전공·교양 구분 없이 채워요"
+          : row.parts.map((part, i) => (
+              <Fragment key={part.label}>
+                {i > 0 && " · "}
+                <span className={part.met ? undefined : "text-danger-strong font-semibold"}>
+                  {part.label} {credits(part.earned)}/{credits(part.required)}
+                  {part.met && " ✓"}
+                </span>
+              </Fragment>
+            ))}
+      </span>
     </li>
   );
 }
@@ -104,6 +114,8 @@ export function RequirementCard({
   const { credits: total, points, gpa, certs } = requirements;
   const left = Math.max(0, total.required - total.earned);
   const pointsLeft = Math.max(0, points.required - points.earned);
+  // 담아 둔 프로그램의 포인트는 남은 만큼까지만 막대에 잇는다
+  const pointsSaved = Math.min(points.saved, pointsLeft);
   const count = certs ? 4 : 3;
   return (
     <HomeCard
@@ -113,7 +125,13 @@ export function RequirementCard({
       <ul className="grid grid-cols-2 gap-2">
         <Tile
           label="교과"
-          value={credits(total.earned)}
+          value={
+            <CountUp
+              value={total.earned}
+              decimals={Number.isInteger(total.earned) ? 0 : 1}
+              format={credits}
+            />
+          }
           suffix={`/${total.required}학점`}
           width={ratio(total.earned, total.required)}
           status={left > 0 ? `${credits(left)}학점 남음` : "충족 ✓"}
@@ -121,10 +139,12 @@ export function RequirementCard({
         />
         <Tile
           label="비교과"
-          value={String(points.earned)}
+          value={<CountUp value={points.earned} />}
           suffix={`/${points.required}P`}
           width={ratio(points.earned, points.required)}
+          extraWidth={pointsSaved > 0 ? ratio(pointsSaved, points.required) : undefined}
           status={pointsLeft > 0 ? `${pointsLeft}P 남음` : "충족 ✓"}
+          extra={pointsSaved > 0 ? `담은 것 +${points.saved}P` : undefined}
           tone={pointsLeft > 0 ? "muted" : "success"}
         />
         {gpa.value === null ? (
@@ -139,7 +159,7 @@ export function RequirementCard({
         ) : (
           <Tile
             label="평점"
-            value={gpa.value.toFixed(2)}
+            value={<CountUp value={gpa.value} decimals={2} format={(n) => n.toFixed(2)} />}
             suffix={` · 기준 ${gpa.required.toFixed(1)} 이상`}
             width={gpa.met ? "100%" : ratio(gpa.value, gpa.required)}
             status={gpa.met ? "충족 ✓" : "기준에 못 미쳐요"}
@@ -149,7 +169,7 @@ export function RequirementCard({
         {certs && (
           <Tile
             label="트랙 졸업 인증"
-            value={String(certs.done)}
+            value={<CountUp value={certs.done} />}
             suffix={`/${certs.total}개 트랙`}
             width={ratio(certs.done, certs.total)}
             status={

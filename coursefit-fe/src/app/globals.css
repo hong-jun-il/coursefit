@@ -15,6 +15,7 @@
 
   --color-canvas: #dfe3e8;
   --color-ink: #17191c;
+  --color-body: #3b4350;
   --color-muted: #5b6370;
   --color-hint: #8b939e;
   --color-line: #e5e8ec;
@@ -29,7 +30,10 @@
   --color-primary-deep: #032e6e;
   --color-primary-soft: #e8f0fb;
   --color-primary-light: #9dbcec;
+  --color-primary-ink: #1f4a94;
+  --color-plan: #a9c3e6;
   --color-progress: #049ed8;
+  --color-progress-deep: #03507a;
 
   --color-success: #0a8a5a;
   --color-success-deep: #0a6b46;
@@ -39,6 +43,9 @@
   --color-danger: #d6451f;
   --color-danger-strong: #c23d17;
   --color-danger-soft: #fdece7;
+
+  /* 마우스를 올린 카드가 살짝 떠 보이게 하는 그림자 */
+  --shadow-lift: 0 8px 20px rgb(23 25 28 / 0.08);
 }
 
 body {

@@ -205,6 +205,8 @@ export type PlanItem = {
   points?: number;
   reason: string;
   offered: string | null;
+  /** 학교가 반을 배정해 일괄 수강신청하는 과목 (신입생의 교양필수) */
+  assigned?: boolean;
 };
 
 export type DraftView = {

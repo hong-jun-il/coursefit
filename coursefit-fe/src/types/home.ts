@@ -38,7 +38,8 @@ export type HomeView = {
   student: StudentBrief;
   requirements: {
     credits: { earned: number; required: number };
-    points: { earned: number; required: number };
+    /** saved: 담아 둔 비교과 프로그램을 마치면 받을 포인트 */
+    points: { earned: number; required: number; saved: number };
     gpa: { value: number | null; required: number; met: boolean };
     /** 트랙 졸업 인증. 트랙이 아직 없으면 null */
     certs: { done: number; total: number; missing: number[] } | null;
@@ -46,4 +47,96 @@ export type HomeView = {
   breakdown: BreakdownRow[];
   roadmap: HomeRoadmap;
   alert: { title: string; body: string } | null;
+};
+
+export type ProgramFilter = "open" | "closing" | "saved";
+
+/** 비교과 프로그램 한 건 */
+export type Program = {
+  id: number;
+  title: string;
+  /** 스마트자기관리시스템의 프로그램 화면 */
+  url: string;
+  institution: string | null;
+  points: number | null;
+  apply_end: string | null;
+  run_start: string | null;
+  run_end: string | null;
+  /** 지금 신청할 수 있는지 */
+  open: boolean;
+  /** 신청 마감까지 남은 날. 오늘 마감이면 0 */
+  d_day: number | null;
+  saved: boolean;
+};
+
+/** 비교과 프로그램 상세 */
+export type ProgramDetail = Program & {
+  topic: string | null;
+  department: string | null;
+  category: string | null;
+  subcategory: string | null;
+  place: string | null;
+  /** 모집대상 (예: 전체 학생) */
+  target: string | null;
+  /** 학년·성별·학과에 제한이 있을 때만 그 글자가 들어 있다 */
+  target_limits: string[];
+  summary: string | null;
+  hashtags: string[];
+  /** 위쪽에 작게 보여줄 그림 */
+  cover_url: string | null;
+  /** 크게 볼 포스터 */
+  poster_url: string | null;
+};
+
+/** 비교과 포인트. saved는 담아 둔 프로그램을 마치면 받을 포인트, saved_count는 그 프로그램 수 */
+export type ProgramPoints = {
+  earned: number;
+  required: number;
+  short: number;
+  saved: number;
+  saved_count: number;
+};
+
+export type ProgramDetailView = {
+  points: ProgramPoints;
+  program: ProgramDetail;
+  /** 담으면 로드맵의 어느 학기에 들어가는지. 운영 일시를 모르면 null */
+  roadmap_term: { year: number; term: number } | null;
+};
+
+export type ProgramsView = {
+  points: ProgramPoints;
+  items: Program[];
+  updated_at: string | null;
+};
+
+export type NoticeCategory =
+  | "all"
+  | "stay"
+  | "hansung"
+  | "academic"
+  | "extra"
+  | "field"
+  | "career"
+  | "job"
+  | "scholarship"
+  | "startup"
+  | "global"
+  | "disease";
+
+/** 학교 홈페이지 공지 한 건 */
+export type NoticeItem = {
+  id: number;
+  title: string;
+  category: string | null;
+  author: string | null;
+  /** YYYY-MM-DD */
+  date: string;
+  is_new: boolean;
+  url: string;
+};
+
+export type NoticesView = {
+  categories: { id: NoticeCategory; label: string }[];
+  items: NoticeItem[];
 };

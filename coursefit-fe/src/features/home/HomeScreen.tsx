@@ -2,13 +2,16 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
-import { Notice, Spinner } from "@/components/ui";
+import { useEffect, useState } from "react";
+import { Intro, Notice, Rise } from "@/components/ui";
 import { useStudentId } from "@/hooks/useStudentId";
 import { ApiError, errorMessage } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
 import { clearStudentId } from "@/lib/session";
 import { homeApi } from "./api";
+import { HomeSkeleton } from "./components/HomeSkeleton";
+import { NoticesCard } from "./components/NoticesCard";
+import { ProgramsCard } from "./components/ProgramsCard";
 import { ProfileHeader } from "./components/ProfileHeader";
 import { RequirementCard } from "./components/RequirementCard";
 import { RoadmapCard } from "./components/RoadmapCard";
@@ -24,6 +27,8 @@ export function HomeScreen() {
     retry: false,
   });
   const status = error instanceof ApiError ? error.status : null;
+  // 데이터를 기다렸다가 그릴 때만 등장 효과를 튼다. 받아 둔 데이터로 바로 그릴 때는 틀지 않는다.
+  const [intro] = useState(!data);
 
   useEffect(() => {
     if (studentId === null) router.replace("/onboarding");
@@ -40,21 +45,33 @@ export function HomeScreen() {
       </div>
     );
   }
-  if (!data) return <Spinner />;
+  if (!data) return <HomeSkeleton />;
 
   return (
     <div className="bg-surface flex flex-1 flex-col sm:rounded-t-[20px]">
       <ProfileHeader student={data.student} />
-      <div className="flex flex-col gap-2.5 px-4 pt-3 pb-4">
-        <RequirementCard requirements={data.requirements} breakdown={data.breakdown} />
-        <RoadmapCard roadmap={data.roadmap} />
+      <Intro play={intro} className="flex flex-col gap-2.5 px-4 pt-3 pb-4">
+        <Rise>
+          <RequirementCard requirements={data.requirements} breakdown={data.breakdown} />
+        </Rise>
+        <Rise>
+          <RoadmapCard roadmap={data.roadmap} />
+        </Rise>
         {data.alert && (
-          <section className="bg-warn-soft text-warn flex flex-col gap-[3px] rounded-[20px] px-5 py-4">
-            <h2 className="text-[15px] font-bold">{data.alert.title}</h2>
-            <p className="text-[13px]">{data.alert.body}</p>
-          </section>
+          <Rise>
+            <section className="bg-warn-soft text-warn flex flex-col gap-[3px] rounded-[20px] px-5 py-4">
+              <h2 className="text-[15px] font-bold">{data.alert.title}</h2>
+              <p className="text-[13px]">{data.alert.body}</p>
+            </section>
+          </Rise>
         )}
-      </div>
+        <Rise>
+          <NoticesCard />
+        </Rise>
+        <Rise>
+          <ProgramsCard />
+        </Rise>
+      </Intro>
     </div>
   );
 }

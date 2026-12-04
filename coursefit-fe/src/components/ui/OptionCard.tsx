@@ -3,6 +3,7 @@
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
 import { cn } from "@/utils/cn";
+import { lift } from "./lift";
 
 type Props = {
   selected: boolean;
@@ -41,7 +42,9 @@ export function OptionCard({
       className={cn(
         "flex min-h-[60px] w-full items-center gap-3 rounded-2xl border-[1.5px] px-[18px] py-3 text-left",
         selected ? "border-primary bg-primary-soft" : "border-line bg-white",
-        disabled && "opacity-50",
+        // 고를 수 없는 카드는 떠오르지 않는다
+        disabled ? "opacity-50" : lift,
+        !disabled && !selected && "hover:border-line-strong",
       )}
     >
       {leading}

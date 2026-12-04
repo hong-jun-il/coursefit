@@ -4,6 +4,12 @@ const apiBase = process.env.API_BASE_URL ?? "http://localhost:8000";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  images: {
+    // 비교과 프로그램의 대표 이미지와 포스터. 파일을 우리 쪽에 저장하지 않고, 보여줄 때 크기만 줄인다.
+    remotePatterns: [
+      { protocol: "https", hostname: "hsportal.hansung.ac.kr", pathname: "/attachment/view/**" },
+    ],
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {

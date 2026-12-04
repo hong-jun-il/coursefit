@@ -105,6 +105,18 @@ def plan(student: Student, catalog: Catalog, program: Program | None = None) -> 
                     f"{tr['name']}의 {why[cat]} {int(need[cat])}학점을 채울 과목을 편성표에서 찾지 못했어요."
                 )
 
+    def place_assigned(item: dict[str, Any], course: dict[str, Any]) -> bool:
+        """학교가 배정하는 과목을 1학년 학기에 넣는다. 1·2학기 중 어느 쪽인지는 반에 달려 있어 덜 찬 학기에 둔다."""
+        first = [t for t in terms if t["year"] == 1 and t["credits"] + item["credits"] <= cap]
+        if not first:
+            return False
+        term = min(first, key=lambda t: t["credits"])
+        term["items"].append(
+            {**item, "reason": "교양필수 · 학교가 반을 배정해요", "offered": course.get("note"), "assigned": True}
+        )
+        term["credits"] += item["credits"]
+        return True
+
     # 2) 교양과 자유선택: 과목을 특정할 수 없어 학점 자리만 잡아 둔다.
     def placeholders(credits: float, name: str, reason: str) -> None:
         while credits > 0:
@@ -128,12 +140,16 @@ def plan(student: Student, catalog: Catalog, program: Program | None = None) -> 
         undeclared = catalog.admission_units[student.admission_unit_id]["kind"] == "undeclared"
         left = lib["basic"]["short"]
         # 교양필수 과목 이름이 정해진 학번(24학번 이후)은 안 들은 과목을 이름으로 넣는다.
+        # 그해 신입생의 교양필수는 학교가 반을 배정해 일괄 수강신청한다. 이전 학번인 1학년은 해당하지 않는다.
+        bulk = bool(rule.get("bulk_enroll")) and student.year == 1 and student.cohort == student.calendar_year
         for course in rule.get("basic_courses", []):
             name = (undeclared and course.get("undeclared_alt")) or course["name"]
             if left <= 0 or norm(name) in taken_names or norm(course["name"]) in taken_names:
                 continue
             item = {"lane": "교과", "code": None, "name": name, "credits": course["credits"]}
-            place({**item, "reason": "교양필수", "offered": course.get("note")}, None)
+            # 대체 과목(상상력인재학부)은 일괄 신청 여부를 확인하지 못해 고정하지 않는다.
+            if not (bulk and course.get("bulk") and name == course["name"] and place_assigned(item, course)):
+                place({**item, "reason": "교양필수", "offered": course.get("note")}, None)
             left -= course["credits"]
         placeholders(max(0, left), "교양필수", "교양 부족")
         # 선택필수교양: 아직 안 들은 분야부터 채우고, 남는 학점은 분야와 상관없이 채운다.

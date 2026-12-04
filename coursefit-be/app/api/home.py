@@ -82,9 +82,9 @@ def _alert(plan: dict[str, Any]) -> dict[str, str] | None:
     return None
 
 
-def home_view(student: Student, roadmaps: list[dict], catalog: Catalog) -> dict[str, Any]:
+def home_view(student: Student, roadmaps: list[dict], catalog: Catalog, points: dict[str, int]) -> dict[str, Any]:
     result = check(student, catalog)
-    total, points = result["total"], result["points"]
+    total = result["total"]
     slots = [tr["slot"] for tr in result["tracks"]]
     main = next((r["plan"] for r in roadmaps if r["kind"] == "main"), None)
     roadmap: dict[str, Any]
@@ -103,7 +103,8 @@ def home_view(student: Student, roadmaps: list[dict], catalog: Catalog) -> dict[
         "student": student_brief(student, catalog),
         "requirements": {
             "credits": {"earned": total["earned"] + total["in_progress"], "required": total["required"]},
-            "points": {"earned": points["earned"], "required": points["required"]},
+            # saved: 담아 둔 비교과 프로그램을 마치면 받을 포인트
+            "points": {"earned": points["earned"], "required": points["required"], "saved": points["saved"]},
             "gpa": result["gpa"],
             # 트랙 졸업 인증(졸업종합시험·논문 등)은 트랙마다 따로 통과해야 한다.
             "certs": {

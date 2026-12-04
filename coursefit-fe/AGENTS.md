@@ -22,17 +22,24 @@ coursefit-fe/src
 │  ├─ onboarding/flow/      단계 화면 (?step= 으로 구분)
 │  ├─ (main)/layout.tsx     온보딩을 마친 뒤의 공통 틀. 하단 네브바가 여기에 한 번만 있다
 │  ├─ (main)/home/          홈: 졸업요건 진행 현황과 로드맵 달성률
-│  ├─ (main)/roadmap, timetable, explore, my   아직 자리만 있는 페이지
+│  ├─ (main)/roadmap/       로드맵: 확정 로드맵 또는 탐색 로드맵, 학기 상세는 이 화면 위에 겹쳐 연다
+│  ├─ (main)/timetable, explore, my   아직 자리만 있는 페이지
+│  ├─ (sub)/layout.tsx      홈에서 한 단계 들어간 화면의 틀. 네브바 없이 뒤로 가기만 있다
+│  ├─ (sub)/home/programs/  비교과 전체
+│  ├─ (sub)/home/programs/[id]/  비교과 상세 (포스터 전체 보기는 이 화면 위에 겹쳐 연다)
+│  ├─ (sub)/home/notices/   학사공지 전체
+│  ├─ (sub)/roadmap/track-change/  트랙 바꿔보기 (고르기 → 계산 중 → 결과)
 │  └─ providers.tsx         TanStack Query, Motion 설정
 ├─ components/
-│  ├─ ui/                   공용 컴포넌트 (Button, OptionCard, PickCard, Notice, Chip, Meter, Tabs, Card, TextField, Spinner)
-│  └─ layout/               PhoneFrame, OnboardingHeader, BottomNav, StepLayout, PagePlaceholder
+│  ├─ ui/                   공용 컴포넌트 (Button, OptionCard, PickCard, Notice, Chip, FilterChips, Meter, Tabs, Card, TextField, Spinner, motion)
+│  └─ layout/               PhoneFrame, OnboardingHeader, BottomNav, SubHeader, StepLayout, PagePlaceholder
 ├─ features/onboarding/     온보딩 화면 (steps/, components/, api.ts, LoginScreen, OnboardingFlow)
-├─ features/home/           홈 화면 (HomeScreen, components/, api.ts)
-├─ hooks/                   훅 (useFlowState, useStepData, useSubmitStep, useOnboardingHeader, useStudentId)
+├─ features/home/           홈 화면과 그 아래 화면 (HomeScreen, ProgramsScreen, NoticesScreen, components/, api.ts)
+├─ features/roadmap/        로드맵 화면 (RoadmapScreen, TrackChangeScreen, components/, api.ts)
+├─ hooks/                   훅 (useFlowState, useStepData, useSubmitStep, useOnboardingHeader, useStudentId, useRequireStudent, usePrograms, useNotices)
 ├─ stores/                  zustand 스토어 (온보딩 헤더의 뒤로 가기와 테스트 문항 표시)
 ├─ lib/                     바깥 것을 감싼 코드: fetch(api.ts), localStorage(session.ts), 캐시 키(queryKeys.ts)
-├─ utils/                   입력만으로 결과가 정해지는 작은 함수 (cn, format, korean)
+├─ utils/                   입력만으로 결과가 정해지는 작은 함수 (cn, format, korean, date)
 └─ types/                   백엔드 응답 타입
 ```
 
@@ -41,11 +48,17 @@ coursefit-fe/src
 - 새 기능은 `features/<이름>`을 만든다. 두 기능 이상에서 쓰는 컴포넌트만 `components/ui`로 올린다.
 - `app/`의 `page.tsx`는 화면 컴포넌트를 불러 그리기만 한다. 로직을 두지 않는다.
 - 서버에서 온 데이터는 전부 TanStack Query로 다룬다. 캐시 키는 `lib/queryKeys.ts`에 모은다.
+- 누르자마자 바뀌어야 하는 동작(담기 등)은 화면을 먼저 바꾸고 실패하면 되돌린다 (`hooks/usePrograms.ts`의 `useSaveProgram` 참고).
 - zustand는 화면끼리 주고받는 상태에만 쓴다. 지금은 온보딩 헤더 하나다.
 - 여러 화면에 걸쳐 그대로 있어야 하는 것(온보딩 헤더, 하단 네브바)은 라우트의 `layout.tsx`에 둔다.
 - 색과 글꼴은 `app/globals.css`의 `@theme` 토큰을 쓴다 (`bg-primary`, `text-muted`). 색 값을 직접 쓰지 않고, 시안에 새 색이 있으면 토큰을 더한다.
-- 움직임은 Motion으로 넣되 0.15~0.25초의 짧은 전환만 쓴다. 입력칸과 버튼의 포커스·선택 전환은 200ms로 맞춘다.
+- 움직임은 Motion으로 넣는다. 누름·선택 같은 상태 전환은 0.15~0.25초로 짧게 하고, 입력칸과 버튼의 포커스·선택 전환은 200ms로 맞춘다.
+- 화면이 처음 나타날 때의 효과(카드 등장, 숫자 세기, 막대 차오르기)는 0.35~0.6초까지 쓴다. 통통 튀는 효과는 쓰지 않는다.
+- 등장 효과는 데이터를 기다렸다가 그릴 때만 튼다. 받아 둔 데이터로 바로 그리거나 다른 탭에 다녀왔을 때는 틀지 않는다 (`components/ui/motion.tsx`의 `Intro`, `Rise`, `CountUp`, `Track`, `Fill`을 쓴다).
+- 막대처럼 값에 따라 크기가 바뀌는 것은 CSS 전환으로 움직인다. 숨겨졌던 라우트가 다시 나타날 때 Motion의 `initial`은 다시 재생되기 때문이다.
 - 백엔드는 숫자를 주고 프런트가 문구를 만든다. 문구는 시안과 같게 쓴다.
+- 바깥 이미지는 `next/image`로 보여준다. 파일을 우리 쪽에 저장하지 않고 Next.js가 크기만 줄인다. 허용할 주소는 `next.config.ts`의 `images.remotePatterns`에 더한다.
+- 주소의 값(`[id]`)을 읽는 화면은 `page.tsx`에서 `Suspense`로 감싼다. 감싸지 않으면 빌드가 실패한다.
 - 고친 뒤에는 `npm run check`(lint + typecheck + prettier)를 돌린다. `layout.tsx`를 더하거나 옮겼으면 `npx next typegen`을 먼저 돌린다.
 
 ## React 모범 사례

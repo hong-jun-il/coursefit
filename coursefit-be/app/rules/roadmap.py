@@ -1,0 +1,248 @@
+"""로드맵 화면. 들은 과목, 저장된 계획, 담아 둔 비교과를 학기 순서로 이어 붙인다."""
+
+from datetime import datetime
+from typing import Any
+
+from app.catalog import Catalog
+from app.models import MAJOR_CATEGORIES, Program, Student
+from app.rules.graduation import assign_slots, gpa
+from app.rules.interest import _clean_careers
+from app.rules.programs import calendar_term
+from app.rules.progress import taken_term_index, term_index
+
+CATEGORY_LABEL = {
+    "전기": "전공기초",
+    "전필": "전공필수",
+    "전선": "전공선택",
+    "교필": "교양",
+    "선필교": "교양",
+    "일교": "교양",
+    "일선": "일반선택",
+}
+COMBO_LABELS = "ABCDEFGH"
+
+
+def plan_tag(item: dict[str, Any]) -> str:
+    """계획 항목이 무엇을 채우는지 짧게: 1트랙, 2트랙, 전공, 교양, 자유선택, 비교과."""
+    if item["lane"] != "교과":
+        return "비교과"
+    reason = item.get("reason") or ""
+    for slot in ("1트랙", "2트랙"):
+        if reason.startswith(slot):
+            return slot
+    if reason.startswith("전공"):
+        return "전공"
+    if "졸업학점" in reason:
+        return "자유선택"
+    return "교양"
+
+
+def program_term(student: Student, program: dict[str, Any]) -> tuple[int, int] | None:
+    """담은 비교과 프로그램이 들어갈 학기 (학년, 학기). 운영 시작일의 달력 학기를 학생의 학기로 옮긴다.
+
+    3~8월은 1학기, 9~12월은 2학기, 1~2월은 앞 해의 2학기(겨울방학)로 본다.
+    """
+    start = program.get("run_start")
+    if not start:
+        return None
+    calendar = calendar_term(datetime.fromisoformat(start))
+    offset = (calendar[0] - student.calendar_year) * 2 + (calendar[1] - student.calendar_term)
+    index = term_index(student.year, student.term) + offset
+    if index < 0:
+        return None
+    return index // 2 + 1, index % 2 + 1
+
+
+def main_view(
+    student: Student,
+    plan: dict[str, Any],
+    result: dict[str, Any],
+    saved_programs: list[dict[str, Any]],
+    catalog: Catalog,
+) -> dict[str, Any]:
+    """확정 로드맵: 지난 학기는 들은 과목, 앞으로의 학기는 계획."""
+    current = term_index(student.year, student.term)
+    index_of = taken_term_index(student)
+    cap = catalog.rules["common"]["max_credits_per_term"]
+    terms: dict[int, dict[str, Any]] = {}
+
+    def term(i: int) -> dict[str, Any]:
+        return terms.setdefault(i, {"courses": [], "items": [], "plan_credits": 0.0})
+
+    for c in assign_slots(student.courses, student.program, catalog):
+        t = term(index_of[(c.taken_year, c.taken_term)])
+        t["courses"].append(c)
+        t["items"].append(
+            {
+                "kind": "course",
+                "name": c.name,
+                "tag": CATEGORY_LABEL[c.category],
+                "credits": c.credits,
+                "grade": c.grade if c.state == "done" else None,
+                "removable": False,
+            }
+        )
+    for planned in plan.get("terms", []):
+        t = term(term_index(planned["year"], planned["term"]))
+        for position, item in enumerate(planned["items"]):
+            course = item["lane"] == "교과"
+            if course:
+                t["plan_credits"] += item["credits"]
+            assigned = bool(item.get("assigned"))
+            t["items"].append(
+                {
+                    "kind": "plan",
+                    "name": item["name"],
+                    "tag": plan_tag(item),
+                    "credits": item["credits"] if course else None,
+                    "points": item.get("points"),
+                    "grade": None,
+                    "assigned": assigned,
+                    "removable": not assigned,
+                    "plan_index": position,
+                }
+            )
+    for program in saved_programs:
+        placed = program_term(student, program)
+        if placed is None:
+            continue
+        term(term_index(*placed))["items"].append(
+            {
+                "kind": "program",
+                "name": program["title"],
+                "tag": "비교과",
+                "credits": None,
+                "points": program.get("points"),
+                "grade": None,
+                "removable": True,
+                "program_id": program["id"],
+            }
+        )
+
+    count = max(8, max(terms, default=0) + 1)
+    out_terms = []
+    for i in range(count):
+        t = terms.get(i, {"courses": [], "items": [], "plan_credits": 0.0})
+        studying = any(c.state == "in_progress" for c in t["courses"])
+        state = "current" if studying else "done" if i < current else "planned"
+        taken_credits = sum(c.credits for c in t["courses"])
+        out_terms.append(
+            {
+                "year": i // 2 + 1,
+                "term": i % 2 + 1,
+                "state": state,
+                "credits": t["plan_credits"] if state == "planned" else taken_credits,
+                "gpa": gpa(t["courses"]) if state == "done" else None,
+                "max_credits": cap,
+                "items": t["items"],
+            }
+        )
+    years = [
+        {"year": y, "terms": [t for t in out_terms if t["year"] == y]} for y in sorted({t["year"] for t in out_terms})
+    ]
+    total = result["total"]
+    planned_credits = sum(t["plan_credits"] for t in terms.values())
+    return {
+        "kind": "main",
+        "summary": {
+            "gpa": result["gpa"]["value"],
+            "gpa_max": 4.5,
+            "earned": total["earned"],
+            "in_progress": total["in_progress"],
+            "planned": planned_credits,
+            "required": total["required"],
+            "remaining": max(0, total["required"] - total["earned"] - total["in_progress"]),
+        },
+        "years": years,
+    }
+
+
+def explore_view(roadmaps: list[dict[str, Any]], catalog: Catalog) -> dict[str, Any]:
+    """탐색 로드맵: 조합마다 학년별로 들을 전공기초·전공필수를 보여준다."""
+    explores = [r for r in roadmaps if r["kind"] == "explore"]
+    first_years = [tuple(i["name"] for y in r["outline"] if y["year"] == 1 for i in y["items"]) for r in explores]
+    shared = len(set(first_years)) <= 1
+    combos = []
+    for position, r in enumerate(explores):
+        by_year = {y["year"]: [i["name"] for i in y["items"]] for y in r["outline"]}
+        careers = []
+        for unit in (r["track1"], r["track2"]):
+            titles = _clean_careers(catalog.careers.get(unit, {}).get("titles", [])) if unit else []
+            if titles:
+                careers.append(titles[0])
+        later = [name for year in sorted(by_year) if year >= 3 for name in by_year[year]]
+        combos.append(
+            {
+                "label": f"{COMBO_LABELS[position % len(COMBO_LABELS)]}안",
+                "letter": COMBO_LABELS[position % len(COMBO_LABELS)],
+                "track1": catalog.unit_name(r["track1"]),
+                "track2": catalog.unit_name(r["track2"]),
+                "sections": [
+                    {"title": "1학년", "shared": shared, "items": by_year.get(1, []), "note": None},
+                    {
+                        "title": "2학년",
+                        "shared": False,
+                        "items": by_year.get(2, []),
+                        "note": "트랙 신청 학기 · 두 트랙 기초과목을 함께 들어요",
+                    },
+                    {
+                        "title": "3~4학년",
+                        "shared": False,
+                        "items": later,
+                        "note": f"졸업 후: {' · '.join(careers)}" if careers else None,
+                    },
+                ],
+            }
+        )
+    return {"kind": "explore", "combos": combos}
+
+
+def remove_plan_item(plan: dict[str, Any], year: int, term: int, index: int, name: str) -> dict[str, Any]:
+    """계획에서 항목 하나를 뺀다. 학교가 배정하는 과목은 뺄 수 없다. 고친 계획을 새로 돌려준다."""
+    terms = []
+    removed = False
+    for t in plan.get("terms", []):
+        if (t["year"], t["term"]) != (year, term):
+            terms.append(t)
+            continue
+        items = list(t["items"])
+        if not 0 <= index < len(items) or items[index]["name"] != name:
+            raise ValueError("그 항목을 찾지 못했어요. 화면을 새로 고쳐 주세요.")
+        if items[index].get("assigned"):
+            raise ValueError("학교가 배정하는 과목은 뺄 수 없어요.")
+        items.pop(index)
+        removed = True
+        terms.append(
+            {
+                **t,
+                "items": items,
+                "credits": sum(i["credits"] for i in items if i["lane"] == "교과"),
+                "points": sum(i.get("points") or 0 for i in items if i["lane"] != "교과"),
+            }
+        )
+    if not removed:
+        raise ValueError("그 학기의 계획을 찾지 못했어요.")
+    return {**plan, "terms": terms}
+
+
+def track_change_options(student: Student, catalog: Catalog) -> dict[str, Any]:
+    """트랙 바꿔보기에서 고를 수 있는 후보. 소속 학부의 다른 트랙과, 들은 과목 중 그대로 인정되는 수."""
+    program: Program = student.program
+    courses = assign_slots(student.courses, program, catalog)
+    current = {program.track1, program.track2}
+    pool = [u for u in catalog.first_track_options(student.admission_unit_id, student.day_night) if u not in current]
+
+    def candidates(slot: int) -> list[dict[str, Any]]:
+        mine = [c for c in courses if c.slot == slot and c.category in MAJOR_CATEGORIES]
+        rows = []
+        for unit in pool:
+            recognized = sum(1 for c in mine if catalog.lookup(unit, c.code, c.name))
+            rows.append({"id": unit, "name": catalog.unit_name(unit), "recognized": recognized})
+        return sorted(rows, key=lambda r: (-r["recognized"], r["name"]))
+
+    return {
+        "type": program.type,
+        "track1": catalog.unit_brief(program.track1) if program.track1 else None,
+        "track2": catalog.unit_brief(program.track2) if program.track2 else None,
+        "candidates": {"1": candidates(1), "2": candidates(2) if program.track2 else []},
+    }

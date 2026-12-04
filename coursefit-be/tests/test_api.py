@@ -38,6 +38,12 @@ def take_test(client, h, values):
     return r.json()["result"]
 
 
+def test_health는_얕고_ready는_DB를_본다(client):
+    assert client.get("/health").json() == {"status": "ok"}
+    r = client.get("/ready")
+    assert r.status_code == 200 and r.json() == {"status": "ready"}
+
+
 def test_로그인은_아이디와_비밀번호를_확인한다(client):
     wrong = client.post("/api/auth/login", json={"student_no": "2171001", "password": "nope"})
     unknown = client.post("/api/auth/login", json={"student_no": "9999999", "password": PASSWORD})
@@ -184,7 +190,7 @@ def test_홈_재학생은_졸업요건과_달성률을_본다(client):
     h = finish_confirmed(client, "2471002")
     home = client.get("/api/home", headers=h).json()
     req = home["requirements"]
-    assert req["credits"]["required"] == 130 and req["points"] == {"earned": 520, "required": 800}
+    assert req["credits"]["required"] == 130 and req["points"] == {"earned": 520, "required": 800, "saved": 0}
     assert req["certs"] == {"done": 0, "total": 2, "missing": [1, 2]}
     kinds = [r["kind"] for r in home["breakdown"]]
     assert kinds == ["track", "track", "liberal", "free"]
@@ -222,3 +228,94 @@ def test_홈_새내기는_탐색_로드맵_조합을_본다(client):
     assert road["kind"] == "explore" and len(road["combos"]) == 2
     assert road["combos"][0]["track1"] == "기업경영트랙"
     assert home["alert"] is None and home["requirements"]["gpa"]["value"] is None
+
+
+# ---------- 로드맵 ----------
+def test_확정_로드맵은_지난_학기와_계획을_이어_보여준다(client):
+    h = finish_confirmed(client, "2471002")  # 3학년 2학기 재학
+    view = client.get("/api/roadmap", headers=h).json()
+    assert view["kind"] == "main"
+    terms = [t for y in view["years"] for t in y["terms"]]
+    assert [t["state"] for t in terms[:8]] == ["done"] * 5 + ["current"] + ["planned"] * 2
+    assert terms[0]["gpa"] is not None and terms[5]["gpa"] is None
+    assert all(i["kind"] == "course" and not i["removable"] for i in terms[0]["items"])
+    assert terms[0]["items"][0]["tag"] in ("전공기초", "전공필수", "전공선택", "교양", "일반선택")
+    plan_items = [i for i in terms[6]["items"] if i["kind"] == "plan"]
+    assert plan_items and plan_items[0]["tag"] in ("1트랙", "2트랙")
+    s = view["summary"]
+    assert s["required"] == 130 and s["remaining"] == 130 - s["earned"] - s["in_progress"]
+    assert s["planned"] == sum(t["credits"] for t in terms if t["state"] == "planned")
+
+
+def test_계획에서_과목을_뺀다(client):
+    h = finish_confirmed(client, "2471002")
+    term = [t for y in client.get("/api/roadmap", headers=h).json()["years"] for t in y["terms"]][6]
+    target = next(i for i in term["items"] if i["kind"] == "plan" and i["credits"])
+    body = {"year": term["year"], "term": term["term"], "index": target["plan_index"], "name": target["name"]}
+    assert client.post("/api/roadmap/items/remove", headers=h, json=body).status_code == 200
+    after = [t for y in client.get("/api/roadmap", headers=h).json()["years"] for t in y["terms"]][6]
+    assert after["credits"] == term["credits"] - target["credits"]
+    assert len(after["items"]) == len(term["items"]) - 1
+    # 같은 자리에 다른 과목이 와 있으면 지우지 않는다 (화면이 오래된 경우)
+    assert client.post("/api/roadmap/items/remove", headers=h, json=body).status_code == 409
+
+
+def test_담은_비교과는_운영_학기에_들어간다(client):
+    h = finish_confirmed(client, "2471002")  # 달력으로 2026년 2학기 = 3학년 2학기
+    row = {
+        "id": 77,
+        "title": "겨울 캠프",
+        "url": "https://example.test/77",
+        "points": 30,
+        "apply_start": "2026-11-01T00:00:00+09:00",
+        "apply_end": "2099-01-01T00:00:00+09:00",
+        "run_start": "2027-01-10T10:00:00+09:00",  # 겨울방학은 앞 학기로 본다
+        "run_end": "2027-01-12T10:00:00+09:00",
+    }
+    spring = {**row, "id": 78, "title": "봄 특강", "run_start": "2027-04-01T10:00:00+09:00"}
+    store.sync_programs([row, spring])
+    for pid in (77, 78):
+        client.put(f"/api/programs/{pid}/saved", headers=h, json={"saved": True})
+    assert client.get("/api/programs/77", headers=h).json()["roadmap_term"] == {"year": 3, "term": 2}
+    terms = [t for y in client.get("/api/roadmap", headers=h).json()["years"] for t in y["terms"]]
+    assert [i["name"] for i in terms[5]["items"] if i["kind"] == "program"] == ["겨울 캠프"]
+    assert [i["name"] for i in terms[6]["items"] if i["kind"] == "program"] == ["봄 특강"]
+
+
+def test_탐색_로드맵은_조합별로_보여준다(client):
+    h, _ = login(client, "2771003")
+    step(client, h, "rules", {"way": "test"})
+    take_test(client, h, {5: 2, 11: 2, 2: 2, 8: 1})
+    step(client, h, "track1", {"unit_id": "sclscn-5330"})
+    step(client, h, "direction", {"direction": "mix"})
+    t2 = client.get("/api/onboarding/steps/track2", headers=h).json()
+    step(client, h, "track2", {"unit_ids": [u["id"] for u in t2["groups"]["mix"][:2]]})
+    view = client.get("/api/roadmap", headers=h).json()
+    assert view["kind"] == "explore" and [c["label"] for c in view["combos"]] == ["A안", "B안"]
+    first = view["combos"][0]
+    assert first["track1"] == "기업경영트랙" and [s["title"] for s in first["sections"]] == [
+        "1학년",
+        "2학년",
+        "3~4학년",
+    ]
+    assert first["sections"][1]["items"]
+    assert client.get("/api/roadmap/track-change", headers=h).status_code in (200, 409)
+
+
+def test_트랙_바꿔보기(client):
+    h = finish_confirmed(client, "2171001")  # 웹공학 × 빅데이터
+    options = client.get("/api/roadmap/track-change", headers=h).json()
+    assert options["track1"]["name"] == "웹공학트랙" and options["track2"]["name"] == "빅데이터트랙"
+    names = [c["name"] for c in options["candidates"]["1"]]
+    assert "모바일소프트웨어트랙" in names and "웹공학트랙" not in names and "빅데이터트랙" not in names
+    assert all(c["recognized"] >= 0 for c in options["candidates"]["2"])
+    body = {"type": "conv1", "track1": MOBILE_ID, "track2": options["track2"]["id"]}
+    result = client.post("/api/graduation/simulate", headers=h, json=body).json()
+    assert result["changed_slots"] == [1]
+    assert result["changes"] and all("movable_category" in c for c in result["changes"])
+    changed = {c["name"] for c in result["changes"]}
+    assert result["unchanged"] and not changed & {c["name"] for c in result["unchanged"]}
+    assert result["after"]["tracks"][0]["need"] >= result["before"]["tracks"][0]["need"]
+
+
+MOBILE_ID = "eng-4889"
