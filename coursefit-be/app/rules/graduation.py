@@ -221,6 +221,7 @@ def reclassify(student: Student, new_program: Program, catalog: Catalog) -> tupl
                     "from": c.category,
                     "to": new.category,
                     "movable_to": other if (not hit and other_hit) else None,
+                    "movable_category": CATEGORY_KO[other_hit["category"]] if (not hit and other_hit) else None,
                 }
             )
     return out, changes
@@ -228,8 +229,30 @@ def reclassify(student: Student, new_program: Program, catalog: Catalog) -> tupl
 
 def simulate(student: Student, new_program: Program, catalog: Catalog) -> dict[str, Any]:
     courses, changes = reclassify(student, new_program, catalog)
+    old = student.program
+    changed_slots = [
+        s for s, a, b in ((1, old.track1, new_program.track1), (2, old.track2, new_program.track2)) if a != b
+    ]
+    changed_keys = {(c["code"], c["name"], c["taken_year"], c["taken_term"]) for c in changes}
+    # 바뀌는 트랙에 속한 전공 과목 중 구분이 그대로인 것
+    unchanged = [
+        {
+            "code": c.code,
+            "name": c.name,
+            "credits": c.credits,
+            "taken_year": c.taken_year,
+            "taken_term": c.taken_term,
+            "category": c.category,
+        }
+        for c in assign_slots(student.courses, old, catalog)
+        if c.slot in changed_slots
+        and c.category in MAJOR_CATEGORIES
+        and (c.code, c.name, c.taken_year, c.taken_term) not in changed_keys
+    ]
     return {
         "before": check(student, catalog),
         "after": check(student, catalog, new_program, courses),
         "changes": changes,
+        "unchanged": unchanged,
+        "changed_slots": changed_slots,
     }

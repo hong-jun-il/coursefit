@@ -1,0 +1,157 @@
+"""테이블 정의(app/db.py)를 DBML로 내보낸다. dbdiagram.io 등에 붙여 넣으면 그림으로 볼 수 있다.
+
+실행: uv run python scripts/export_dbml.py   (결과: 저장소의 docs/schema.dbml)
+테이블을 바꾸면 다시 돌린다. 설명은 아래 NOTES에 적는다.
+"""
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from sqlalchemy import JSON, Boolean, DateTime, Float, Integer, String, Text  # noqa: E402
+
+from app import db  # noqa: E402
+
+OUT = Path(__file__).resolve().parents[2] / "docs" / "schema.dbml"
+
+TABLE_NOTES = {
+    "student": "학생. 종합정보시스템에서 불러오는 학적과 트랙 (지금은 개발용 가상 학생)",
+    "taken_course": "들은 과목과 듣고 있는 과목",
+    "onboarding": "온보딩 상태. 학생당 1행",
+    "roadmap": "온보딩을 마치며 만든 로드맵. 탐색 로드맵 여러 개 또는 확정 로드맵 1개",
+    "saved_program": "학생이 담아 둔 비교과 프로그램",
+    "job_run": "정해진 시각에 도는 작업의 실행 기록. 한 회차가 한 번만 돌게 한다",
+    "program": "비교과 프로그램. 스마트자기관리시스템에서 수집한 파일(data/catalog/programs.json)을 옮겨 담는다",
+}
+NOTES = {
+    "student.id": "학번",
+    "student.password_hash": "시드 계정용. 실제 인증을 붙이면 없앤다",
+    "student.cohort": "입학 연도",
+    "student.admission_unit_id": "입학 모집단위. data/catalog/units.json의 admission_units",
+    "student.day_night": "주간 | 야간",
+    "student.year": "지금 다니는(또는 곧 시작할) 학년",
+    "student.term": "학기 (1, 2)",
+    "student.calendar_year": "지금 학기의 달력 연도",
+    "student.calendar_term": "지금 학기의 달력 학기 (1, 2)",
+    "student.points": "비교과 포인트",
+    "student.program_type": "이수 유형: conv1(융합전공Ⅰ) | conv2(융합전공Ⅱ) | intensive(심화전공)",
+    "student.track1_id": "제1트랙. data/catalog/units.json의 units",
+    "student.track2_id": "제2트랙. data/catalog/units.json의 units",
+    "student.program_status": "confirmed(확정) | planned(온보딩에서 고름) | none(없음)",
+    "student.activities": "비교과 활동 기록 [{name, kind, note, related_units}]",
+    "student.certified_slots": "졸업 인증을 통과한 트랙 번호 목록 (1, 2)",
+    "taken_course.code": "교과목 코드. 모르면 비운다",
+    "taken_course.grade": "A+ ~ F. 수강 중이면 비운다",
+    "taken_course.category": "이수구분: 교필 | 선필교 | 일교 | 전기 | 전필 | 전선 | 일선",
+    "taken_course.slot": "귀속 트랙 (1, 2). 전공 과목만",
+    "taken_course.liberal_group": "교양 묶음: basic(필수) | selective(선택필수) | free(자율)",
+    "taken_course.liberal_area": "선택필수교양의 분야",
+    "taken_course.taken_year": "수강한 달력 연도",
+    "taken_course.taken_term": "수강한 학기 (1, 2)",
+    "taken_course.state": "done(이수) | in_progress(수강 중)",
+    "onboarding.branch": "갈래: confirmed | freshman | first_year_done | undeclared | dept_major",
+    "onboarding.consent": "성적·이수내역 수집·이용 동의",
+    "onboarding.completed_at": "온보딩을 마친 시각. 비어 있으면 진행 중",
+    "onboarding.answers": "단계에서 답한 내용 {passed, way, single, interest_fields, interest_unknown, "
+    "track1, direction, track2_ids, browse_ids, test}",
+    "roadmap.kind": "explore(탐색) | main(확정)",
+    "roadmap.data": "로드맵 내용. explore: {track1, track2, outline}, main: {plan}",
+    "saved_program.program_id": "비교과 프로그램 번호",
+    "job_run.name": "작업 이름. 예: programs(비교과 수집)",
+    "job_run.slot": "돌기로 한 시각 (한국 시간). 예: 2026-12-04T05:00+09:00",
+    "job_run.status": "running | ok | failed",
+    "job_run.detail": "결과 요약이나 실패 이유",
+    "program.id": "스마트자기관리시스템의 프로그램 번호",
+    "program.url": "스마트자기관리시스템의 프로그램 화면. 신청은 여기서 한다",
+    "program.topic": "회차나 주제 이름",
+    "program.institution": "운영 기관. 예: 행정부서 학생진로취업처",
+    "program.department": "운영 부서의 세부 이름",
+    "program.category": "대분류. 예: 학습역량강화, 진로·취업지원",
+    "program.subcategory": "소분류. 예: 특강·워크숍, 상담·검사",
+    "program.points": "비교과 포인트",
+    "program.kind": "개인 | 팀",
+    "program.capacity": "정원. 제한이 없으면 비운다",
+    "program.apply_start": "신청 시작",
+    "program.apply_end": "신청 마감",
+    "program.run_start": "운영 시작",
+    "program.run_end": "운영 끝",
+    "program.target": "모집대상. 예: 전체 학생, 재학생",
+    "program.target_grade": "대상 학년. 예: 전체 학년",
+    "program.target_gender": "대상 성별. 예: 전체 성별",
+    "program.target_department": "대상 학과. 예: 전체 학과",
+    "program.place": "장소",
+    "program.summary": "프로그램 목적 요약",
+    "program.cover_url": "대표 이미지 주소 (500x296). 파일은 저장하지 않는다",
+    "program.poster_urls": "본문 속 포스터 이미지 주소 목록",
+    "program.hashtags": "해시태그 목록",
+    "program.tags": "표시 목록. 예: 인재인증",
+    "program.detail_at": "상세 화면을 읽은 시각. 비어 있으면 목록 화면의 값만 있다",
+    "program.synced_at": "수집 파일에서 옮겨 담은 시각",
+    "saved_program.created_at": "담은 시각",
+}
+
+
+def dbml_type(column) -> str:
+    kind = column.type
+    if isinstance(kind, Text):
+        return "text"
+    if isinstance(kind, String):
+        return f"varchar({kind.length})"
+    if isinstance(kind, Boolean):
+        return "boolean"
+    if isinstance(kind, Integer):
+        return "integer"
+    if isinstance(kind, Float):
+        return "float"
+    if isinstance(kind, DateTime):
+        return "timestamptz" if kind.timezone else "timestamp"
+    if isinstance(kind, JSON):
+        return "jsonb"
+    raise ValueError(f"모르는 타입: {column.name} {kind!r}")
+
+
+def export() -> str:
+    lines = [
+        "// CourseFit 데이터베이스 (PostgreSQL)",
+        "// coursefit-be/scripts/export_dbml.py가 app/db.py에서 만든 파일이다. 직접 고치지 않는다.",
+        "// 기준 데이터(편성표, 졸업 기준, 트랙)는 테이블이 아니다.",
+        "// coursefit-be/data/catalog의 파일에 있다.",
+        "",
+    ]
+    refs = []
+    for table in db.metadata.sorted_tables:
+        composite = len(table.primary_key.columns) > 1
+        lines.append(f"Table {table.name} {{")
+        for column in table.columns:
+            settings = []
+            if column.primary_key and not composite:
+                settings.append("pk")
+            if column.primary_key and column.autoincrement is True:
+                settings.append("increment")
+            if not column.nullable and not column.primary_key:
+                settings.append("not null")
+            if column.server_default is not None:
+                settings.append(f"default: '{column.server_default.arg}'")
+            note = NOTES.get(f"{table.name}.{column.name}")
+            if note:
+                settings.append(f"note: '{note}'")
+            suffix = f" [{', '.join(settings)}]" if settings else ""
+            lines.append(f"  {column.name} {dbml_type(column)}{suffix}")
+            for key in column.foreign_keys:
+                action = f" [delete: {key.ondelete.lower()}]" if key.ondelete else ""
+                target = key.column
+                # 외래 키가 곧 기본 키면 1:1, 아니면 N:1
+                mark = "-" if column.primary_key and not composite else ">"
+                refs.append(f"Ref: {table.name}.{column.name} {mark} {target.table.name}.{target.name}{action}")
+        indexes = [f"    ({', '.join(c.name for c in table.primary_key.columns)}) [pk]"] if composite else []
+        indexes += [f"    {', '.join(c.name for c in index.columns)}" for index in sorted(table.indexes, key=str)]
+        if indexes:
+            lines += ["", "  indexes {", *indexes, "  }"]
+        lines += ["", f"  Note: '{TABLE_NOTES[table.name]}'", "}", ""]
+    return "\n".join(lines + refs) + "\n"
+
+
+if __name__ == "__main__":
+    OUT.write_text(export())
+    print(f"{OUT} ({len(db.metadata.tables)}개 테이블)")
