@@ -43,6 +43,9 @@
   --color-danger: #d6451f;
   --color-danger-strong: #c23d17;
   --color-danger-soft: #fdece7;
+
+  /* 마우스를 올린 카드가 살짝 떠 보이게 하는 그림자 */
+  --shadow-lift: 0 8px 20px rgb(23 25 28 / 0.08);
 }
 
 body {

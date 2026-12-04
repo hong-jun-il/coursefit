@@ -2,14 +2,15 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
-import { Notice, Spinner } from "@/components/ui";
+import { useEffect, useState } from "react";
+import { Notice } from "@/components/ui";
 import { useRequireStudent } from "@/hooks/useRequireStudent";
 import { ApiError, errorMessage } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
 import { roadmapApi } from "./api";
 import { ExploreRoadmapView } from "./components/ExploreRoadmapView";
 import { MainRoadmapView } from "./components/MainRoadmapView";
+import { RoadmapSkeleton } from "./components/RoadmapSkeleton";
 
 /** 로드맵 탭. 트랙이 정해진 학생은 확정 로드맵을, 아직 고르는 중인 학생은 탐색 로드맵을 본다. */
 export function RoadmapScreen() {
@@ -22,6 +23,8 @@ export function RoadmapScreen() {
     retry: false,
   });
   const status = error instanceof ApiError ? error.status : null;
+  // 데이터를 기다렸다가 그릴 때만 등장 효과를 튼다
+  const [intro] = useState(!data);
 
   useEffect(() => {
     if (status === 401) router.replace("/onboarding");
@@ -35,10 +38,10 @@ export function RoadmapScreen() {
       </div>
     );
   }
-  if (!data) return <Spinner />;
+  if (!data) return <RoadmapSkeleton />;
   return data.kind === "main" ? (
-    <MainRoadmapView data={data} />
+    <MainRoadmapView data={data} intro={intro} />
   ) : (
-    <ExploreRoadmapView data={data} />
+    <ExploreRoadmapView data={data} intro={intro} />
   );
 }

@@ -5,7 +5,7 @@ import { motion } from "motion/react";
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { SubHeader } from "@/components/layout/SubHeader";
-import { Button, Notice, Spinner } from "@/components/ui";
+import { Button, lift, Notice, Spinner } from "@/components/ui";
 import { useRequireStudent } from "@/hooks/useRequireStudent";
 import { errorMessage } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
@@ -59,8 +59,11 @@ function CandidateList({
               aria-pressed={selected}
               onClick={() => onChoose(candidate.id)}
               className={cn(
-                "flex min-h-[60px] w-full items-center gap-2.5 rounded-[14px] border-[1.5px] px-4 py-2 text-left transition-colors duration-200",
-                selected ? "border-primary bg-primary-soft" : "border-line bg-white",
+                "flex min-h-[60px] w-full items-center gap-2.5 rounded-[14px] border-[1.5px] px-4 py-2 text-left active:scale-[0.98]",
+                lift,
+                selected
+                  ? "border-primary bg-primary-soft"
+                  : "border-line hover:border-line-strong bg-white",
               )}
             >
               <span className="flex flex-1 flex-col gap-0.5">

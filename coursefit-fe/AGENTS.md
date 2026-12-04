@@ -31,7 +31,7 @@ coursefit-fe/src
 │  ├─ (sub)/roadmap/track-change/  트랙 바꿔보기 (고르기 → 계산 중 → 결과)
 │  └─ providers.tsx         TanStack Query, Motion 설정
 ├─ components/
-│  ├─ ui/                   공용 컴포넌트 (Button, OptionCard, PickCard, Notice, Chip, FilterChips, Meter, Tabs, Card, TextField, Spinner)
+│  ├─ ui/                   공용 컴포넌트 (Button, OptionCard, PickCard, Notice, Chip, FilterChips, Meter, Tabs, Card, TextField, Spinner, motion)
 │  └─ layout/               PhoneFrame, OnboardingHeader, BottomNav, SubHeader, StepLayout, PagePlaceholder
 ├─ features/onboarding/     온보딩 화면 (steps/, components/, api.ts, LoginScreen, OnboardingFlow)
 ├─ features/home/           홈 화면과 그 아래 화면 (HomeScreen, ProgramsScreen, NoticesScreen, components/, api.ts)
@@ -52,7 +52,10 @@ coursefit-fe/src
 - zustand는 화면끼리 주고받는 상태에만 쓴다. 지금은 온보딩 헤더 하나다.
 - 여러 화면에 걸쳐 그대로 있어야 하는 것(온보딩 헤더, 하단 네브바)은 라우트의 `layout.tsx`에 둔다.
 - 색과 글꼴은 `app/globals.css`의 `@theme` 토큰을 쓴다 (`bg-primary`, `text-muted`). 색 값을 직접 쓰지 않고, 시안에 새 색이 있으면 토큰을 더한다.
-- 움직임은 Motion으로 넣되 0.15~0.25초의 짧은 전환만 쓴다. 입력칸과 버튼의 포커스·선택 전환은 200ms로 맞춘다.
+- 움직임은 Motion으로 넣는다. 누름·선택 같은 상태 전환은 0.15~0.25초로 짧게 하고, 입력칸과 버튼의 포커스·선택 전환은 200ms로 맞춘다.
+- 화면이 처음 나타날 때의 효과(카드 등장, 숫자 세기, 막대 차오르기)는 0.35~0.6초까지 쓴다. 통통 튀는 효과는 쓰지 않는다.
+- 등장 효과는 데이터를 기다렸다가 그릴 때만 튼다. 받아 둔 데이터로 바로 그리거나 다른 탭에 다녀왔을 때는 틀지 않는다 (`components/ui/motion.tsx`의 `Intro`, `Rise`, `CountUp`, `Track`, `Fill`을 쓴다).
+- 막대처럼 값에 따라 크기가 바뀌는 것은 CSS 전환으로 움직인다. 숨겨졌던 라우트가 다시 나타날 때 Motion의 `initial`은 다시 재생되기 때문이다.
 - 백엔드는 숫자를 주고 프런트가 문구를 만든다. 문구는 시안과 같게 쓴다.
 - 바깥 이미지는 `next/image`로 보여준다. 파일을 우리 쪽에 저장하지 않고 Next.js가 크기만 줄인다. 허용할 주소는 `next.config.ts`의 `images.remotePatterns`에 더한다.
 - 주소의 값(`[id]`)을 읽는 화면은 `page.tsx`에서 `Suspense`로 감싼다. 감싸지 않으면 빌드가 실패한다.

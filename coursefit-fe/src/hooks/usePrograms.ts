@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { homeApi } from "@/features/home/api";
 import { queryKeys } from "@/lib/queryKeys";
 import type { ProgramDetailView, ProgramFilter, ProgramsView } from "@/types/home";
@@ -11,6 +11,8 @@ export function usePrograms(filter: ProgramFilter, enabled = true) {
     queryKey: queryKeys.programs(filter),
     queryFn: () => homeApi.programs(filter),
     enabled,
+    // 보기를 바꿔도 새 목록이 올 때까지 앞의 목록을 그대로 둔다. 화면이 비었다가 다시 차지 않는다.
+    placeholderData: keepPreviousData,
   });
 }
 

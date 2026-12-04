@@ -1,3 +1,4 @@
+import { lift } from "@/components/ui";
 import type { RoadmapTerm } from "@/types/roadmap";
 import { cn } from "@/utils/cn";
 import { credits } from "@/utils/format";
@@ -22,7 +23,8 @@ export function TermCard({ term, onOpen }: { term: RoadmapTerm; onOpen: () => vo
       onClick={onOpen}
       aria-label={`${term.year}학년 ${term.term}학기 상세 보기`}
       className={cn(
-        "flex min-h-[150px] min-w-0 flex-col gap-1.5 rounded-[14px] border-[1.5px] px-3 pt-2.5 pb-3 text-left",
+        "flex min-h-[150px] min-w-0 flex-col gap-1.5 rounded-[14px] border-[1.5px] px-3 pt-2.5 pb-3 text-left active:scale-[0.98]",
+        lift,
         past && "border-surface bg-surface",
         term.state === "current" && "border-progress bg-white",
         term.state === "planned" && "border-plan border-dashed bg-white",

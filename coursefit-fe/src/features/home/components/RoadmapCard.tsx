@@ -1,14 +1,17 @@
 "use client";
 
-import { motion } from "motion/react";
 import Link from "next/link";
+import { CountUp, Fill, Track } from "@/components/ui";
 import type { HomeRoadmap } from "@/types/home";
 import { cn } from "@/utils/cn";
 import { shortUnitName } from "@/utils/korean";
 import { HomeCard } from "./HomeCard";
 
 const link = (
-  <Link href="/roadmap" className="text-primary text-[13px] font-semibold">
+  <Link
+    href="/roadmap"
+    className="text-primary text-[13px] font-semibold transition-opacity duration-150 active:opacity-60"
+  >
     내 로드맵 ›
   </Link>
 );
@@ -37,8 +40,8 @@ export function RoadmapCard({ roadmap }: { roadmap: HomeRoadmap }) {
   return (
     <HomeCard title="로드맵 달성률" aside={link}>
       <div className="flex items-end gap-2.5">
-        <span className="text-primary text-[40px] leading-none font-extrabold tracking-[-0.04em]">
-          {roadmap.rate ?? 0}%
+        <span className="text-primary text-[40px] leading-none font-extrabold tracking-[-0.04em] tabular-nums">
+          <CountUp value={roadmap.rate ?? 0} />%
         </span>
         <p className="text-muted pb-[3px] text-[13.5px] leading-[1.4]">
           {roadmap.planned > 0 ? (
@@ -56,11 +59,10 @@ export function RoadmapCard({ roadmap }: { roadmap: HomeRoadmap }) {
         className="grid gap-1.5"
         style={{ gridTemplateColumns: `repeat(${roadmap.terms.length}, minmax(0, 1fr))` }}
       >
-        {roadmap.terms.map((term) => (
+        {roadmap.terms.map((term, i) => (
           <li key={term.label} className="flex flex-col items-center gap-[5px]">
-            <div
-              role="img"
-              aria-label={`${term.label} 학기: 과목 ${term.planned}개 중 ${term.done}개 마침`}
+            <Track
+              label={`${term.label} 학기: 과목 ${term.planned}개 중 ${term.done}개 마침`}
               className={cn(
                 "relative h-[52px] w-full overflow-hidden rounded-lg border-[1.5px]",
                 term.state === "future"
@@ -68,16 +70,17 @@ export function RoadmapCard({ roadmap }: { roadmap: HomeRoadmap }) {
                   : "bg-surface-2 border-transparent",
               )}
             >
-              <motion.div
+              {/* 왼쪽 학기부터 차례로 올라간다 */}
+              <Fill
+                axis="height"
+                size={`${term.percent}%`}
+                delay={i * 0.05}
                 className={cn(
                   "absolute inset-x-0 bottom-0",
                   term.state === "current" ? "bg-primary-light" : "bg-primary",
                 )}
-                initial={{ height: 0 }}
-                animate={{ height: `${term.percent}%` }}
-                transition={{ duration: 0.5, ease: "easeOut" }}
               />
-            </div>
+            </Track>
             <span
               className={cn(
                 "text-[11.5px]",
