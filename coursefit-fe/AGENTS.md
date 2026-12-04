@@ -23,11 +23,13 @@ coursefit-fe/src
 │  ├─ (main)/layout.tsx     온보딩을 마친 뒤의 공통 틀. 하단 네브바가 여기에 한 번만 있다
 │  ├─ (main)/home/          홈: 졸업요건 진행 현황과 로드맵 달성률
 │  ├─ (main)/roadmap/       로드맵: 확정 로드맵 또는 탐색 로드맵, 학기 상세는 이 화면 위에 겹쳐 연다
-│  ├─ (main)/timetable, explore, my   아직 자리만 있는 페이지
+│  ├─ (main)/my/            MY: 내 정보, 동의 내역으로 가는 줄, 로그아웃, 버전
+│  ├─ (main)/timetable, explore   아직 자리만 있는 페이지
 │  ├─ (sub)/layout.tsx      홈에서 한 단계 들어간 화면의 틀. 네브바 없이 뒤로 가기만 있다
 │  ├─ (sub)/home/programs/  비교과 전체
 │  ├─ (sub)/home/programs/[id]/  비교과 상세 (포스터 전체 보기는 이 화면 위에 겹쳐 연다)
 │  ├─ (sub)/home/notices/   학사공지 전체
+│  ├─ (sub)/my/consent/     수집·이용 동의 내역
 │  ├─ (sub)/roadmap/track-change/  트랙 바꿔보기 (고르기 → 계산 중 → 결과)
 │  └─ providers.tsx         TanStack Query, Motion 설정
 ├─ components/
@@ -36,7 +38,8 @@ coursefit-fe/src
 ├─ features/onboarding/     온보딩 화면 (steps/, components/, api.ts, LoginScreen, OnboardingFlow)
 ├─ features/home/           홈 화면과 그 아래 화면 (HomeScreen, ProgramsScreen, NoticesScreen, components/, api.ts)
 ├─ features/roadmap/        로드맵 화면 (RoadmapScreen, TrackChangeScreen, components/, api.ts)
-├─ hooks/                   훅 (useFlowState, useStepData, useSubmitStep, useOnboardingHeader, useStudentId, useRequireStudent, usePrograms, useNotices)
+├─ features/my/             MY 화면 (MyScreen, ConsentScreen, components/, api.ts)
+├─ hooks/                   훅 (useFlowState, useStepData, useSubmitStep, useOnboardingHeader, useStudentId, useRequireStudent, usePrograms, useNotices, useMe)
 ├─ stores/                  zustand 스토어 (온보딩 헤더의 뒤로 가기와 테스트 문항 표시)
 ├─ lib/                     바깥 것을 감싼 코드: fetch(api.ts), localStorage(session.ts), 캐시 키(queryKeys.ts)
 ├─ utils/                   입력만으로 결과가 정해지는 작은 함수 (cn, format, korean, date)
@@ -49,6 +52,7 @@ coursefit-fe/src
 - `app/`의 `page.tsx`는 화면 컴포넌트를 불러 그리기만 한다. 로직을 두지 않는다.
 - 서버에서 온 데이터는 전부 TanStack Query로 다룬다. 캐시 키는 `lib/queryKeys.ts`에 모은다.
 - 누르자마자 바뀌어야 하는 동작(담기 등)은 화면을 먼저 바꾸고 실패하면 되돌린다 (`hooks/usePrograms.ts`의 `useSaveProgram` 참고).
+- 캐시 키에는 학번이 없다. 로그아웃할 때 캐시를 통째로 비운다 (`features/my/MyScreen.tsx`). 비우지 않으면 다음에 로그인한 학생에게 앞사람의 화면이 잠깐 보인다.
 - zustand는 화면끼리 주고받는 상태에만 쓴다. 지금은 온보딩 헤더 하나다.
 - 여러 화면에 걸쳐 그대로 있어야 하는 것(온보딩 헤더, 하단 네브바)은 라우트의 `layout.tsx`에 둔다.
 - 색과 글꼴은 `app/globals.css`의 `@theme` 토큰을 쓴다 (`bg-primary`, `text-muted`). 색 값을 직접 쓰지 않고, 시안에 새 색이 있으면 토큰을 더한다.

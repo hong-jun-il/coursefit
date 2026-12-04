@@ -1,5 +1,5 @@
-import { PagePlaceholder } from "@/components/layout/PagePlaceholder";
+import { MyScreen } from "@/features/my/MyScreen";
 
 export default function MyPage() {
-  return <PagePlaceholder name="MY" />;
+  return <MyScreen />;
 }
