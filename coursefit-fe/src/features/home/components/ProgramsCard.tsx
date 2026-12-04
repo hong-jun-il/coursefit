@@ -1,9 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { lift } from "@/components/ui";
 import { usePrograms } from "@/hooks/usePrograms";
-import { cn } from "@/utils/cn";
 import { periodLabel } from "@/utils/date";
 import { DeadlineBadge } from "./DeadlineBadge";
 import { SaveButton } from "./SaveButton";
@@ -54,15 +52,11 @@ export function ProgramsCard() {
       {data.items.length === 0 ? (
         <p className="text-muted pr-5 text-sm">지금 신청할 수 있는 프로그램이 없어요.</p>
       ) : (
-        // 옆으로 넘기는 영역은 사방이 잘린다. 카드가 떠오를 자리와 그림자가 잘리지 않게 여백을 둔다.
-        <ul className="-my-3 -ml-5 flex [scrollbar-width:none] gap-2.5 overflow-x-auto py-3 pr-5 pl-5">
+        <ul className="flex [scrollbar-width:none] gap-2.5 overflow-x-auto pr-5">
           {data.items.slice(0, SHOWN).map((program) => (
             <li
               key={program.id}
-              className={cn(
-                "border-line hover:border-line-strong has-[a:focus-visible]:border-primary relative flex w-[212px] flex-none flex-col gap-2 rounded-2xl border bg-white p-3.5 has-[a:active]:scale-[0.98]",
-                lift,
-              )}
+              className="border-line has-[a:focus-visible]:border-primary relative flex w-[212px] flex-none flex-col gap-2 rounded-2xl border bg-white p-3.5 transition-[scale] duration-150 has-[a:active]:scale-[0.98]"
             >
               <div className="flex items-center justify-between">
                 <DeadlineBadge dDay={program.d_day} open={program.open} />

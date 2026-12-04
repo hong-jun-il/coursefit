@@ -1,9 +1,12 @@
 import type { NextConfig } from "next";
+import pkg from "./package.json";
 
 const apiBase = process.env.API_BASE_URL ?? "http://localhost:8000";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  // MY의 앱 정보에 보여줄 버전. package.json의 값을 그대로 쓴다.
+  env: { NEXT_PUBLIC_APP_VERSION: pkg.version },
   images: {
     // 비교과 프로그램의 대표 이미지와 포스터. 파일을 우리 쪽에 저장하지 않고, 보여줄 때 크기만 줄인다.
     remotePatterns: [
