@@ -51,6 +51,7 @@ def me(student: StudentDep, catalog: CatalogDep) -> dict[str, Any]:
     ob = store.get_onboarding(student)
     return {
         "student": student_brief(student, catalog),
+        "consented": ob.consent,
         "state": flow.state(ob, catalog),
         "roadmaps": store.roadmaps(student.id),
     }
