@@ -6,15 +6,18 @@ FastAPI 백엔드. 저장소 공통 규칙은 [../AGENTS.md](../AGENTS.md)에 �
 
 ```
 coursefit-be
-├─ app/rules/        규칙 엔진 (순수 함수): graduation, flow, interest, draft, progress
+├─ app/rules/        규칙 엔진 (순수 함수): graduation, flow, interest, draft, progress, programs, roadmap
 ├─ app/api/          FastAPI 라우트와 화면용 데이터 조립 (routes, deps, views: 온보딩 단계, home: 홈)
 ├─ app/catalog.py    기준 데이터 읽기
+├─ app/notices.py    학교 홈페이지 공지 게시판 읽기 (10분 캐시)
+├─ app/programs_crawl.py  스마트자기관리시스템의 비교과 프로그램 읽기
+├─ app/scheduler.py  켜져 있는 동안 정해진 시각에 비교과를 수집해 DB에 넣는다
 ├─ app/models.py     학생 쪽 데이터 모델 (pydantic)
 ├─ app/db.py         DB 연결과 테이블 정의 (SQLAlchemy Core)
 ├─ app/store.py      학생 쪽 상태 읽기·쓰기 (PostgreSQL)
 ├─ data/catalog/     기준 데이터: 편성표, 졸업 기준, 연계트랙, 주야 구분, 문항
 ├─ data/seed/        시드 학생 데이터 (개발용 가상 학생)
-├─ scripts/          기준 데이터와 시드 데이터를 다시 만들고, 개발 DB를 초기화하는 스크립트
+├─ scripts/          기준 데이터와 시드 데이터를 다시 만들고, 개발 DB를 초기화하고, 비교과를 수집해 DB에 반영하고, DBML을 내보내는 스크립트
 └─ tests/            규칙 테스트(test_rules)와 갈래별 API 테스트(test_api)
 ```
 
@@ -22,7 +25,8 @@ coursefit-be
 
 - **규칙은 순수 함수로 둔다.** `app/rules`의 함수는 학생과 기준 데이터를 받아 결과를 돌려주기만 한다. DB나 요청을 직접 만지지 않는다.
 - **판정 결과는 저장하지 않는다.** 졸업요건, 단계 완료 여부, 추천은 요청마다 다시 계산한다. 저장하는 것은 학생이 답한 내용과 만든 로드맵뿐이다.
-- **화면 하나가 API 하나만 부르게 한다.** 화면에 필요한 데이터는 `app/api/views.py`(온보딩 단계)와 `app/api/home.py`(홈)에서 묶어서 준다. 숫자는 서버가 주고, 문구는 프런트가 만든다.
+- **화면 하나가 API 하나만 부르게 한다.** 화면에 필요한 데이터는 `app/api/views.py`(온보딩 단계)와 `app/api/home.py`(홈)에서 묶어서 준다. 숫자는 서버가 주고, 문구는 프런트가 만든다. 예외는 두 가지다: 바깥 사이트에 기대는 데이터(학사공지)는 그쪽이 안 될 때 화면 전체가 막히지 않도록 따로 두고, 여러 화면이 함께 쓰는 목록(비교과)도 따로 둔다.
+- **바깥 사이트를 읽을 때는 조심한다.** robots.txt가 허용하는 주소만 읽고, 결과를 캐시해 같은 요청을 반복하지 않는다. 테스트에서는 네트워크를 쓰지 않고 저장해 둔 HTML로 파싱만 확인한다.
 - **라우트는 읽고, 고치고, 저장한다.** 요청마다 `store`에서 학생과 온보딩 상태를 읽고, 고친 뒤 `store.save`나 `store.complete`로 되돌려 쓴다. 메모리에 들고 있는 상태는 없다.
 - **기준 데이터는 파일에 있다.** `data/catalog`의 JSON을 `Catalog`가 읽는다. `units`, `curriculum`, `careers`, `linked`는 `scripts/build_catalog.py`가 만들고, 나머지는 손으로 관리한다. 학교 자료에서 온 값에는 출처를 같이 적는다.
 - **인증은 임시다.** `X-Student-Id` 헤더로 학생을 찾는다. 실제 인증을 붙일 때 `app/api/deps.py`의 `current_student`만 바꾼다.
