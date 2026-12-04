@@ -1,7 +1,7 @@
 import hashlib
 import hmac
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
@@ -12,7 +12,7 @@ from app.api.home import home_view
 from app.api.views import _track2_max, planned_program, step_view, student_brief
 from app.catalog import Catalog, get_catalog
 from app.models import Program, ProgramType, Student
-from app.rules import draft, flow, programs, roadmap
+from app.rules import draft, flow, plan_edit, programs, roadmap
 from app.rules.graduation import check, simulate
 from app.store import store
 
@@ -114,6 +114,74 @@ def roadmap_remove_item(body: RemoveItemIn, student: StudentDep) -> dict[str, An
         raise HTTPException(status_code=404, detail="확정 로드맵이 없어요.")
     try:
         plan = roadmap.remove_plan_item(main["plan"], body.year, body.term, body.index, body.name)
+    except ValueError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    store.replace_roadmap(student.id, "main", {**main, "plan": plan})
+    return {"ok": True}
+
+
+def _main_roadmap(student_id: str) -> dict[str, Any]:
+    main = next((r for r in store.roadmaps(student_id) if r["kind"] == "main"), None)
+    if main is None:
+        raise HTTPException(status_code=404, detail="확정 로드맵이 없어요.")
+    return main
+
+
+@router.get("/roadmap/add-options")
+def roadmap_add_options(
+    student: StudentDep,
+    catalog: CatalogDep,
+    year: int = Query(ge=1, le=8),
+    term: int = Query(ge=1, le=2),
+    tab: Literal["course", "program", "certificate"] = "course",
+    q: str = Query("", max_length=40),
+) -> dict[str, Any]:
+    """학기에 담을 수 있는 것. tab: course(교과), program(비교과), certificate(자격증)."""
+    plan = _main_roadmap(student.id)["plan"]
+    if tab == "course":
+        return plan_edit.course_options(student, plan, catalog, check(student, catalog), year, term, q)
+    if tab == "certificate":
+        return plan_edit.certificate_options(plan, catalog, q)
+    return plan_edit.program_options(store.programs(), plan, store.saved_programs(student.id), q)
+
+
+class AddItemIn(BaseModel):
+    year: int = Field(ge=1, le=8)
+    term: int = Field(ge=1, le=2)
+    lane: Literal["교과", "비교과", "자격증", "교외"]
+    name: str = Field(min_length=1, max_length=60)
+    code: str | None = Field(default=None, max_length=20)
+    unit_id: str | None = Field(default=None, max_length=80)
+    activity: str | None = Field(default=None, max_length=10)
+    program_id: int | None = None
+
+
+@router.post("/roadmap/items")
+def roadmap_add_item(body: AddItemIn, student: StudentDep, catalog: CatalogDep) -> dict[str, Any]:
+    """학기에 과목이나 활동을 담는다. 교과는 편성표에 있는 과목만 담을 수 있다."""
+    main = _main_roadmap(student.id)
+    if body.lane == "비교과" and body.program_id is not None:
+        # 수집해 둔 프로그램이고 운영 학기가 이 학기면, 프로그램 담기로 처리한다 (포인트가 함께 잡힌다)
+        row = store.program(body.program_id)
+        if row is None:
+            raise HTTPException(status_code=404, detail="없는 프로그램이에요.")
+        if roadmap.program_term(student, row) == (body.year, body.term):
+            store.set_program_saved(student.id, body.program_id, True)
+            return {"ok": True}
+    try:
+        plan = plan_edit.add_item(
+            student,
+            main["plan"],
+            catalog,
+            check(student, catalog),
+            body.year,
+            body.term,
+            body.lane,
+            body.name,
+            body.code,
+            body.unit_id,
+            body.activity,
+        )
     except ValueError as error:
         raise HTTPException(status_code=409, detail=str(error)) from error
     store.replace_roadmap(student.id, "main", {**main, "plan": plan})
