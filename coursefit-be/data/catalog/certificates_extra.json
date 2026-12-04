@@ -1,0 +1,2944 @@
+{
+ "meta": {
+  "source": "2026 유연학사제 및 트랙가이드북.pdf (https://www.hansung.ac.kr/hansung/6213/subview.do 첨부, 책자 표기: 2026년 3월 기준)",
+  "curated_on": "2026-12-04",
+  "note": "트랙가이드북의 '직무역량·기본역량 관련 자격' 칸에 나오는 자격증 가운데 certificates.json(국가자격 목록)에 없는 것을 사람이 읽고 골라 적은 파일이다. 손으로 관리하며 스크립트가 덮어쓰지 않는다. 이름은 가이드북 표기를 따랐고 트랙마다 띄어쓰기나 약어가 다른 것은 하나로 합쳤다. 시행 기관이나 국가·민간 구분은 가이드북이 직접 적은 경우에만 note에 옮겼다. tracks는 그 자격증을 적은 트랙·학과이고, unit_id가 null인 학과는 units.json에 없는 단위다. aliases는 가이드북 표기가 국가자격 목록의 종목명과 다를 때 잇는 표, excluded는 자격증 칸에 있지만 자격증으로 보지 않고 뺀 글자다.",
+  "missing_units": [
+   "웹공학트랙"
+  ],
+  "missing_units_note": "가이드북 글자 추출에서 자격증 칸을 찾지 못한 단위다. 원본 PDF를 봐야 한다."
+ },
+ "extra": [
+  {
+   "name": "TOEIC",
+   "tracks": [
+    {
+     "unit_id": "hmnart-5643",
+     "name": "영미문화콘텐츠트랙"
+    },
+    {
+     "unit_id": "hmnart-5586",
+     "name": "한국어교육트랙"
+    },
+    {
+     "unit_id": "sclscn-5262",
+     "name": "국제무역트랙"
+    },
+    {
+     "unit_id": "sclscn-5276",
+     "name": "기업ㆍ경제분석트랙"
+    },
+    {
+     "unit_id": "sclscn-5283",
+     "name": "경제금융투자트랙"
+    },
+    {
+     "unit_id": "design-5182",
+     "name": "뷰티디자인매니지먼트학과"
+    },
+    {
+     "unit_id": "crecon-7500",
+     "name": "창업트랙"
+    }
+   ]
+  },
+  {
+   "name": "TOEIC Speaking",
+   "tracks": [
+    {
+     "unit_id": "hmnart-5643",
+     "name": "영미문화콘텐츠트랙"
+    }
+   ]
+  },
+  {
+   "name": "OPIc",
+   "tracks": [
+    {
+     "unit_id": "hmnart-5643",
+     "name": "영미문화콘텐츠트랙"
+    }
+   ]
+  },
+  {
+   "name": "TOEFL",
+   "tracks": [
+    {
+     "unit_id": "hmnart-5643",
+     "name": "영미문화콘텐츠트랙"
+    },
+    {
+     "unit_id": "sclscn-5262",
+     "name": "국제무역트랙"
+    },
+    {
+     "unit_id": "crecon-7500",
+     "name": "창업트랙"
+    }
+   ]
+  },
+  {
+   "name": "TEPS",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5262",
+     "name": "국제무역트랙"
+    },
+    {
+     "unit_id": "crecon-7500",
+     "name": "창업트랙"
+    }
+   ]
+  },
+  {
+   "name": "IELTS",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5262",
+     "name": "국제무역트랙"
+    },
+    {
+     "unit_id": "crecon-7500",
+     "name": "창업트랙"
+    }
+   ]
+  },
+  {
+   "name": "HSK",
+   "tracks": [
+    {
+     "unit_id": "hmnart-5586",
+     "name": "한국어교육트랙"
+    },
+    {
+     "unit_id": "sclscn-5262",
+     "name": "국제무역트랙"
+    },
+    {
+     "unit_id": "design-5182",
+     "name": "뷰티디자인매니지먼트학과"
+    }
+   ]
+  },
+  {
+   "name": "JLPT",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5262",
+     "name": "국제무역트랙"
+    }
+   ]
+  },
+  {
+   "name": "JPT",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5262",
+     "name": "국제무역트랙"
+    }
+   ]
+  },
+  {
+   "name": "FLEX",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5262",
+     "name": "국제무역트랙"
+    }
+   ]
+  },
+  {
+   "name": "한국어능력시험(TOPIK)",
+   "tracks": [
+    {
+     "unit_id": "hmnart-5586",
+     "name": "한국어교육트랙"
+    },
+    {
+     "unit_id": null,
+     "name": "글로벌K비즈니스학과"
+    },
+    {
+     "unit_id": null,
+     "name": "글로벌벤처창업학과"
+    }
+   ]
+  },
+  {
+   "name": "무역영어",
+   "tracks": [
+    {
+     "unit_id": "hmnart-5579",
+     "name": "영미언어정보트랙"
+    },
+    {
+     "unit_id": "sclscn-5262",
+     "name": "국제무역트랙"
+    }
+   ],
+   "note": "가이드북 표기: 국가공인자격"
+  },
+  {
+   "name": "컴퓨터활용능력",
+   "tracks": [
+    {
+     "unit_id": "hmnart-5643",
+     "name": "영미문화콘텐츠트랙"
+    },
+    {
+     "unit_id": "hmnart-5586",
+     "name": "한국어교육트랙"
+    },
+    {
+     "unit_id": "hmnart-5615",
+     "name": "지식정보문화트랙"
+    },
+    {
+     "unit_id": "sclscn-5262",
+     "name": "국제무역트랙"
+    },
+    {
+     "unit_id": "sclscn-5269",
+     "name": "글로벌비즈니스트랙"
+    },
+    {
+     "unit_id": "sclscn-5297",
+     "name": "공공행정트랙"
+    },
+    {
+     "unit_id": "sclscn-5305",
+     "name": "법&정책트랙"
+    },
+    {
+     "unit_id": "sclscn-5330",
+     "name": "기업경영트랙"
+    },
+    {
+     "unit_id": "sclscn-5338",
+     "name": "비즈니스애널리틱스트랙"
+    },
+    {
+     "unit_id": "design-5105",
+     "name": "패션마케팅트랙"
+    },
+    {
+     "unit_id": "design-5112",
+     "name": "패션디자인트랙"
+    },
+    {
+     "unit_id": "design-5119",
+     "name": "패션크리에이티브디렉션트랙"
+    },
+    {
+     "unit_id": "crecon-2770",
+     "name": "문학문화콘텐츠학과"
+    },
+    {
+     "unit_id": null,
+     "name": "패션뷰티크리에이션학과"
+    }
+   ]
+  },
+  {
+   "name": "워드프로세서",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5305",
+     "name": "법&정책트랙"
+    }
+   ]
+  },
+  {
+   "name": "인터넷IEQ(윤리자격)",
+   "tracks": [
+    {
+     "unit_id": "hmnart-5643",
+     "name": "영미문화콘텐츠트랙"
+    },
+    {
+     "unit_id": "sclscn-5330",
+     "name": "기업경영트랙"
+    }
+   ]
+  },
+  {
+   "name": "인터넷정보관리사",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5330",
+     "name": "기업경영트랙"
+    }
+   ]
+  },
+  {
+   "name": "정보검색사",
+   "tracks": [
+    {
+     "unit_id": "crecon-2779",
+     "name": "AI응용학과"
+    }
+   ]
+  },
+  {
+   "name": "MOS(Microsoft Office Specialist)",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5262",
+     "name": "국제무역트랙"
+    },
+    {
+     "unit_id": "sclscn-5269",
+     "name": "글로벌비즈니스트랙"
+    },
+    {
+     "unit_id": "sclscn-5338",
+     "name": "비즈니스애널리틱스트랙"
+    },
+    {
+     "unit_id": "design-5105",
+     "name": "패션마케팅트랙"
+    },
+    {
+     "unit_id": "design-5119",
+     "name": "패션크리에이티브디렉션트랙"
+    },
+    {
+     "unit_id": null,
+     "name": "글로벌K비즈니스학과"
+    },
+    {
+     "unit_id": null,
+     "name": "패션뷰티크리에이션학과"
+    }
+   ]
+  },
+  {
+   "name": "ITQ",
+   "tracks": [
+    {
+     "unit_id": "crecon-2770",
+     "name": "문학문화콘텐츠학과"
+    }
+   ]
+  },
+  {
+   "name": "GTQ",
+   "tracks": [
+    {
+     "unit_id": "design-5105",
+     "name": "패션마케팅트랙"
+    },
+    {
+     "unit_id": "design-5112",
+     "name": "패션디자인트랙"
+    },
+    {
+     "unit_id": "design-5119",
+     "name": "패션크리에이티브디렉션트랙"
+    },
+    {
+     "unit_id": "design-5126",
+     "name": "미디어디자인트랙"
+    },
+    {
+     "unit_id": "design-5147",
+     "name": "시각디자인트랙"
+    },
+    {
+     "unit_id": "crecon-2770",
+     "name": "문학문화콘텐츠학과"
+    },
+    {
+     "unit_id": null,
+     "name": "ICT융합디자인학과"
+    },
+    {
+     "unit_id": null,
+     "name": "영상엔터테인먼트학과"
+    }
+   ]
+  },
+  {
+   "name": "GTQi",
+   "tracks": [
+    {
+     "unit_id": "design-5126",
+     "name": "미디어디자인트랙"
+    },
+    {
+     "unit_id": "design-5147",
+     "name": "시각디자인트랙"
+    }
+   ]
+  },
+  {
+   "name": "GTQid",
+   "tracks": [
+    {
+     "unit_id": "design-5126",
+     "name": "미디어디자인트랙"
+    },
+    {
+     "unit_id": "design-5147",
+     "name": "시각디자인트랙"
+    }
+   ]
+  },
+  {
+   "name": "ACA",
+   "tracks": [
+    {
+     "unit_id": "design-5105",
+     "name": "패션마케팅트랙"
+    },
+    {
+     "unit_id": "design-5112",
+     "name": "패션디자인트랙"
+    },
+    {
+     "unit_id": "design-5119",
+     "name": "패션크리에이티브디렉션트랙"
+    },
+    {
+     "unit_id": null,
+     "name": "영상엔터테인먼트학과"
+    }
+   ],
+   "note": "영상엔터테인먼트학과는 ACP(ACA)로 적었다"
+  },
+  {
+   "name": "SQL 개발자(SQLD)",
+   "tracks": [
+    {
+     "unit_id": "hmnart-5615",
+     "name": "지식정보문화트랙"
+    },
+    {
+     "unit_id": "sclscn-5276",
+     "name": "기업ㆍ경제분석트랙"
+    },
+    {
+     "unit_id": "sclscn-5283",
+     "name": "경제금융투자트랙"
+    },
+    {
+     "unit_id": "sclscn-5338",
+     "name": "비즈니스애널리틱스트랙"
+    },
+    {
+     "unit_id": "eng-4896",
+     "name": "빅데이터트랙"
+    },
+    {
+     "unit_id": null,
+     "name": "AIㆍ소프트웨어학과"
+    }
+   ]
+  },
+  {
+   "name": "SQL 전문가(SQLP)",
+   "tracks": [
+    {
+     "unit_id": "hmnart-5615",
+     "name": "지식정보문화트랙"
+    },
+    {
+     "unit_id": "sclscn-5338",
+     "name": "비즈니스애널리틱스트랙"
+    },
+    {
+     "unit_id": "eng-4896",
+     "name": "빅데이터트랙"
+    }
+   ]
+  },
+  {
+   "name": "데이터분석 준전문가(ADsP)",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5276",
+     "name": "기업ㆍ경제분석트랙"
+    },
+    {
+     "unit_id": "sclscn-5283",
+     "name": "경제금융투자트랙"
+    },
+    {
+     "unit_id": "sclscn-5338",
+     "name": "비즈니스애널리틱스트랙"
+    },
+    {
+     "unit_id": "eng-4896",
+     "name": "빅데이터트랙"
+    }
+   ]
+  },
+  {
+   "name": "데이터분석 전문가(ADP)",
+   "tracks": [
+    {
+     "unit_id": "hmnart-5615",
+     "name": "지식정보문화트랙"
+    },
+    {
+     "unit_id": "hmnart-5622",
+     "name": "디지털인문정보학트랙"
+    },
+    {
+     "unit_id": "sclscn-5338",
+     "name": "비즈니스애널리틱스트랙"
+    },
+    {
+     "unit_id": "eng-4896",
+     "name": "빅데이터트랙"
+    },
+    {
+     "unit_id": "eng-5022",
+     "name": "응용산업데이터공학트랙"
+    }
+   ],
+   "note": "디지털인문정보학트랙 표기: 국가공인"
+  },
+  {
+   "name": "데이터아키텍쳐전문가",
+   "tracks": [
+    {
+     "unit_id": "hmnart-5615",
+     "name": "지식정보문화트랙"
+    }
+   ]
+  },
+  {
+   "name": "빅데이터분석기사",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5338",
+     "name": "비즈니스애널리틱스트랙"
+    },
+    {
+     "unit_id": "design-5105",
+     "name": "패션마케팅트랙"
+    },
+    {
+     "unit_id": "eng-4896",
+     "name": "빅데이터트랙"
+    },
+    {
+     "unit_id": "eng-5022",
+     "name": "응용산업데이터공학트랙"
+    },
+    {
+     "unit_id": "crecon-2779",
+     "name": "AI응용학과"
+    },
+    {
+     "unit_id": null,
+     "name": "AIㆍ소프트웨어학과"
+    },
+    {
+     "unit_id": null,
+     "name": "SW융합학과"
+    }
+   ]
+  },
+  {
+   "name": "경영빅데이터분석사",
+   "tracks": [
+    {
+     "unit_id": "hmnart-5615",
+     "name": "지식정보문화트랙"
+    }
+   ]
+  },
+  {
+   "name": "재무빅데이터분석사",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5338",
+     "name": "비즈니스애널리틱스트랙"
+    }
+   ]
+  },
+  {
+   "name": "OCA",
+   "tracks": [
+    {
+     "unit_id": "eng-4896",
+     "name": "빅데이터트랙"
+    }
+   ]
+  },
+  {
+   "name": "OCP",
+   "tracks": [
+    {
+     "unit_id": "eng-4896",
+     "name": "빅데이터트랙"
+    }
+   ]
+  },
+  {
+   "name": "OCAJP",
+   "tracks": [
+    {
+     "unit_id": "eng-4889",
+     "name": "모바일소프트웨어트랙"
+    }
+   ]
+  },
+  {
+   "name": "OCPJP",
+   "tracks": [
+    {
+     "unit_id": "eng-4889",
+     "name": "모바일소프트웨어트랙"
+    }
+   ]
+  },
+  {
+   "name": "클라우드 자격증(AWS, Google, Azure)",
+   "tracks": [
+    {
+     "unit_id": "eng-4889",
+     "name": "모바일소프트웨어트랙"
+    }
+   ]
+  },
+  {
+   "name": "AWS Certification",
+   "tracks": [
+    {
+     "unit_id": "eng-4896",
+     "name": "빅데이터트랙"
+    }
+   ]
+  },
+  {
+   "name": "AWS ML Specialty",
+   "tracks": [
+    {
+     "unit_id": "eng-4938",
+     "name": "AI로봇융합트랙"
+    }
+   ]
+  },
+  {
+   "name": "리눅스마스터",
+   "tracks": [
+    {
+     "unit_id": "eng-4889",
+     "name": "모바일소프트웨어트랙"
+    },
+    {
+     "unit_id": null,
+     "name": "SW융합학과"
+    }
+   ]
+  },
+  {
+   "name": "네트워크관리사",
+   "tracks": [
+    {
+     "unit_id": "eng-4889",
+     "name": "모바일소프트웨어트랙"
+    }
+   ]
+  },
+  {
+   "name": "CCNA",
+   "tracks": [
+    {
+     "unit_id": "eng-4889",
+     "name": "모바일소프트웨어트랙"
+    },
+    {
+     "unit_id": "eng-4917",
+     "name": "전자트랙"
+    }
+   ]
+  },
+  {
+   "name": "CCNP",
+   "tracks": [
+    {
+     "unit_id": "eng-4917",
+     "name": "전자트랙"
+    }
+   ]
+  },
+  {
+   "name": "전자계산기조직응용기사",
+   "tracks": [
+    {
+     "unit_id": "eng-4889",
+     "name": "모바일소프트웨어트랙"
+    }
+   ],
+   "note": "국가자격 목록에 없는 이름이다"
+  },
+  {
+   "name": "전자계산기사",
+   "tracks": [
+    {
+     "unit_id": "crecon-2779",
+     "name": "AI응용학과"
+    }
+   ],
+   "note": "국가자격 목록에 없는 이름이다"
+  },
+  {
+   "name": "정보보안산업기사",
+   "tracks": [
+    {
+     "unit_id": null,
+     "name": "SW융합학과"
+    }
+   ]
+  },
+  {
+   "name": "정보보안기사",
+   "tracks": [
+    {
+     "unit_id": "crecon-2789",
+     "name": "융합보안학과"
+    },
+    {
+     "unit_id": null,
+     "name": "SW융합학과"
+    }
+   ]
+  },
+  {
+   "name": "정보보안관리사(ISM)",
+   "tracks": [
+    {
+     "unit_id": "crecon-2789",
+     "name": "융합보안학과"
+    }
+   ]
+  },
+  {
+   "name": "정보보호전문가(SIS)",
+   "tracks": [
+    {
+     "unit_id": "crecon-2789",
+     "name": "융합보안학과"
+    }
+   ]
+  },
+  {
+   "name": "정보시스템감사사(CISA)",
+   "tracks": [
+    {
+     "unit_id": "crecon-2789",
+     "name": "융합보안학과"
+    }
+   ]
+  },
+  {
+   "name": "정보시스템보안전문가(CISSP)",
+   "tracks": [
+    {
+     "unit_id": "crecon-2789",
+     "name": "융합보안학과"
+    },
+    {
+     "unit_id": null,
+     "name": "SW융합학과"
+    }
+   ]
+  },
+  {
+   "name": "방송통신기사",
+   "tracks": [
+    {
+     "unit_id": "eng-4917",
+     "name": "전자트랙"
+    },
+    {
+     "unit_id": "eng-4924",
+     "name": "시스템반도체트랙"
+    }
+   ]
+  },
+  {
+   "name": "방송통신기능사",
+   "tracks": [
+    {
+     "unit_id": "design-5133",
+     "name": "영상ㆍ애니메이션디자인트랙"
+    }
+   ],
+   "note": "가이드북 표기: 국가기술"
+  },
+  {
+   "name": "무선설비기사",
+   "tracks": [
+    {
+     "unit_id": "eng-4917",
+     "name": "전자트랙"
+    },
+    {
+     "unit_id": "eng-4924",
+     "name": "시스템반도체트랙"
+    }
+   ]
+  },
+  {
+   "name": "정보통신기사",
+   "tracks": [
+    {
+     "unit_id": "eng-4917",
+     "name": "전자트랙"
+    },
+    {
+     "unit_id": "eng-4924",
+     "name": "시스템반도체트랙"
+    }
+   ]
+  },
+  {
+   "name": "AICE",
+   "tracks": [
+    {
+     "unit_id": "crecon-2779",
+     "name": "AI응용학과"
+    },
+    {
+     "unit_id": "crecon-7500",
+     "name": "창업트랙"
+    }
+   ]
+  },
+  {
+   "name": "AIPD",
+   "tracks": [
+    {
+     "unit_id": "crecon-2779",
+     "name": "AI응용학과"
+    }
+   ]
+  },
+  {
+   "name": "TOPA",
+   "tracks": [
+    {
+     "unit_id": "crecon-2779",
+     "name": "AI응용학과"
+    }
+   ]
+  },
+  {
+   "name": "TensorFlow Developer Certificate",
+   "tracks": [
+    {
+     "unit_id": "eng-4938",
+     "name": "AI로봇융합트랙"
+    },
+    {
+     "unit_id": "crecon-2779",
+     "name": "AI응용학과"
+    }
+   ]
+  },
+  {
+   "name": "인공지능 엔지니어",
+   "tracks": [
+    {
+     "unit_id": "crecon-2779",
+     "name": "AI응용학과"
+    }
+   ]
+  },
+  {
+   "name": "인공지능 활용능력",
+   "tracks": [
+    {
+     "unit_id": "crecon-2779",
+     "name": "AI응용학과"
+    },
+    {
+     "unit_id": null,
+     "name": "SW융합학과"
+    }
+   ]
+  },
+  {
+   "name": "AI-POT",
+   "tracks": [
+    {
+     "unit_id": "crecon-7500",
+     "name": "창업트랙"
+    }
+   ]
+  },
+  {
+   "name": "프롬프트엔지니어",
+   "tracks": [
+    {
+     "unit_id": "crecon-7500",
+     "name": "창업트랙"
+    }
+   ]
+  },
+  {
+   "name": "Google Generative AI Leader Certification",
+   "tracks": [
+    {
+     "unit_id": "crecon-7500",
+     "name": "창업트랙"
+    }
+   ]
+  },
+  {
+   "name": "Google AI Essentials",
+   "tracks": [
+    {
+     "unit_id": "crecon-7500",
+     "name": "창업트랙"
+    }
+   ]
+  },
+  {
+   "name": "Google Data Analytics",
+   "tracks": [
+    {
+     "unit_id": "eng-4938",
+     "name": "AI로봇융합트랙"
+    }
+   ]
+  },
+  {
+   "name": "Python(PCAP/PCPP)",
+   "tracks": [
+    {
+     "unit_id": "eng-4938",
+     "name": "AI로봇융합트랙"
+    }
+   ]
+  },
+  {
+   "name": "ROS(Robot Operating System) Certification",
+   "tracks": [
+    {
+     "unit_id": "eng-4938",
+     "name": "AI로봇융합트랙"
+    }
+   ]
+  },
+  {
+   "name": "로봇 기술자격(RBT)",
+   "tracks": [
+    {
+     "unit_id": "eng-4938",
+     "name": "AI로봇융합트랙"
+    }
+   ],
+   "note": "가이드북 표기: 한국로봇산업협회"
+  },
+  {
+   "name": "Fanuc Robot Certification",
+   "tracks": [
+    {
+     "unit_id": "eng-4938",
+     "name": "AI로봇융합트랙"
+    }
+   ]
+  },
+  {
+   "name": "Siemens PLC Certification",
+   "tracks": [
+    {
+     "unit_id": "eng-4938",
+     "name": "AI로봇융합트랙"
+    }
+   ]
+  },
+  {
+   "name": "AutoCAD Certified Professional",
+   "tracks": [
+    {
+     "unit_id": "eng-4931",
+     "name": "기계시스템디자인트랙"
+    }
+   ]
+  },
+  {
+   "name": "SolidWorks CSWP",
+   "tracks": [
+    {
+     "unit_id": "eng-4931",
+     "name": "기계시스템디자인트랙"
+    }
+   ]
+  },
+  {
+   "name": "ANSYS Certification",
+   "tracks": [
+    {
+     "unit_id": "eng-4931",
+     "name": "기계시스템디자인트랙"
+    }
+   ]
+  },
+  {
+   "name": "Abaqus Certification",
+   "tracks": [
+    {
+     "unit_id": "eng-4931",
+     "name": "기계시스템디자인트랙"
+    }
+   ]
+  },
+  {
+   "name": "MATLAB Certification",
+   "tracks": [
+    {
+     "unit_id": "eng-4931",
+     "name": "기계시스템디자인트랙"
+    }
+   ]
+  },
+  {
+   "name": "메카트로닉스기사",
+   "tracks": [
+    {
+     "unit_id": "eng-4938",
+     "name": "AI로봇융합트랙"
+    },
+    {
+     "unit_id": "eng-4931",
+     "name": "기계시스템디자인트랙"
+    }
+   ],
+   "note": "국가자격 목록에는 메카트로닉스산업기사와 기능사만 있다"
+  },
+  {
+   "name": "기계설계기사",
+   "tracks": [
+    {
+     "unit_id": "eng-4931",
+     "name": "기계시스템디자인트랙"
+    }
+   ],
+   "note": "국가자격 목록에는 기계설계산업기사만 있다"
+  },
+  {
+   "name": "반도체설계산업기사",
+   "tracks": [
+    {
+     "unit_id": "eng-4924",
+     "name": "시스템반도체트랙"
+    }
+   ],
+   "note": "국가자격 목록에 없는 이름이다"
+  },
+  {
+   "name": "반도체장비유지보수기능사",
+   "tracks": [
+    {
+     "unit_id": "eng-4924",
+     "name": "시스템반도체트랙"
+    }
+   ],
+   "note": "국가자격 목록에 없는 이름이다"
+  },
+  {
+   "name": "CPIM(국제 생산 및 재고 관리사)",
+   "tracks": [
+    {
+     "unit_id": "eng-4994",
+     "name": "산업공학트랙"
+    }
+   ]
+  },
+  {
+   "name": "SAP Global Certification",
+   "tracks": [
+    {
+     "unit_id": "eng-4994",
+     "name": "산업공학트랙"
+    },
+    {
+     "unit_id": "eng-5022",
+     "name": "응용산업데이터공학트랙"
+    },
+    {
+     "unit_id": null,
+     "name": "비즈니스컨설팅학과"
+    }
+   ]
+  },
+  {
+   "name": "SAS Global Certification",
+   "tracks": [
+    {
+     "unit_id": "eng-5022",
+     "name": "응용산업데이터공학트랙"
+    }
+   ]
+  },
+  {
+   "name": "Salesforce Administrator",
+   "tracks": [
+    {
+     "unit_id": "eng-5022",
+     "name": "응용산업데이터공학트랙"
+    }
+   ]
+  },
+  {
+   "name": "ERP정보관리사",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5262",
+     "name": "국제무역트랙"
+    },
+    {
+     "unit_id": "eng-4994",
+     "name": "산업공학트랙"
+    }
+   ],
+   "note": "가이드북 표기: 국가공인민간자격"
+  },
+  {
+   "name": "마케팅통계분석가",
+   "tracks": [
+    {
+     "unit_id": "eng-5022",
+     "name": "응용산업데이터공학트랙"
+    }
+   ]
+  },
+  {
+   "name": "CRM전문가",
+   "tracks": [
+    {
+     "unit_id": "eng-5022",
+     "name": "응용산업데이터공학트랙"
+    }
+   ]
+  },
+  {
+   "name": "멤버십관리사",
+   "tracks": [
+    {
+     "unit_id": "eng-5022",
+     "name": "응용산업데이터공학트랙"
+    }
+   ]
+  },
+  {
+   "name": "유통관리사",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5262",
+     "name": "국제무역트랙"
+    },
+    {
+     "unit_id": "sclscn-5269",
+     "name": "글로벌비즈니스트랙"
+    },
+    {
+     "unit_id": "design-5105",
+     "name": "패션마케팅트랙"
+    },
+    {
+     "unit_id": "design-5112",
+     "name": "패션디자인트랙"
+    },
+    {
+     "unit_id": "design-5119",
+     "name": "패션크리에이티브디렉션트랙"
+    },
+    {
+     "unit_id": null,
+     "name": "글로벌K비즈니스학과"
+    }
+   ]
+  },
+  {
+   "name": "외환관리사",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5269",
+     "name": "글로벌비즈니스트랙"
+    },
+    {
+     "unit_id": "sclscn-5346",
+     "name": "회계ㆍ재무경영트랙"
+    },
+    {
+     "unit_id": null,
+     "name": "글로벌K비즈니스학과"
+    }
+   ]
+  },
+  {
+   "name": "외환전문역",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5276",
+     "name": "기업ㆍ경제분석트랙"
+    },
+    {
+     "unit_id": "sclscn-5283",
+     "name": "경제금융투자트랙"
+    }
+   ]
+  },
+  {
+   "name": "재경관리사",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5269",
+     "name": "글로벌비즈니스트랙"
+    },
+    {
+     "unit_id": "sclscn-5346",
+     "name": "회계ㆍ재무경영트랙"
+    }
+   ]
+  },
+  {
+   "name": "FRM(재무위험관리사)",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5269",
+     "name": "글로벌비즈니스트랙"
+    },
+    {
+     "unit_id": "sclscn-5346",
+     "name": "회계ㆍ재무경영트랙"
+    }
+   ]
+  },
+  {
+   "name": "AFPK",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5269",
+     "name": "글로벌비즈니스트랙"
+    },
+    {
+     "unit_id": "sclscn-5346",
+     "name": "회계ㆍ재무경영트랙"
+    }
+   ]
+  },
+  {
+   "name": "CFP(재무설계사)",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5269",
+     "name": "글로벌비즈니스트랙"
+    },
+    {
+     "unit_id": "sclscn-5346",
+     "name": "회계ㆍ재무경영트랙"
+    }
+   ]
+  },
+  {
+   "name": "CFA(재무분석사)",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5269",
+     "name": "글로벌비즈니스트랙"
+    },
+    {
+     "unit_id": "sclscn-5346",
+     "name": "회계ㆍ재무경영트랙"
+    }
+   ]
+  },
+  {
+   "name": "CIM",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5269",
+     "name": "글로벌비즈니스트랙"
+    }
+   ]
+  },
+  {
+   "name": "CSCP",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5269",
+     "name": "글로벌비즈니스트랙"
+    }
+   ]
+  },
+  {
+   "name": "CSBP",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5269",
+     "name": "글로벌비즈니스트랙"
+    }
+   ]
+  },
+  {
+   "name": "투자자산운용사",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5276",
+     "name": "기업ㆍ경제분석트랙"
+    },
+    {
+     "unit_id": "sclscn-5283",
+     "name": "경제금융투자트랙"
+    },
+    {
+     "unit_id": "sclscn-5346",
+     "name": "회계ㆍ재무경영트랙"
+    }
+   ]
+  },
+  {
+   "name": "신용분석사",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5276",
+     "name": "기업ㆍ경제분석트랙"
+    },
+    {
+     "unit_id": "sclscn-5283",
+     "name": "경제금융투자트랙"
+    },
+    {
+     "unit_id": "sclscn-5346",
+     "name": "회계ㆍ재무경영트랙"
+    }
+   ]
+  },
+  {
+   "name": "자산관리사(FP)",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5346",
+     "name": "회계ㆍ재무경영트랙"
+    }
+   ]
+  },
+  {
+   "name": "전산회계운용사",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5330",
+     "name": "기업경영트랙"
+    },
+    {
+     "unit_id": "sclscn-5346",
+     "name": "회계ㆍ재무경영트랙"
+    }
+   ]
+  },
+  {
+   "name": "전산회계",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5346",
+     "name": "회계ㆍ재무경영트랙"
+    }
+   ]
+  },
+  {
+   "name": "전산세무",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5346",
+     "name": "회계ㆍ재무경영트랙"
+    }
+   ]
+  },
+  {
+   "name": "세무회계",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5346",
+     "name": "회계ㆍ재무경영트랙"
+    }
+   ]
+  },
+  {
+   "name": "기업회계",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5346",
+     "name": "회계ㆍ재무경영트랙"
+    }
+   ]
+  },
+  {
+   "name": "회계관리",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5346",
+     "name": "회계ㆍ재무경영트랙"
+    }
+   ]
+  },
+  {
+   "name": "회계실무(FAT)",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5346",
+     "name": "회계ㆍ재무경영트랙"
+    }
+   ]
+  },
+  {
+   "name": "펀드투자권유대행인",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5346",
+     "name": "회계ㆍ재무경영트랙"
+    }
+   ]
+  },
+  {
+   "name": "증권투자권유대행인",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5346",
+     "name": "회계ㆍ재무경영트랙"
+    }
+   ]
+  },
+  {
+   "name": "은행텔러",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5346",
+     "name": "회계ㆍ재무경영트랙"
+    }
+   ]
+  },
+  {
+   "name": "공인회계사(CPA)",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5297",
+     "name": "공공행정트랙"
+    },
+    {
+     "unit_id": "sclscn-5305",
+     "name": "법&정책트랙"
+    },
+    {
+     "unit_id": "sclscn-5346",
+     "name": "회계ㆍ재무경영트랙"
+    }
+   ]
+  },
+  {
+   "name": "변호사",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5297",
+     "name": "공공행정트랙"
+    },
+    {
+     "unit_id": "sclscn-5305",
+     "name": "법&정책트랙"
+    }
+   ]
+  },
+  {
+   "name": "법무사",
+   "tracks": [
+    {
+     "unit_id": null,
+     "name": "융합행정학과"
+    }
+   ]
+  },
+  {
+   "name": "정책분석평가사",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5297",
+     "name": "공공행정트랙"
+    },
+    {
+     "unit_id": "sclscn-5305",
+     "name": "법&정책트랙"
+    }
+   ]
+  },
+  {
+   "name": "CMC",
+   "tracks": [
+    {
+     "unit_id": null,
+     "name": "비즈니스컨설팅학과"
+    }
+   ]
+  },
+  {
+   "name": "국제무역사",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5262",
+     "name": "국제무역트랙"
+    },
+    {
+     "unit_id": "sclscn-5330",
+     "name": "기업경영트랙"
+    },
+    {
+     "unit_id": "design-5105",
+     "name": "패션마케팅트랙"
+    }
+   ],
+   "note": "국제무역트랙 표기: 민간자격"
+  },
+  {
+   "name": "원산지관리사",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5262",
+     "name": "국제무역트랙"
+    },
+    {
+     "unit_id": "design-5105",
+     "name": "패션마케팅트랙"
+    }
+   ],
+   "note": "국제무역트랙 표기: 국가공인민간자격"
+  },
+  {
+   "name": "원산지실무사",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5330",
+     "name": "기업경영트랙"
+    }
+   ]
+  },
+  {
+   "name": "보세사",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5262",
+     "name": "국제무역트랙"
+    }
+   ],
+   "note": "국제무역트랙 표기: 국가공인전문자격"
+  },
+  {
+   "name": "전자상거래관리사",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5262",
+     "name": "국제무역트랙"
+    },
+    {
+     "unit_id": "sclscn-5338",
+     "name": "비즈니스애널리틱스트랙"
+    },
+    {
+     "unit_id": "design-5105",
+     "name": "패션마케팅트랙"
+    }
+   ],
+   "note": "국제무역트랙 표기: 국가기술전문자격"
+  },
+  {
+   "name": "전자상거래운용사",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5262",
+     "name": "국제무역트랙"
+    },
+    {
+     "unit_id": "sclscn-5338",
+     "name": "비즈니스애널리틱스트랙"
+    }
+   ],
+   "note": "국제무역트랙 표기: 국가기술자격"
+  },
+  {
+   "name": "수입관리사",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5262",
+     "name": "국제무역트랙"
+    }
+   ],
+   "note": "국제무역트랙 표기: 민간자격"
+  },
+  {
+   "name": "스마트해상물류관리사",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5262",
+     "name": "국제무역트랙"
+    }
+   ],
+   "note": "국제무역트랙 표기: 민간자격, 추후 국가공인민간자격으로 격상"
+  },
+  {
+   "name": "구매자재관리사",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5330",
+     "name": "기업경영트랙"
+    }
+   ]
+  },
+  {
+   "name": "외식경영관리사",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5330",
+     "name": "기업경영트랙"
+    },
+    {
+     "unit_id": null,
+     "name": "호텔외식경영학과"
+    }
+   ]
+  },
+  {
+   "name": "인적자원개발사",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5330",
+     "name": "기업경영트랙"
+    }
+   ]
+  },
+  {
+   "name": "SMAT(서비스경영자격)",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5330",
+     "name": "기업경영트랙"
+    },
+    {
+     "unit_id": null,
+     "name": "뷰티디자인학과"
+    }
+   ]
+  },
+  {
+   "name": "주니어TESAT",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5330",
+     "name": "기업경영트랙"
+    }
+   ]
+  },
+  {
+   "name": "TESAT",
+   "tracks": [
+    {
+     "unit_id": "crecon-7500",
+     "name": "창업트랙"
+    }
+   ]
+  },
+  {
+   "name": "매경TEST",
+   "tracks": [
+    {
+     "unit_id": "crecon-7500",
+     "name": "창업트랙"
+    }
+   ]
+  },
+  {
+   "name": "창업지도사",
+   "tracks": [
+    {
+     "unit_id": "crecon-7500",
+     "name": "창업트랙"
+    }
+   ]
+  },
+  {
+   "name": "창업보육전문매니저",
+   "tracks": [
+    {
+     "unit_id": "crecon-7500",
+     "name": "창업트랙"
+    }
+   ]
+  },
+  {
+   "name": "기업·기술가치평가사",
+   "tracks": [
+    {
+     "unit_id": "crecon-7500",
+     "name": "창업트랙"
+    }
+   ]
+  },
+  {
+   "name": "한국어교원 2급",
+   "tracks": [
+    {
+     "unit_id": "hmnart-5586",
+     "name": "한국어교육트랙"
+    },
+    {
+     "unit_id": null,
+     "name": "한국언어문화교육학과"
+    }
+   ]
+  },
+  {
+   "name": "박물관 및 미술관 학예사",
+   "tracks": [
+    {
+     "unit_id": "hmnart-5629",
+     "name": "역사문화큐레이션트랙"
+    },
+    {
+     "unit_id": "hmnart-5636",
+     "name": "역사콘텐츠트랙"
+    }
+   ],
+   "note": "국가자격 목록에는 준학예사 시험(박물관및미술관준학예사)만 있다"
+  },
+  {
+   "name": "한국사능력검정시험",
+   "tracks": [
+    {
+     "unit_id": "hmnart-5629",
+     "name": "역사문화큐레이션트랙"
+    },
+    {
+     "unit_id": "hmnart-5636",
+     "name": "역사콘텐츠트랙"
+    },
+    {
+     "unit_id": "sclscn-5305",
+     "name": "법&정책트랙"
+    }
+   ]
+  },
+  {
+   "name": "독서지도사",
+   "tracks": [
+    {
+     "unit_id": "hmnart-5615",
+     "name": "지식정보문화트랙"
+    }
+   ]
+  },
+  {
+   "name": "2급 정사서",
+   "tracks": [
+    {
+     "unit_id": "hmnart-5615",
+     "name": "지식정보문화트랙"
+    },
+    {
+     "unit_id": "hmnart-5622",
+     "name": "디지털인문정보학트랙"
+    }
+   ]
+  },
+  {
+   "name": "기록관리전문요원",
+   "tracks": [
+    {
+     "unit_id": "hmnart-5622",
+     "name": "디지털인문정보학트랙"
+    }
+   ]
+  },
+  {
+   "name": "미술치료사",
+   "tracks": [
+    {
+     "unit_id": "hmnart-5650",
+     "name": "동양화전공"
+    },
+    {
+     "unit_id": "hmnart-5657",
+     "name": "서양화전공"
+    }
+   ]
+  },
+  {
+   "name": "포토샵 자격증",
+   "tracks": [
+    {
+     "unit_id": "hmnart-5650",
+     "name": "동양화전공"
+    },
+    {
+     "unit_id": "hmnart-5657",
+     "name": "서양화전공"
+    }
+   ]
+  },
+  {
+   "name": "일러스트레이터 자격증",
+   "tracks": [
+    {
+     "unit_id": "hmnart-5650",
+     "name": "동양화전공"
+    },
+    {
+     "unit_id": "hmnart-5657",
+     "name": "서양화전공"
+    }
+   ]
+  },
+  {
+   "name": "유아발레 지도자",
+   "tracks": [
+    {
+     "unit_id": "hmnart-5664",
+     "name": "한국무용전공"
+    },
+    {
+     "unit_id": "hmnart-5671",
+     "name": "현대무용전공"
+    },
+    {
+     "unit_id": "hmnart-5678",
+     "name": "발레전공"
+    }
+   ]
+  },
+  {
+   "name": "한국무용 지도자",
+   "tracks": [
+    {
+     "unit_id": "hmnart-5664",
+     "name": "한국무용전공"
+    }
+   ]
+  },
+  {
+   "name": "문화예술교육사",
+   "tracks": [
+    {
+     "unit_id": "hmnart-5664",
+     "name": "한국무용전공"
+    },
+    {
+     "unit_id": "hmnart-5671",
+     "name": "현대무용전공"
+    },
+    {
+     "unit_id": "hmnart-5678",
+     "name": "발레전공"
+    }
+   ]
+  },
+  {
+   "name": "댄스치료사",
+   "tracks": [
+    {
+     "unit_id": "hmnart-5664",
+     "name": "한국무용전공"
+    },
+    {
+     "unit_id": "hmnart-5671",
+     "name": "현대무용전공"
+    },
+    {
+     "unit_id": "hmnart-5678",
+     "name": "발레전공"
+    }
+   ]
+  },
+  {
+   "name": "필라테스 자격증",
+   "tracks": [
+    {
+     "unit_id": "hmnart-5664",
+     "name": "한국무용전공"
+    },
+    {
+     "unit_id": "hmnart-5671",
+     "name": "현대무용전공"
+    },
+    {
+     "unit_id": "hmnart-5678",
+     "name": "발레전공"
+    }
+   ]
+  },
+  {
+   "name": "요가 자격증",
+   "tracks": [
+    {
+     "unit_id": "hmnart-5664",
+     "name": "한국무용전공"
+    },
+    {
+     "unit_id": "hmnart-5671",
+     "name": "현대무용전공"
+    },
+    {
+     "unit_id": "hmnart-5678",
+     "name": "발레전공"
+    }
+   ]
+  },
+  {
+   "name": "실버 댄스",
+   "tracks": [
+    {
+     "unit_id": "hmnart-5664",
+     "name": "한국무용전공"
+    },
+    {
+     "unit_id": "hmnart-5671",
+     "name": "현대무용전공"
+    },
+    {
+     "unit_id": "hmnart-5678",
+     "name": "발레전공"
+    }
+   ]
+  },
+  {
+   "name": "레크레이션 지도사",
+   "tracks": [
+    {
+     "unit_id": "hmnart-5664",
+     "name": "한국무용전공"
+    },
+    {
+     "unit_id": "hmnart-5671",
+     "name": "현대무용전공"
+    },
+    {
+     "unit_id": "hmnart-5678",
+     "name": "발레전공"
+    }
+   ]
+  },
+  {
+   "name": "공연예술 지도사",
+   "tracks": [
+    {
+     "unit_id": "hmnart-5664",
+     "name": "한국무용전공"
+    },
+    {
+     "unit_id": "hmnart-5671",
+     "name": "현대무용전공"
+    },
+    {
+     "unit_id": "hmnart-5678",
+     "name": "발레전공"
+    }
+   ]
+  },
+  {
+   "name": "RAD지도자",
+   "tracks": [
+    {
+     "unit_id": "hmnart-5678",
+     "name": "발레전공"
+    }
+   ]
+  },
+  {
+   "name": "RAD무용수",
+   "tracks": [
+    {
+     "unit_id": "hmnart-5678",
+     "name": "발레전공"
+    }
+   ]
+  },
+  {
+   "name": "엔터테인먼트 지도사",
+   "tracks": [
+    {
+     "unit_id": null,
+     "name": "영상엔터테인먼트학과"
+    }
+   ]
+  },
+  {
+   "name": "디지털 미디어 크리에이터",
+   "tracks": [
+    {
+     "unit_id": null,
+     "name": "영상엔터테인먼트학과"
+    }
+   ]
+  },
+  {
+   "name": "디지털 영상 편집 자격증",
+   "tracks": [
+    {
+     "unit_id": null,
+     "name": "영상엔터테인먼트학과"
+    }
+   ]
+  },
+  {
+   "name": "샵마스터",
+   "tracks": [
+    {
+     "unit_id": "design-5105",
+     "name": "패션마케팅트랙"
+    },
+    {
+     "unit_id": "design-5112",
+     "name": "패션디자인트랙"
+    },
+    {
+     "unit_id": "design-5119",
+     "name": "패션크리에이티브디렉션트랙"
+    },
+    {
+     "unit_id": null,
+     "name": "패션뷰티크리에이션학과"
+    }
+   ]
+  },
+  {
+   "name": "VMD(비주얼머천다이징)",
+   "tracks": [
+    {
+     "unit_id": "design-5105",
+     "name": "패션마케팅트랙"
+    },
+    {
+     "unit_id": "design-5112",
+     "name": "패션디자인트랙"
+    },
+    {
+     "unit_id": "design-5119",
+     "name": "패션크리에이티브디렉션트랙"
+    },
+    {
+     "unit_id": "design-5154",
+     "name": "VMDㆍ전시디자인트랙"
+    }
+   ]
+  },
+  {
+   "name": "패션스타일리스트",
+   "tracks": [
+    {
+     "unit_id": "design-5112",
+     "name": "패션디자인트랙"
+    },
+    {
+     "unit_id": "design-5119",
+     "name": "패션크리에이티브디렉션트랙"
+    },
+    {
+     "unit_id": null,
+     "name": "패션뷰티크리에이션학과"
+    }
+   ]
+  },
+  {
+   "name": "퍼스널컬러",
+   "tracks": [
+    {
+     "unit_id": "design-5119",
+     "name": "패션크리에이티브디렉션트랙"
+    },
+    {
+     "unit_id": null,
+     "name": "뷰티디자인학과"
+    }
+   ]
+  },
+  {
+   "name": "패션CAD",
+   "tracks": [
+    {
+     "unit_id": "design-5112",
+     "name": "패션디자인트랙"
+    }
+   ]
+  },
+  {
+   "name": "패턴CAD",
+   "tracks": [
+    {
+     "unit_id": "design-5112",
+     "name": "패션디자인트랙"
+    }
+   ]
+  },
+  {
+   "name": "서비스·경험디자인기사",
+   "tracks": [
+    {
+     "unit_id": "design-5126",
+     "name": "미디어디자인트랙"
+    },
+    {
+     "unit_id": "design-5175",
+     "name": "UX/UI디자인트랙"
+    }
+   ],
+   "note": "국가자격 목록(2025-12-31 기준)에 없는 이름이다"
+  },
+  {
+   "name": "실내디자이너자격시험(KOSID)",
+   "tracks": [
+    {
+     "unit_id": "design-5154",
+     "name": "VMDㆍ전시디자인트랙"
+    },
+    {
+     "unit_id": "design-5161",
+     "name": "인테리어디자인트랙"
+    }
+   ]
+  },
+  {
+   "name": "게임기획전문가",
+   "tracks": [
+    {
+     "unit_id": "design-5168",
+     "name": "게임그래픽디자인트랙"
+    },
+    {
+     "unit_id": "eng-4903",
+     "name": "디지털콘텐츠ㆍ가상현실트랙"
+    },
+    {
+     "unit_id": "crecon-2770",
+     "name": "문학문화콘텐츠학과"
+    }
+   ],
+   "note": "게임그래픽디자인트랙 표기: 한국콘텐츠진흥원"
+  },
+  {
+   "name": "게임그래픽전문가",
+   "tracks": [
+    {
+     "unit_id": "design-5168",
+     "name": "게임그래픽디자인트랙"
+    },
+    {
+     "unit_id": "eng-4903",
+     "name": "디지털콘텐츠ㆍ가상현실트랙"
+    }
+   ],
+   "note": "게임그래픽디자인트랙 표기: 한국콘텐츠진흥원"
+  },
+  {
+   "name": "게임프로그래밍전문가",
+   "tracks": [
+    {
+     "unit_id": "eng-4903",
+     "name": "디지털콘텐츠ㆍ가상현실트랙"
+    }
+   ]
+  },
+  {
+   "name": "맞춤형화장품조제관리사",
+   "tracks": [
+    {
+     "unit_id": "design-5182",
+     "name": "뷰티디자인매니지먼트학과"
+    },
+    {
+     "unit_id": null,
+     "name": "패션뷰티크리에이션학과"
+    }
+   ]
+  },
+  {
+   "name": "직업능력개발훈련교사",
+   "tracks": [
+    {
+     "unit_id": null,
+     "name": "호텔외식경영학과"
+    }
+   ]
+  },
+  {
+   "name": "위생사",
+   "tracks": [
+    {
+     "unit_id": null,
+     "name": "호텔외식경영학과"
+    }
+   ]
+  }
+ ],
+ "aliases": [
+  {
+   "guide_name": "사회조사분석사",
+   "names": [
+    "사회조사분석사1급",
+    "사회조사분석사2급"
+   ],
+   "tracks": [
+    {
+     "unit_id": "sclscn-5297",
+     "name": "공공행정트랙"
+    },
+    {
+     "unit_id": "sclscn-5305",
+     "name": "법&정책트랙"
+    },
+    {
+     "unit_id": "sclscn-5330",
+     "name": "기업경영트랙"
+    },
+    {
+     "unit_id": "sclscn-5338",
+     "name": "비즈니스애널리틱스트랙"
+    },
+    {
+     "unit_id": "eng-4994",
+     "name": "산업공학트랙"
+    },
+    {
+     "unit_id": null,
+     "name": "융합행정학과"
+    },
+    {
+     "unit_id": null,
+     "name": "비즈니스컨설팅학과"
+    }
+   ]
+  },
+  {
+   "guide_name": "컬러리스트 산업기사",
+   "names": [
+    "컬러리스트산업기사"
+   ],
+   "tracks": [
+    {
+     "unit_id": "design-5105",
+     "name": "패션마케팅트랙"
+    },
+    {
+     "unit_id": "design-5112",
+     "name": "패션디자인트랙"
+    },
+    {
+     "unit_id": "design-5119",
+     "name": "패션크리에이티브디렉션트랙"
+    },
+    {
+     "unit_id": "design-5154",
+     "name": "VMDㆍ전시디자인트랙"
+    },
+    {
+     "unit_id": "design-5161",
+     "name": "인테리어디자인트랙"
+    },
+    {
+     "unit_id": "design-5182",
+     "name": "뷰티디자인매니지먼트학과"
+    },
+    {
+     "unit_id": null,
+     "name": "뷰티디자인학과"
+    },
+    {
+     "unit_id": null,
+     "name": "패션뷰티크리에이션학과"
+    }
+   ]
+  },
+  {
+   "guide_name": "컬러리스트 기사",
+   "names": [
+    "컬러리스트기사"
+   ],
+   "tracks": [
+    {
+     "unit_id": "design-5126",
+     "name": "미디어디자인트랙"
+    },
+    {
+     "unit_id": "design-5147",
+     "name": "시각디자인트랙"
+    },
+    {
+     "unit_id": "design-5175",
+     "name": "UX/UI디자인트랙"
+    },
+    {
+     "unit_id": "design-5154",
+     "name": "VMDㆍ전시디자인트랙"
+    },
+    {
+     "unit_id": "design-5168",
+     "name": "게임그래픽디자인트랙"
+    }
+   ]
+  },
+  {
+   "guide_name": "컴퓨터그래픽스운용기능사",
+   "names": [
+    "컴퓨터그래픽기능사"
+   ],
+   "tracks": [
+    {
+     "unit_id": "design-5105",
+     "name": "패션마케팅트랙"
+    },
+    {
+     "unit_id": "design-5112",
+     "name": "패션디자인트랙"
+    },
+    {
+     "unit_id": "design-5119",
+     "name": "패션크리에이티브디렉션트랙"
+    },
+    {
+     "unit_id": "design-5126",
+     "name": "미디어디자인트랙"
+    },
+    {
+     "unit_id": "design-5133",
+     "name": "영상ㆍ애니메이션디자인트랙"
+    },
+    {
+     "unit_id": "design-5147",
+     "name": "시각디자인트랙"
+    },
+    {
+     "unit_id": "design-5175",
+     "name": "UX/UI디자인트랙"
+    },
+    {
+     "unit_id": "design-5154",
+     "name": "VMDㆍ전시디자인트랙"
+    },
+    {
+     "unit_id": "design-5161",
+     "name": "인테리어디자인트랙"
+    },
+    {
+     "unit_id": "eng-4903",
+     "name": "디지털콘텐츠ㆍ가상현실트랙"
+    },
+    {
+     "unit_id": null,
+     "name": "ICT융합디자인학과"
+    },
+    {
+     "unit_id": null,
+     "name": "영상엔터테인먼트학과"
+    }
+   ],
+   "note": "국가자격 목록에는 컴퓨터그래픽기능사만 있다. 가이드북 표기는 옛 종목명으로 보이지만 확인하지는 못했다"
+  },
+  {
+   "guide_name": "웹디자인기능사",
+   "names": [
+    "웹디자인개발기능사"
+   ],
+   "tracks": [
+    {
+     "unit_id": null,
+     "name": "ICT융합디자인학과"
+    }
+   ],
+   "note": "국가자격 목록에는 웹디자인개발기능사만 있다. 가이드북 표기는 옛 종목명으로 보이지만 확인하지는 못했다"
+  },
+  {
+   "guide_name": "문화재수리기능자/기술자",
+   "names": [
+    "국가유산수리기술자(단청)",
+    "국가유산수리기술자(보수)",
+    "국가유산수리기술자(보존과학)",
+    "국가유산수리기술자(식물보호)",
+    "국가유산수리기술자(실측설계)",
+    "국가유산수리기술자(조경)",
+    "국가유산수리기능자(가공석공)",
+    "국가유산수리기능자(대목수)",
+    "국가유산수리기능자(도금공)",
+    "국가유산수리기능자(드잡이공)",
+    "국가유산수리기능자(모사공)",
+    "국가유산수리기능자(목조각공)",
+    "국가유산수리기능자(박제및표본제작공)",
+    "국가유산수리기능자(번와와공)",
+    "국가유산수리기능자(보존처리공)",
+    "국가유산수리기능자(석조각공)",
+    "국가유산수리기능자(세척공)",
+    "국가유산수리기능자(소목수)",
+    "국가유산수리기능자(식물보호공)",
+    "국가유산수리기능자(실측설계사보)",
+    "국가유산수리기능자(쌓기석공)",
+    "국가유산수리기능자(온돌공)",
+    "국가유산수리기능자(제작와공)",
+    "국가유산수리기능자(조경공)",
+    "국가유산수리기능자(철물공)",
+    "국가유산수리기능자(칠공)",
+    "국가유산수리기능자(표구공)",
+    "국가유산수리기능자(한식미장공)",
+    "국가유산수리기능자(화공)",
+    "국가유산수리기능자(훈증공)"
+   ],
+   "tracks": [
+    {
+     "unit_id": "hmnart-5650",
+     "name": "동양화전공"
+    }
+   ],
+   "note": "국가자격 목록에는 국가유산수리기능자·기술자로 올라 있다"
+  },
+  {
+   "guide_name": "관광통역안내사",
+   "names": [
+    "관광통역안내사(독어)",
+    "관광통역안내사(러시아어)",
+    "관광통역안내사(말레이/인도네시아어)",
+    "관광통역안내사(베트남어)",
+    "관광통역안내사(불어)",
+    "관광통역안내사(스페인어)",
+    "관광통역안내사(아랍어)",
+    "관광통역안내사(영어)",
+    "관광통역안내사(이탈리아어)",
+    "관광통역안내사(일본어)",
+    "관광통역안내사(중국어)",
+    "관광통역안내사(태국어)"
+   ],
+   "tracks": [
+    {
+     "unit_id": "hmnart-5579",
+     "name": "영미언어정보트랙"
+    },
+    {
+     "unit_id": "hmnart-5629",
+     "name": "역사문화큐레이션트랙"
+    },
+    {
+     "unit_id": "hmnart-5636",
+     "name": "역사콘텐츠트랙"
+    }
+   ]
+  },
+  {
+   "guide_name": "경영지도사",
+   "names": [
+    "경영지도사(1차공통)",
+    "경영지도사(마케팅)",
+    "경영지도사(생산관리)",
+    "경영지도사(인적자원관리)",
+    "경영지도사(재무관리)"
+   ],
+   "tracks": [
+    {
+     "unit_id": "sclscn-5269",
+     "name": "글로벌비즈니스트랙"
+    },
+    {
+     "unit_id": "sclscn-5330",
+     "name": "기업경영트랙"
+    },
+    {
+     "unit_id": "crecon-7500",
+     "name": "창업트랙"
+    },
+    {
+     "unit_id": null,
+     "name": "비즈니스컨설팅학과"
+    },
+    {
+     "unit_id": null,
+     "name": "글로벌K비즈니스학과"
+    }
+   ]
+  },
+  {
+   "guide_name": "기술지도사",
+   "names": [
+    "기술지도사(1차공통)",
+    "기술지도사(기술혁신관리)",
+    "기술지도사(정보기술관리)"
+   ],
+   "tracks": [
+    {
+     "unit_id": null,
+     "name": "비즈니스컨설팅학과"
+    }
+   ]
+  },
+  {
+   "guide_name": "행정사",
+   "names": [
+    "일반행정사",
+    "외국어번역행정사",
+    "해사행정사"
+   ],
+   "tracks": [
+    {
+     "unit_id": "sclscn-5297",
+     "name": "공공행정트랙"
+    },
+    {
+     "unit_id": "sclscn-5305",
+     "name": "법&정책트랙"
+    },
+    {
+     "unit_id": null,
+     "name": "융합행정학과"
+    }
+   ]
+  },
+  {
+   "guide_name": "사회복지사",
+   "names": [
+    "사회복지사 1급"
+   ],
+   "tracks": [
+    {
+     "unit_id": "sclscn-5297",
+     "name": "공공행정트랙"
+    },
+    {
+     "unit_id": "sclscn-5305",
+     "name": "법&정책트랙"
+    }
+   ]
+  },
+  {
+   "guide_name": "노무사",
+   "names": [
+    "공인노무사"
+   ],
+   "tracks": [
+    {
+     "unit_id": "sclscn-5305",
+     "name": "법&정책트랙"
+    },
+    {
+     "unit_id": "sclscn-5330",
+     "name": "기업경영트랙"
+    },
+    {
+     "unit_id": null,
+     "name": "융합행정학과"
+    }
+   ]
+  },
+  {
+   "guide_name": "미용사",
+   "names": [
+    "미용사(네일)",
+    "미용사(메이크업)",
+    "미용사(일반)",
+    "미용사(피부)"
+   ],
+   "tracks": [
+    {
+     "unit_id": "design-5182",
+     "name": "뷰티디자인매니지먼트학과"
+    },
+    {
+     "unit_id": null,
+     "name": "뷰티디자인학과"
+    },
+    {
+     "unit_id": null,
+     "name": "패션뷰티크리에이션학과"
+    }
+   ]
+  },
+  {
+   "guide_name": "조리기능사",
+   "names": [
+    "복어조리기능사",
+    "양식조리기능사",
+    "일식조리기능사",
+    "중식조리기능사",
+    "한식조리기능사"
+   ],
+   "tracks": [
+    {
+     "unit_id": null,
+     "name": "호텔외식경영학과"
+    }
+   ]
+  },
+  {
+   "guide_name": "조리산업기사",
+   "names": [
+    "복어조리산업기사",
+    "양식조리산업기사",
+    "일식조리산업기사",
+    "중식조리산업기사",
+    "한식조리산업기사"
+   ],
+   "tracks": [
+    {
+     "unit_id": null,
+     "name": "호텔외식경영학과"
+    }
+   ]
+  },
+  {
+   "guide_name": "제과·제빵 기능사",
+   "names": [
+    "제과기능사",
+    "제빵기능사"
+   ],
+   "tracks": [
+    {
+     "unit_id": null,
+     "name": "호텔외식경영학과"
+    }
+   ]
+  },
+  {
+   "guide_name": "소비자전문상담사",
+   "names": [
+    "소비자전문상담사1급",
+    "소비자전문상담사2급"
+   ],
+   "tracks": [
+    {
+     "unit_id": "sclscn-5330",
+     "name": "기업경영트랙"
+    }
+   ]
+  },
+  {
+   "guide_name": "컨벤션기획사",
+   "names": [
+    "컨벤션기획사1급",
+    "컨벤션기획사2급"
+   ],
+   "tracks": [
+    {
+     "unit_id": "sclscn-5330",
+     "name": "기업경영트랙"
+    }
+   ]
+  },
+  {
+   "guide_name": "정보처치기사",
+   "names": [
+    "정보처리기사"
+   ],
+   "tracks": [
+    {
+     "unit_id": "crecon-2798",
+     "name": "미래모빌리티학과"
+    }
+   ],
+   "note": "가이드북의 오타로 보인다"
+  },
+  {
+   "guide_name": "정보처리기사/산업기사",
+   "names": [
+    "정보처리기사",
+    "정보처리산업기사"
+   ],
+   "tracks": [
+    {
+     "unit_id": "sclscn-5297",
+     "name": "공공행정트랙"
+    },
+    {
+     "unit_id": "sclscn-5305",
+     "name": "법&정책트랙"
+    }
+   ]
+  },
+  {
+   "guide_name": "시각디자인(산업)기사",
+   "names": [
+    "시각디자인기사",
+    "시각디자인산업기사"
+   ],
+   "tracks": [
+    {
+     "unit_id": null,
+     "name": "ICT융합디자인학과"
+    }
+   ]
+  },
+  {
+   "guide_name": "제품디자인기사(산업기사, 기술사)",
+   "names": [
+    "제품디자인기술사",
+    "제품디자인기사",
+    "제품디자인산업기사"
+   ],
+   "tracks": [
+    {
+     "unit_id": "design-5175",
+     "name": "UX/UI디자인트랙"
+    }
+   ]
+  },
+  {
+   "guide_name": "전산응용 건축제도기능사",
+   "names": [
+    "전산응용건축제도기능사"
+   ],
+   "tracks": [
+    {
+     "unit_id": "design-5154",
+     "name": "VMDㆍ전시디자인트랙"
+    }
+   ]
+  },
+  {
+   "guide_name": "패션디자인 산업기사",
+   "names": [
+    "패션디자인산업기사"
+   ],
+   "tracks": [
+    {
+     "unit_id": "design-5119",
+     "name": "패션크리에이티브디렉션트랙"
+    }
+   ]
+  },
+  {
+   "guide_name": "멀티미디어 콘텐츠제작 전문가",
+   "names": [
+    "멀티미디어콘텐츠제작전문가"
+   ],
+   "tracks": [
+    {
+     "unit_id": "hmnart-5622",
+     "name": "디지털인문정보학트랙"
+    },
+    {
+     "unit_id": "design-5168",
+     "name": "게임그래픽디자인트랙"
+    },
+    {
+     "unit_id": "eng-4903",
+     "name": "디지털콘텐츠ㆍ가상현실트랙"
+    },
+    {
+     "unit_id": null,
+     "name": "영상엔터테인먼트학과"
+    }
+   ]
+  }
+ ],
+ "excluded": [
+  {
+   "text": "공인영어성적·공인영어시험",
+   "reason": "시험 이름이 아니라 묶어 부른 말",
+   "tracks": [
+    {
+     "unit_id": "hmnart-5643",
+     "name": "영미문화콘텐츠트랙"
+    },
+    {
+     "unit_id": "hmnart-5579",
+     "name": "영미언어정보트랙"
+    }
+   ]
+  },
+  {
+   "text": "외국어능력시험",
+   "reason": "묶어 부른 말. 괄호 안의 TOEIC, HSK는 따로 넣었다",
+   "tracks": [
+    {
+     "unit_id": "hmnart-5586",
+     "name": "한국어교육트랙"
+    }
+   ]
+  },
+  {
+   "text": "영어·일본어·중국어·기타 외국어",
+   "reason": "묶어 부른 말. 괄호 안의 시험은 따로 넣었다",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5262",
+     "name": "국제무역트랙"
+    },
+    {
+     "unit_id": "crecon-7500",
+     "name": "창업트랙"
+    }
+   ]
+  },
+  {
+   "text": "평론가",
+   "reason": "직업 이름",
+   "tracks": [
+    {
+     "unit_id": "hmnart-5657",
+     "name": "서양화전공"
+    }
+   ]
+  },
+  {
+   "text": "큐레이터(학예사)",
+   "reason": "직업 이름",
+   "tracks": [
+    {
+     "unit_id": "hmnart-5657",
+     "name": "서양화전공"
+    }
+   ]
+  },
+  {
+   "text": "행정공무원",
+   "reason": "직업 이름",
+   "tracks": [
+    {
+     "unit_id": null,
+     "name": "융합행정학과"
+    }
+   ]
+  },
+  {
+   "text": "바가노바 메소드",
+   "reason": "교수법 이름",
+   "tracks": [
+    {
+     "unit_id": "hmnart-5678",
+     "name": "발레전공"
+    }
+   ]
+  },
+  {
+   "text": "한국무용 전통 이수자",
+   "reason": "자격증이 아니라 이수자 신분",
+   "tracks": [
+    {
+     "unit_id": "hmnart-5664",
+     "name": "한국무용전공"
+    }
+   ]
+  },
+  {
+   "text": "통계분석",
+   "reason": "능력을 가리키는 말",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5297",
+     "name": "공공행정트랙"
+    },
+    {
+     "unit_id": "eng-5022",
+     "name": "응용산업데이터공학트랙"
+    }
+   ]
+  },
+  {
+   "text": "통계패키지 활용 능력",
+   "reason": "능력을 가리키는 말",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5297",
+     "name": "공공행정트랙"
+    },
+    {
+     "unit_id": "sclscn-5305",
+     "name": "법&정책트랙"
+    }
+   ]
+  },
+  {
+   "text": "데이터 분석 능력",
+   "reason": "능력을 가리키는 말",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5305",
+     "name": "법&정책트랙"
+    }
+   ]
+  },
+  {
+   "text": "정보관련기술 자격증",
+   "reason": "특정 자격증이 아님",
+   "tracks": [
+    {
+     "unit_id": "sclscn-5305",
+     "name": "법&정책트랙"
+    }
+   ]
+  },
+  {
+   "text": "경영정보처리 관련 자격",
+   "reason": "특정 자격증이 아님",
+   "tracks": [
+    {
+     "unit_id": null,
+     "name": "융합행정학과"
+    }
+   ]
+  },
+  {
+   "text": "컴퓨터프로그래밍",
+   "reason": "자격증인지 알 수 없음",
+   "tracks": [
+    {
+     "unit_id": "design-5154",
+     "name": "VMDㆍ전시디자인트랙"
+    },
+    {
+     "unit_id": "design-5161",
+     "name": "인테리어디자인트랙"
+    }
+   ]
+  },
+  {
+   "text": "포토샵, 일러스트레이션, XD, 애프터이펙트, 프리미어프로, 피그마, 인디자인",
+   "reason": "도구 이름",
+   "tracks": [
+    {
+     "unit_id": "design-5126",
+     "name": "미디어디자인트랙"
+    },
+    {
+     "unit_id": "design-5147",
+     "name": "시각디자인트랙"
+    }
+   ]
+  },
+  {
+   "text": "일러스트, 패션디자인",
+   "reason": "무엇을 가리키는지 알 수 없음 (패션디자인트랙)",
+   "tracks": [
+    {
+     "unit_id": "design-5112",
+     "name": "패션디자인트랙"
+    }
+   ]
+  },
+  {
+   "text": "창업기획자 전문인력 양성과정",
+   "reason": "교육 과정",
+   "tracks": [
+    {
+     "unit_id": "crecon-7500",
+     "name": "창업트랙"
+    }
+   ]
+  },
+  {
+   "text": "벤처투자 전문인력 양성과정",
+   "reason": "교육 과정",
+   "tracks": [
+    {
+     "unit_id": "crecon-7500",
+     "name": "창업트랙"
+    }
+   ]
+  },
+  {
+   "text": "OASIS-1~9 과정 이수증",
+   "reason": "교육 과정 이수증",
+   "tracks": [
+    {
+     "unit_id": null,
+     "name": "글로벌벤처창업학과"
+    }
+   ]
+  }
+ ]
+}
