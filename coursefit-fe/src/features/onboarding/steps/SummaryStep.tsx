@@ -8,7 +8,6 @@ import type { StepProps, SummaryView } from "@/types/onboarding";
 import { credits } from "@/utils/format";
 import { shortUnitName } from "@/utils/korean";
 import { GraduationCard } from "../components/GraduationCard";
-import { PendingLink } from "../components/PendingLink";
 import { StepStatus } from "../components/StepStatus";
 
 /** 3a-2 불러오기 완료: 학적과 졸업요건 판정 결과를 확인한다. */
@@ -41,7 +40,9 @@ export function SummaryStep({ onDone }: StepProps) {
       footer={
         <>
           {submitError && <Notice tone="danger">{submitError}</Notice>}
-          <PendingLink>정보가 달라요</PendingLink>
+          <p className="text-muted text-center text-[13px] leading-normal">
+            정보가 다르면 종정시에서 확인한 뒤 다시 불러와 주세요.
+          </p>
           <Button disabled={pending} onClick={() => submit()}>
             맞아요
           </Button>

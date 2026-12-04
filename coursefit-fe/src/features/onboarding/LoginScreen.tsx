@@ -11,7 +11,6 @@ import { queryKeys } from "@/lib/queryKeys";
 import { clearStudentId, setStudentId } from "@/lib/session";
 import { onboardingApi } from "./api";
 import { ImportProgress } from "./components/ImportProgress";
-import { PendingLink } from "./components/PendingLink";
 
 type Phase = "login" | "consent" | "loading" | "failed";
 
@@ -102,7 +101,9 @@ export function LoginScreen() {
         description="종정시에서 아래 정보를 가져와서 졸업요건 계산과 로드맵 추천에만 써요."
         footer={
           <>
-            <PendingLink>동의하지 않고 직접 입력하기</PendingLink>
+            <p className="text-muted text-center text-[13px]">
+              동의하지 않으면 서비스를 쓸 수 없어요.
+            </p>
             <Button disabled={!agreed} onClick={startImport}>
               동의하고 계속하기
             </Button>
@@ -150,26 +151,19 @@ export function LoginScreen() {
     return (
       <StepLayout
         title={"이수내역을\n불러오지 못했어요"}
-        description="종정시가 응답하지 않아요. 잠시 뒤에 다시 시도하거나, 직접 입력해서 먼저 시작할 수 있어요."
-        footer={
-          <>
-            <Button onClick={startImport}>다시 시도</Button>
-            <PendingLink>직접 입력하기</PendingLink>
-          </>
-        }
+        description="종정시가 응답하지 않아요. 잠시 뒤에 다시 시도해 주세요."
+        footer={<Button onClick={startImport}>다시 시도</Button>}
       >
-        <Card title="직접 입력하면">
+        <Card title="계속 안 되면">
           <ul className="flex flex-col gap-2.5">
-            {[
-              "학부, 학년, 트랙만 고르면 바로 시작해요",
-              "들은 과목은 검색해서 추가해요",
-              "나중에 종정시로 다시 불러올 수 있어요",
-            ].map((line) => (
-              <li key={line} className="flex items-start gap-2.5 text-[15px] leading-normal">
-                <span aria-hidden className="bg-primary mt-2 size-1.5 flex-none rounded-full" />
-                {line}
-              </li>
-            ))}
+            {["종정시가 점검 중인지 확인해 주세요", "와이파이나 데이터 연결을 확인해 주세요"].map(
+              (line) => (
+                <li key={line} className="flex items-start gap-2.5 text-[15px] leading-normal">
+                  <span aria-hidden className="bg-primary mt-2 size-1.5 flex-none rounded-full" />
+                  {line}
+                </li>
+              ),
+            )}
           </ul>
         </Card>
       </StepLayout>
@@ -181,12 +175,9 @@ export function LoginScreen() {
       title={"안녕하세요 :)\n종정시 계정으로 시작해요"}
       description="지금까지 들은 과목과 학점을 불러와서 졸업요건에 맞는 로드맵을 먼저 만들어 드릴게요."
       footer={
-        <>
-          <PendingLink>나중에 직접 입력할게요</PendingLink>
-          <Button disabled={loginMutation.isPending} onClick={() => login()}>
-            이수내역 불러오기
-          </Button>
-        </>
+        <Button disabled={loginMutation.isPending} onClick={() => login()}>
+          이수내역 불러오기
+        </Button>
       }
     >
       <form onSubmit={login} className="flex flex-col gap-[18px] pt-2">

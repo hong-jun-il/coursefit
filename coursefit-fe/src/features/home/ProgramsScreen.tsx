@@ -3,12 +3,11 @@
 import Link from "next/link";
 import { useState } from "react";
 import { SubHeader } from "@/components/layout/SubHeader";
-import { CountUp, Fill, FilterChips, Intro, lift, Rise, Track } from "@/components/ui";
+import { CountUp, Fill, FilterChips, Intro, Rise, Track } from "@/components/ui";
 import { usePrograms } from "@/hooks/usePrograms";
 import { useRequireStudent } from "@/hooks/useRequireStudent";
 import { errorMessage } from "@/lib/api";
 import type { Program, ProgramFilter, ProgramPoints } from "@/types/home";
-import { cn } from "@/utils/cn";
 import { startLabel } from "@/utils/date";
 import { DeadlineBadge } from "./components/DeadlineBadge";
 import { SaveButton } from "./components/SaveButton";
@@ -28,13 +27,7 @@ const EMPTY: Record<ProgramFilter, string> = {
 function ProgramRow({ program }: { program: Program }) {
   const when = startLabel(program.run_start, program.run_end);
   return (
-    // 마우스를 올리면 줄이 카드처럼 떠오른다. 그때는 위의 구분선을 숨기고 모서리를 둥글린다.
-    <li
-      className={cn(
-        "border-surface-2 has-[a:focus-visible]:border-primary relative -mx-3 flex items-center gap-3 border-t bg-white px-3 py-3.5 hover:z-10 hover:rounded-2xl hover:border-transparent has-[a:active]:scale-[0.98]",
-        lift,
-      )}
-    >
+    <li className="border-surface-2 relative flex items-center gap-3 border-t py-3.5 transition-opacity duration-150 has-[a:active]:opacity-60">
       <div className="flex min-w-0 flex-1 flex-col gap-[5px]">
         <div className="flex items-center gap-1.5">
           <DeadlineBadge dDay={program.d_day} open={program.open} />

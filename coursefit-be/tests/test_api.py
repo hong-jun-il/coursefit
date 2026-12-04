@@ -102,6 +102,7 @@ def test_새내기_갈래(client):
     assert step(client, h, "track2", {"unit_ids": picks})["completed"]
     me = client.get("/api/me", headers=h).json()
     assert len(me["roadmaps"]) == 2 and me["student"]["program"]["track1"]["name"] == "기업경영트랙"
+    assert me["consented"] is True  # MY의 동의 내역이 이 값을 쓴다
 
 
 def test_둘러보기로_조합을_만든다(client):
