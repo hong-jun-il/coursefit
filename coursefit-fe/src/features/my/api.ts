@@ -9,4 +9,6 @@ export type MyView = {
 
 export const myApi = {
   view: () => api<MyView>("/me"),
+  /** 서버가 들고 있던 이수내역을 지운다 */
+  logout: () => api<{ ok: boolean }>("/auth/logout", { method: "POST" }),
 };

@@ -31,6 +31,8 @@ export function LoginScreen() {
   const [agreed, setAgreed] = useState(false);
   const [stage, setStage] = useState(1);
   const cancelled = useRef(false);
+  /** 종정시 계정이고 아직 이수내역을 읽지 않았다 (동의한 뒤에 읽는다). */
+  const importPending = useRef(false);
 
   /** 동의를 남기고 이수내역과 졸업요건 판정을 불러온 뒤 다음 화면으로 간다. */
   const startImport = async () => {
@@ -38,6 +40,13 @@ export function LoginScreen() {
     setPhase("loading");
     setStage(1);
     try {
+      if (importPending.current) {
+        const { session } = await onboardingApi.login(studentNo.trim(), password, true);
+        if (!session) throw new Error("no session");
+        if (cancelled.current) return;
+        setStudentId(session);
+        importPending.current = false;
+      }
       const [state] = await Promise.all([onboardingApi.consent(), wait(600)]);
       client.setQueryData(queryKeys.flowState, state);
       if (cancelled.current) return;
@@ -62,8 +71,9 @@ export function LoginScreen() {
 
   const loginMutation = useMutation({
     mutationFn: () => onboardingApi.login(studentNo.trim(), password),
-    onSuccess: ({ consented }) => {
-      setStudentId(studentNo.trim());
+    onSuccess: ({ consented, session }) => {
+      importPending.current = session === null;
+      if (session) setStudentId(session);
       if (consented) void startImport();
       else setPhase("consent");
     },
