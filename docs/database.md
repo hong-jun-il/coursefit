@@ -89,10 +89,13 @@ docker exec coursefit-db psql -U coursefit -d coursefit -c "select slot, status,
 
 ## 테스트
 
-백엔드 테스트는 기본으로 메모리 SQLite에서 돌아서 Docker 없이도 된다 (`coursefit-be/tests/conftest.py`). PostgreSQL에서 돌리려면 `TEST_DB=postgres`를 준다. 로컬 Docker의 `coursefit_test` 데이터베이스에서 돌고, 계정은 `.env`에서 읽는다.
+백엔드 테스트는 PostgreSQL에서만 돈다 (`coursefit-be/tests/conftest.py`). 기본은 로컬 Docker의 `coursefit_test` 데이터베이스이고, 계정은 `.env`에서 읽는다. 이 데이터베이스는 `coursefit-db` 볼륨을 처음 만들 때 `docker/initdb/01-test-db.sql`이 만든다.
 
 ```bash
-cd coursefit-be && TEST_DB=postgres uv run pytest
+docker compose up -d db
+cd coursefit-be && uv run pytest
 ```
 
-백엔드 CI는 PostgreSQL 서비스 컨테이너에서 테스트한다.
+- 테스트는 매번 모든 테이블을 지우고 다시 만든다. 그래서 이름이 `_test`로 끝나는 데이터베이스가 아니면 시작하지 않고 멈춘다.
+- PostgreSQL에 붙지 못하면 띄우라는 안내를 내고 멈춘다.
+- 다른 곳의 테스트 DB를 쓰려면 `TEST_DATABASE_URL`을 준다. 백엔드 CI는 이 값으로 PostgreSQL 서비스 컨테이너에서 테스트한다.
