@@ -272,7 +272,7 @@ export function TrackChangeResult({
           )}
         </>
       )}
-      <div className="mt-auto flex gap-2 px-6 pt-[22px] pb-[34px]">
+      <div className="mt-auto flex gap-2 px-6 pt-[22px] pb-4">
         <button
           type="button"
           onClick={() => router.push("/roadmap")}

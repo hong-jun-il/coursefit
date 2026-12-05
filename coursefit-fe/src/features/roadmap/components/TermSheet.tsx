@@ -80,7 +80,7 @@ export function TermSheet({
         aria-modal="true"
         aria-label={`${term.year}학년 ${term.term}학기`}
         tabIndex={-1}
-        className="relative flex max-h-[86dvh] w-full max-w-[430px] flex-col overflow-y-auto rounded-t-3xl bg-white px-6 pt-2.5 pb-[30px] outline-none"
+        className="relative flex max-h-[86dvh] w-full max-w-[430px] flex-col overflow-y-auto rounded-t-3xl bg-white px-6 pt-2.5 pb-[34px] outline-none"
         initial={{ y: "100%" }}
         animate={{ y: 0 }}
         exit={{ y: "100%" }}
@@ -179,7 +179,7 @@ export function TermSheet({
             <button
               type="button"
               onClick={onAdd}
-              className="border-line-strong text-primary-strong mt-2 flex min-h-[52px] w-full flex-none items-center justify-center rounded-[14px] border-[1.5px] border-dashed text-[14.5px] font-bold transition-opacity duration-150 active:opacity-60"
+              className="border-line-dash text-primary-strong mt-2 flex min-h-[52px] w-full flex-none items-center justify-center rounded-[14px] border-[1.5px] border-dashed text-[14.5px] font-bold transition-opacity duration-150 active:opacity-60"
             >
               + 과목·활동 담기
             </button>

@@ -135,7 +135,7 @@ export function ProgramDetailScreen() {
           )}
         </p>
       )}
-      <div className="mt-auto flex flex-col gap-2.5 px-5 pt-4 pb-[30px]">
+      <div className="mt-auto flex flex-col gap-2.5 px-5 pt-4 pb-4">
         <p className="bg-warn-soft text-warn rounded-[10px] px-3 py-2 text-[12.5px] leading-normal">
           담기는 계획이에요. 실제 신청은 스마트자기관리시스템에서 따로 해야 해요.
         </p>

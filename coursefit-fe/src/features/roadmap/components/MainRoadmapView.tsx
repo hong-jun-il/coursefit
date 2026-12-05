@@ -42,13 +42,16 @@ export function MainRoadmapView({
   return (
     <div className="flex flex-1 flex-col">
       <Intro play={intro} className="flex flex-1 flex-col">
-        <div className="flex items-center justify-between gap-2.5 px-5 pt-4">
-          <h1 className="text-2xl font-extrabold tracking-[-0.03em]">로드맵</h1>
+        <div className="flex items-center gap-2.5 px-5 pt-3">
+          <h1 className="flex-none text-2xl font-extrabold tracking-[-0.03em]">로드맵</h1>
           {tracks.length > 0 && (
-            <span className="bg-primary-soft text-primary-strong rounded-lg px-[9px] py-[5px] text-[12.5px] font-bold">
+            <span className="bg-primary-soft text-primary-strong min-w-0 truncate rounded-lg px-[9px] py-[5px] text-[12.5px] font-bold">
               {tracks.map((t) => shortUnitName(t.name)).join(" × ")}
             </span>
           )}
+          <Pending className="border-primary-line text-primary-strong ml-auto flex min-h-11 flex-none items-center gap-1 rounded-xl border px-3 text-[13.5px] font-bold">
+            선배 로드맵 ›
+          </Pending>
         </div>
         <Rise>
           <section
@@ -103,15 +106,15 @@ export function MainRoadmapView({
             </Track>
             <div className="text-primary-strong flex items-center gap-2.5 text-[12.5px]">
               <span className="flex items-center gap-1">
-                <span className="bg-primary size-2 rounded-sm" />
+                <span className="bg-primary size-2 rounded-xs" />
                 이수 {credits(summary.earned)}
               </span>
               <span className="flex items-center gap-1">
-                <span className="bg-progress size-2 rounded-sm" />
+                <span className="bg-progress size-2 rounded-xs" />
                 이번 학기 {credits(summary.in_progress)}
               </span>
               <span className="flex items-center gap-1">
-                <span className="bg-plan size-2 rounded-sm" />
+                <span className="bg-plan size-2 rounded-xs" />
                 계획 {credits(summary.planned)}
               </span>
               <span className="text-primary-ink ml-auto text-[13px] font-bold">
@@ -138,7 +141,7 @@ export function MainRoadmapView({
             </Rise>
           ))}
         </div>
-        <div className="mx-5 mt-auto pt-3.5 pb-[30px]">
+        <div className="mx-5 mt-auto pt-3.5 pb-2">
           <div className="border-line border-t">
             <Pending className="text-primary-strong flex min-h-[52px] w-full items-center gap-2.5 text-left">
               <span className="flex-1 text-[14.5px] font-bold">

@@ -65,7 +65,7 @@ export function NoticesScreen() {
           </ul>
         )}
       </div>
-      <p className="text-muted mt-auto px-5 pt-4 pb-7 text-[12.5px] leading-normal">
+      <p className="text-muted mt-auto px-5 pt-4 pb-4 text-[12.5px] leading-normal">
         공지를 누르면 학교 홈페이지의 원문이 새 창으로 열려요.
       </p>
     </div>

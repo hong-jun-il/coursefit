@@ -13,6 +13,18 @@
 @theme {
   --font-sans: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
 
+  /*
+   * 시안은 줄 간격을 따로 정하지 않은 글자에 글꼴의 기본 줄 간격(약 1.2배)을 쓴다.
+   * Tailwind는 글자 크기 이름마다 줄 간격(1.33~1.5배)을 함께 정하므로, 그대로 두면 모든 화면이 세로로 늘어난다.
+   * 줄 간격이 필요한 글에는 시안의 값을 leading-*으로 직접 준다.
+   */
+  --text-xs--line-height: normal;
+  --text-sm--line-height: normal;
+  --text-base--line-height: normal;
+  --text-lg--line-height: normal;
+  --text-xl--line-height: normal;
+  --text-2xl--line-height: normal;
+
   --color-canvas: #dfe3e8;
   --color-ink: #17191c;
   --color-body: #3b4350;
@@ -20,6 +32,7 @@
   --color-hint: #8b939e;
   --color-line: #e5e8ec;
   --color-line-strong: #cfd5dc;
+  --color-line-dash: #b5bcc5;
   --color-surface: #f3f5f8;
   --color-surface-2: #eef1f4;
   --color-track: #e2e6eb;
@@ -31,6 +44,7 @@
   --color-primary-soft: #e8f0fb;
   --color-primary-light: #9dbcec;
   --color-primary-ink: #1f4a94;
+  --color-primary-line: #cfe0f7;
   --color-plan: #a9c3e6;
   --color-progress: #049ed8;
   --color-progress-deep: #03507a;
@@ -46,6 +60,11 @@
 
   /* 마우스를 올린 카드가 살짝 떠 보이게 하는 그림자 */
   --shadow-lift: 0 8px 20px rgb(23 25 28 / 0.08);
+}
+
+/* Tailwind의 기본값(1.5배) 대신 시안과 같은 기본 줄 간격을 쓴다. */
+html {
+  line-height: normal;
 }
 
 body {
