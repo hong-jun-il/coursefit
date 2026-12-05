@@ -9,7 +9,7 @@ import { ApiError, errorMessage } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
 import { roadmapApi } from "./api";
 import { ExploreRoadmapView } from "./components/ExploreRoadmapView";
-import { MainRoadmapView } from "./components/MainRoadmapView";
+import { RoadmapListView } from "./components/RoadmapListView";
 import { RoadmapSkeleton } from "./components/RoadmapSkeleton";
 
 /** 로드맵 탭. 트랙이 정해진 학생은 확정 로드맵을, 아직 고르는 중인 학생은 탐색 로드맵을 본다. */
@@ -40,7 +40,7 @@ export function RoadmapScreen() {
   }
   if (!data) return <RoadmapSkeleton />;
   return data.kind === "main" ? (
-    <MainRoadmapView data={data} intro={intro} />
+    <RoadmapListView data={data} intro={intro} />
   ) : (
     <ExploreRoadmapView data={data} intro={intro} />
   );
