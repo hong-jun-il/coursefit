@@ -48,6 +48,11 @@
   --color-plan: #a9c3e6;
   --color-progress: #049ed8;
   --color-progress-deep: #03507a;
+  --color-progress-soft: #d9f0fa;
+
+  /* 로드맵에서 종류를 가르는 색: 비교과, 교외 활동. 교과는 primary-strong, 자격증은 success-deep을 쓴다. */
+  --color-lane-program: #0784b5;
+  --color-lane-outside: #4a4d50;
 
   --color-success: #0a8a5a;
   --color-success-deep: #0a6b46;
