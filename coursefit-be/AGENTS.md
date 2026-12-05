@@ -40,6 +40,6 @@ coursefit-be
 uv run ruff check . && uv run ruff format --check . && uv run mypy app && uv run pytest
 ```
 
-- 테스트는 기본으로 메모리 SQLite에서 돈다. PostgreSQL에서 돌리려면 `TEST_DATABASE_URL`을 준다.
+- 테스트는 PostgreSQL에서만 돈다. 기본은 로컬 Docker의 `coursefit_test` 데이터베이스라서 `docker compose up -d db`를 먼저 띄운다. 다른 곳의 테스트 DB는 `TEST_DATABASE_URL`로 준다. 이름이 `_test`로 끝나지 않는 데이터베이스에서는 돌지 않는다.
 - 규칙을 바꾸면 `tests/test_rules.py`에, 단계나 API를 바꾸면 `tests/test_api.py`에 테스트를 더한다.
 - 판정과 추천 기준을 바꾸면 [../docs/domain-rules.md](../docs/domain-rules.md)도 함께 고친다.

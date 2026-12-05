@@ -40,12 +40,12 @@ PROGRAM_LISTS = ("poster_urls", "hashtags", "tags")
 
 
 def _to_time(value: str | None) -> datetime | None:
-    """ISO 문자열을 UTC 시각으로. SQLite는 시간대를 버리므로 UTC로 맞춰 넣는다."""
+    """ISO 문자열을 UTC 시각으로."""
     return datetime.fromisoformat(value).astimezone(UTC) if value else None
 
 
 def _aware(value: datetime) -> datetime:
-    """DB에서 읽은 시각을 UTC 시각으로. SQLite는 시간대 없이 돌려준다."""
+    """DB에서 읽은 시각을 시간대가 있는 시각으로. 시간대가 없으면 UTC로 본다."""
     return value if value.tzinfo else value.replace(tzinfo=UTC)
 
 
