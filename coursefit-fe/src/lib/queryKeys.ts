@@ -6,6 +6,7 @@ export const queryKeys = {
   home: ["home"] as const,
   roadmap: ["roadmap"] as const,
   trackChange: ["roadmap", "track-change"] as const,
+  otherTracks: ["roadmap", "track-change", "units"] as const,
   // roadmap으로 시작하므로, 로드맵을 다시 받게 하면 담기 시트의 목록도 함께 다시 받는다
   addOptions: (year: number, term: number, tab: string, query: string) =>
     ["roadmap", "add-options", year, term, tab, query] as const,

@@ -13,6 +13,7 @@ import { cn } from "@/utils/cn";
 import { credits } from "@/utils/format";
 import { roadmapApi } from "../api";
 import { Pending } from "./Pending";
+import { RetakeBadge } from "./RetakeBadge";
 
 const BADGE = {
   done: { text: "이수", className: "bg-surface-2 text-muted" },
@@ -135,7 +136,10 @@ export function TermSheet({
                 )}
               >
                 <span className="flex min-w-0 flex-1 flex-col gap-px py-1.5">
-                  <span className="text-[15px] font-semibold">{item.name}</span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="text-[15px] font-semibold">{item.name}</span>
+                    {item.retake && <RetakeBadge />}
+                  </span>
                   <span className="text-muted text-[12.5px]">
                     {item.tag}
                     {item.assigned && " · 학교가 반을 배정해요"}
