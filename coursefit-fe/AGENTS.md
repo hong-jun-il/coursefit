@@ -20,12 +20,13 @@ coursefit-fe/src
 │  ├─ onboarding/layout.tsx 온보딩 공통 틀. 헤더(뒤로 가기)가 여기에 한 번만 있다
 │  ├─ onboarding/           종정시 로그인 → 수집·이용 동의 → 불러오기
 │  ├─ onboarding/flow/      단계 화면 (?step= 으로 구분)
-│  ├─ (main)/layout.tsx     온보딩을 마친 뒤의 공통 틀. 하단 네브바가 여기에 한 번만 있다
+│  ├─ layout.tsx            앱 전체의 틀. 화면 틀(PhoneFrame)과 하단 네브바가 여기에 한 번만 있다
+│  ├─ (main)/               네브바의 탭이 여는 화면들 (묶음 이름일 뿐 주소에는 나오지 않는다)
 │  ├─ (main)/home/          홈: 졸업요건 진행 현황과 로드맵 달성률
 │  ├─ (main)/roadmap/       로드맵: 확정 로드맵 또는 탐색 로드맵, 학기 상세는 이 화면 위에 겹쳐 연다
 │  ├─ (main)/my/            MY: 내 정보, 동의 내역으로 가는 줄, 로그아웃, 버전
-│  ├─ (main)/timetable, explore   아직 자리만 있는 페이지
-│  ├─ (sub)/layout.tsx      홈에서 한 단계 들어간 화면의 틀. 네브바 없이 뒤로 가기만 있다
+│  ├─ (main)/timetable, community   아직 자리만 있는 페이지
+│  ├─ (sub)/                탭에서 한 단계 들어간 화면들. 위쪽에 뒤로 가기가 있고 네브바도 그대로 있다
 │  ├─ (sub)/home/programs/  비교과 전체
 │  ├─ (sub)/home/programs/[id]/  비교과 상세 (포스터 전체 보기는 이 화면 위에 겹쳐 연다)
 │  ├─ (sub)/home/notices/   학사공지 전체
@@ -40,7 +41,7 @@ coursefit-fe/src
 ├─ features/roadmap/        로드맵 화면 (RoadmapScreen, TrackChangeScreen, components/, api.ts). 담기 시트는 components/AddSheet와 components/add/
 ├─ features/my/             MY 화면 (MyScreen, ConsentScreen, components/, api.ts)
 ├─ hooks/                   훅 (useFlowState, useStepData, useSubmitStep, useOnboardingHeader, useStudentId, useRequireStudent, usePrograms, useNotices, useMe, useSheet, useDebounced)
-├─ stores/                  zustand 스토어 (온보딩 헤더의 뒤로 가기와 테스트 문항 표시)
+├─ stores/                  zustand 스토어 (온보딩 헤더의 뒤로 가기와 테스트 문항 표시, 토스트)
 ├─ lib/                     바깥 것을 감싼 코드: fetch(api.ts), localStorage(session.ts), 캐시 키(queryKeys.ts)
 ├─ utils/                   입력만으로 결과가 정해지는 작은 함수 (cn, format, korean, date)
 └─ types/                   백엔드 응답 타입
@@ -53,8 +54,13 @@ coursefit-fe/src
 - 서버에서 온 데이터는 전부 TanStack Query로 다룬다. 캐시 키는 `lib/queryKeys.ts`에 모은다.
 - 누르자마자 바뀌어야 하는 동작(담기 등)은 화면을 먼저 바꾸고 실패하면 되돌린다 (`hooks/usePrograms.ts`의 `useSaveProgram` 참고).
 - 캐시 키에는 학번이 없다. 로그아웃할 때 캐시를 통째로 비운다 (`features/my/MyScreen.tsx`). 비우지 않으면 다음에 로그인한 학생에게 앞사람의 화면이 잠깐 보인다.
-- zustand는 화면끼리 주고받는 상태에만 쓴다. 지금은 온보딩 헤더 하나다.
-- 여러 화면에 걸쳐 그대로 있어야 하는 것(온보딩 헤더, 하단 네브바)은 라우트의 `layout.tsx`에 둔다.
+- zustand는 화면끼리 주고받는 상태에만 쓴다. 지금은 온보딩 헤더와 토스트다.
+- 잠깐 알리고 사라질 안내는 토스트로 띄운다 (`stores/toastStore.ts`의 `toast`). 토스트는 `components/ui/Toaster.tsx`가 앱 전체에 한 번만 그린다.
+- 시안에는 있지만 아직 만들지 않은 버튼은 모양을 시안대로 두고, 누르면 `toastSoon()`으로 준비 중이라고 알린다. 화면 안에 안내 문구를 끼워 넣지 않는다.
+- 여러 화면에 걸쳐 그대로 있어야 하는 것은 `layout.tsx`에 둔다. 하단 네브바는 최상위 `app/layout.tsx`에 있어 모든 화면에 항상 나온다. 로그인 전인 온보딩에서만 숨는다 (`BottomNav`가 주소를 보고 숨긴다). 온보딩 헤더는 `onboarding/layout.tsx`에 있다.
+- 네브바가 항상 있으므로, 화면 맨 아래에 붙는 버튼은 네브바 위에 온다. 맨 아래 여백을 크게 잡지 않는다.
+- **줄 간격은 시안처럼 글꼴의 기본값(약 1.2배)이다.** `globals.css`에서 Tailwind의 기본 줄 간격(1.5배)을 껐다. 시안에 `line-height`가 적힌 글에만 `leading-[1.4]`처럼 직접 준다. 이것이 어긋나면 화면 전체가 세로로 늘어난다.
+- **시안과 맞는지는 크기로 확인한다.** 시안 화면과 우리 화면을 같은 너비(390px)로 띄워 카드의 높이를 재면 차이가 바로 드러난다. 구분선이 있는 줄은 줄 높이에 선이 포함되어야 한다.
 - 색과 글꼴은 `app/globals.css`의 `@theme` 토큰을 쓴다 (`bg-primary`, `text-muted`). 색 값을 직접 쓰지 않고, 시안에 새 색이 있으면 토큰을 더한다.
 - 움직임은 Motion으로 넣는다. 누름·선택 같은 상태 전환은 0.15~0.25초로 짧게 하고, 입력칸과 버튼의 포커스·선택 전환은 200ms로 맞춘다.
 - 화면이 처음 나타날 때의 효과(카드 등장, 숫자 세기, 막대 차오르기)는 0.35~0.6초까지 쓴다. 통통 튀는 효과는 쓰지 않는다.

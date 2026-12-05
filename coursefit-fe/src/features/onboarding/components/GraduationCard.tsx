@@ -42,11 +42,11 @@ export function GraduationCard({ check }: { check: GraduationCheck }) {
       {hasProgress && (
         <div className="text-muted flex gap-3 text-xs">
           <span className="flex items-center gap-1">
-            <span className="bg-primary size-2 rounded-sm" />
+            <span className="bg-primary size-2 rounded-xs" />
             이수
           </span>
           <span className="flex items-center gap-1">
-            <span className="bg-progress size-2 rounded-sm" />
+            <span className="bg-progress size-2 rounded-xs" />
             이번 학기 신청
           </span>
         </div>

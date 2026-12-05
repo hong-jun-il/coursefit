@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { StepLayout } from "@/components/layout/StepLayout";
 import { Button, Card, Chip, Notice } from "@/components/ui";
 import { useStepData } from "@/hooks/useStepData";
@@ -8,6 +7,7 @@ import { useSubmitStep } from "@/hooks/useSubmitStep";
 import type { DraftView, StepProps } from "@/types/onboarding";
 import { credits } from "@/utils/format";
 import { shortUnitName } from "@/utils/korean";
+import { toastSoon } from "@/stores/toastStore";
 import { StepStatus } from "../components/StepStatus";
 
 /**
@@ -18,7 +18,6 @@ import { StepStatus } from "../components/StepStatus";
 export function DraftStep({ onDone }: StepProps) {
   const { data, error } = useStepData<DraftView>("draft");
   const { submit, pending, error: submitError } = useSubmitStep("draft", onDone);
-  const [adjustClicked, setAdjustClicked] = useState(false);
   if (!data) return <StepStatus error={error} />;
   const { plan, basis, yearly } = data;
   const { graduation } = plan;
@@ -30,17 +29,12 @@ export function DraftStep({ onDone }: StepProps) {
   const footer = (
     <>
       {submitError && <Notice tone="danger">{submitError}</Notice>}
-      {adjustClicked && (
-        <p role="status" className="text-muted text-center text-[13px]">
-          조정 화면은 준비 중이에요.
-        </p>
-      )}
       <div className="flex gap-2">
         <Button
           variant="secondary"
           block={false}
           className="w-[120px] flex-none"
-          onClick={() => setAdjustClicked(true)}
+          onClick={toastSoon}
         >
           조정할래요
         </Button>

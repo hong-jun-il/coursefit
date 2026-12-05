@@ -13,7 +13,7 @@ const ITEMS = [
   { label: "보관 기간", value: "탈퇴하면 바로 삭제" },
 ];
 
-/** 9d 수집·이용 동의 내역: 무엇에 동의했는지 다시 본다. */
+/** 7d 수집·이용 동의 내역: 무엇에 동의했는지 다시 본다. */
 export function ConsentScreen() {
   const { data, error } = useMe();
   return (

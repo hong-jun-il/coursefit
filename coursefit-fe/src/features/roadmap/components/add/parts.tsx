@@ -112,7 +112,7 @@ export function DirectInput({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className="border-line-strong flex min-h-14 w-full items-center gap-2.5 rounded-[14px] border-[1.5px] border-dashed px-3.5 text-left transition-opacity duration-150 active:opacity-60 disabled:opacity-50"
+      className="border-line-dash flex min-h-14 w-full items-center gap-2.5 rounded-[14px] border-[1.5px] border-dashed px-3.5 text-left transition-opacity duration-150 active:opacity-60 disabled:opacity-50"
     >
       <span aria-hidden="true" className="text-primary text-lg font-bold">
         +

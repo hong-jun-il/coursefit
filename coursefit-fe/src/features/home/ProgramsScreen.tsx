@@ -73,11 +73,11 @@ function PointsCard({ points }: { points: ProgramPoints }) {
       {points.saved > 0 && (
         <div className="text-muted flex gap-3 text-xs">
           <span className="flex items-center gap-1">
-            <span className="bg-primary size-2 rounded-sm" />
+            <span className="bg-primary size-2 rounded-xs" />
             이수 {points.earned}
           </span>
           <span className="flex items-center gap-1">
-            <span className="bg-primary-light size-2 rounded-sm" />
+            <span className="bg-primary-light size-2 rounded-xs" />
             담은 것 +{points.saved}
           </span>
         </div>

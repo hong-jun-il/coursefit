@@ -33,12 +33,12 @@ const TABS: { href: string; label: string; icon: ReactNode }[] = [
     ),
   },
   {
-    href: "/explore",
-    label: "탐색",
+    href: "/community",
+    label: "커뮤니티",
     icon: (
       <>
-        <circle cx="12" cy="12" r="8.5" />
-        <path d="M15.5 8.5l-2 5-5 2 2-5z" fill="none" />
+        <path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7l-4 3.5V16H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" />
+        <path d="M8.5 9.5h7M8.5 12.5h4.5" fill="none" />
       </>
     ),
   },
@@ -54,13 +54,17 @@ const TABS: { href: string; label: string; icon: ReactNode }[] = [
   },
 ];
 
-/** 화면 맨 아래에 고정되는 네브바. 레이아웃에 한 번만 그려져서 페이지를 옮겨도 다시 만들어지지 않는다. */
+/**
+ * 화면 맨 아래에 고정되는 네브바. 최상위 레이아웃에 한 번만 그려져서 페이지를 옮겨도 다시 만들어지지 않는다.
+ * 로그인 전인 온보딩에서만 숨긴다. 탭으로 가도 다시 온보딩으로 돌아오기 때문이다.
+ */
 export function BottomNav() {
   const pathname = usePathname();
+  if (pathname === "/" || pathname.startsWith("/onboarding")) return null;
   return (
     <nav
       aria-label="주요 메뉴"
-      className="border-surface-2 sticky bottom-0 z-10 flex flex-none border-t bg-white px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] sm:rounded-b-[20px]"
+      className="border-surface-2 sticky bottom-0 z-10 flex min-h-[84px] flex-none border-t bg-white px-2 pt-2 pb-[max(26px,env(safe-area-inset-bottom))] sm:rounded-b-[20px]"
     >
       {TABS.map((tab) => {
         const active = pathname === tab.href || pathname.startsWith(`${tab.href}/`);
@@ -70,7 +74,7 @@ export function BottomNav() {
             href={tab.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex min-h-[50px] flex-1 flex-col items-center justify-center gap-1 text-[11.5px] font-bold transition-colors duration-200",
+              "flex flex-1 flex-col items-center justify-center gap-1 text-[11.5px] font-bold transition-colors duration-200",
               active ? "text-primary" : "text-hint",
             )}
           >
@@ -84,7 +88,7 @@ export function BottomNav() {
               aria-hidden="true"
               className={cn(
                 "transition-colors duration-200",
-                active ? "fill-primary/15 stroke-primary" : "stroke-icon fill-none",
+                active ? "fill-primary/16 stroke-primary" : "stroke-icon fill-none",
               )}
             >
               {tab.icon}

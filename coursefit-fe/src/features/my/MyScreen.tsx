@@ -7,17 +7,18 @@ import { Intro, Notice, Rise } from "@/components/ui";
 import { useMe } from "@/hooks/useMe";
 import { errorMessage } from "@/lib/api";
 import { clearStudentId } from "@/lib/session";
+import { toastSoon } from "@/stores/toastStore";
 import type { StudentBrief } from "@/types/onboarding";
 import { shortUnitName } from "@/utils/korean";
 import { myApi } from "./api";
-import { ActionRow, LinkRow, SettingsCard, ValueRow } from "./components/SettingsCard";
+import { ActionRow, LinkRow, SettingsCard, SoonRow, ValueRow } from "./components/SettingsCard";
 
 /** 맨 위: 이름, 소속·학기·주야, 트랙. */
 function Profile({ student }: { student: StudentBrief }) {
   const { track1, track2 } = student.program;
   const tracks = [track1, track2].filter((t) => t !== null);
   return (
-    <header className="flex flex-col gap-3.5 bg-white px-6 pt-3.5 pb-4 sm:rounded-t-[20px]">
+    <header className="flex flex-col gap-3.5 bg-white px-6 pt-3.5 pb-1 sm:rounded-t-[20px]">
       <h1 className="text-[22px] font-extrabold tracking-[-0.03em]">MY</h1>
       <div className="flex items-center gap-3">
         <span
@@ -47,7 +48,40 @@ function Profile({ student }: { student: StudentBrief }) {
           ))}
         </ul>
       )}
+      <Reload />
     </header>
+  );
+}
+
+/** 학사 정보를 다시 불러오는 줄. 종정시 연동이 아직 없어서 누르면 준비 중이라는 토스트를 띄운다. */
+function Reload() {
+  return (
+    <div className="border-surface-2 flex flex-col border-t">
+      <button
+        type="button"
+        onClick={toastSoon}
+        className="flex min-h-[52px] items-center gap-2.5 text-left transition-opacity duration-150 active:opacity-60"
+      >
+        <span className="flex-1 text-[15px] font-semibold">학사 정보 다시 불러오기</span>
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          className="stroke-primary-strong"
+        >
+          <path d="M20 12a8 8 0 1 1-2.6-5.9" />
+          <path d="M20 4v5h-5" />
+        </svg>
+      </button>
+      <p className="text-muted pb-3 text-[12.5px] leading-normal">
+        정보가 다르면 종정시에서 확인한 뒤 다시 불러와 주세요.
+      </p>
+    </div>
   );
 }
 
@@ -76,7 +110,7 @@ function MySkeleton() {
   );
 }
 
-/** 9a MY: 내 정보와 계정 설정. */
+/** 7a MY: 내 정보와 계정 설정. */
 export function MyScreen() {
   const router = useRouter();
   const client = useQueryClient();
@@ -107,13 +141,33 @@ export function MyScreen() {
       <Profile student={data.student} />
       <Intro play={intro} className="flex flex-col gap-2.5 px-4 pt-3 pb-4">
         <Rise>
+          <SettingsCard title="알림">
+            <SoonRow
+              label="알림 받기"
+              detail="수강신청 기간, 마감 임박 같은 주요 소식"
+              trailing="switch"
+            />
+            <SoonRow label="야간에는 받지 않기" detail="21:00 ~ 08:00" trailing="switch" />
+          </SettingsCard>
+        </Rise>
+        <Rise>
+          <SettingsCard title="친구">
+            <SoonRow label="친구 목록" trailing="chevron" />
+            <SoonRow label="받은 친구 요청" trailing="chevron" />
+          </SettingsCard>
+        </Rise>
+        <Rise>
           <SettingsCard title="계정">
             <LinkRow href="/my/consent" label="수집·이용 동의 내역" />
             <ActionRow label="로그아웃" onClick={logout} />
+            <SoonRow label="탈퇴하기" aside="데이터를 바로 삭제해요" danger />
           </SettingsCard>
         </Rise>
         <Rise>
           <SettingsCard title="앱 정보">
+            <SoonRow label="공지 · 문의" trailing="chevron" />
+            <SoonRow label="이용약관" trailing="chevron" />
+            <SoonRow label="개인정보 처리방침" trailing="chevron" />
             <ValueRow label="버전" value={process.env.NEXT_PUBLIC_APP_VERSION ?? ""} />
           </SettingsCard>
         </Rise>
