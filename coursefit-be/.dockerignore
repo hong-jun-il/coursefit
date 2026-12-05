@@ -1,0 +1,15 @@
+# 이미지에 넣지 않는 것. 소스와 data만 들어가면 된다.
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+.mypy_cache
+.ruff_cache
+tests
+scripts
+deploy
+.env
+.env.*
+!.env.example
+programs_test.json
+.git

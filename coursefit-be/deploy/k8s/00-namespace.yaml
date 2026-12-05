@@ -1,0 +1,5 @@
+# CourseFit 백엔드와 DB가 함께 사는 네임스페이스.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: coursefit

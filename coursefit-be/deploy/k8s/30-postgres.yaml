@@ -1,0 +1,67 @@
+# PostgreSQL. 상태(데이터)가 있어 StatefulSet으로 두고 데이터는 PVC에 남긴다.
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: coursefit
+spec:
+  clusterIP: None # 헤드리스. StatefulSet의 안정적인 이름(postgres)으로 붙는다.
+  selector:
+    app: postgres
+  ports:
+    - port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+  namespace: coursefit
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:17-alpine
+          envFrom:
+            - secretRef:
+                name: coursefit-db
+          ports:
+            - containerPort: 5432
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+              subPath: pgdata # 볼륨 루트의 lost+found와 겹치지 않게 하위 폴더에 둔다
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "coursefit", "-d", "coursefit"]
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            exec:
+              command: ["pg_isready", "-U", "coursefit", "-d", "coursefit"]
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 2Gi
