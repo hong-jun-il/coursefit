@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Intro, Notice, Rise } from "@/components/ui";
@@ -16,7 +17,7 @@ import { ProfileHeader } from "./components/ProfileHeader";
 import { RequirementCard } from "./components/RequirementCard";
 import { RoadmapCard } from "./components/RoadmapCard";
 
-/** 6b 홈: "나 잘 가고 있어?"에 답한다. 졸업요건 진행 현황과 로드맵 달성률. */
+/** 2a · 2b 홈: "나 잘 가고 있어?"에 답한다. 졸업요건 진행 현황과 로드맵 달성률. */
 export function HomeScreen() {
   const router = useRouter();
   const studentId = useStudentId();
@@ -59,17 +60,27 @@ export function HomeScreen() {
         </Rise>
         {data.alert && (
           <Rise>
-            <section className="bg-warn-soft text-warn flex flex-col gap-[3px] rounded-[20px] px-5 py-4">
-              <h2 className="text-[15px] font-bold">{data.alert.title}</h2>
-              <p className="text-[13px]">{data.alert.body}</p>
+            <section className="bg-warn-soft text-warn flex items-center gap-3 rounded-[20px] px-5 py-4">
+              <div className="flex flex-1 flex-col gap-[3px]">
+                <h2 className="text-[15px] font-bold">{data.alert.title}</h2>
+                <p className="text-[13px]">{data.alert.body}</p>
+              </div>
+              {data.alert.action && (
+                <Link
+                  href={data.alert.action.href}
+                  className="flex h-11 flex-none items-center rounded-xl bg-white px-3.5 text-sm font-bold transition-opacity duration-150 active:opacity-60"
+                >
+                  {data.alert.action.label}
+                </Link>
+              )}
             </section>
           </Rise>
         )}
         <Rise>
-          <NoticesCard />
+          <ProgramsCard />
         </Rise>
         <Rise>
-          <ProgramsCard />
+          <NoticesCard />
         </Rise>
       </Intro>
     </div>

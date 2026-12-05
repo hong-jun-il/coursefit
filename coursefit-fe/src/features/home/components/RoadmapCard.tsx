@@ -46,7 +46,7 @@ export function RoadmapCard({ roadmap }: { roadmap: HomeRoadmap }) {
         <p className="text-muted pb-[3px] text-[13.5px] leading-[1.4]">
           {roadmap.planned > 0 ? (
             <>
-              지금까지 계획한 과목 {roadmap.planned}개 중
+              지금까지 계획한 {roadmap.planned}개 중
               <br />
               <b className="text-ink">{roadmap.done}개</b>를 마쳤어요
             </>
@@ -94,6 +94,27 @@ export function RoadmapCard({ roadmap }: { roadmap: HomeRoadmap }) {
           </li>
         ))}
       </ol>
+      <hr className="border-surface-2" />
+      {roadmap.lanes.map((lane) => (
+        <div
+          key={lane.label}
+          className="grid grid-cols-[52px_minmax(0,1fr)_44px] items-center gap-2.5"
+        >
+          <span className="text-[13.5px] font-semibold">{lane.label}</span>
+          <Track
+            label={`${lane.label}: 계획한 ${lane.planned}개 중 ${lane.done}개 마침`}
+            className="bg-track h-[7px] overflow-hidden rounded-full"
+          >
+            <Fill
+              size={lane.planned > 0 ? `${(lane.done / lane.planned) * 100}%` : "0%"}
+              className="bg-primary h-full rounded-full"
+            />
+          </Track>
+          <span className="text-muted text-right text-[13px] font-bold tabular-nums">
+            {lane.done}/{lane.planned}
+          </span>
+        </div>
+      ))}
     </HomeCard>
   );
 }
