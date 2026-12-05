@@ -1,11 +1,10 @@
 {
  "meta": {
-  "note": "개발용 시드 데이터. 실제 학생 정보가 아니다."
+  "note": "테스트용 가상 학생. 실제 학생 정보가 아니다."
  },
  "students": [
   {
    "id": "2171001",
-   "password_hash": "961a7d092715ecb59561b0043b9b4500ca1dd111ffd211b12addf028dfc1e54e",
    "name": "한서윤",
    "cohort": 2021,
    "admission_unit_id": "au-eng-컴퓨터공학부",
@@ -612,7 +611,6 @@
   },
   {
    "id": "2471002",
-   "password_hash": "582de856bb3b204a6dab35fbc50d201840eecab2073ab971063bea08e9932f45",
    "name": "김도윤",
    "cohort": 2024,
    "admission_unit_id": "au-eng-컴퓨터공학부",
@@ -1063,7 +1061,6 @@
   },
   {
    "id": "2771003",
-   "password_hash": "3a9334fe9b9ed0e2a79cab20e4fa04c35ba9ea84b3d7b5e3e1fa67bf257d0792",
    "name": "이하린",
    "cohort": 2027,
    "admission_unit_id": "au-sclscn-사회과학부",
@@ -1084,7 +1081,6 @@
   },
   {
    "id": "2671004",
-   "password_hash": "3e454f44547b17342e67af5fbff13464a8144ed492322841a68c7241bc919876",
    "name": "박지호",
    "cohort": 2026,
    "admission_unit_id": "au-eng-컴퓨터공학부",
@@ -1262,7 +1258,6 @@
   },
   {
    "id": "2771005",
-   "password_hash": "0e2198ae1ae2cf507a37857f86bce1d7932fd8ce7ba3983689168499cc48c218",
    "name": "최유나",
    "cohort": 2027,
    "admission_unit_id": "au-crecon-2762",
@@ -1283,7 +1278,6 @@
   },
   {
    "id": "2771006",
-   "password_hash": "f8abd71a85fbcacb35d758850c2d5e631d6d3ba3bb5f6fc89675f50f6ec4f42b",
    "name": "정민서",
    "cohort": 2027,
    "admission_unit_id": "au-hmnart-5650",
@@ -1304,7 +1298,6 @@
   },
   {
    "id": "2771007",
-   "password_hash": "907e20eaed1b02581636a8a53b751e309d994b5f67c846ccbb91460aa0b886cf",
    "name": "오태경",
    "cohort": 2027,
    "admission_unit_id": "au-sclscn-사회과학부",

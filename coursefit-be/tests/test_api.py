@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 
 from app.main import app
 from app.store import store
+from tests.students import sign_in
 
 
 @pytest.fixture
@@ -13,13 +14,9 @@ def client():
     return TestClient(app)
 
 
-PASSWORD = "coursefit-dev"  # scripts/build_seed.py의 SEED_PASSWORD
-
-
 def login(client, no):
-    r = client.post("/api/auth/login", json={"student_no": no, "password": PASSWORD})
-    assert r.status_code == 200, r.text
-    h = {"X-Student-Id": no}
+    """가상 학생으로 들어와 수집·이용에 동의한다."""
+    h = sign_in(no)
     r = client.post("/api/onboarding/consent", headers=h)
     assert r.status_code == 200, r.text
     return h, r.json()
@@ -44,18 +41,15 @@ def test_health는_얕고_ready는_DB를_본다(client):
     assert r.status_code == 200 and r.json() == {"status": "ready"}
 
 
-def test_로그인은_아이디와_비밀번호를_확인한다(client):
-    wrong = client.post("/api/auth/login", json={"student_no": "2171001", "password": "nope"})
-    unknown = client.post("/api/auth/login", json={"student_no": "9999999", "password": PASSWORD})
-    assert wrong.status_code == unknown.status_code == 401
-    assert wrong.json()["detail"] == unknown.json()["detail"]  # 어느 쪽이 틀렸는지 알려 주지 않는다
-    ok = client.post("/api/auth/login", json={"student_no": "2171001", "password": PASSWORD}).json()
-    assert ok["consented"] is False and "password_hash" not in str(ok)
+def test_세션_없이는_들어올_수_없다(client):
+    sign_in("2171001")
+    assert client.get("/api/me").status_code == 401
+    assert client.get("/api/me", headers={"X-Student-Id": "2171001"}).status_code == 401  # 학번은 세션이 아니다
+    assert client.get("/api/me", headers={"X-Student-Id": "no-such-session"}).status_code == 401
 
 
 def test_동의_없이는_불러오지_않는다(client):
-    client.post("/api/auth/login", json={"student_no": "2171001", "password": PASSWORD})
-    h = {"X-Student-Id": "2171001"}
+    h = sign_in("2171001")
     assert client.get("/api/onboarding/state", headers=h).status_code == 403
     assert client.post("/api/onboarding/consent", headers=h).json()["current"] == "summary"
     assert client.get("/api/onboarding/state", headers=h).status_code == 200

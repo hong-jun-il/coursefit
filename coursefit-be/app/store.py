@@ -3,7 +3,6 @@
 라우트는 여기서 학생과 온보딩 상태를 읽어 와 고친 뒤 save로 되돌려 쓴다.
 """
 
-import json
 from datetime import UTC, datetime, timedelta, timezone
 from typing import Any
 
@@ -12,8 +11,8 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import IntegrityError
 
 from app import db
-from app.catalog import DATA, get_catalog
-from app.models import Activity, Onboarding, Program, Student, TakenCourse
+from app.catalog import get_catalog
+from app.models import Onboarding, Program, Student
 from app.rules.flow import decide_branch
 
 KST = timezone(timedelta(hours=9))
@@ -56,12 +55,6 @@ def _from_time(value: datetime | None) -> str | None:
 ONBOARDING_COLUMNS = {"branch", "consent", "completed_at"}
 
 
-def load_seed_students() -> dict[str, Student]:
-    """data/seed의 개발용 가상 학생."""
-    raw = json.loads((DATA / "seed" / "students.json").read_text())["students"]
-    return {s["id"]: Student.model_validate(s) for s in raw}
-
-
 class Store:
     def __init__(self, engine: Engine | None = None) -> None:
         self.engine = engine or db.make_engine()
@@ -73,82 +66,52 @@ class Store:
             conn.execute(select(1))
 
     def init(self) -> None:
-        """테이블이 없으면 만들고, 학생이 한 명도 없으면 시드 데이터를 넣는다."""
+        """테이블이 없으면 만든다."""
         db.metadata.create_all(self.engine)
-        with self.engine.begin() as conn:
-            if conn.execute(select(db.student.c.id).limit(1)).first() is None:
-                self._insert_students(conn, load_seed_students().values())
 
     def reset(self) -> None:
-        """모든 테이블을 비우고 시드 데이터로 다시 채운다 (테스트용)."""
+        """모든 테이블을 지우고 빈 테이블로 다시 만든다 (테스트와 scripts/reset_db.py용)."""
         db.metadata.drop_all(self.engine)
         self.init()
 
-    def _insert_students(self, conn: Any, students: Any) -> None:
-        for s in students:
-            conn.execute(
-                insert(db.student).values(
-                    id=s.id,
-                    password_hash=s.password_hash,
-                    name=s.name,
-                    cohort=s.cohort,
-                    admission_unit_id=s.admission_unit_id,
-                    day_night=s.day_night,
-                    year=s.year,
-                    term=s.term,
-                    calendar_year=s.calendar_year,
-                    calendar_term=s.calendar_term,
-                    points=s.points,
-                    program_type=s.program.type,
-                    track1_id=s.program.track1,
-                    track2_id=s.program.track2,
-                    program_status=s.program.status,
-                    activities=[a.model_dump() for a in s.activities],
-                    certified_slots=s.certified_slots,
-                )
-            )
-            if s.courses:
-                conn.execute(
-                    insert(db.taken_course),
-                    [{"student_id": s.id, **c.model_dump()} for c in s.courses],
-                )
-
     # --- 학생 ---
-    def get_student(self, student_id: str) -> Student | None:
+    def get_program(self, student_id: str) -> Program | None:
+        """학생이 정해 둔 이수 유형과 트랙. 학생 자리가 없으면 None."""
         with self.engine.connect() as conn:
             row = conn.execute(select(db.student).where(db.student.c.id == student_id)).mappings().first()
-            if row is None:
-                return None
-            courses = conn.execute(
-                select(db.taken_course).where(db.taken_course.c.student_id == student_id).order_by(db.taken_course.c.id)
-            ).mappings()
-            return Student(
-                id=row["id"],
-                password_hash=row["password_hash"],
-                name=row["name"],
-                cohort=row["cohort"],
-                admission_unit_id=row["admission_unit_id"],
-                day_night=row["day_night"],
-                year=row["year"],
-                term=row["term"],
-                calendar_year=row["calendar_year"],
-                calendar_term=row["calendar_term"],
-                points=row["points"],
-                program=Program(
-                    type=row["program_type"],
-                    track1=row["track1_id"],
-                    track2=row["track2_id"],
-                    status=row["program_status"],
-                ),
-                activities=[Activity.model_validate(a) for a in row["activities"]],
-                certified_slots=row["certified_slots"],
-                courses=[
-                    TakenCourse.model_validate({k: v for k, v in c.items() if k not in ("id", "student_id")})
-                    for c in courses
-                ],
-            )
+        if row is None:
+            return None
+        return Program(
+            type=row["program_type"], track1=row["track1_id"], track2=row["track2_id"], status=row["program_status"]
+        )
+
+    def upsert_student(self, s: Student) -> None:
+        """로그인한 학생의 자리를 만든다. 이름, 이수 과목, 성적, 포인트는 넣지 않는다.
+
+        온보딩 답과 로드맵을 학번에 매어 두려면 학생 행이 있어야 해서, 소속과 학년, 트랙만 둔다.
+        종정시에 트랙이 확정돼 있으면 그 값으로 맞추고, 아니면 온보딩에서 정한 트랙을 그대로 둔다.
+        """
+        profile = {"cohort": s.cohort, "admission_unit_id": s.admission_unit_id, "year": s.year}
+        program = {
+            "program_type": s.program.type,
+            "track1_id": s.program.track1,
+            "track2_id": s.program.track2,
+            "program_status": s.program.status,
+        }
+        with self.engine.begin() as conn:
+            if conn.execute(select(db.student.c.id).where(db.student.c.id == s.id)).first() is None:
+                conn.execute(insert(db.student).values(id=s.id, created_at=datetime.now(UTC), **profile, **program))
+                return
+            confirmed = program if s.program.status == "confirmed" else {}
+            conn.execute(update(db.student).where(db.student.c.id == s.id).values(**profile, **confirmed))
 
     # --- 온보딩 ---
+    def consented(self, student_id: str) -> bool:
+        """수집·이용에 동의한 적이 있는가."""
+        with self.engine.connect() as conn:
+            row = conn.execute(select(db.onboarding.c.consent).where(db.onboarding.c.student_id == student_id)).first()
+        return bool(row and row[0])
+
     def get_onboarding(self, student: Student) -> Onboarding:
         """온보딩 상태. 처음이면 갈래를 정해 새로 만든다."""
         with self.engine.begin() as conn:

@@ -1,0 +1,156 @@
+"""종정시로 로그인한 학생의 데이터를 로그인해 있는 동안만 들고 있는다.
+
+종정시에서 읽은 이름, 이수 과목, 성적은 DB에 넣지 않고 여기에만 있다.
+마지막으로 쓴 뒤 SESSION_DAYS(기본 7일)가 지나거나 로그아웃하면 지운다.
+
+두는 곳은 둘 중 하나다.
+- Redis: REDIS_URL이 있거나, 로컬 docker compose의 Redis 비밀번호(REDIS_PASSWORD)가 있을 때.
+  백엔드가 다시 떠도 로그인이 유지되고, 백엔드가 여러 개여도 같은 세션을 본다.
+  Redis는 디스크에 쓰지 않게 띄운다 (docker-compose.yml, deploy/k8s/35-redis.yaml). Redis가 다시 뜨면 모두 사라진다.
+- 메모리: 둘 다 없을 때. 백엔드가 다시 뜨면 모두 사라지고, 백엔드 프로세스가 하나일 때만 맞는다. 테스트가 이쪽을 쓴다.
+"""
+
+import os
+import secrets
+import threading
+from datetime import UTC, datetime, timedelta
+from typing import Protocol
+
+import redis
+from pydantic import ValidationError
+from redis.backoff import ConstantBackoff
+from redis.retry import Retry
+
+from app import db  # noqa: F401  .env를 읽는다. 아래 build()가 그 값을 본다.
+from app.models import Student
+
+
+class SessionsUnavailable(Exception):
+    """세션을 두는 곳(Redis)에 닿지 못했다. 로그인이 풀린 것과는 다르다."""
+
+
+class SessionStore(Protocol):
+    def create(self, student: Student) -> str: ...
+    def get(self, token: str) -> Student | None: ...
+    def drop(self, token: str) -> None: ...
+    def ping(self) -> None: ...
+
+
+def _ttl() -> timedelta:
+    return timedelta(days=int(os.environ.get("SESSION_DAYS") or 7))
+
+
+class Sessions:
+    """메모리에 둔다."""
+
+    def __init__(self, ttl: timedelta | None = None) -> None:
+        self.ttl = ttl or _ttl()
+        self._items: dict[str, tuple[Student, datetime]] = {}
+        self._lock = threading.Lock()
+
+    def create(self, student: Student, now: datetime | None = None) -> str:
+        """학생을 넣고 그 학생만 아는 토큰을 돌려준다. 기한이 지난 것은 이때 치운다."""
+        now = now or datetime.now(UTC)
+        token = secrets.token_urlsafe(32)
+        with self._lock:
+            for old in [key for key, (_, until) in self._items.items() if until <= now]:
+                del self._items[old]
+            self._items[token] = (student, now + self.ttl)
+        return token
+
+    def get(self, token: str, now: datetime | None = None) -> Student | None:
+        """토큰의 학생. 쓸 때마다 기한을 다시 늘린다."""
+        now = now or datetime.now(UTC)
+        with self._lock:
+            item = self._items.get(token)
+            if item is None:
+                return None
+            if item[1] <= now:
+                del self._items[token]
+                return None
+            self._items[token] = (item[0], now + self.ttl)
+            return item[0]
+
+    def drop(self, token: str) -> None:
+        with self._lock:
+            self._items.pop(token, None)
+
+    def ping(self) -> None:
+        return None
+
+
+class RedisSessions:
+    """Redis에 둔다. 기한은 Redis의 만료 시간으로 맡긴다."""
+
+    PREFIX = "coursefit:session:"
+
+    def __init__(self, client: redis.Redis, ttl: timedelta | None = None) -> None:
+        self.ttl = ttl or _ttl()
+        self._client = client
+
+    def create(self, student: Student) -> str:
+        """학생을 넣고 그 학생만 아는 토큰을 돌려준다."""
+        token = secrets.token_urlsafe(32)
+        try:
+            self._client.set(self.PREFIX + token, student.model_dump_json(), ex=self.ttl)
+        except redis.RedisError as error:
+            raise SessionsUnavailable from error
+        return token
+
+    def get(self, token: str) -> Student | None:
+        """토큰의 학생. 쓸 때마다 기한을 다시 늘린다."""
+        try:
+            raw = self._client.getex(self.PREFIX + token, ex=self.ttl)
+            if raw is None:
+                return None
+            try:
+                return Student.model_validate_json(raw)  # type: ignore[arg-type]
+            except ValidationError:
+                # 배포로 학생 모양이 바뀌어 전에 넣어 둔 것을 읽을 수 없다. 지우고 다시 로그인하게 한다.
+                self._client.delete(self.PREFIX + token)
+                return None
+        except redis.RedisError as error:
+            raise SessionsUnavailable from error
+
+    def drop(self, token: str) -> None:
+        try:
+            self._client.delete(self.PREFIX + token)
+        except redis.RedisError as error:
+            raise SessionsUnavailable from error
+
+    def ping(self) -> None:
+        try:
+            self._client.ping()
+        except redis.RedisError as error:
+            raise SessionsUnavailable from error
+
+
+def redis_client() -> redis.Redis | None:
+    """붙을 Redis. REDIS_URL이 있으면 그것을, 없으면 로컬 docker compose의 Redis를 쓴다. 둘 다 없으면 None."""
+    # 잠깐 끊긴 것은 한 번 다시 해 보고, 그래도 안 되면 요청을 붙잡아 두지 않고 바로 알린다 (기본값은 열 번 다시 한다).
+    options = {
+        "decode_responses": True,
+        "socket_connect_timeout": 2.0,
+        "socket_timeout": 2.0,
+        "retry": Retry(ConstantBackoff(0.1), 1),
+    }
+    url = os.environ.get("REDIS_URL")
+    if url:
+        return redis.Redis.from_url(url, **options)  # type: ignore[arg-type]
+    password = os.environ.get("REDIS_PASSWORD")
+    if password:
+        return redis.Redis(
+            host=os.environ.get("REDIS_HOST", "localhost"),
+            port=int(os.environ.get("REDIS_PORT", "6379")),
+            password=password,
+            **options,  # type: ignore[arg-type]
+        )
+    return None
+
+
+def build() -> SessionStore:
+    client = redis_client()
+    return RedisSessions(client) if client else Sessions()
+
+
+sessions = build()
