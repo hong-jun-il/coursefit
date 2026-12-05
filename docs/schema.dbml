@@ -103,7 +103,53 @@ Table saved_program {
   Note: '학생이 담아 둔 비교과 프로그램'
 }
 
+Table shared_roadmap {
+  id integer [pk, increment, note: '공개용 번호. 다른 학생에게는 학번 대신 이 번호로 가리킨다']
+  student_id varchar(20) [not null]
+  public boolean [not null, note: '로드맵 익명 공개를 켰는지']
+  outcome varchar(10) [not null, note: '졸업 후 진로: 재학 중 | 취업 | 진학 | 기타']
+  career jsonb [not null, note: '진로 칸 {company, role, industry} | {school, major} | {note}']
+  show jsonb [not null, note: '보여줄 것 {outcome, company, role, grades}']
+  data jsonb [not null, note: '공개 내용 {terms: [{year, term, items: [...]}]}. 항목은 {lane, name, tag, code, credits, unit_id, grade?}이고 grade는 성적 공개를 켰을 때만 있다']
+  year integer [not null, note: '공개 내용을 마지막으로 만든 때의 학년']
+  term integer [not null]
+  published_at timestamptz [note: '마지막으로 공개를 켠 때']
+  updated_at timestamptz [not null]
+
+  Note: '학생이 공개한 선배 로드맵. 학생당 1행. 공개를 끄면 data를 비운다. 이수 과목을 담는 유일한 표이고, 이름과 학번은 담지 않는다'
+}
+
+Table roadmap_like {
+  student_id varchar(20)
+  shared_id integer
+  created_at timestamptz [not null]
+
+  indexes {
+    (student_id, shared_id) [pk]
+  }
+
+  Note: '선배 로드맵 좋아요. 선배가 공개를 끄면 지운다'
+}
+
+Table roadmap_save {
+  student_id varchar(20)
+  shared_id integer
+  created_at timestamptz [not null]
+
+  indexes {
+    (student_id, shared_id) [pk]
+    created_at
+  }
+
+  Note: '선배 로드맵 저장함. 선배가 공개를 끄면 지운다'
+}
+
 Ref: onboarding.student_id - student.id [delete: cascade]
 Ref: roadmap.student_id > student.id [delete: cascade]
 Ref: saved_program.student_id > student.id [delete: cascade]
 Ref: saved_program.program_id > program.id [delete: cascade]
+Ref: shared_roadmap.student_id > student.id [delete: cascade]
+Ref: roadmap_like.student_id > student.id [delete: cascade]
+Ref: roadmap_like.shared_id > shared_roadmap.id [delete: cascade]
+Ref: roadmap_save.student_id > student.id [delete: cascade]
+Ref: roadmap_save.shared_id > shared_roadmap.id [delete: cascade]
