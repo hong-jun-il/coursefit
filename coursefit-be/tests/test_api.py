@@ -348,9 +348,14 @@ def test_트랙_바꿔보기(client):
     h = finish_confirmed(client, "2171001")  # 웹공학 × 빅데이터
     options = client.get("/api/roadmap/track-change", headers=h).json()
     assert options["track1"]["name"] == "웹공학트랙" and options["track2"]["name"] == "빅데이터트랙"
-    names = [c["name"] for c in options["candidates"]["1"]]
-    assert "모바일소프트웨어트랙" in names and "웹공학트랙" not in names and "빅데이터트랙" not in names
-    assert all(c["recognized"] >= 0 for c in options["candidates"]["2"])
+    # 고르는 칸에는 소속 학부의 트랙이 지금 트랙까지 모두 나온다
+    names = [o["name"] for o in options["options"]]
+    assert {"모바일소프트웨어트랙", "웹공학트랙", "빅데이터트랙"} <= set(names)
+    assert options["division"] == "컴퓨터공학부"
+    by_name = {o["name"]: o for o in options["options"]}
+    # 지금 트랙은 그 자리에서 들은 전공 과목이 모두 그대로 인정된다
+    assert by_name["웹공학트랙"]["recognized"]["1"] >= by_name["모바일소프트웨어트랙"]["recognized"]["1"] > 0
+    assert all(o["recognized"]["2"] >= 0 for o in options["options"])
     body = {"type": "conv1", "track1": MOBILE_ID, "track2": options["track2"]["id"]}
     result = client.post("/api/graduation/simulate", headers=h, json=body).json()
     assert result["changed_slots"] == [1]
@@ -361,3 +366,25 @@ def test_트랙_바꿔보기(client):
 
 
 MOBILE_ID = "eng-4889"
+
+
+def test_트랙_바꿔보기는_다른_학부의_트랙을_학부별로_보여준다(client):
+    h = finish_confirmed(client, "2171001")  # 컴퓨터공학부, 주간
+    own = {o["id"] for o in client.get("/api/roadmap/track-change", headers=h).json()["options"]}
+    view = client.get("/api/roadmap/track-change/units", headers=h).json()
+    assert view["day_night"] == "주간"
+    divisions = [g["division"] for g in view["groups"]]
+    assert divisions == sorted(divisions) and len(divisions) > 3
+    units = [u for g in view["groups"] for u in g["units"]]
+    assert not own & {u["id"] for u in units}  # 소속 학부의 고르는 칸에 있는 트랙은 다시 나오지 않는다
+    assert {"id", "name", "summary", "cross_only", "recognized"} <= set(units[0])
+    business = next(u for u in units if u["name"] == "기업경영트랙")
+    assert business["summary"] and not business["cross_only"]
+    # 주간 학생에게 야간에만 열리는 트랙은 2트랙으로만 고를 수 있다고 표시한다
+    assert any(u["cross_only"] for u in units)
+    # 다른 학부의 트랙으로도 계산이 된다
+    body = {"type": "conv1", "track1": "eng-4875", "track2": business["id"]}
+    track1 = client.get("/api/roadmap/track-change", headers=h).json()["track1"]["id"]
+    result = client.post("/api/graduation/simulate", headers=h, json={**body, "track1": track1})
+    assert result.status_code == 200 and result.json()["changed_slots"] == [2]
+    assert client.get("/api/roadmap/track-change/units").status_code == 401

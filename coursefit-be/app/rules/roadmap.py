@@ -67,6 +67,7 @@ def main_view(
                 "tag": CATEGORY_LABEL[c.category],
                 "credits": c.credits,
                 "grade": c.grade if c.state == "done" else None,
+                "retake": c.retake,
                 "removable": False,
             }
         )
@@ -213,24 +214,68 @@ def remove_plan_item(plan: dict[str, Any], year: int, term: int, index: int, nam
     return {**plan, "terms": terms}
 
 
-def track_change_options(student: Student, catalog: Catalog) -> dict[str, Any]:
-    """트랙 바꿔보기에서 고를 수 있는 후보. 소속 학부의 다른 트랙과, 들은 과목 중 그대로 인정되는 수."""
-    program: Program = student.program
-    courses = assign_slots(student.courses, program, catalog)
-    current = {program.track1, program.track2}
-    pool = [u for u in catalog.first_track_options(student.admission_unit_id, student.day_night) if u not in current]
+def _recognized(student: Student, catalog: Catalog) -> Any:
+    """트랙을 바꿨을 때, 지금 그 자리(1트랙·2트랙)에서 들은 전공 과목 중 그대로 인정되는 수를 세는 함수."""
+    courses = assign_slots(student.courses, student.program, catalog)
 
-    def candidates(slot: int) -> list[dict[str, Any]]:
+    def count(slot: int, unit: str) -> int:
         mine = [c for c in courses if c.slot == slot and c.category in MAJOR_CATEGORIES]
-        rows = []
-        for unit in pool:
-            recognized = sum(1 for c in mine if catalog.lookup(unit, c.code, c.name))
-            rows.append({"id": unit, "name": catalog.unit_name(unit), "recognized": recognized})
-        return sorted(rows, key=lambda r: (-r["recognized"], r["name"]))
+        return sum(1 for c in mine if catalog.lookup(unit, c.code, c.name))
 
+    return count
+
+
+def track_change_options(student: Student, catalog: Catalog) -> dict[str, Any]:
+    """트랙 바꿔보기의 고르는 칸에 넣을 것: 소속 학부의 트랙과, 들은 과목 중 그대로 인정되는 수."""
+    program: Program = student.program
+    count = _recognized(student, catalog)
+    pool = catalog.first_track_options(student.admission_unit_id, student.day_night)
     return {
         "type": program.type,
         "track1": catalog.unit_brief(program.track1) if program.track1 else None,
         "track2": catalog.unit_brief(program.track2) if program.track2 else None,
-        "candidates": {"1": candidates(1), "2": candidates(2) if program.track2 else []},
+        "division": catalog.admission_units[student.admission_unit_id]["name"],
+        "options": [
+            {
+                "id": unit,
+                "name": catalog.unit_name(unit),
+                # 이 트랙을 1트랙으로, 2트랙으로 골랐을 때 각각 그대로 인정되는 과목 수
+                "recognized": {"1": count(1, unit), "2": count(2, unit) if program.track2 else 0},
+            }
+            for unit in pool
+        ],
+    }
+
+
+def track_change_units(student: Student, catalog: Catalog) -> dict[str, Any]:
+    """2트랙으로 바꿔 볼 수 있는 다른 트랙. 소속 학부의 고르는 칸에 없는 것을 학부별로 묶는다.
+
+    내 과정(주간·야간)의 반대쪽에만 열리는 트랙은 2트랙으로만 고를 수 있어서 여기에 나오고, 그렇다고 표시한다.
+    """
+    program: Program = student.program
+    count = _recognized(student, catalog)
+    own = set(catalog.first_track_options(student.admission_unit_id, student.day_night))
+    closed = catalog.cross_only(student.day_night)
+    groups: dict[str, list[dict[str, Any]]] = {}
+    for unit_id in catalog.selectable_units():
+        if unit_id in own or unit_id == program.track1:
+            continue
+        unit = catalog.units[unit_id]
+        division = unit["division"] or unit["college_2027"] or unit["college"]
+        groups.setdefault(division, []).append(
+            {
+                "id": unit_id,
+                "name": unit["name"],
+                # 가이드북에서 옮긴 글이라 앞에 글머리표가 붙어 있는 것이 있다
+                "summary": (catalog.careers.get(unit_id, {}).get("summary") or "").lstrip("•·- ").strip() or None,
+                "cross_only": unit_id in closed,
+                "recognized": count(2, unit_id) if program.track2 else 0,
+            }
+        )
+    return {
+        "day_night": student.day_night,
+        "groups": [
+            {"division": name, "units": sorted(units, key=lambda u: u["name"])}
+            for name, units in sorted(groups.items())
+        ],
     }
