@@ -19,14 +19,14 @@
 - **화면은 Claude Design 시안을 따른다.** 화면 순서, 문구, 구성을 시안과 같게 만든다. 데이터가 없어 시안대로 할 수 없는 부분은 지어내지 말고 빼고, 무엇을 뺐는지 알린다.
 - **AI 없이 규칙으로 판정한다.** 졸업요건, 갈래, 추천은 `coursefit-be/app/rules`의 순수 함수로 계산한다.
 - **비밀번호와 키를 저장소에 적지 않는다.** DB 계정 같은 값은 `.env`에 두고 코드와 설정 파일은 환경 변수에서 읽는다. 저장소에는 값이 빈 `.env.example`만 올린다.
-- **실제 학생 정보를 넣지 않는다.** 이름, 학번, 성적 같은 실제 정보는 코드, 시드, 테스트, 커밋 어디에도 넣지 않는다. 시드 학생은 모두 가상이다.
+- **실제 학생 정보를 넣지 않는다.** 이름, 학번, 성적 같은 실제 정보는 코드, 테스트, 커밋 어디에도 넣지 않는다. 테스트의 학생은 모두 가상이다.
 - **여러 화면에 걸쳐 그대로 있어야 하는 것은 라우트 레이아웃에 둔다.** 온보딩 헤더, 하단 네브바가 그렇다. 페이지마다 다시 그리지 않는다.
 
 ## 실행과 검사
 
 ```bash
-cp .env.example .env   # 처음 한 번. POSTGRES_PASSWORD를 적는다
-docker compose up -d db
+cp .env.example .env   # 처음 한 번. POSTGRES_PASSWORD, REDIS_PASSWORD를 적고 JONGJEONGSI_LOGIN=on을 적는다
+docker compose up -d db redis
 cd coursefit-be && uv sync && uv run uvicorn app.main:app --reload --port 8000
 cd coursefit-fe && npm install && npm run dev
 ```
@@ -38,7 +38,7 @@ cd coursefit-fe && npm run check
 cd coursefit-be && uv run ruff check . && uv run ruff format --check . && uv run mypy app && uv run pytest
 ```
 
-시드 학번과 비밀번호 위치는 [README.md](README.md)에 있다. 비밀번호 값을 문서나 대화에 옮겨 적지 않는다.
+로그인은 종합정보시스템 계정으로만 된다. 계정의 비밀번호는 본인이 직접 넣고, 문서나 대화에 옮겨 적지 않는다.
 
 ## 커밋과 브랜치
 

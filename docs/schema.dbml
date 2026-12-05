@@ -56,24 +56,16 @@ Table program {
 
 Table student {
   id varchar(20) [pk, note: '학번']
-  password_hash varchar(64) [note: '시드 계정용. 실제 인증을 붙이면 없앤다']
-  name varchar(50) [not null]
   cohort integer [not null, note: '입학 연도']
-  admission_unit_id varchar(80) [not null, note: '입학 모집단위. data/catalog/units.json의 admission_units']
-  day_night varchar(10) [not null, note: '주간 | 야간']
-  year integer [not null, note: '지금 다니는(또는 곧 시작할) 학년']
-  term integer [not null, note: '학기 (1, 2)']
-  calendar_year integer [not null, note: '지금 학기의 달력 연도']
-  calendar_term integer [not null, note: '지금 학기의 달력 학기 (1, 2)']
-  points integer [not null, note: '비교과 포인트']
+  admission_unit_id varchar(80) [not null, note: '소속(입학 모집단위). data/catalog/units.json의 admission_units']
+  year integer [not null, note: '마지막으로 로그인했을 때의 학년']
   program_type varchar(20) [not null, note: '이수 유형: conv1(융합전공Ⅰ) | conv2(융합전공Ⅱ) | intensive(심화전공)']
   track1_id varchar(40) [note: '제1트랙. data/catalog/units.json의 units']
   track2_id varchar(40) [note: '제2트랙. data/catalog/units.json의 units']
   program_status varchar(20) [not null, note: 'confirmed(확정) | planned(온보딩에서 고름) | none(없음)']
-  activities jsonb [not null, note: '비교과 활동 기록 [{name, kind, note, related_units}]']
-  certified_slots jsonb [not null, default: '[]', note: '졸업 인증을 통과한 트랙 번호 목록 (1, 2)']
+  created_at timestamptz [not null, note: '처음 로그인한 때']
 
-  Note: '학생. 종합정보시스템에서 불러오는 학적과 트랙 (지금은 개발용 가상 학생)'
+  Note: '학생 자리. 학생이 만든 것을 학번에 매어 둔다. 이름, 이수 과목, 성적은 DB에 넣지 않는다'
 }
 
 Table onboarding {
@@ -111,30 +103,7 @@ Table saved_program {
   Note: '학생이 담아 둔 비교과 프로그램'
 }
 
-Table taken_course {
-  id integer [pk, increment]
-  student_id varchar(20) [not null]
-  code varchar(20) [note: '교과목 코드. 모르면 비운다']
-  name varchar(100) [not null]
-  credits float [not null]
-  grade varchar(4) [note: 'A+ ~ F. 수강 중이면 비운다']
-  category varchar(10) [not null, note: '이수구분: 교필 | 선필교 | 일교 | 전기 | 전필 | 전선 | 일선']
-  slot integer [note: '귀속 트랙 (1, 2). 전공 과목만']
-  liberal_group varchar(20) [note: '교양 묶음: basic(필수) | selective(선택필수) | free(자율)']
-  liberal_area varchar(40) [note: '선택필수교양의 분야']
-  taken_year integer [not null, note: '수강한 달력 연도']
-  taken_term integer [not null, note: '수강한 학기 (1, 2)']
-  state varchar(20) [not null, note: 'done(이수) | in_progress(수강 중)']
-
-  indexes {
-    student_id
-  }
-
-  Note: '들은 과목과 듣고 있는 과목'
-}
-
 Ref: onboarding.student_id - student.id [delete: cascade]
 Ref: roadmap.student_id > student.id [delete: cascade]
 Ref: saved_program.student_id > student.id [delete: cascade]
 Ref: saved_program.program_id > program.id [delete: cascade]
-Ref: taken_course.student_id > student.id [delete: cascade]

@@ -1,27 +1,27 @@
 # CourseFit
 
 한성대학교 진로 로드맵 웹앱. 졸업요건을 규칙으로 판정하고, 남은 학기를 채운 로드맵 초안을 만들어 준다.
-지금은 온보딩과 홈 화면까지 구현되어 있고, 학생 정보와 온보딩 상태는 PostgreSQL에 저장한다.
+지금은 온보딩과 홈 화면까지 구현되어 있다. 학생이 만든 온보딩 답과 로드맵은 PostgreSQL에 저장하고, 종정시에서 읽은 이수내역은 로그인해 있는 동안 Redis에만 둔다.
 
 | 폴더                 | 내용                                                          |
 | -------------------- | ------------------------------------------------------------- |
 | `coursefit-fe`       | Next.js 16 + Tailwind 4. 온보딩과 홈 화면                     |
 | `coursefit-be`       | FastAPI. 졸업요건 판정, 갈래·단계, 흥미 탐색, 로드맵 초안, 홈 |
-| `docker-compose.yml` | 개발용 PostgreSQL 17                                          |
+| `docker-compose.yml` | 개발용 PostgreSQL 17, Redis 8                                 |
 | `docs`               | 데이터베이스, 판정·추천 규칙, 브랜치와 커밋 규칙              |
 
 ## 실행
 
-Docker와 터미널 두 개가 필요하다. 처음 한 번, 저장소 최상위에서 설정 파일을 만들고 DB 비밀번호를 정해 적는다.
+Docker와 터미널 두 개가 필요하다. 처음 한 번, 저장소 최상위에서 설정 파일을 만들고 DB와 Redis 비밀번호를 정해 적는다.
 
 ```bash
 cp .env.example .env
 ```
 
-`.env`의 `POSTGRES_PASSWORD`에 값을 적은 뒤 PostgreSQL을 띄운다. `.env`는 저장소에 올라가지 않는다.
+`.env`의 `POSTGRES_PASSWORD`와 `REDIS_PASSWORD`에 값을 적고 `JONGJEONGSI_LOGIN=on`을 적은 뒤 PostgreSQL과 Redis를 띄운다. `.env`는 저장소에 올라가지 않는다.
 
 ```bash
-docker compose up -d db
+docker compose up -d db redis
 ```
 
 ```bash
@@ -32,23 +32,15 @@ cd coursefit-be && uv sync && uv run uvicorn app.main:app --reload --port 8000
 cd coursefit-fe && npm install && npm run dev
 ```
 
-http://localhost:3000 을 열고 아래 시드 학번으로 들어간다.
+http://localhost:3000 을 열고 종합정보시스템 학번과 비밀번호로 들어간다.
 
-## 시드 학생 (개발용)
+## 종정시 계정으로 로그인
 
-DB가 비어 있으면 백엔드가 시작할 때 `coursefit-be/data/seed/students.json`의 가상 학생을 넣는다. 로그인 화면에 아래 학번과 시드 비밀번호를 넣으면 된다. 비밀번호는 모든 시드 학생이 같고 `coursefit-be/scripts/build_seed.py`의 `SEED_PASSWORD`에 있다. 실제 학생 정보나 종합정보시스템 계정과는 관계가 없다.
+로그인은 종합정보시스템 계정으로만 한다. `.env`에 `JONGJEONGSI_LOGIN=on`이 있어야 받고, 없으면 아무도 로그인할 수 없다. 로그인하면 종합정보시스템에 다녀와 이수내역을 읽어 온다. 읽은 이름·과목·성적은 DB에 넣지 않고 로그인해 있는 동안 Redis에만 둔다. `.env`의 `REDIS_PASSWORD`에 값을 적고 `docker compose up -d redis`로 띄운다. Redis는 디스크에 쓰지 않으므로 컨테이너를 다시 만들면 로그인이 풀린다. `REDIS_PASSWORD`를 비워 두면 백엔드 메모리에 두는데, 그러면 백엔드가 다시 뜰 때마다(코드를 고칠 때마다) 로그인이 풀린다. 종정시는 중복 로그인을 막으므로, 로그인하면 브라우저에 열어 둔 종정시는 로그아웃된다. 자세한 것은 [docs/domain-rules.md](docs/domain-rules.md)의 "종정시에서 불러오기"에 있다.
 
-| 학번    | 상황                                                  | 갈래           |
-| ------- | ----------------------------------------------------- | -------------- |
-| 2171001 | 21학번, 웹공학 × 빅데이터, 4학년                      | 트랙 확정      |
-| 2471002 | 24학번, 모바일소프트웨어 × 빅데이터, 3학년 2학기 재학 | 트랙 확정      |
-| 2771003 | 사회과학부 신입생                                     | 새내기         |
-| 2671004 | 컴퓨터공학부 1학년 수료                               | 1학년 수료     |
-| 2771005 | 상상력인재학부 신입생                                 | 상상력인재학부 |
-| 2771006 | 예술학부 동양화전공 신입생                            | 학과·전공 소속 |
-| 2771007 | 사회과학부 신입생 (야간)                              | 새내기         |
+## 테스트용 가상 학생
 
-학생을 바꾸려면 `scripts/build_seed.py`를 고치고 `uv run python scripts/build_seed.py`를 돌린 뒤, `scripts/reset_db.py`로 DB에 다시 넣는다.
+앱에는 가상 학생으로 들어가는 길이 없다. 갈래별 온보딩과 판정은 테스트가 가상 학생으로 확인한다 (`coursefit-be/tests/fixtures/students.json`, 일곱 명). 테스트는 종정시에 가지 않고 세션을 직접 만든다 (`coursefit-be/tests/students.py`). 학생을 바꾸려면 `scripts/build_test_students.py`를 고치고 `uv run python scripts/build_test_students.py`를 돌린다.
 
 ## 검사
 
