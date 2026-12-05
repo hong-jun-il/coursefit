@@ -97,7 +97,12 @@ def test_이름과_이수_과목은_DB에_넣지_않는다(client):
         "track2_id": "eng-4896",
         "program_status": "confirmed",
     }
-    assert set(db.metadata.tables) == {"student", "onboarding", "roadmap", "program", "saved_program", "job_run"}
+    tables = {"student", "onboarding", "roadmap", "program", "saved_program", "job_run"}
+    # 선배 로드맵(이수 과목을 담는 유일한 표)은 학생이 공개 설정에서 직접 켰을 때만 채워진다
+    shared = {"shared_roadmap", "roadmap_save", "roadmap_like"}
+    assert set(db.metadata.tables) == tables | shared
+    with store.engine.connect() as conn:
+        assert conn.execute(select(db.shared_roadmap)).first() is None
 
 
 def test_학번만으로는_들어올_수_없다(client):

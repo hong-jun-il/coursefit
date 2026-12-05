@@ -44,6 +44,11 @@ def _to_time(value: str | None) -> datetime | None:
     return datetime.fromisoformat(value).astimezone(UTC) if value else None
 
 
+def _aware(value: datetime) -> datetime:
+    """DB에서 읽은 시각을 UTC 시각으로. SQLite는 시간대 없이 돌려준다."""
+    return value if value.tzinfo else value.replace(tzinfo=UTC)
+
+
 def _from_time(value: datetime | None) -> str | None:
     if value is None:
         return None
@@ -293,6 +298,124 @@ class Store:
                 select(db.roadmap.c.data).where(db.roadmap.c.student_id == student_id).order_by(db.roadmap.c.id)
             )
             return [r[0] for r in rows]
+
+    # --- 선배 로드맵 (학생이 공개한 로드맵) ---
+    def share_settings(self, student_id: str) -> dict[str, Any] | None:
+        """내 공개 설정. 한 번도 저장하지 않았으면 None."""
+        with self.engine.connect() as conn:
+            row = conn.execute(select(db.shared_roadmap).where(db.shared_roadmap.c.student_id == student_id))
+            found = row.mappings().first()
+        return self._shared(found) if found else None
+
+    def put_share_settings(
+        self, student_id: str, public: bool, outcome: str, career: dict[str, Any], show: dict[str, bool]
+    ) -> None:
+        """공개 설정을 저장한다. 공개를 끄면 공개 내용을 비우고, 그 로드맵의 저장과 좋아요를 지운다."""
+        now = datetime.now(UTC)
+        values = {"public": public, "outcome": outcome, "career": career, "show": show, "updated_at": now}
+        table = db.shared_roadmap
+        with self.engine.begin() as conn:
+            row = conn.execute(select(table).where(table.c.student_id == student_id)).mappings().first()
+            if row is None:
+                conn.execute(
+                    insert(table).values(
+                        student_id=student_id,
+                        data={"terms": []},
+                        year=1,
+                        term=1,
+                        published_at=now if public else None,
+                        **values,
+                    )
+                )
+                return
+            if public and not row["public"]:
+                values["published_at"] = now
+            if not public:
+                values["data"] = {"terms": []}
+                conn.execute(delete(db.roadmap_save).where(db.roadmap_save.c.shared_id == row["id"]))
+                conn.execute(delete(db.roadmap_like).where(db.roadmap_like.c.shared_id == row["id"]))
+            conn.execute(update(table).where(table.c.id == row["id"]).values(**values))
+
+    def put_shared_data(self, student_id: str, data: dict[str, Any], year: int, term: int) -> None:
+        """공개 중인 로드맵의 내용을 바꾼다. 공개하지 않았으면 아무것도 하지 않는다."""
+        table = db.shared_roadmap
+        with self.engine.begin() as conn:
+            conn.execute(
+                update(table)
+                .where((table.c.student_id == student_id) & table.c.public.is_(True))
+                .values(data=data, year=year, term=term, updated_at=datetime.now(UTC))
+            )
+
+    def _shared_query(self) -> Any:
+        s, t = db.student, db.shared_roadmap
+        return select(t, s.c.cohort, s.c.admission_unit_id, s.c.track1_id, s.c.track2_id).join(
+            s, s.c.id == t.c.student_id
+        )
+
+    @staticmethod
+    def _shared(row: Any) -> dict[str, Any]:
+        out = dict(row)
+        for key in ("published_at", "updated_at"):
+            if out.get(key) is not None:
+                out[key] = _aware(out[key])
+        return out
+
+    def shared_roadmaps(self) -> list[dict[str, Any]]:
+        """공개 중인 로드맵 전부와, 그 학생의 입학 연도·소속·트랙."""
+        with self.engine.connect() as conn:
+            rows = conn.execute(self._shared_query().where(db.shared_roadmap.c.public.is_(True))).mappings()
+            return [self._shared(r) for r in rows]
+
+    def shared_roadmap(self, shared_id: int) -> dict[str, Any] | None:
+        """공개 중인 로드맵 하나. 없거나 공개를 껐으면 None."""
+        table = db.shared_roadmap
+        with self.engine.connect() as conn:
+            query = self._shared_query().where((table.c.id == shared_id) & table.c.public.is_(True))
+            row = conn.execute(query).mappings().first()
+        return self._shared(row) if row else None
+
+    def roadmap_saves(self) -> list[tuple[int, datetime]]:
+        """모든 저장 (로드맵 번호, 저장한 때). 랭킹을 셀 때 쓴다."""
+        with self.engine.connect() as conn:
+            rows = conn.execute(select(db.roadmap_save.c.shared_id, db.roadmap_save.c.created_at))
+            return [(r[0], _aware(r[1])) for r in rows]
+
+    def saved_roadmaps(self, student_id: str) -> list[tuple[int, datetime]]:
+        """내가 저장한 로드맵 (번호, 저장한 때). 최근에 저장한 순."""
+        save = db.roadmap_save
+        with self.engine.connect() as conn:
+            rows = conn.execute(
+                select(save.c.shared_id, save.c.created_at)
+                .where(save.c.student_id == student_id)
+                .order_by(save.c.created_at.desc())
+            )
+            return [(r[0], _aware(r[1])) for r in rows]
+
+    def roadmap_marks(self, student_id: str, shared_id: int) -> dict[str, Any]:
+        """로드맵 하나의 저장 수와 좋아요 수, 그리고 내가 저장했는지와 좋아요를 눌렀는지."""
+        out: dict[str, Any] = {}
+        with self.engine.connect() as conn:
+            for key, table in (("saved", db.roadmap_save), ("liked", db.roadmap_like)):
+                mine = conn.execute(
+                    select(table.c.student_id).where(
+                        (table.c.shared_id == shared_id) & (table.c.student_id == student_id)
+                    )
+                ).first()
+                count = conn.execute(select(func.count()).where(table.c.shared_id == shared_id)).scalar_one()
+                out[key] = mine is not None
+                out[f"{key}_count"] = count
+        return out
+
+    def set_roadmap_mark(self, kind: str, student_id: str, shared_id: int, on: bool) -> None:
+        """선배 로드맵을 저장하거나(kind="saved") 좋아요를 누른다(kind="liked"). on이 False면 취소한다."""
+        table = db.roadmap_save if kind == "saved" else db.roadmap_like
+        mine = (table.c.student_id == student_id) & (table.c.shared_id == shared_id)
+        with self.engine.begin() as conn:
+            conn.execute(delete(table).where(mine))
+            if on:
+                conn.execute(
+                    insert(table).values(student_id=student_id, shared_id=shared_id, created_at=datetime.now(UTC))
+                )
 
 
 store = Store()
