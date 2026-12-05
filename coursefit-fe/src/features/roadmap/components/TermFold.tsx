@@ -1,55 +1,29 @@
+import { Fold, LaneBox, laneRow, type Lane } from "@/components/ui/Fold";
 import type { RoadmapItem, RoadmapTerm } from "@/types/roadmap";
 import { cn } from "@/utils/cn";
 import { credits } from "@/utils/format";
 import { RetakeBadge } from "./RetakeBadge";
 
-type Lane = {
-  id: string;
-  label: string;
-  dot: string;
-  text: string;
-  items: RoadmapItem[];
-};
+const ORDER: Lane[] = ["교과", "비교과", "자격증", "교외"];
 
-/** 학기에 담긴 것을 교과, 비교과, 자격증, 교외 활동 상자로 나눈다. 빈 상자는 뺀다. */
-function lanes(items: RoadmapItem[]): Lane[] {
-  const named = (tag: string) => items.filter((item) => item.credits === null && item.tag === tag);
-  return [
-    {
-      id: "course",
-      label: "교과",
-      dot: "bg-primary-strong",
-      text: "text-primary-strong",
-      items: items.filter((item) => item.credits !== null),
-    },
-    {
-      id: "program",
-      label: "비교과",
-      dot: "bg-lane-program",
-      text: "text-lane-program",
-      items: named("비교과"),
-    },
-    {
-      id: "certificate",
-      label: "자격증",
-      dot: "bg-success-deep",
-      text: "text-success-deep",
-      items: named("자격증"),
-    },
-    {
-      id: "outside",
-      label: "교외 활동",
-      dot: "bg-lane-outside",
-      text: "text-lane-outside",
-      items: named("교외"),
-    },
-  ].filter((lane) => lane.items.length > 0);
+/** 항목의 종류. 학점이 있으면 교과, 아니면 비교과·자격증·교외 중 하나다. */
+function laneOf(item: RoadmapItem): Lane {
+  if (item.credits !== null) return "교과";
+  return item.tag === "비교과" || item.tag === "자격증" ? item.tag : "교외";
 }
 
-function laneCount(lane: Lane): string {
-  if (lane.id !== "course") return `${lane.items.length}개`;
-  const total = lane.items.reduce((sum, item) => sum + (item.credits ?? 0), 0);
-  return `${lane.items.length}과목 · ${credits(total)}학점`;
+/** 학기에 담긴 것을 종류별 상자로 나눈다. 빈 상자는 뺀다. */
+function lanes(items: RoadmapItem[]): { lane: Lane; items: RoadmapItem[] }[] {
+  return ORDER.map((lane) => ({
+    lane,
+    items: items.filter((item) => laneOf(item) === lane),
+  })).filter((group) => group.items.length > 0);
+}
+
+function laneCount(lane: Lane, items: RoadmapItem[]): string {
+  if (lane !== "교과") return `${items.length}개`;
+  const total = items.reduce((sum, item) => sum + (item.credits ?? 0), 0);
+  return `${items.length}과목 · ${credits(total)}학점`;
 }
 
 /** 학기 이름 옆의 한 줄: 지난 학기는 학점과 평점, 접힌 학기는 상태까지 함께 적는다. */
@@ -64,8 +38,6 @@ const BADGE = {
   current: { text: "수강 중", className: "bg-progress-soft text-progress-deep" },
   planned: { text: "계획", className: "bg-primary-soft text-primary-strong" },
 } as const;
-
-const ROW = "flex min-h-11 w-full items-center gap-2 rounded-[10px] bg-white px-3 py-2 text-left";
 
 /** 상자 안의 한 줄: 이름과 오른쪽의 짧은 설명. 과목은 구분과 학점, 지난 학기는 성적까지 보여준다. */
 function ItemLine({ item, past }: { item: RoadmapItem; past: boolean }) {
@@ -119,27 +91,17 @@ export function TermFold({
 }) {
   const past = term.state === "done";
   const name = `${term.year}학년 ${term.term}학기`;
-  const bodyId = `term-${term.year}-${term.term}`;
   const groups = lanes(term.items);
   // 펼친 이번 학기와 남은 학기는 이름 옆에 상태와 학점을 붙여 쓰고, 그 밖에는 오른쪽 끝에 적는다
   const inline = open && !past;
 
   return (
-    <section
-      aria-label={name}
-      className={cn(
-        "rounded-[14px] border transition-colors duration-200",
-        open ? "border-line bg-white" : "border-surface bg-surface",
-      )}
-    >
-      <div className="flex min-h-[54px] items-center gap-2 px-[15px]">
-        <button
-          type="button"
-          onClick={onToggle}
-          aria-expanded={open}
-          aria-controls={bodyId}
-          className="flex min-h-[54px] min-w-0 flex-1 items-center gap-2 text-left"
-        >
+    <Fold
+      label={name}
+      open={open}
+      onToggle={onToggle}
+      title={
+        <>
           <span className={cn("text-[15px] font-bold", !inline && "flex-1")}>{name}</span>
           {inline && term.state !== "done" && (
             <span
@@ -152,8 +114,10 @@ export function TermFold({
             </span>
           )}
           <span className="text-muted flex-none text-[13px] tabular-nums">{meta(term, open)}</span>
-        </button>
-        {inline && (
+        </>
+      }
+      actions={
+        inline && (
           <button
             type="button"
             onClick={onAdd}
@@ -162,82 +126,33 @@ export function TermFold({
           >
             + 담기
           </button>
-        )}
-        {/* 화살표도 눌러서 접고 펼 수 있다. 같은 동작의 버튼이 앞에 있어 낭독기에는 숨긴다 */}
-        <button
-          type="button"
-          onClick={onToggle}
-          tabIndex={-1}
-          aria-hidden="true"
-          className="flex h-[54px] flex-none items-center"
-        >
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 20 20"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className={cn(
-              "text-muted transition-transform duration-200 motion-reduce:transition-none",
-              open && "rotate-180",
-            )}
-          >
-            <path d="M5 7.5l5 5 5-5" />
-          </svg>
-        </button>
-      </div>
-      <div
-        id={bodyId}
-        className={cn(
-          "grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none",
-          open ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
-        )}
-      >
-        <div inert={!open} className="overflow-hidden">
-          <div className="flex flex-col gap-2 px-[9px] pt-0.5 pb-[9px]">
-            {groups.length === 0 && (
-              <p className="text-muted px-1.5 pb-1.5 text-[13px]">아직 담은 것이 없어요.</p>
-            )}
-            {groups.map((lane) => (
-              <div
-                key={lane.id}
-                className="bg-surface flex flex-col gap-1.5 rounded-xl px-2 pt-1 pb-2"
-              >
-                <h3 className="flex min-h-[34px] items-center gap-2 px-1.5">
-                  <span
-                    aria-hidden="true"
-                    className={cn("size-2 flex-none rounded-full", lane.dot)}
-                  />
-                  <span className={cn("text-[13.5px] font-bold", lane.text)}>{lane.label}</span>
-                  <span className="text-muted text-[12.5px] font-normal">{laneCount(lane)}</span>
-                </h3>
-                <ul className="flex flex-col gap-1.5">
-                  {lane.items.map((item, i) => (
-                    <li key={`${item.kind}-${item.name}-${i}`}>
-                      {past ? (
-                        <div className={ROW}>
-                          <ItemLine item={item} past />
-                        </div>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={onDetail}
-                          className={cn(ROW, "transition-opacity duration-150 active:opacity-60")}
-                        >
-                          <ItemLine item={item} past={false} />
-                        </button>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
+        )
+      }
+    >
+      {groups.length === 0 && (
+        <p className="text-muted px-1.5 pb-1.5 text-[13px]">아직 담은 것이 없어요.</p>
+      )}
+      {groups.map((group) => (
+        <LaneBox key={group.lane} lane={group.lane} count={laneCount(group.lane, group.items)}>
+          {group.items.map((item, i) => (
+            <li key={`${item.kind}-${item.name}-${i}`}>
+              {past ? (
+                <div className={laneRow}>
+                  <ItemLine item={item} past />
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onDetail}
+                  className={cn(laneRow, "transition-opacity duration-150 active:opacity-60")}
+                >
+                  <ItemLine item={item} past={false} />
+                </button>
+              )}
+            </li>
+          ))}
+        </LaneBox>
+      ))}
+    </Fold>
   );
 }

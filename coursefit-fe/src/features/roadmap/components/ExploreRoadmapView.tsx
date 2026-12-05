@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { Intro, Rise } from "@/components/ui";
 import type { ExploreRoadmap } from "@/types/roadmap";
@@ -134,9 +135,12 @@ export function ExploreRoadmapView({
           </Pending>
         </div>
         <div className="min-w-0 flex-1">
-          <Pending className="bg-primary flex h-14 w-full items-center justify-center rounded-2xl text-base font-bold text-white">
+          <Link
+            href="/roadmap/seniors"
+            className="bg-primary flex h-14 w-full items-center justify-center rounded-2xl text-base font-bold text-white transition-opacity duration-150 active:opacity-80"
+          >
             선배 로드맵 보기
-          </Pending>
+          </Link>
         </div>
       </div>
     </Intro>

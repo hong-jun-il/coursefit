@@ -10,6 +10,12 @@ export const queryKeys = {
   // roadmap으로 시작하므로, 로드맵을 다시 받게 하면 담기 시트의 목록도 함께 다시 받는다
   addOptions: (year: number, term: number, tab: string, query: string) =>
     ["roadmap", "add-options", year, term, tab, query] as const,
+  // seniors로 시작하므로, 저장하거나 담은 뒤 seniors를 다시 받게 하면 랭킹·저장함·상세가 함께 새로워진다
+  seniors: ["seniors"] as const,
+  seniorRanking: (scope: string) => ["seniors", "ranking", scope] as const,
+  seniorSaved: ["seniors", "saved"] as const,
+  senior: (id: number) => ["seniors", "detail", id] as const,
+  shareSettings: ["seniors", "me"] as const,
   programs: (filter: string) => ["programs", filter] as const,
   program: (id: number) => ["programs", "detail", id] as const,
   notices: (category: string, query: string) => ["notices", category, query] as const,

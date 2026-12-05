@@ -8,7 +8,8 @@ import type { CourseOption, RoadmapTerm } from "@/types/roadmap";
 import { credits } from "@/utils/format";
 import { roadmapApi } from "../../api";
 import { Pending } from "../Pending";
-import { AddButton, OptionRow, SearchBox, SectionTitle, StateText } from "./parts";
+import { AddButton } from "@/components/ui";
+import { OptionRow, SearchBox, SectionTitle, StateText } from "./parts";
 import type { AddActions } from "./useAddItem";
 
 function CourseRow({ course, actions }: { course: CourseOption; actions: AddActions }) {
