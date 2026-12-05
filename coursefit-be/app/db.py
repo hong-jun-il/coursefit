@@ -1,6 +1,7 @@
 """데이터베이스 연결과 테이블 정의. 학생 쪽 데이터만 DB에 둔다 (기준 데이터는 data/catalog의 파일).
 
-테이블은 온보딩_데이터구조.md의 B(학생), C(온보딩) 묶음을 따른다.
+학생이 직접 만든 것(온보딩 답, 로드맵, 담아 둔 비교과)과 그것을 매어 둘 학생 자리만 둔다.
+종정시에서 읽은 이름, 이수 과목, 성적은 DB에 넣지 않는다.
 """
 
 import os
@@ -12,7 +13,6 @@ from sqlalchemy import (
     Boolean,
     Column,
     DateTime,
-    Float,
     ForeignKey,
     Integer,
     MetaData,
@@ -61,44 +61,20 @@ metadata = MetaData()
 # PostgreSQL에서는 JSONB, 테스트용 SQLite에서는 일반 JSON으로 저장한다.
 Json = JSON().with_variant(JSONB(), "postgresql")
 
+# 학생 자리. 온보딩 답, 로드맵, 담아 둔 비교과를 학번에 매어 두려고 둔다.
+# 이름, 이수 과목, 성적, 비교과 포인트는 여기에 없다. 로그인해 있는 동안 세션에만 있다 (app/sessions.py).
 student = Table(
     "student",
     metadata,
     Column("id", String(20), primary_key=True),  # 학번
-    Column("password_hash", String(64)),
-    Column("name", String(50), nullable=False),
     Column("cohort", Integer, nullable=False),  # 입학년도
-    Column("admission_unit_id", String(80), nullable=False),
-    Column("day_night", String(10), nullable=False),
-    Column("year", Integer, nullable=False),
-    Column("term", Integer, nullable=False),
-    Column("calendar_year", Integer, nullable=False),
-    Column("calendar_term", Integer, nullable=False),
-    Column("points", Integer, nullable=False, default=0),
+    Column("admission_unit_id", String(80), nullable=False),  # 소속
+    Column("year", Integer, nullable=False),  # 마지막으로 로그인했을 때의 학년
     Column("program_type", String(20), nullable=False),
     Column("track1_id", String(40)),
     Column("track2_id", String(40)),
     Column("program_status", String(20), nullable=False),
-    Column("activities", Json, nullable=False),
-    Column("certified_slots", Json, nullable=False, server_default="[]"),  # 졸업 인증을 통과한 트랙
-)
-
-taken_course = Table(
-    "taken_course",
-    metadata,
-    Column("id", Integer, primary_key=True, autoincrement=True),
-    Column("student_id", String(20), ForeignKey("student.id", ondelete="CASCADE"), index=True, nullable=False),
-    Column("code", String(20)),
-    Column("name", String(100), nullable=False),
-    Column("credits", Float, nullable=False),
-    Column("grade", String(4)),
-    Column("category", String(10), nullable=False),  # 종합정보시스템의 이수구분
-    Column("slot", Integer),  # 귀속 트랙 (1, 2)
-    Column("liberal_group", String(20)),
-    Column("liberal_area", String(40)),
-    Column("taken_year", Integer, nullable=False),
-    Column("taken_term", Integer, nullable=False),
-    Column("state", String(20), nullable=False),
+    Column("created_at", DateTime(timezone=True), nullable=False),  # 처음 로그인한 때
 )
 
 onboarding = Table(

@@ -9,6 +9,7 @@ from app import notices
 from app.main import app
 from app.rules import programs
 from app.store import store
+from tests.students import sign_in
 
 NOW = datetime(2026, 12, 3, 18, 0, tzinfo=programs.KST)
 
@@ -76,10 +77,12 @@ def client(monkeypatch):
     store.reset()
     wide = [program(i, "2000-01-01T00:00:00+09:00", f"2099-01-0{i}T00:00:00+09:00") for i in (1, 2, 3)]
     store.sync_programs(wide)
+    H.clear()
+    H.update(sign_in("2471002"))
     return TestClient(app)
 
 
-H = {"X-Student-Id": "2471002"}
+H: dict[str, str] = {}  # client가 테스트마다 새 세션으로 채운다
 
 
 def test_프로그램을_담고_뺀다(client):
@@ -92,7 +95,7 @@ def test_프로그램을_담고_뺀다(client):
     assert client.get("/api/programs", headers=H).json()["points"]["saved"] == 10
     assert [i["id"] for i in client.get("/api/programs?filter=saved", headers=H).json()["items"]] == [2]
     # 다른 학생의 목록에는 영향이 없다
-    other = client.get("/api/programs?filter=saved", headers={"X-Student-Id": "2171001"}).json()
+    other = client.get("/api/programs?filter=saved", headers=sign_in("2171001")).json()
     assert other["items"] == []
     client.put("/api/programs/2/saved", headers=H, json={"saved": False})
     assert client.get("/api/programs?filter=saved", headers=H).json()["items"] == []

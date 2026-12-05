@@ -9,6 +9,7 @@ import pytest
 from app import programs_crawl, scheduler
 from app.scheduler import KST, latest_slot, parse_schedule, run_due
 from app.store import store
+from tests.students import load
 
 FIXTURES = Path(__file__).parent / "fixtures"
 TIMES = [time(5, 0), time(12, 0)]
@@ -114,6 +115,7 @@ def test_운영이_끝난_지_오래된_프로그램은_지우되_담은_것은_
             row(4, None),  # 끝나는 날을 모름
         ]
     )
+    store.upsert_student(load()["2471002"])  # 담으려면 학생 자리가 있어야 한다
     store.set_program_saved("2471002", 2, True)
     cutoff = at(3, 12) - timedelta(days=scheduler.KEEP_DAYS)
     assert store.prune_programs(cutoff) == 1

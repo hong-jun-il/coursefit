@@ -1,11 +1,12 @@
-import hashlib
-import hmac
+import os
+import re
 from datetime import datetime
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Header, HTTPException, Query, Response
 from pydantic import BaseModel, Field
 
+from app import jongjeongsi as portal
 from app import notices as notice_board
 from app.api.deps import CatalogDep, OnboardingDep, StudentDep
 from app.api.home import home_view
@@ -14,27 +15,74 @@ from app.catalog import Catalog, get_catalog
 from app.models import Program, ProgramType, Student
 from app.rules import draft, flow, plan_edit, programs, roadmap
 from app.rules.graduation import check, simulate
+from app.sessions import sessions
 from app.store import store
 
 router = APIRouter(prefix="/api")
 
 
 # ---------- 로그인 ----------
+LOGIN_FAILED = "아이디 또는 비밀번호가 맞지 않아요. 다시 입력해 주세요."
+
+
 class LoginIn(BaseModel):
     student_no: str
     password: str
+    consent: bool = False  # 수집·이용 동의 화면에서 동의한 뒤 다시 보낼 때 True
+
+
+def portal_login_enabled() -> bool:
+    """종정시 계정으로 로그인을 받을지. JONGJEONGSI_LOGIN=on일 때만 받는다."""
+    return os.environ.get("JONGJEONGSI_LOGIN", "").lower() in ("1", "on", "true", "yes")
 
 
 @router.post("/auth/login")
-def login(body: LoginIn, catalog: CatalogDep) -> dict[str, Any]:
-    """아이디(학번)와 비밀번호를 확인한다. 어느 쪽이 틀렸는지는 알려 주지 않는다."""
+def login(body: LoginIn, catalog: CatalogDep, response: Response) -> dict[str, Any]:
+    """학번과 비밀번호로 종정시에 로그인해 본다. 어느 쪽이 틀렸는지는 알려 주지 않는다.
+
+    돌려주는 session을 이후 요청의 X-Student-Id 헤더에 넣는다.
+    동의하기 전에는 계정만 확인하고(session 없음), 동의한 뒤에 이수내역을 읽는다.
+    읽은 것은 세션에만 두고 비밀번호는 어디에도 남기지 않는다.
+    """
+    response.headers["Cache-Control"] = "no-store"
     student_no = body.student_no.strip()
-    student = store.get_student(student_no)
-    digest = hashlib.sha256(f"{student_no}:{body.password}".encode()).hexdigest()
-    if not student or not student.password_hash or not hmac.compare_digest(student.password_hash, digest):
-        raise HTTPException(status_code=401, detail="아이디 또는 비밀번호가 맞지 않아요. 다시 입력해 주세요.")
+    if not portal_login_enabled() or not re.fullmatch(r"[0-9A-Za-z]{6,10}", student_no):
+        raise HTTPException(status_code=401, detail=LOGIN_FAILED)
+    try:
+        if not (body.consent or store.consented(student_no)):
+            portal.authenticate(student_no, body.password)
+            return {"student": None, "consented": False, "state": None, "session": None}
+        student = portal.fetch(student_no, body.password, catalog)
+    except portal.LoginFailed as error:
+        raise HTTPException(status_code=401, detail=LOGIN_FAILED) from error
+    except portal.Unsupported as error:
+        raise HTTPException(status_code=422, detail="이수내역을 불러오지 못했어요.") from error
+    except portal.PortalError as error:
+        raise HTTPException(
+            status_code=502, detail="종정시에 연결하지 못했어요. 잠시 뒤에 다시 시도해 주세요."
+        ) from error
+    store.upsert_student(student)
+    program = store.get_program(student_no)
+    if program is not None:
+        student = student.model_copy(update={"program": program})
     ob = store.get_onboarding(student)
-    return {"student": student_brief(student, catalog), "consented": ob.consent, "state": flow.state(ob, catalog)}
+    if not ob.consent:
+        ob.consent = True
+        store.save(student, ob)
+    return {
+        "student": student_brief(student, catalog),
+        "consented": True,
+        "state": flow.state(ob, catalog),
+        "session": sessions.create(student),
+    }
+
+
+@router.post("/auth/logout")
+def logout(x_student_id: Annotated[str | None, Header()] = None) -> dict[str, bool]:
+    """들고 있던 이수내역을 지운다."""
+    if x_student_id:
+        sessions.drop(x_student_id)
+    return {"ok": True}
 
 
 @router.post("/onboarding/consent")

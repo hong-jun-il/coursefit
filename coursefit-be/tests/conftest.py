@@ -4,6 +4,8 @@
 - TEST_DB=postgres : 로컬 docker compose의 coursefit_test 데이터베이스 (계정은 .env에서 읽는다)
 - TEST_DATABASE_URL : 그 주소 (CI가 쓴다)
 앱을 불러오기 전에 주소를 바꿔야 하므로 여기서 먼저 정한다.
+
+종정시 세션도 로컬 Redis에 넣지 않고 메모리에 둔다 (app/sessions.py). .env에 Redis 설정이 있어도 쓰지 않는다.
 """
 
 import os
@@ -16,3 +18,5 @@ elif os.environ.get("TEST_DB") == "postgres":
     os.environ["DATABASE_URL"] = db.local_url("coursefit_test")
 else:
     os.environ["DATABASE_URL"] = "sqlite+pysqlite:///:memory:"
+
+os.environ["REDIS_URL"] = os.environ["REDIS_PASSWORD"] = ""

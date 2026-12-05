@@ -22,6 +22,7 @@ class TakenCourse(BaseModel):
     taken_year: int
     taken_term: int
     state: Literal["done", "in_progress"] = "done"
+    retake: bool = False  # 이미 학점을 받은 과목을 다시 듣는 중이다 (새로 느는 학점이 없어 credits가 0이다)
 
 
 class Program(BaseModel):
@@ -40,7 +41,6 @@ class Activity(BaseModel):
 
 class Student(BaseModel):
     id: str
-    password_hash: str | None = None  # 시드 계정용. 실제 인증을 붙이면 없앤다.
     name: str
     cohort: int
     admission_unit_id: str

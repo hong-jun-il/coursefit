@@ -4,15 +4,21 @@ from fastapi import Depends, Header, HTTPException
 
 from app.catalog import Catalog, get_catalog
 from app.models import Onboarding, Student
+from app.sessions import sessions
 from app.store import store
 
 
 def current_student(x_student_id: Annotated[str | None, Header()] = None) -> Student:
-    """임시 인증: 학번을 헤더로 받는다. 실제 인증을 붙일 때 이 함수만 바꾼다."""
-    student = store.get_student(x_student_id) if x_student_id else None
-    if student is None:
+    """헤더의 세션 토큰으로 학생을 찾는다. 학번만으로는 들어올 수 없다.
+
+    이름, 이수 과목, 성적은 로그인할 때 종정시에서 읽어 세션에 둔 것이고,
+    온보딩에서 정한 이수 유형과 트랙은 DB에서 가져와 합친다.
+    """
+    snapshot = sessions.get(x_student_id) if x_student_id else None
+    program = store.get_program(snapshot.id) if snapshot else None
+    if snapshot is None or program is None:
         raise HTTPException(status_code=401, detail="로그인이 필요해요.")
-    return student
+    return snapshot.model_copy(update={"program": program})
 
 
 def current_onboarding(student: Annotated[Student, Depends(current_student)]) -> Onboarding:

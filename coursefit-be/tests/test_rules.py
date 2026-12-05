@@ -1,4 +1,4 @@
-"""규칙 엔진 테스트. 기대값은 종합정보시스템 '교육과정 이수 현황' 화면과 같은 구조의 시드 데이터에서 나온다."""
+"""규칙 엔진 테스트. 기대값은 종합정보시스템 '교육과정 이수 현황' 화면과 같은 구조의 가상 학생 데이터에서 나온다."""
 
 import pytest
 
@@ -6,7 +6,7 @@ from app.catalog import get_catalog
 from app.models import InterestTest, Onboarding, Program
 from app.rules import draft, flow, interest
 from app.rules.graduation import check, simulate
-from app.store import load_seed_students
+from tests.students import load
 
 WEB, BIGDATA, MOBILE = "eng-4910", "eng-4896", "eng-4889"
 
@@ -18,7 +18,7 @@ def catalog():
 
 @pytest.fixture
 def students():
-    return load_seed_students()
+    return load()
 
 
 def test_21학번_웹공학_빅데이터_판정(catalog, students):
