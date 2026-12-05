@@ -64,7 +64,8 @@ function Tile({
 
 /**
  * 교과 학점을 채우는 묶음 한 줄: 이수한 만큼 진하게, 이번 학기 수강분은 연하게.
- * 아직 모자란 숫자는 빨간색으로, 채운 세부 요건은 ✓로 구분한다.
+ * 아직 기준에 못 미치는 숫자는 빨갛게 보여준다. 오른쪽의 합계도, 아래의 세부 요건도 그렇다.
+ * (시안은 계획으로도 못 채울 때만 합계를 빨갛게 하지만, 부족하면 바로 보이게 따로 정했다.)
  */
 function Breakdown({ row }: { row: BreakdownRow }) {
   const name = row.kind === "track" ? shortUnitName(row.name) : row.name;
@@ -95,6 +96,7 @@ function Breakdown({ row }: { row: BreakdownRow }) {
           : row.parts.map((part, i) => (
               <Fragment key={part.label}>
                 {i > 0 && " · "}
+                {/* 아직 못 채운 세부 요건은 빨갛게, 채운 것은 ✓로 구분한다 */}
                 <span className={part.met ? undefined : "text-danger-strong font-semibold"}>
                   {part.label} {credits(part.earned)}/{credits(part.required)}
                   {part.met && " ✓"}
@@ -196,11 +198,11 @@ export function RequirementCard({
           </ul>
           <div className="text-muted flex gap-3 text-xs">
             <span className="flex items-center gap-1">
-              <span className="bg-primary size-2 rounded-sm" />
+              <span className="bg-primary size-2 rounded-xs" />
               이수
             </span>
             <span className="flex items-center gap-1">
-              <span className="bg-primary-light size-2 rounded-sm" />
+              <span className="bg-primary-light size-2 rounded-xs" />
               이번 학기
             </span>
           </div>

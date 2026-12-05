@@ -27,7 +27,9 @@ export type HomeRoadmap =
   | {
       kind: "main";
       terms: RoadmapTerm[];
-      /** 지금 학기까지 계획한 과목 수와 그중 마친 과목 수 */
+      /** 지금 학기까지 교과·비교과·교외에서 계획한 수와 마친 수 */
+      lanes: { label: string; planned: number; done: number }[];
+      /** 지금 학기까지 계획한 것의 수와 그중 마친 것의 수 */
       planned: number;
       done: number;
       rate: number | null;
@@ -46,7 +48,8 @@ export type HomeView = {
   };
   breakdown: BreakdownRow[];
   roadmap: HomeRoadmap;
-  alert: { title: string; body: string } | null;
+  /** 먼저 손봐야 할 것 하나. action이 있으면 그 화면으로 가는 버튼을 둔다 */
+  alert: { title: string; body: string; action?: { label: string; href: string } } | null;
 };
 
 export type ProgramFilter = "open" | "closing" | "saved";

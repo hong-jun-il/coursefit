@@ -203,6 +203,53 @@ def test_홈_재학생은_졸업요건과_달성률을_본다(client):
     assert road["terms"][6]["planned"] > 0  # 4학년은 저장된 로드맵에서 온다
 
 
+def test_홈은_계획으로도_못_채우는_묶음을_알린다(client):
+    h = finish_confirmed(client, "2471002")
+    home = client.get("/api/home", headers=h).json()
+    # 초안은 부족한 학점을 모두 계획에 넣는다
+    assert all(r["covered"] for r in home["breakdown"])
+    assert home["alert"] is None or "action" not in home["alert"]
+    # 2트랙 과목 하나를 계획에서 빼면 그만큼이 계획에 없다
+    term = [t for y in client.get("/api/roadmap", headers=h).json()["years"] for t in y["terms"]][6]
+    item = next(i for i in term["items"] if i["tag"] == "2트랙")
+    body = {"year": 4, "term": 1, "index": item["plan_index"], "name": item["name"]}
+    assert client.post("/api/roadmap/items/remove", headers=h, json=body).status_code == 200
+    home = client.get("/api/home", headers=h).json()
+    track2 = home["breakdown"][1]
+    assert not track2["covered"] and all(r["covered"] for r in home["breakdown"] if r is not track2)
+    assert home["alert"] == {
+        "title": "2트랙 3학점이 계획에 없어요",
+        "body": "4학년에 빅데이터 과목 1개를 담아보세요.",
+        "action": {"label": "담기", "href": "/roadmap"},
+    }
+
+
+def test_홈_달성률은_교과와_비교과와_교외를_나눠_센다(client):
+    h = finish_confirmed(client, "2471002")
+    road = client.get("/api/home", headers=h).json()["roadmap"]
+    lanes = {lane["label"]: lane for lane in road["lanes"]}
+    assert list(lanes) == ["교과", "비교과", "교외"]
+    assert lanes["교과"]["planned"] > lanes["교과"]["done"] > 0
+    assert (lanes["비교과"]["planned"], lanes["교외"]["planned"]) == (0, 0)
+    before = road["planned"]
+    # 이번 학기에 담은 활동은 계획한 것에 들어가고, 아직 마친 것은 아니다
+    now = {"year": 3, "term": 2}
+    for body in (
+        {"lane": "교외", "name": "앱 개발 동아리", "activity": "동아리"},
+        {"lane": "자격증", "name": "내가 적은 자격증"},
+        {"lane": "비교과", "name": "코딩 튜터링"},
+    ):
+        assert client.post("/api/roadmap/items", headers=h, json={**now, **body}).status_code == 200
+    # 앞으로의 학기에 담은 것은 아직 세지 않는다
+    later = {"year": 4, "term": 2, "lane": "교외", "name": "하계 인턴십", "activity": "인턴십"}
+    assert client.post("/api/roadmap/items", headers=h, json=later).status_code == 200
+    road = client.get("/api/home", headers=h).json()["roadmap"]
+    lanes = {lane["label"]: lane for lane in road["lanes"]}
+    assert (lanes["비교과"]["planned"], lanes["비교과"]["done"]) == (1, 0)
+    assert (lanes["교외"]["planned"], lanes["교외"]["done"]) == (2, 0)  # 자격증은 교외에 함께 센다
+    assert road["planned"] == before + 3 and road["done"] == lanes["교과"]["done"]
+
+
 def test_홈_휴학이_있어도_들은_학기를_순서대로_붙인다(client):
     h = finish_confirmed(client, "2171001")  # 2021년 입학, 2027년에 4학년 2학기
     road = client.get("/api/home", headers=h).json()["roadmap"]

@@ -1,14 +1,12 @@
 """로드맵 화면. 들은 과목, 저장된 계획, 담아 둔 비교과를 학기 순서로 이어 붙인다."""
 
-from datetime import datetime
 from typing import Any
 
 from app.catalog import Catalog
 from app.models import MAJOR_CATEGORIES, Program, Student
 from app.rules.graduation import assign_slots, gpa
 from app.rules.interest import _clean_careers
-from app.rules.programs import calendar_term
-from app.rules.progress import taken_term_index, term_index
+from app.rules.progress import program_term_index, taken_term_index, term_index
 
 CATEGORY_LABEL = {
     "전기": "전공기초",
@@ -38,19 +36,9 @@ def plan_tag(item: dict[str, Any]) -> str:
 
 
 def program_term(student: Student, program: dict[str, Any]) -> tuple[int, int] | None:
-    """담은 비교과 프로그램이 들어갈 학기 (학년, 학기). 운영 시작일의 달력 학기를 학생의 학기로 옮긴다.
-
-    3~8월은 1학기, 9~12월은 2학기, 1~2월은 앞 해의 2학기(겨울방학)로 본다.
-    """
-    start = program.get("run_start")
-    if not start:
-        return None
-    calendar = calendar_term(datetime.fromisoformat(start))
-    offset = (calendar[0] - student.calendar_year) * 2 + (calendar[1] - student.calendar_term)
-    index = term_index(student.year, student.term) + offset
-    if index < 0:
-        return None
-    return index // 2 + 1, index % 2 + 1
+    """담은 비교과 프로그램이 들어갈 학기 (학년, 학기). 운영 시작일의 달력 학기를 학생의 학기로 옮긴다."""
+    index = program_term_index(student, program)
+    return None if index is None else (index // 2 + 1, index % 2 + 1)
 
 
 def main_view(

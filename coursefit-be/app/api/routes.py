@@ -110,8 +110,9 @@ def home(student: StudentDep, catalog: CatalogDep) -> dict[str, Any]:
     """홈 화면: 졸업요건 진행 현황과 로드맵 달성률. 온보딩을 마친 뒤에만 볼 수 있다."""
     if not store.get_onboarding(student).completed_at:
         raise HTTPException(status_code=409, detail="온보딩을 먼저 마쳐 주세요.")
-    points = _points(student, catalog, store.programs(), store.saved_programs(student.id))
-    return home_view(student, store.roadmaps(student.id), catalog, points)
+    rows, saved = store.programs(), store.saved_programs(student.id)
+    points = _points(student, catalog, rows, saved)
+    return home_view(student, store.roadmaps(student.id), catalog, points, [p for p in rows if p["id"] in saved])
 
 
 def _points(student: Student, catalog: Catalog, rows: list[dict[str, Any]], saved: set[int]) -> dict[str, int]:
