@@ -3,6 +3,7 @@ import type {
   AddItemBody,
   CourseOptions,
   NamedOptions,
+  OtherTracks,
   RoadmapView,
   SimulateResult,
   TrackChangeOptions,
@@ -21,6 +22,7 @@ export const roadmapApi = {
     api<NamedOptions>(options(year, term, tab, q)),
   addItem: (body: AddItemBody) => api<{ ok: boolean }>("/roadmap/items", { method: "POST", body }),
   trackChange: () => api<TrackChangeOptions>("/roadmap/track-change"),
+  otherTracks: () => api<OtherTracks>("/roadmap/track-change/units"),
   simulate: (body: { type: string; track1: string; track2: string | null }) =>
     api<SimulateResult>("/graduation/simulate", { method: "POST", body }),
 };

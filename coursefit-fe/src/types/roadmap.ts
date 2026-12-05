@@ -9,6 +9,8 @@ export type RoadmapItem = {
   credits: number | null;
   points?: number | null;
   grade: string | null;
+  /** 이미 학점을 받은 과목을 다시 듣는 중이다. 새로 느는 학점이 없어 credits가 0이다 */
+  retake?: boolean;
   removable: boolean;
   /** 학교가 반을 배정하는 과목 */
   assigned?: boolean;
@@ -107,13 +109,37 @@ export type ExploreRoadmap = { kind: "explore"; student: StudentBrief; combos: E
 
 export type RoadmapView = MainRoadmap | ExploreRoadmap;
 
-export type TrackCandidate = { id: string; name: string; recognized: number };
+/** 트랙 바꿔보기의 고르는 칸에 들어가는 소속 학부의 트랙 */
+export type TrackOption = {
+  id: string;
+  name: string;
+  /** 이 트랙을 1트랙으로, 2트랙으로 골랐을 때 들은 과목 중 그대로 인정되는 수 */
+  recognized: { "1": number; "2": number };
+};
 
 export type TrackChangeOptions = {
   type: string;
   track1: Unit | null;
   track2: Unit | null;
-  candidates: { "1": TrackCandidate[]; "2": TrackCandidate[] };
+  /** 소속 학부 이름 */
+  division: string;
+  options: TrackOption[];
+};
+
+/** 2트랙으로 바꿔 볼 수 있는 다른 학부의 트랙 */
+export type OtherTrack = {
+  id: string;
+  name: string;
+  /** 진로 분야 한 줄 */
+  summary: string | null;
+  /** 내 과정(주간·야간)의 반대쪽에만 열려서 2트랙으로만 고를 수 있는 트랙 */
+  cross_only: boolean;
+  recognized: number;
+};
+
+export type OtherTracks = {
+  day_night: string;
+  groups: { division: string; units: OtherTrack[] }[];
 };
 
 export type ChangedCourse = {

@@ -2,6 +2,7 @@ import { lift } from "@/components/ui";
 import type { RoadmapTerm } from "@/types/roadmap";
 import { cn } from "@/utils/cn";
 import { credits } from "@/utils/format";
+import { RetakeBadge } from "./RetakeBadge";
 
 const SHOWN = 3;
 
@@ -44,15 +45,19 @@ export function TermCard({ term, onOpen }: { term: RoadmapTerm; onOpen: () => vo
           <span className="min-w-0 flex-1 truncate text-[13px] leading-[1.4] font-semibold">
             {item.name}
           </span>
-          {/* A 학점은 눈에 띄게 한다 */}
-          <span
-            className={cn(
-              "min-w-[22px] flex-none text-right text-[13px] font-extrabold",
-              item.grade?.startsWith("A") && "text-primary-strong",
-            )}
-          >
-            {item.grade}
-          </span>
+          {item.retake ? (
+            <RetakeBadge />
+          ) : (
+            // A 학점은 눈에 띄게 한다
+            <span
+              className={cn(
+                "min-w-[22px] flex-none text-right text-[13px] font-extrabold",
+                item.grade?.startsWith("A") && "text-primary-strong",
+              )}
+            >
+              {item.grade}
+            </span>
+          )}
         </span>
       ))}
       <span className="mt-auto flex min-h-8 items-center justify-between gap-1.5">

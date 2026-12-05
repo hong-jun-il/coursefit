@@ -177,6 +177,14 @@ def _main_roadmap(student_id: str) -> dict[str, Any]:
     return main
 
 
+@router.get("/roadmap/track-change/units")
+def roadmap_track_change_units(student: StudentDep, catalog: CatalogDep) -> dict[str, Any]:
+    """트랙 바꿔보기에서 2트랙으로 고를 수 있는 다른 학부의 트랙."""
+    if not student.program.track1:
+        raise HTTPException(status_code=409, detail="아직 정한 트랙이 없어요.")
+    return roadmap.track_change_units(student, catalog)
+
+
 @router.get("/roadmap/add-options")
 def roadmap_add_options(
     student: StudentDep,
