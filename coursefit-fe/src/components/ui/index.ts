@@ -1,7 +1,9 @@
+export { AddButton } from "./AddButton";
 export { Button } from "./Button";
 export { Card, Row } from "./Card";
 export { Chip } from "./Chip";
 export { FilterChips } from "./FilterChips";
+export { Fold, LaneBox, LANES, laneRow, type Lane } from "./Fold";
 export { lift } from "./lift";
 export { Meter } from "./Meter";
 export { CountUp, Fill, Intro, Rise, Track } from "./motion";

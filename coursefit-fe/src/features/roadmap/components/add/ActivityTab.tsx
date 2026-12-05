@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { cn } from "@/utils/cn";
 import { withRo } from "@/utils/korean";
-import { AddButton, Hint, SearchBox } from "./parts";
+import { AddButton } from "@/components/ui";
+import { Hint, SearchBox } from "./parts";
 import type { AddActions } from "./useAddItem";
 
 const KINDS = ["인턴십", "동아리", "공모전", "대외활동", "어학", "기타"];

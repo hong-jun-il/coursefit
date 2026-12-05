@@ -8,7 +8,6 @@ import type { MainRoadmap, RoadmapTerm } from "@/types/roadmap";
 import { credits } from "@/utils/format";
 import { shortUnitName } from "@/utils/korean";
 import { AddSheet } from "./AddSheet";
-import { Pending } from "./Pending";
 import { TermFold } from "./TermFold";
 import { TermSheet } from "./TermSheet";
 
@@ -69,9 +68,12 @@ export function RoadmapListView({
               {tracks.map((t) => shortUnitName(t.name)).join(" × ")}
             </span>
           )}
-          <Pending className="border-primary-line text-primary-strong ml-auto flex min-h-11 flex-none items-center gap-1 rounded-xl border px-3 text-[13.5px] font-bold">
+          <Link
+            href="/roadmap/seniors"
+            className="border-primary-line text-primary-strong ml-auto flex min-h-11 flex-none items-center gap-1 rounded-xl border px-3 text-[13.5px] font-bold transition-opacity duration-150 active:opacity-60"
+          >
             선배 로드맵 ›
-          </Pending>
+          </Link>
         </div>
         <p className="text-muted flex items-baseline gap-2.5 px-5 pt-1.5 text-sm">
           <span>

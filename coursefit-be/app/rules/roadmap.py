@@ -64,6 +64,8 @@ def main_view(
             {
                 "kind": "course",
                 "name": c.name,
+                "code": c.code,
+                "slot": c.slot,  # 귀속 트랙 (1, 2). 선배 로드맵에서 담을 때 어느 트랙 과목인지 본다
                 "tag": CATEGORY_LABEL[c.category],
                 "credits": c.credits,
                 "grade": c.grade if c.state == "done" else None,
@@ -82,6 +84,8 @@ def main_view(
                 {
                     "kind": "plan",
                     "name": item["name"],
+                    "code": item.get("code"),
+                    "activity": item.get("activity"),
                     "tag": plan_tag(item),
                     "credits": item["credits"] if course else None,
                     "points": item.get("points"),

@@ -6,15 +6,8 @@ import { useDebounced } from "@/hooks/useDebounced";
 import { queryKeys } from "@/lib/queryKeys";
 import type { RoadmapTerm } from "@/types/roadmap";
 import { roadmapApi } from "../../api";
-import {
-  AddButton,
-  DirectInput,
-  Hint,
-  OptionRow,
-  SearchBox,
-  SectionTitle,
-  StateText,
-} from "./parts";
+import { AddButton } from "@/components/ui";
+import { DirectInput, Hint, OptionRow, SearchBox, SectionTitle, StateText } from "./parts";
 import type { AddActions } from "./useAddItem";
 
 /**

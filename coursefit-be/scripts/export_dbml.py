@@ -22,6 +22,10 @@ TABLE_NOTES = {
     "saved_program": "학생이 담아 둔 비교과 프로그램",
     "job_run": "정해진 시각에 도는 작업의 실행 기록. 한 회차가 한 번만 돌게 한다",
     "program": "비교과 프로그램. 스마트자기관리시스템에서 수집한 파일(data/catalog/programs.json)을 옮겨 담는다",
+    "shared_roadmap": "학생이 공개한 선배 로드맵. 학생당 1행. 공개를 끄면 data를 비운다. "
+    "이수 과목을 담는 유일한 표이고, 이름과 학번은 담지 않는다",
+    "roadmap_save": "선배 로드맵 저장함. 선배가 공개를 끄면 지운다",
+    "roadmap_like": "선배 로드맵 좋아요. 선배가 공개를 끄면 지운다",
 }
 NOTES = {
     "student.id": "학번",
@@ -41,6 +45,15 @@ NOTES = {
     "roadmap.kind": "explore(탐색) | main(확정)",
     "roadmap.data": "로드맵 내용. explore: {track1, track2, outline}, main: {plan}",
     "saved_program.program_id": "비교과 프로그램 번호",
+    "shared_roadmap.id": "공개용 번호. 다른 학생에게는 학번 대신 이 번호로 가리킨다",
+    "shared_roadmap.public": "로드맵 익명 공개를 켰는지",
+    "shared_roadmap.outcome": "졸업 후 진로: 재학 중 | 취업 | 진학 | 기타",
+    "shared_roadmap.career": "진로 칸 {company, role, industry} | {school, major} | {note}",
+    "shared_roadmap.show": "보여줄 것 {outcome, company, role, grades}",
+    "shared_roadmap.data": "공개 내용 {terms: [{year, term, items: [...]}]}. "
+    "항목은 {lane, name, tag, code, credits, unit_id, grade?}이고 grade는 성적 공개를 켰을 때만 있다",
+    "shared_roadmap.year": "공개 내용을 마지막으로 만든 때의 학년",
+    "shared_roadmap.published_at": "마지막으로 공개를 켠 때",
     "job_run.name": "작업 이름. 예: programs(비교과 수집)",
     "job_run.slot": "돌기로 한 시각 (한국 시간). 예: 2026-12-04T05:00+09:00",
     "job_run.status": "running | ok | failed",

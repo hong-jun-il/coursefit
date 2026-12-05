@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
 
+from app.api import seniors
 from app.api.routes import router
 from app.catalog import get_catalog
 from app.scheduler import scheduler
@@ -33,6 +34,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.include_router(router)
+app.include_router(seniors.router)
 
 
 @app.exception_handler(SessionsUnavailable)

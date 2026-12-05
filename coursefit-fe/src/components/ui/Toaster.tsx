@@ -4,8 +4,9 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect } from "react";
 import { useToastStore } from "@/stores/toastStore";
 
-/** 토스트가 떠 있는 시간 */
+/** 토스트가 떠 있는 시간. 되돌리기 같은 버튼이 있으면 누를 시간을 더 준다. */
 const SHOWN_MS = 2200;
+const WITH_ACTION_MS = 4500;
 
 /**
  * 화면 아래에서 올라왔다가 잠시 뒤 사라지는 안내. 앱 전체에 한 번만 둔다 (providers.tsx).
@@ -14,14 +15,15 @@ const SHOWN_MS = 2200;
  */
 export function Toaster() {
   const message = useToastStore((state) => state.message);
+  const action = useToastStore((state) => state.action);
   const id = useToastStore((state) => state.id);
   const hide = useToastStore((state) => state.hide);
 
   useEffect(() => {
     if (message === null) return;
-    const timer = window.setTimeout(hide, SHOWN_MS);
+    const timer = window.setTimeout(hide, action ? WITH_ACTION_MS : SHOWN_MS);
     return () => window.clearTimeout(timer);
-  }, [message, id, hide]);
+  }, [message, action, id, hide]);
 
   return (
     <div
@@ -30,19 +32,35 @@ export function Toaster() {
     >
       <AnimatePresence>
         {message !== null && (
-          <motion.p
+          <motion.div
             key={id}
             role="status"
             // 번호가 큰(나중에 뜬) 안내가 위에 온다
             style={{ zIndex: id }}
-            className="bg-ink col-start-1 row-start-1 max-w-[390px] rounded-[14px] px-4 py-3 text-center text-[14px] font-semibold text-white shadow-[0_8px_24px_rgba(23,25,28,0.24)]"
+            className="bg-ink col-start-1 row-start-1 flex max-w-[390px] items-center gap-2.5 rounded-[14px] text-[14px] font-semibold text-white shadow-[0_8px_24px_rgba(23,25,28,0.24)]"
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 12 }}
             transition={{ duration: 0.22, ease: "easeOut" }}
           >
-            {message}
-          </motion.p>
+            {action ? (
+              <>
+                <span className="flex-1 py-3 pl-4">{message}</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    hide();
+                    action.onClick();
+                  }}
+                  className="pointer-events-auto flex min-h-11 flex-none items-center pr-4 pl-2.5 text-[13.5px] font-bold underline underline-offset-2"
+                >
+                  {action.label}
+                </button>
+              </>
+            ) : (
+              <p className="px-4 py-3 text-center">{message}</p>
+            )}
+          </motion.div>
         )}
       </AnimatePresence>
     </div>

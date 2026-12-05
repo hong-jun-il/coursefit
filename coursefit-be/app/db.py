@@ -1,7 +1,7 @@
 """데이터베이스 연결과 테이블 정의. 학생 쪽 데이터만 DB에 둔다 (기준 데이터는 data/catalog의 파일).
 
 학생이 직접 만든 것(온보딩 답, 로드맵, 담아 둔 비교과)과 그것을 매어 둘 학생 자리만 둔다.
-종정시에서 읽은 이름, 이수 과목, 성적은 DB에 넣지 않는다.
+종정시에서 읽은 이름, 이수 과목, 성적은 DB에 넣지 않는다. 예외는 학생이 직접 공개한 선배 로드맵(shared_roadmap)이다.
 """
 
 import os
@@ -139,6 +139,42 @@ saved_program = Table(
     Column("created_at", DateTime(timezone=True), nullable=False),
 )
 
+
+# 선배 로드맵: 학생이 공개 설정에서 켠 로드맵. 학생당 1행이고, 공개를 끄면 data를 비운다.
+# 이 표만 예외로 이수 과목(이름, 이수구분, 학점)을 담는다. 성적은 학생이 "과목별 성적"을 켰을 때만 담는다.
+# 이름과 학번은 담지 않는다. 밖에는 id로만 가리킨다.
+shared_roadmap = Table(
+    "shared_roadmap",
+    metadata,
+    Column("id", Integer, primary_key=True, autoincrement=True),
+    Column("student_id", String(20), ForeignKey("student.id", ondelete="CASCADE"), unique=True, nullable=False),
+    Column("public", Boolean, nullable=False, default=False),
+    Column("outcome", String(10), nullable=False),  # 재학 중 | 취업 | 진학 | 기타
+    Column("career", Json, nullable=False),
+    Column("show", Json, nullable=False),
+    Column("data", Json, nullable=False),
+    Column("year", Integer, nullable=False),  # 공개 내용을 마지막으로 만든 때의 학년·학기
+    Column("term", Integer, nullable=False),
+    Column("published_at", DateTime(timezone=True)),
+    Column("updated_at", DateTime(timezone=True), nullable=False),
+)
+
+# 선배 로드맵 저장함과 좋아요. 선배가 공개를 끄면 함께 지운다.
+roadmap_save = Table(
+    "roadmap_save",
+    metadata,
+    Column("student_id", String(20), ForeignKey("student.id", ondelete="CASCADE"), primary_key=True),
+    Column("shared_id", Integer, ForeignKey("shared_roadmap.id", ondelete="CASCADE"), primary_key=True),
+    Column("created_at", DateTime(timezone=True), nullable=False, index=True),
+)
+
+roadmap_like = Table(
+    "roadmap_like",
+    metadata,
+    Column("student_id", String(20), ForeignKey("student.id", ondelete="CASCADE"), primary_key=True),
+    Column("shared_id", Integer, ForeignKey("shared_roadmap.id", ondelete="CASCADE"), primary_key=True),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+)
 
 # 정해진 시각에 도는 작업의 실행 기록. (이름, 회차)가 같은 줄은 하나만 들어가므로,
 # 백엔드가 여러 개 떠 있어도 한 회차는 한 번만 돈다.
