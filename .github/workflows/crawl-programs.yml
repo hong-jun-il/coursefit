@@ -1,0 +1,42 @@
+name: Crawl programs
+
+# 스마트자기관리시스템의 비교과 프로그램 목록을 읽어 coursefit-be/data/catalog/programs.json 을 갱신한다.
+
+on:
+  workflow_dispatch:
+  # schedule:
+  #   - cron: "0 20 * * *" # 매일 05:00 KST (GitHub의 cron은 UTC 기준이고 수십 분 늦을 수 있다)
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: crawl-programs
+  cancel-in-progress: false
+
+jobs:
+  crawl:
+    if: vars.CRAWL_APPROVED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: coursefit-be
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Parser test
+        run: uv run --with beautifulsoup4 pytest tests/test_crawl_parse.py -q
+      - name: Crawl
+        env:
+          CRAWL_CONTACT: ${{ vars.CRAWL_CONTACT }}
+        run: uv run scripts/crawl_programs.py --approved --out data/catalog/programs.json
+      # 처음에는 PR로 올려 눈으로 확인한다. 안정되면 직접 커밋으로 바꿔도 된다.
+      - uses: peter-evans/create-pull-request@v7
+        with:
+          add-paths: coursefit-be/data/catalog/programs.json
+          branch: bot/crawl-programs
+          commit-message: "data: 비교과 프로그램 목록 갱신"
+          title: "data: 비교과 프로그램 목록 갱신"
+          body: "스마트자기관리시스템 목록 화면에서 읽은 값입니다. 건수와 바뀐 항목을 확인해 주세요."

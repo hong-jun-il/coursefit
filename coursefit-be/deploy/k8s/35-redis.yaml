@@ -1,0 +1,71 @@
+# Redis. 종정시로 로그인한 학생의 이수내역을 로그인해 있는 동안 둔다 (app/sessions.py).
+# 성적을 디스크에 남기지 않으려고 스냅샷과 AOF를 끄고 볼륨도 붙이지 않는다. 그래서 Deployment로 둔다.
+# 파드가 다시 뜨면 비워지고, 학생은 다시 로그인해야 한다.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+  namespace: coursefit
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate # 둘이 같이 뜨면 서로 다른 세션을 들고 있게 된다
+  selector:
+    matchLabels:
+      app: redis
+  template:
+    metadata:
+      labels:
+        app: redis
+    spec:
+      containers:
+        - name: redis
+          image: redis:8-alpine
+          command:
+            - sh
+            - -c
+            # 들고 있는 것이 maxmemory를 넘으면 새 로그인을 거절한다(noeviction). 남의 세션을 밀어내지 않는다.
+            - exec redis-server --save "" --appendonly no --maxmemory 96mb --maxmemory-policy noeviction --requirepass "$REDIS_PASSWORD"
+          env:
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: coursefit-db
+                  key: REDIS_PASSWORD
+            - name: REDISCLI_AUTH # 아래 redis-cli가 쓴다
+              valueFrom:
+                secretKeyRef:
+                  name: coursefit-db
+                  key: REDIS_PASSWORD
+          ports:
+            - containerPort: 6379
+          readinessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+---
+# 클러스터 안에서만 붙는다 (ClusterIP). 바깥으로 열지 않는다.
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+  namespace: coursefit
+spec:
+  selector:
+    app: redis
+  ports:
+    - port: 6379
+      targetPort: 6379

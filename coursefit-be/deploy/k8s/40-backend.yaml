@@ -1,0 +1,74 @@
+# 백엔드(FastAPI). 상태가 없어 Deployment로 둔다. 죽으면 쿠버네티스가 다시 띄운다.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: coursefit
+spec:
+  replicas: 1 # 여러 파드에서 겹쳐 도는 것을 확인하지 않아 당분간 1로 둔다
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      initContainers:
+        # DB가 받을 준비가 될 때까지 기다린 뒤 백엔드를 시작한다.
+        - name: wait-db
+          image: postgres:17-alpine
+          command:
+            - sh
+            - -c
+            - until pg_isready -h postgres -U coursefit; do echo "DB 기다리는 중"; sleep 2; done
+      containers:
+        - name: backend
+          image: coursefit-be:local # 빌드해서 올린 이미지로 바꾸세요 (아래 README 참고)
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: coursefit-db
+                  key: DATABASE_URL
+            - name: JONGJEONGSI_LOGIN # 로그인은 종정시 계정으로만 된다. 빼면 아무도 로그인할 수 없다
+              value: "on"
+            - name: REDIS_URL # 종정시 세션을 두는 곳. Redis가 아직 안 떴으면 /ready가 503을 주며 기다린다
+              valueFrom:
+                secretKeyRef:
+                  name: coursefit-db
+                  key: REDIS_URL
+          ports:
+            - containerPort: 8000
+          readinessProbe: # 준비(DB와 Redis 연결 포함)되기 전에는 트래픽을 보내지 않는다
+            httpGet:
+              path: /ready
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe: # 멈추면 다시 띄운다
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  namespace: coursefit
+spec:
+  selector:
+    app: backend
+  ports:
+    - port: 8000
+      targetPort: 8000

@@ -1,0 +1,19 @@
+# 바깥에서 들어오는 요청을 백엔드로 보낸다. k3s는 Traefik Ingress를 기본으로 깔아 둔다.
+# host를 실제 도메인으로 바꾸세요. 도메인이 없으면 이 파일 대신 NodePort를 써도 된다(README 참고).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: coursefit
+  namespace: coursefit
+spec:
+  rules:
+    - host: api.coursefit.example # 바꾸세요
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: backend
+                port:
+                  number: 8000
