@@ -1,6 +1,7 @@
-# ArgoCD가 읽을 묶음. Secret은 일부러 뺀다 — 비밀번호를 깃에 올리지 않기 위해서다.
+# ArgoCD가 읽을 묶음. ArgoCD는 main의 이 파일을 본다 (argocd/application.yaml).
+# Secret은 일부러 뺀다 — 비밀번호를 깃에 올리지 않기 위해서다.
 # Secret은 클러스터에 따로 만들어 두고(아래 README 참고), ArgoCD는 나머지만 관리한다.
-# Ingress도 로컬(kind)엔 도메인이 없어 뺐다. 실제 서버에선 여기에 추가한다.
+# Ingress는 도메인과 HTTPS를 정한 뒤에 추가한다.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
@@ -8,3 +9,11 @@ resources:
   - 30-postgres.yaml
   - 35-redis.yaml
   - 40-backend.yaml
+
+# 백엔드 이미지. 40-backend.yaml의 image: coursefit-be를 GHCR 주소와 태그로 바꾼다.
+# newTag는 사람이 고치지 않는다. main에 머지되면 Backend CI의 deploy 작업이 새 태그로 바꿔 커밋한다.
+# 되돌리려면 그 커밋("chore(be): 백엔드 이미지 ... 배포")을 revert한다.
+images:
+  - name: coursefit-be
+    newName: ghcr.io/hong-jun-il/coursefit-be
+    newTag: "set-by-ci" # 첫 배포 전 자리표시자
