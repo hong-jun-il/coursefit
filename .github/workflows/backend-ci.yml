@@ -1,7 +1,7 @@
 name: Backend CI
 
 # 트렁크 기반: 브랜치는 main 하나다. PR에서는 검사만 하고, main에 머지되면 검사 뒤 배포까지 한다.
-# 배포 = arm64 이미지를 GHCR에 올리고, 그 태그를 deploy/k8s/kustomization.yaml에 적어 main에 커밋한다.
+# 배포 = arm64 이미지를 GHCR에 올리고, 그 태그를 deploy/k8s/kustomization.yaml에 적는 PR을 만들어 바로 머지한다.
 # 서버의 ArgoCD가 main을 보고 있다가 바뀐 태그를 반영한다 (deploy/argocd/application.yaml).
 
 on:
@@ -73,7 +73,8 @@ jobs:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 20
     permissions:
-      contents: write # 태그 커밋을 main에 push
+      contents: write # 봇 브랜치 push와 PR 머지
+      pull-requests: write # 태그 PR 만들기
       packages: write # GHCR push
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -106,34 +107,51 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      - name: main에 태그 커밋
+      - name: 태그를 바꾸는 PR을 만들어 머지
         env:
           TAG: ${{ steps.rev.outputs.tag }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # main은 "PR로만 바꾼다"는 규칙(ruleset)이 걸려 있어 봇도 PR로 태그를 바꾼다.
+          # 승인 필요 수가 0이라 봇이 만든 PR을 바로 스쿼시 머지할 수 있다.
+          # 저장소 설정 Actions → "Allow GitHub Actions to create and approve pull requests"가 켜져 있어야 한다.
+          # 이 토큰으로 만든 PR과 머지는 다른 워크플로를 깨우지 않는다 (배포가 반복되지 않는다).
           file=coursefit-be/deploy/k8s/kustomization.yaml
+          branch="bot/deploy-be-${TAG}"
+          title="chore(be): 백엔드 이미지 ${TAG} 배포"
+          run_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+
+          # 빌드하는 동안 누가 main에 머지했을 수 있다. 최신 main 위에서 태그 한 줄만 바꾼다.
+          git fetch --quiet origin main
+          git switch --quiet -C "$branch" origin/main
+          sed -i -E "s|^([[:space:]]*newTag:).*|\1 \"${TAG}\"|" "$file"
+          grep -q "newTag: \"${TAG}\"" "$file" || { echo "::error::$file에서 newTag를 못 바꿨어요"; exit 1; }
+          if git diff --quiet; then
+            echo "main에 이미 ${TAG}가 적혀 있어요"
+            exit 0
+          fi
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --quiet -am "$title" -m "$run_url"
+          # 같은 태그로 다시 돌린 경우를 위해 봇 브랜치는 덮어쓴다 (규칙은 main에만 걸려 있다).
+          # 머지된 봇 브랜치는 저장소 설정(머지 후 브랜치 자동 삭제)이 지운다.
+          git push --quiet --force origin "$branch"
 
-          # 빌드하는 동안 누가 main에 머지했을 수 있다. 최신 main 위에 태그 한 줄만 바꿔 올린다.
-          for attempt in 1 2 3; do
-            git fetch --quiet origin main
-            git reset --quiet --hard origin/main
-            sed -i -E "s|^([[:space:]]*newTag:).*|\1 \"${TAG}\"|" "$file"
-            grep -q "newTag: \"${TAG}\"" "$file" || { echo "::error::$file에서 newTag를 못 바꿨어요"; exit 1; }
-            if git diff --quiet; then
-              echo "이미 ${TAG}가 적혀 있어요"
-              exit 0
-            fi
-            # 이 토큰으로 한 push는 다른 워크플로를 깨우지 않는다 (배포가 반복되지 않는다).
-            git commit -qam "chore(be): 백엔드 이미지 ${TAG} 배포" -m "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
-            if git push --quiet origin HEAD:main; then
-              echo "### 백엔드 배포" >> "$GITHUB_STEP_SUMMARY"
-              echo "- 이미지: \`${IMAGE}:${TAG}\`" >> "$GITHUB_STEP_SUMMARY"
-              echo "- main에 태그를 커밋했어요. ArgoCD가 몇 분 안에 서버에 반영해요." >> "$GITHUB_STEP_SUMMARY"
-              exit 0
-            fi
-            echo "push가 밀렸어요. 다시 시도해요 (${attempt}/3)"
-            sleep 5
-          done
-          echo "::error::main에 태그를 올리지 못했어요"
-          exit 1
+          pr_url=$(gh pr list --head "$branch" --state open --json url --jq '.[0].url')
+          if [ -z "$pr_url" ]; then
+            pr_url=$(gh pr create --base main --head "$branch" --title "$title" \
+              --body "Backend CI가 \`${IMAGE}:${TAG}\`를 올리고 만든 PR이다. 머지되면 서버의 ArgoCD가 반영한다. 실행: ${run_url}")
+          fi
+          echo "PR: $pr_url"
+
+          if ! gh pr merge "$pr_url" --squash --subject "$title"; then
+            echo "::error::태그 PR을 머지하지 못했어요. PR을 열어 두었으니 원인을 확인하고 직접 머지해 주세요: $pr_url"
+            exit 1
+          fi
+
+          {
+            echo "### 백엔드 배포"
+            echo "- 이미지: \`${IMAGE}:${TAG}\`"
+            echo "- 태그 PR: ${pr_url} (머지됨). ArgoCD가 몇 분 안에 서버에 반영해요."
+          } >> "$GITHUB_STEP_SUMMARY"
