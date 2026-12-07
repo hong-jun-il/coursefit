@@ -17,21 +17,21 @@
 
 `compose`와의 대응: `db` → `30-postgres`, `redis` → `35-redis`, `be` → `40-backend`, `environment` → Secret, 외부 포트 → Ingress.
 
-## 1. 이미지 빌드
+## 1~2. 이미지
+
+**운영 서버(k3s)는 손으로 넣지 않는다.** `main`에 머지되면 `.github/workflows/backend-ci.yml`의 `deploy` 작업이
+arm64 이미지를 `ghcr.io/hong-jun-il/coursefit-be:<커밋 7자리>`로 올리고, 그 태그를 `kustomization.yaml`의
+`newTag`에 적어 `main`에 커밋한다. 서버의 ArgoCD가 `main`을 보고 반영한다 (`../argocd/application.yaml`).
+되돌리려면 그 태그 커밋을 revert한다.
+
+**로컬(kind)에서 연습할 때**는 이미지를 직접 넣고, 태그를 그 이미지로 바꿔 적용한다.
 
 ```bash
 cd coursefit-be
-docker build -t coursefit-be:local .
+docker build -t ghcr.io/hong-jun-il/coursefit-be:dev .
+kind load docker-image ghcr.io/hong-jun-il/coursefit-be:dev
+cd deploy/k8s && kustomize edit set image coursefit-be=ghcr.io/hong-jun-il/coursefit-be:dev   # 이 변경은 커밋하지 않는다
 ```
-
-## 2. 이미지를 클러스터가 보게 하기
-
-이미지를 레지스트리에 올리지 않으면, 클러스터 안으로 직접 넣어 줘야 한다.
-
-- **k3s**: `docker save coursefit-be:local | sudo k3s ctr images import -`
-- **kind**(로컬 연습): `kind load docker-image coursefit-be:local`
-
-레지스트리(GHCR 등)를 쓰면 이 단계 대신 `40-backend.yaml`의 `image`를 그 주소로 바꾸고 `imagePullPolicy: Always`로 둔다.
 
 ## 3. 비밀번호 넣기
 
@@ -44,14 +44,16 @@ cp deploy/k8s/20-secret.example.yaml deploy/k8s/20-secret.yaml
 
 ## 4. 올리기
 
+네임스페이스와 Secret은 손으로 먼저 넣는다. 나머지는 묶음(kustomization)으로 올린다.
+`40-backend.yaml`만 따로 `apply -f` 하면 이미지 주소가 바뀌지 않아 받지 못한다.
+
 ```bash
 kubectl apply -f deploy/k8s/00-namespace.yaml
 kubectl apply -f deploy/k8s/20-secret.yaml
-kubectl apply -f deploy/k8s/30-postgres.yaml
-kubectl apply -f deploy/k8s/35-redis.yaml
-kubectl apply -f deploy/k8s/40-backend.yaml
-kubectl apply -f deploy/k8s/50-ingress.yaml   # 도메인이 있을 때만
 ```
+
+- **운영 서버**: `kubectl apply -f deploy/argocd/application.yaml` 한 번이면 ArgoCD가 나머지를 올린다.
+- **로컬(kind)**: `kubectl apply -k deploy/k8s` (위 1~2에서 태그를 바꾼 상태로)
 
 확인:
 

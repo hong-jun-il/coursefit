@@ -24,7 +24,9 @@ spec:
             - until pg_isready -h postgres -U coursefit; do echo "DB 기다리는 중"; sleep 2; done
       containers:
         - name: backend
-          image: coursefit-be:local # 빌드해서 올린 이미지로 바꾸세요 (아래 README 참고)
+          # kustomization.yaml의 images가 GHCR 주소와 태그로 바꾼다.
+          # 태그는 커밋마다 달라서 같은 태그를 다시 받을 일이 없다 (IfNotPresent).
+          image: coursefit-be
           imagePullPolicy: IfNotPresent
           env:
             - name: DATABASE_URL

@@ -1,5 +1,6 @@
 # ArgoCD에게 "이 깃의 deploy/k8s를 coursefit 네임스페이스에 맞춰라"고 알리는 선언.
-# repoURL을 매니페스트를 올린 저장소 주소로 바꾸세요.
+# 보는 브랜치는 main이다. Backend CI가 배포할 때마다 kustomization.yaml의 이미지 태그를 main에 커밋한다.
+# 저장소가 공개라서 ArgoCD에 따로 인증을 넣지 않는다.
 # Secret은 이 묶음에 없다(kustomization에서 뺌). 아래 순서로 클러스터에 따로 만들어 둔다:
 #   kubectl apply -f deploy/k8s/00-namespace.yaml
 #   kubectl apply -f deploy/k8s/20-secret.yaml   # 복사해서 비밀번호 바꾼 것
@@ -11,8 +12,8 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/OWNER/REPO.git # 바꾸세요
-    targetRevision: HEAD
+    repoURL: https://github.com/hong-jun-il/coursefit.git
+    targetRevision: main
     path: coursefit-be/deploy/k8s # 저장소 안에서 kustomization.yaml이 있는 경로
   destination:
     server: https://kubernetes.default.svc
