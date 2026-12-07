@@ -12,8 +12,13 @@ on:
       - "coursefit-be/**"
       - "!coursefit-be/deploy/**"
       - ".github/workflows/backend-ci.yml"
+  # 매니페스트만 바꾼 PR은 검사하지 않는다. 배포 봇의 태그 PR(bot/deploy-be-*)도 여기에 걸려,
+  # 공개 저장소의 "처음 기여자 승인" 정책 때문에 승인 대기 실행이 쌓이던 것을 막는다 (#17).
   pull_request:
-    paths: ["coursefit-be/**", ".github/workflows/backend-ci.yml"]
+    paths:
+      - "coursefit-be/**"
+      - "!coursefit-be/deploy/**"
+      - ".github/workflows/backend-ci.yml"
 
 permissions:
   contents: read
