@@ -96,7 +96,7 @@ roadmap = Table(
 )
 
 
-# 비교과 프로그램. 수집 스크립트가 만든 data/catalog/programs.json을 백엔드가 시작할 때 옮겨 담는다.
+# 비교과 프로그램. 백엔드의 예약 수집(app/scheduler.py)이 스마트자기관리시스템에서 읽어 넣는다.
 program = Table(
     "program",
     metadata,

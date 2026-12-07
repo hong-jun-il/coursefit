@@ -4,8 +4,10 @@
 # ///
 """스마트자기관리시스템(hsportal.hansung.ac.kr)의 비교과 프로그램 메타데이터 수집 (초안).
 
-사용법:
-    uv run scripts/crawl_programs.py --approved --out data/catalog/programs.json
+사용법 (파싱을 손으로 확인할 때만. 운영에서는 백엔드의 예약 수집이 DB에 넣는다):
+    uv run scripts/crawl_programs.py --approved --out /tmp/programs.json
+
+결과 파일은 저장소에 넣지 않는다. 학교 사이트의 내용이라 공개 저장소에 다시 올리지 않는다.
 
 먼저 읽을 것
 - 이 사이트의 robots.txt는 첫 화면 외 자동 수집을 막고 있다(Disallow: /). 공모전 출품작으로 수집 허락을
@@ -46,7 +48,7 @@ from app.programs_crawl import Fetcher, crawl, crawl_details, keep_recent, load_
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--out", type=Path, default=Path("data/catalog/programs.json"))
+    parser.add_argument("--out", type=Path, required=True, help="결과를 쓸 파일 (저장소 밖에 둔다)")
     parser.add_argument("--max-pages", type=int, default=40, help="목록 하나에서 읽을 최대 쪽 수")
     parser.add_argument("--delay", type=float, default=1.5, help="요청 사이 간격(초)")
     parser.add_argument("--since-days", type=int, default=200, help="운영 종료 후 이 일수가 지나면 뺀다")

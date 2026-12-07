@@ -8,7 +8,6 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.api import seniors
 from app.api.routes import router
-from app.catalog import get_catalog
 from app.scheduler import scheduler
 from app.sessions import SessionsUnavailable, sessions
 from app.store import store
@@ -18,9 +17,8 @@ from app.store import store
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     # 테이블이 없으면 만든다.
     store.init()
-    # 수집 파일의 비교과 프로그램을 테이블에 옮겨 담는다.
-    store.sync_programs(get_catalog().programs)
-    # 켜져 있는 동안 정해진 시각에 비교과를 다시 수집한다 (PROGRAM_SCHEDULE).
+    # 켜져 있는 동안 정해진 시각에 비교과를 수집해 테이블에 넣는다 (PROGRAM_SCHEDULE).
+    # 켜질 때 가장 최근 회차가 아직 안 돌았으면 바로 수집하므로, 새 DB도 1~2분 안에 채워진다.
     scheduler.start()
     yield
     scheduler.stop()
