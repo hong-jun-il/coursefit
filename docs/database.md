@@ -22,7 +22,7 @@ docker compose up -d db
 | `student`        | 학번, 소속, 입학 연도, 학년, 이수 유형과 트랙, 처음 로그인한 때                           |
 | `onboarding`     | 학생당 1행. 갈래, 동의, 완료 시각, 단계에서 답한 내용(JSON)                               |
 | `roadmap`        | 온보딩을 마치며 만든 로드맵 (탐색 로드맵 여러 개 또는 확정 로드맵 1개)                    |
-| `program`        | 비교과 프로그램. 수집 파일(`data/catalog/programs.json`)을 백엔드가 시작할 때 옮겨 담는다 |
+| `program`        | 비교과 프로그램. 백엔드의 예약 수집이 스마트자기관리시스템에서 읽어 넣는다                |
 | `saved_program`  | 학생이 담아 둔 비교과 프로그램 (학번, 프로그램 번호)                                      |
 | `shared_roadmap` | 학생이 공개한 선배 로드맵. 학생당 1행. 공개 설정과 공개 내용(학기별 항목)                 |
 | `roadmap_save`   | 선배 로드맵 저장함 (학번, 로드맵 번호, 저장한 때)                                         |
@@ -51,31 +51,25 @@ docker compose down -v && docker compose up -d --wait db
 
 ## 비교과 프로그램 갱신
 
-비교과 프로그램은 학교 사이트에서 수집해 파일로 만들고, 그 파일을 `program` 테이블에 옮겨 담는다.
-옮겨 담으면 켜져 있는 백엔드에 바로 반영된다 (다시 켤 필요가 없다).
+비교과 프로그램은 백엔드가 켜져 있는 동안 학교 사이트에서 스스로 수집해 `program` 테이블에 넣는다.
+수집 결과를 파일로 저장소에 두지 않는다 (학교 사이트의 내용을 공개 저장소에 다시 올리지 않으려고, 그리고 배포할 때마다
+옛 파일이 DB를 덮어쓰지 않게 하려고).
+
+**지금 바로 한 번 수집하기** (예약을 기다리지 않을 때. `job_run` 기록과 상관없이 돈다)
 
 ```bash
-cd coursefit-be && ./scripts/update_programs.sh
+cd coursefit-be && uv run python -c "from app.scheduler import update_programs; print(update_programs())"
 ```
 
-이 파일은 두 가지를 차례로 한다.
+어느 DB에 넣을지는 백엔드와 같이 `.env`나 `DATABASE_URL`로 정한다. 쿠버네티스에서는 백엔드 파드 안에서 돌린다:
+`kubectl -n coursefit exec deploy/backend -- python -c "from app.scheduler import update_programs; print(update_programs())"`
 
-| 단계 | 명령                                                 | 하는 일                                                    |
-| ---- | ---------------------------------------------------- | ---------------------------------------------------------- |
-| 수집 | `uv run python scripts/crawl_programs.py --approved` | 학교 사이트를 읽어 `data/catalog/programs.json`을 갱신한다 |
-| 반영 | `uv run python scripts/sync_programs.py`             | 그 파일을 `DATABASE_URL`이 가리키는 DB에 옮겨 담는다       |
+파싱만 손으로 확인하려면 `uv run scripts/crawl_programs.py --approved --out /tmp/programs.json`을 쓴다. DB는 건드리지 않는다.
 
-- 수집이 실패하면 반영은 하지 않는다.
-- 백엔드가 시작할 때도 같은 반영을 한 번 한다.
-- 반영은 DB가 있는 곳에서 돌려야 한다. 로컬에서 돌리면 로컬 DB에, 서버에서 돌리면 서버 DB에 들어간다.
-
-**예약 실행**
-
-백엔드가 켜져 있는 동안 정해진 시각에 스스로 수집해서 DB에 넣는다 (`coursefit-be/app/scheduler.py`).
-따로 걸어 둘 예약 작업(cron)이 없어도 된다.
+**예약 실행**은 `coursefit-be/app/scheduler.py`가 맡는다. 따로 걸어 둘 예약 작업(cron)이 없어도 된다.
 
 - 기본은 매일 05:00과 12:00(한국 시간)이다. `PROGRAM_SCHEDULE=06:00,13:00`처럼 바꾸고, `off`로 끈다.
-- 꺼져 있던 동안 지나간 회차는 켜질 때 가장 최근 것 하나만 따라잡는다. 그래서 가끔만 켜는 로컬에서도 켤 때 한 번 갱신된다.
+- 꺼져 있던 동안 지나간 회차는 켜질 때 가장 최근 것 하나만 따라잡는다. 그래서 가끔만 켜는 로컬에서도 켤 때 한 번 갱신되고, 새로 만든 DB도 백엔드가 뜨고 1~2분 안에 채워진다.
 - 한 회차는 한 번만 돈다. 실행 기록을 `job_run` 테이블에 남기고, 백엔드가 여러 개 떠 있거나 다시 켜져도 이 기록으로 겹치지 않게 한다.
 - 실패해도 백엔드는 계속 돈다. 실패 이유는 `job_run`의 `detail`에 남고, 다음 회차에 다시 시도한다.
 - 이 방식은 파일을 쓰지 않고 DB에 바로 넣는다. 이미 읽은 프로그램의 상세 화면은 DB에 있는 값을 그대로 쓴다.
