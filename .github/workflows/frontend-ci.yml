@@ -2,7 +2,7 @@ name: Frontend CI
 
 on:
   push:
-    branches: [develop, main]
+    branches: [main]
     paths: ["coursefit-fe/**", ".github/workflows/frontend-ci.yml"]
   pull_request:
     paths: ["coursefit-fe/**", ".github/workflows/frontend-ci.yml"]

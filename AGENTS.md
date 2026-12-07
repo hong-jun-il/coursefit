@@ -43,7 +43,7 @@ cd coursefit-be && uv run ruff check . && uv run ruff format --check . && uv run
 ## 커밋과 브랜치
 
 - 커밋과 푸시는 요청받았을 때만 한다.
-- 작업 브랜치는 `develop`에서 만든다. `main`은 운영 브랜치다.
+- 브랜치는 `main` 하나다 (트렁크 기반). 작업 브랜치는 `main`에서 만들고, `main`에 머지하면 배포된다.
 - 커밋 메시지는 `<접두어>(<fe|be|repo>): <한국어 요약>`이고, 한 커밋은 한 영역만 담는다. 자세한 규칙은 [docs/conventions.md](docs/conventions.md)에 있다.
 - PR은 스쿼시 머지로 합친다. PR 제목도 커밋 메시지 규칙으로 쓴다.
 - 내가 만들지 않은 파일(다른 작업에서 생긴 미추적 파일)은 커밋에 넣지 않는다.
