@@ -16,4 +16,4 @@ resources:
 images:
   - name: coursefit-be
     newName: ghcr.io/hong-jun-il/coursefit-be
-    newTag: "set-by-ci" # 첫 배포 전 자리표시자
+    newTag: "00aedf3"
