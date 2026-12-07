@@ -7,8 +7,8 @@ from app import db
 
 
 def test_DATABASE_URL이_있으면_그것을_쓴다(monkeypatch):
-    monkeypatch.setenv("DATABASE_URL", "sqlite+pysqlite:///:memory:")
-    assert db.database_url() == "sqlite+pysqlite:///:memory:"
+    monkeypatch.setenv("DATABASE_URL", "postgresql+psycopg://someone@db.example:5432/other")
+    assert db.database_url() == "postgresql+psycopg://someone@db.example:5432/other"
 
 
 def test_없으면_계정_값으로_로컬_주소를_만든다(monkeypatch):

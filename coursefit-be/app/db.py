@@ -9,7 +9,6 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 from sqlalchemy import (
-    JSON,
     Boolean,
     Column,
     DateTime,
@@ -23,7 +22,6 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.engine import URL, Engine
-from sqlalchemy.pool import StaticPool
 
 # 접속 정보는 코드에 적지 않는다. 환경 변수에서 읽고, 로컬에서는 .env 파일이 그 역할을 한다.
 # 이미 설정된 환경 변수가 먼저다. 그다음 coursefit-be/.env, 그다음 저장소 최상위의 .env다.
@@ -58,8 +56,8 @@ def database_url() -> str:
 
 
 metadata = MetaData()
-# PostgreSQL에서는 JSONB, 테스트용 SQLite에서는 일반 JSON으로 저장한다.
-Json = JSON().with_variant(JSONB(), "postgresql")
+# JSON 칼럼은 PostgreSQL의 JSONB로 저장한다.
+Json = JSONB()
 
 # 학생 자리. 온보딩 답, 로드맵, 담아 둔 비교과를 학번에 매어 두려고 둔다.
 # 이름, 이수 과목, 성적, 비교과 포인트는 여기에 없다. 로그인해 있는 동안 세션에만 있다 (app/sessions.py).
@@ -192,7 +190,4 @@ job_run = Table(
 
 def make_engine(url: str | None = None) -> Engine:
     url = url or database_url()
-    if url.startswith("sqlite"):
-        # 메모리 SQLite는 연결마다 DB가 따로 생기므로 연결 하나를 같이 쓴다 (테스트용).
-        return create_engine(url, connect_args={"check_same_thread": False}, poolclass=StaticPool)
     return create_engine(url, pool_pre_ping=True)
