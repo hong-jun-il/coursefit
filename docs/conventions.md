@@ -9,11 +9,13 @@
 
 ### 배포
 
-- 사람은 `main`을 PR로만 바꾼다.
+- `main`은 PR로만 바뀐다 (ruleset "main 보호"). 봇도 예외가 아니다.
 - 백엔드는 `main`에 머지되면 Backend CI가 검사 뒤 이미지를 GHCR에 올리고, `coursefit-be/deploy/k8s/kustomization.yaml`의
-  `newTag`를 바꿔 `main`에 직접 커밋한다 (`chore(be): 백엔드 이미지 <태그> 배포`, 작성자 `github-actions[bot]`).
+  `newTag`를 바꾸는 PR(`bot/deploy-be-<태그>`, 제목 `chore(be): 백엔드 이미지 <태그> 배포`)을 만들어 바로 스쿼시 머지한다.
   서버의 ArgoCD가 `main`을 보고 반영한다.
-- `newTag`는 사람이 고치지 않는다. 배포를 되돌리려면 그 봇 커밋을 revert하는 PR을 머지한다.
+- 봇이 PR을 만들려면 저장소 설정 Actions → "Allow GitHub Actions to create and approve pull requests"가 켜져 있어야 하고,
+  ruleset의 승인 필요 수가 0이어야 한다. 둘 중 하나가 바뀌면 배포가 태그 PR에서 멈춘다 (PR은 열린 채로 남는다).
+- `newTag`는 사람이 고치지 않는다. 배포를 되돌리려면 그 봇 PR의 커밋을 revert하는 PR을 머지한다.
 - 봇 커밋이 계속 쌓이므로 작업 브랜치를 만들기 전에 `main`을 받아 둔다.
 
 ## 커밋 메시지
