@@ -3,8 +3,8 @@
 목록 화면과 상세 화면을 읽어 Program 목록으로 만든다. 로그인 없이 열리는 화면만 읽는다.
 수집 허락과 화면 구조에 대해 확인한 내용은 scripts/crawl_programs.py의 설명에 적혀 있다.
 
-- 직접 돌릴 때: scripts/crawl_programs.py (결과를 파일로 저장)
-- 백엔드가 켜져 있는 동안 정해진 시각에: app/scheduler.py (결과를 DB에 저장)
+- 백엔드가 켜져 있는 동안 정해진 시각에: app/scheduler.py (결과를 DB에 저장). 운영에서 쓰는 길은 이것 하나다.
+- 파싱을 손으로 확인할 때: scripts/crawl_programs.py (결과를 파일로만 저장하고 DB는 건드리지 않는다)
 """
 
 import json

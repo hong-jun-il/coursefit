@@ -43,10 +43,6 @@ class Catalog:
         self.rules: dict[str, Any] = _load("graduation_rules.json")
         self.test: dict[str, Any] = _load("test_questions.json")
         self.career_fields: list[dict] = _load("career_fields.json")["fields"]
-        # 비교과 프로그램 목록은 수집 스크립트가 만든다. 아직 없으면 빈 목록으로 둔다.
-        programs = _load("programs.json") if (DATA / "catalog" / "programs.json").exists() else {}
-        self.programs: list[dict] = programs.get("programs", [])
-        self.programs_updated_at: str | None = programs.get("meta", {}).get("updated_at")
         self.certificates: list[dict] = _certificates()
         by_name = {norm(u["name"]): u["id"] for u in self.units.values()}
         self.unit_interest: dict[str, list[str]] = {
