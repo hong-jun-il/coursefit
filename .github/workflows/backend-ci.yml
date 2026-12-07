@@ -12,8 +12,13 @@ on:
       - "coursefit-be/**"
       - "!coursefit-be/deploy/**"
       - ".github/workflows/backend-ci.yml"
+  # 매니페스트만 바꾼 PR은 검사하지 않는다. 배포 봇의 태그 PR(bot/deploy-be-*)도 여기에 걸려,
+  # 공개 저장소의 "처음 기여자 승인" 정책 때문에 승인 대기 실행이 쌓이던 것을 막는다 (#17).
   pull_request:
-    paths: ["coursefit-be/**", ".github/workflows/backend-ci.yml"]
+    paths:
+      - "coursefit-be/**"
+      - "!coursefit-be/deploy/**"
+      - ".github/workflows/backend-ci.yml"
 
 permissions:
   contents: read
@@ -135,7 +140,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit --quiet -am "$title" -m "$run_url"
           # 같은 태그로 다시 돌린 경우를 위해 봇 브랜치는 덮어쓴다 (규칙은 main에만 걸려 있다).
-          # 머지된 봇 브랜치는 저장소 설정(머지 후 브랜치 자동 삭제)이 지운다.
+          # 머지된 봇 브랜치는 아래에서 직접 지운다. 저장소의 "머지 후 브랜치 자동 삭제"는
+          # Actions 토큰으로 머지한 PR에는 동작하지 않았다 (#17).
           git push --quiet --force origin "$branch"
 
           pr_url=$(gh pr list --head "$branch" --state open --json url --jq '.[0].url')
@@ -149,6 +155,10 @@ jobs:
             echo "::error::태그 PR을 머지하지 못했어요. PR을 열어 두었으니 원인을 확인하고 직접 머지해 주세요: $pr_url"
             exit 1
           fi
+
+          # 배포는 이미 끝났으니 브랜치를 못 지워도 실패로 두지 않고 경고만 남긴다.
+          git push --quiet origin --delete "$branch" \
+            || echo "::warning::봇 브랜치 ${branch}를 지우지 못했어요. 직접 지워 주세요."
 
           {
             echo "### 백엔드 배포"
