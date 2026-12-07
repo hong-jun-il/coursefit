@@ -21,8 +21,8 @@
 
 **운영 서버(k3s)는 손으로 넣지 않는다.** `main`에 머지되면 `.github/workflows/backend-ci.yml`의 `deploy` 작업이
 arm64 이미지를 `ghcr.io/hong-jun-il/coursefit-be:<커밋 7자리>`로 올리고, 그 태그를 `kustomization.yaml`의
-`newTag`에 적어 `main`에 커밋한다. 서버의 ArgoCD가 `main`을 보고 반영한다 (`../argocd/application.yaml`).
-되돌리려면 그 태그 커밋을 revert한다.
+`newTag`에 적는 PR을 만들어 바로 머지한다 (`main`은 PR로만 바뀐다). 서버의 ArgoCD가 `main`을 보고 반영한다
+(`../argocd/application.yaml`). 되돌리려면 그 봇 PR의 커밋을 revert한다.
 
 **로컬(kind)에서 연습할 때**는 이미지를 직접 넣고, 태그를 그 이미지로 바꿔 적용한다.
 

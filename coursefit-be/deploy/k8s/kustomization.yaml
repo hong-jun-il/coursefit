@@ -11,7 +11,7 @@ resources:
   - 40-backend.yaml
 
 # 백엔드 이미지. 40-backend.yaml의 image: coursefit-be를 GHCR 주소와 태그로 바꾼다.
-# newTag는 사람이 고치지 않는다. main에 머지되면 Backend CI의 deploy 작업이 새 태그로 바꿔 커밋한다.
+# newTag는 사람이 고치지 않는다. main에 머지되면 Backend CI의 deploy 작업이 새 태그로 바꾸는 PR을 만들어 머지한다.
 # 되돌리려면 그 커밋("chore(be): 백엔드 이미지 ... 배포")을 revert한다.
 images:
   - name: coursefit-be

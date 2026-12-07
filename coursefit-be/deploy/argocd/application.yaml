@@ -1,5 +1,5 @@
 # ArgoCD에게 "이 깃의 deploy/k8s를 coursefit 네임스페이스에 맞춰라"고 알리는 선언.
-# 보는 브랜치는 main이다. Backend CI가 배포할 때마다 kustomization.yaml의 이미지 태그를 main에 커밋한다.
+# 보는 브랜치는 main이다. Backend CI가 배포할 때마다 kustomization.yaml의 이미지 태그를 바꾸는 PR을 main에 머지한다.
 # 저장소가 공개라서 ArgoCD에 따로 인증을 넣지 않는다.
 # Secret은 이 묶음에 없다(kustomization에서 뺌). 아래 순서로 클러스터에 따로 만들어 둔다:
 #   kubectl apply -f deploy/k8s/00-namespace.yaml
