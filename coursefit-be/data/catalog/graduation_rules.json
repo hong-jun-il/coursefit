@@ -8,7 +8,13 @@
     "points": 800,
     "points_per_term_cap": 200,
     "min_gpa": 2.0,
-    "max_credits_per_term": 18
+    "max_credits_per_term": 18,
+    "honor_extra": {
+      "credits": 3,
+      "min_gpa": 4.0,
+      "min_credits": 15,
+      "source": "2026 트랙가이드북 수강신청 Q&A(직전학기 성적 4.0 이상이고 F학점이 없으면 최대 수강신청학점에 3학점 추가), 홈페이지 학점이월제 안내(직전학기 15학점 이상 수강신청하여 성적 4.0 이상인 자로 F학점이 없는 자)"
+    }
   },
   "program_types": {
     "conv1": {

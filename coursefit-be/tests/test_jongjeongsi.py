@@ -82,6 +82,7 @@ def test_학생의_소속과_학기를_정한다(student):
 def test_못_받은_학점과_다시_듣는_과목은_한_번만_센다(student):
     done = {c.code: c for c in student.courses if c.state == "done"}
     assert "V020003" not in done  # F
+    assert student.failed_credits == {"2021-1": 3.0}  # 못 받은 학점은 학기별로 남긴다 (성적 우수 추가 학점 판정에 쓴다)
     # 다시 듣는 과목: 전에 받은 성적과 학점은 남기고, 이번 신청분은 학점 없이 둔다
     assert (done["V024003"].grade, done["V024003"].credits) == ("C+", 3)
     now = {c.code: (c.slot, c.credits) for c in student.courses if c.state == "in_progress"}
@@ -184,3 +185,15 @@ def test_로그인이_풀린_화면을_받으면_실패로_본다(notice):
     client = httpx.Client(base_url=portal.BASE, transport=httpx.MockTransport(handle))
     with pytest.raises(portal.LoginFailed):
         portal.fetch("2100000", "pw", get_catalog(), client=client)
+
+
+def test_과목_줄의_영역_이름을_이수_현황의_이름으로_바꾼다():
+    areas = {
+        "선필교(사회과학 분야)": "사회과학적 상상력",
+        "선필교(인문학 분야)": "인문학적 상상력",
+        "선필교(자연과학 및 정보기술 분야)": "과학기술 상상력",
+        "선필교(융합교양 분야)": "융합적 상상력",
+        "선필교(예술과 체육 분야)": "예술과 스포츠 상상력",
+    }
+    assert {note: portal._area(note) for note in areas} == areas
+    assert portal._area("현재 : 제1트랙") is None

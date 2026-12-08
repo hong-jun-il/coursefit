@@ -9,12 +9,15 @@ from typing import Any
 
 from app.catalog import Catalog, norm
 from app.models import Student
+from app.rules.credit_cap import term_cap
 from app.rules.progress import term_index
 
 LANES = ("교과", "비교과", "자격증", "교외")
 ACTIVITIES = ("인턴십", "동아리", "공모전", "대외활동", "어학", "기타")
 CATEGORY = {"basic": "전공기초", "required": "전공필수", "elective": "전공선택"}
 OFFERED_LIMIT = 15
+REGULAR_YEARS = 4  # 정규 학기는 4학년 2학기까지다
+MAX_YEAR = 8  # 학기를 추가할 수 있는 마지막 학년
 SEARCH_LIMIT = 20
 
 
@@ -183,6 +186,46 @@ def _plan_term(plan: dict[str, Any], student: Student, year: int, term: int) -> 
     return new
 
 
+def add_term(student: Student, plan: dict[str, Any], index: int) -> dict[str, Any]:
+    """계획 끝에 빈 학기 하나를 더한 새 계획을 돌려준다. index는 더할 학기의 순번(1학년 1학기가 0)이다."""
+    year, term = index // 2 + 1, index % 2 + 1
+    if year > MAX_YEAR:
+        raise ValueError("학기를 더 추가할 수 없어요.")
+    plan = copy.deepcopy(plan)
+    if any((t["year"], t["term"]) == (year, term) for t in plan["terms"]):
+        raise ValueError("이미 있는 학기예요.")
+    _plan_term(plan, student, year, term)
+    return plan
+
+
+def remove_term(plan: dict[str, Any], year: int, term: int) -> dict[str, Any]:
+    """추가한 학기(4학년 2학기 뒤)를 담은 것과 함께 지운 새 계획을 돌려준다.
+
+    학기는 이어서 다니므로 사이가 비지 않게, 지운 학기 뒤의 학기를 한 학기씩 당긴다. 담은 것도 함께 옮겨 간다.
+    """
+    if year <= REGULAR_YEARS:
+        raise ValueError("추가한 학기만 지울 수 있어요.")
+    removed = term_index(year, term)
+    if not any(term_index(t["year"], t["term"]) == removed for t in plan["terms"]):
+        raise ValueError("그 학기를 찾지 못했어요. 화면을 새로 고쳐 주세요.")
+    terms = []
+    for t in copy.deepcopy(plan["terms"]):
+        index = term_index(t["year"], t["term"])
+        if index == removed:
+            continue
+        if index > removed:
+            calendar = t["calendar_year"] * 2 + t["calendar_term"] - 2  # 한 학기 앞의 달력 학기
+            t.update(
+                year=(index - 1) // 2 + 1,
+                term=(index - 1) % 2 + 1,
+                calendar_year=calendar // 2,
+                calendar_term=calendar % 2 + 1,
+            )
+            t["extra"] = t["year"] > REGULAR_YEARS
+        terms.append(t)
+    return {**plan, "terms": terms}
+
+
 def _find_course(catalog: Catalog, units: list[str], code: str | None, name: str) -> tuple[str, dict[str, Any]] | None:
     for unit_id in units:
         hit = catalog.lookup(unit_id, code, name)
@@ -230,7 +273,7 @@ def add_item(
         if keys & set(_planned_courses(plan)):
             raise ValueError("이미 담은 과목이에요.")
         target = _plan_term(plan, student, year, term)
-        cap = catalog.rules["common"]["max_credits_per_term"]
+        cap = term_cap(student, catalog, term_index(year, term))
         if target["credits"] + course["credits"] > cap:
             raise ValueError(f"한 학기에 {cap}학점까지 담을 수 있어요.")
         category = CATEGORY[course["category"]]

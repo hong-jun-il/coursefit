@@ -4,6 +4,7 @@ from typing import Any
 
 from app.catalog import Catalog
 from app.models import MAJOR_CATEGORIES, Program, Student
+from app.rules.credit_cap import term_cap
 from app.rules.graduation import assign_slots, gpa
 from app.rules.interest import _clean_careers
 from app.rules.progress import program_term_index, taken_term_index, term_index
@@ -18,6 +19,7 @@ CATEGORY_LABEL = {
     "일선": "일반선택",
 }
 COMBO_LABELS = "ABCDEFGH"
+REGULAR_TERMS = 8  # 4학년 2학기까지의 학기 수
 
 
 def plan_tag(item: dict[str, Any]) -> str:
@@ -51,7 +53,6 @@ def main_view(
     """확정 로드맵: 지난 학기는 들은 과목, 앞으로의 학기는 계획."""
     current = term_index(student.year, student.term)
     index_of = taken_term_index(student)
-    cap = catalog.rules["common"]["max_credits_per_term"]
     terms: dict[int, dict[str, Any]] = {}
 
     def term(i: int) -> dict[str, Any]:
@@ -112,7 +113,8 @@ def main_view(
             }
         )
 
-    count = max(8, max(terms, default=0) + 1)
+    # 4학년 2학기까지는 늘 보여 주고, 그 뒤는 학생이 추가했거나 지금 다니는 학기까지 보여 준다
+    count = max(REGULAR_TERMS, current + 1, max(terms, default=0) + 1)
     out_terms = []
     for i in range(count):
         t = terms.get(i, {"courses": [], "items": [], "plan_credits": 0.0})
@@ -126,8 +128,10 @@ def main_view(
                 "state": state,
                 "credits": t["plan_credits"] if state == "planned" else taken_credits,
                 "gpa": gpa(t["courses"]) if state == "done" else None,
-                "max_credits": cap,
+                "max_credits": term_cap(student, catalog, i),
                 "items": t["items"],
+                # 4학년 2학기 뒤에 추가한 앞으로의 학기는 담은 것과 함께 지울 수 있다
+                "deletable": i >= REGULAR_TERMS and i > current,
             }
         )
     years = [
