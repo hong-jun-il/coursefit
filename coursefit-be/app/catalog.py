@@ -44,6 +44,11 @@ class Catalog:
         self.test: dict[str, Any] = _load("test_questions.json")
         self.career_fields: list[dict] = _load("career_fields.json")["fields"]
         self.certificates: list[dict] = _certificates()
+        # 트랙(전공) 역량 인증기준. scripts/build_track_certification.py가 만든다. 없으면 빈 것으로 둔다.
+        certification = (
+            _load("track_certification.json") if (DATA / "catalog" / "track_certification.json").exists() else {}
+        )
+        self.track_certification: dict[str, dict] = certification.get("tracks", {})
         by_name = {norm(u["name"]): u["id"] for u in self.units.values()}
         self.unit_interest: dict[str, list[str]] = {
             by_name[norm(name)]: types for name, types in _load("unit_interest.json")["unit_interest"].items()

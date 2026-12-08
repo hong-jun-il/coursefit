@@ -236,3 +236,48 @@ def test_직전_학기_평점이_4점을_넘으면_21학점까지_담는다(clie
     # 성적이 나온 마지막 학기의 바로 다음 학기(지금 학기)만 21학점이고, 그 뒤는 직전 성적이 아직 없다
     assert view[(3, 2)]["max_credits"] == 21
     assert view[(4, 1)]["max_credits"] == 18 and view[(4, 2)]["max_credits"] == 18
+
+
+def test_과목을_담은_추가_학기가_있으면_그_학기에_졸업심사_서류를_낸다(client):
+    h = finish_confirmed(client, "2471002")
+    submit = lambda: client.get("/api/home", headers=h).json()["requirements"]["certs"]["submit_term"]  # noqa: E731
+    assert client.post("/api/roadmap/terms", headers=h).json() == {"year": 5, "term": 1}
+    assert submit() == {"year": 4, "term": 2, "current": False}  # 빈 학기는 졸업 학기를 늦추지 않는다
+    pick = next(i for i in options(client, h, year=5, term=1)["offered"] if i["state"] == "open")
+    body = {
+        "year": 5,
+        "term": 1,
+        "lane": "교과",
+        "name": pick["name"],
+        "code": pick["code"],
+        "unit_id": pick["unit_id"],
+    }
+    assert client.post("/api/roadmap/items", headers=h, json=body).status_code == 200
+    assert submit() == {"year": 5, "term": 1, "current": False}
+
+
+def test_트랙_졸업_인증은_로드맵에_담은_것과_잇는다(client):
+    h = finish_confirmed(client, "2471002")  # 모바일소프트웨어 × 빅데이터, 3학년 2학기
+
+    def options(slot):
+        tracks = client.get("/api/home", headers=h).json()["requirements"]["certs"]["tracks"]
+        track = next(t for t in tracks if t["slot"] == slot)
+        return {o["text"]: o["matches"] for o in track["options"]}
+
+    # 초안이 넣어 둔 트랙 캡스톤디자인(전공필수)은 그 트랙에만 이어진다
+    capstone = "캡스톤디자인 발표회 작품 출품"
+    assert all("캡스톤" in m["name"] and m["state"] == "planned" for m in options(1)[capstone] + options(2)[capstone])
+    assert {m["name"] for m in options(1)[capstone]}.isdisjoint({m["name"] for m in options(2)[capstone]})
+    # 자격증과 공모전은 담으면 두 트랙 모두에 이어진다
+    cert = {"year": 4, "term": 1, "lane": "자격증", "name": "정보처리기사"}
+    contest = {"year": 4, "term": 2, "lane": "교외", "name": "교내 해커톤", "activity": "공모전"}
+    assert client.post("/api/roadmap/items", headers=h, json=cert).status_code == 200
+    assert client.post("/api/roadmap/items", headers=h, json=contest).status_code == 200
+    for slot in (1, 2):
+        assert options(slot)["전공 자격증 (정보처리기사 등)"] == [
+            {"name": "정보처리기사", "year": 4, "term": 1, "state": "planned"}
+        ]
+        assert options(slot)["교내외 공모전 입상"] == [
+            {"name": "교내 해커톤", "year": 4, "term": 2, "state": "planned"}
+        ]
+        assert options(slot)["졸업논문 발표"] == []

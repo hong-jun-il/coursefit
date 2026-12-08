@@ -186,7 +186,24 @@ def test_홈_재학생은_졸업요건과_달성률을_본다(client):
     home = client.get("/api/home", headers=h).json()
     req = home["requirements"]
     assert req["credits"]["required"] == 130 and req["points"] == {"earned": 520, "required": 800, "saved": 0}
-    assert req["certs"] == {"done": 0, "total": 2, "missing": [1, 2]}
+    assert req["certs"] == {
+        "done": 0,
+        "total": 2,
+        "missing": [1, 2],
+        "submit_term": {"year": 4, "term": 2, "current": False},  # 3학년 2학기 학생은 4학년 2학기에 낸다
+        "tracks": req["certs"]["tracks"],
+    }
+    mobile, bigdata = req["certs"]["tracks"]
+    assert (mobile["slot"], mobile["name"], mobile["min"], mobile["passed"]) == (1, "모바일소프트웨어트랙", 1, False)
+    assert mobile["notes"] == ["GitHub 활동도 권장해요"]
+    assert bigdata["min"] is None  # 빅데이터트랙 인증기준에는 몇 개를 채워야 하는지 적혀 있지 않다
+    texts = [o["text"] for o in mobile["options"]]
+    assert texts == [
+        "졸업논문 발표",
+        "전공 자격증 (정보처리기사 등)",
+        "교내외 공모전 입상",
+        "캡스톤디자인 발표회 작품 출품",
+    ]
     kinds = [r["kind"] for r in home["breakdown"]]
     assert kinds == ["track", "track", "liberal", "free"]
     # 묶음별 학점을 기준까지만 세어 더하면 교과 합계와 같다

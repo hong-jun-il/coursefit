@@ -6,7 +6,7 @@ from typing import Any
 from app.api.views import student_brief
 from app.catalog import Catalog
 from app.models import Student
-from app.rules import progress
+from app.rules import certification, progress
 from app.rules.graduation import check
 from app.rules.progress import term_index
 from app.rules.roadmap import plan_tag
@@ -132,13 +132,30 @@ def _alert(student: Student, plan: dict[str, Any], rows: list[dict[str, Any]]) -
         return uncovered
     if plan["warnings"]:
         return {"title": "계획에 넣지 못한 학점이 있어요", "body": plan["warnings"][0]}
-    grad = plan["graduation"]
-    if grad["delayed"]:
+    # 4학년을 넘긴 학기에 과목을 담아 두었으면 그 학기까지 다녀야 한다 (그런 학기는 학생이 직접 추가한다)
+    late = [t for t in plan["terms"] if t["year"] > 4 and any(i["lane"] == "교과" for i in t["items"])]
+    if late:
+        year, term = late[-1]["calendar_year"], late[-1]["calendar_term"]
         return {
             "title": "지금 계획이면 초과학기가 필요해요",
-            "body": f"{grad['year']}년 {grad['month']}월 졸업으로 계산돼요.",
+            "body": f"{year if term == 1 else year + 1}년 {8 if term == 1 else 2}월 졸업으로 계산돼요.",
         }
     return None
+
+
+def _graduating_term(student: Student, plan: dict[str, Any] | None) -> dict[str, Any]:
+    """졸업하는 학기: 4학년 2학기, 지금 다니는 학기, 과목을 담아 둔 가장 늦은 학기 가운데 가장 늦은 학기.
+
+    current는 그 학기가 지금 다니는 학기인지다.
+    """
+    now = term_index(student.year, student.term)
+    planned = [
+        term_index(t["year"], t["term"])
+        for t in (plan or {}).get("terms", [])
+        if any(i["lane"] == "교과" for i in t["items"])
+    ]
+    last = max([term_index(4, 2), now, *planned])
+    return {"year": last // 2 + 1, "term": last % 2 + 1, "current": last == now}
 
 
 def home_view(
@@ -177,6 +194,10 @@ def home_view(
                 "done": sum(1 for s in slots if s in student.certified_slots),
                 "total": len(slots),
                 "missing": [s for s in slots if s not in student.certified_slots],
+                # 졸업심사 서류(논문, 자격증, 캡스톤 출품 등)는 졸업하는 학기에 낸다
+                "submit_term": _graduating_term(student, main),
+                # 트랙마다의 인증기준과, 로드맵에서 채울 것으로 보이는 항목 (트랙 졸업 인증 모달)
+                "tracks": certification.tracks(student, main, catalog),
             }
             if slots
             else None,
