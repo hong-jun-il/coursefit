@@ -80,6 +80,8 @@ export function TermFold({
   onToggle,
   onAdd,
   onDetail,
+  fresh = false,
+  onDelete,
 }: {
   term: RoadmapTerm;
   open: boolean;
@@ -88,6 +90,10 @@ export function TermFold({
   onAdd: () => void;
   /** 학기 상세를 연다 (담은 것을 빼는 곳) */
   onDetail: () => void;
+  /** 방금 추가한 학기다. 눈에 띄게 파란 테두리를 두른다 */
+  fresh?: boolean;
+  /** 추가한 학기를 지울지 묻는다. 지울 수 있는 학기(term.deletable)에만 버튼이 나온다 */
+  onDelete?: () => void;
 }) {
   const past = term.state === "done";
   const name = `${term.year}학년 ${term.term}학기`;
@@ -100,6 +106,7 @@ export function TermFold({
       label={name}
       open={open}
       onToggle={onToggle}
+      openClassName={fresh ? "border-primary bg-white" : undefined}
       title={
         <>
           <span className={cn("text-[15px] font-bold", !inline && "flex-1")}>{name}</span>
@@ -129,9 +136,14 @@ export function TermFold({
         )
       }
     >
-      {groups.length === 0 && (
-        <p className="text-muted px-1.5 pb-1.5 text-[13px]">아직 담은 것이 없어요.</p>
-      )}
+      {groups.length === 0 &&
+        (past ? (
+          <p className="text-muted px-1.5 pb-1.5 text-[13px]">아직 담은 것이 없어요.</p>
+        ) : (
+          <p className="bg-surface text-muted flex min-h-[72px] items-center justify-center rounded-xl px-4 py-3 text-center text-[13.5px]">
+            아직 담은 게 없어요
+          </p>
+        ))}
       {groups.map((group) => (
         <LaneBox key={group.lane} lane={group.lane} count={laneCount(group.lane, group.items)}>
           {group.items.map((item, i) => (
@@ -153,6 +165,19 @@ export function TermFold({
           ))}
         </LaneBox>
       ))}
+      {term.deletable && onDelete && (
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={onDelete}
+            aria-label={`${name} 삭제`}
+            aria-haspopup="dialog"
+            className="text-danger flex min-h-9 items-center px-1.5 text-[13px] font-bold transition-opacity duration-150 active:opacity-60"
+          >
+            학기 삭제
+          </button>
+        </div>
+      )}
     </Fold>
   );
 }

@@ -17,7 +17,7 @@ import { RetakeBadge } from "./RetakeBadge";
 
 const BADGE = {
   done: { text: "이수", className: "bg-surface-2 text-muted" },
-  current: { text: "수강 중", className: "bg-primary-soft text-primary-strong" },
+  current: { text: "수강 중", className: "bg-progress-soft text-progress-deep" },
   planned: { text: "계획", className: "bg-primary-soft text-primary-strong" },
 } as const;
 

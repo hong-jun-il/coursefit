@@ -44,7 +44,15 @@ export type HomeView = {
     points: { earned: number; required: number; saved: number };
     gpa: { value: number | null; required: number; met: boolean };
     /** 트랙 졸업 인증. 트랙이 아직 없으면 null */
-    certs: { done: number; total: number; missing: number[] } | null;
+    certs: {
+      done: number;
+      total: number;
+      missing: number[];
+      /** 졸업심사 서류를 낼 학기 (졸업하는 학기). current면 지금 다니는 학기다 */
+      submit_term: { year: number; term: number; current: boolean };
+      /** 트랙마다의 인증기준과, 로드맵에서 채울 것으로 보이는 항목 */
+      tracks: CertTrack[];
+    } | null;
   };
   breakdown: BreakdownRow[];
   roadmap: HomeRoadmap;
@@ -142,4 +150,25 @@ export type NoticeItem = {
 export type NoticesView = {
   categories: { id: NoticeCategory; label: string }[];
   items: NoticeItem[];
+};
+
+/** 인증기준을 채울 것으로 보이는 로드맵 항목. state: 이수, 수강 중, 계획 */
+export type CertMatch = {
+  name: string;
+  year: number;
+  term: number;
+  state: "done" | "current" | "planned";
+};
+
+/** 트랙 하나의 졸업 인증 기준 (2026 트랙가이드북의 트랙(전공) 역량 인증기준) */
+export type CertTrack = {
+  slot: number;
+  unit_id: string;
+  name: string;
+  passed: boolean;
+  /** 몇 개 이상 채워야 하는지. 기준 글에 적혀 있을 때만 있다 */
+  min: number | null;
+  options: { text: string; matches: CertMatch[] }[];
+  /** 덧붙이는 말 (예: GitHub 활동도 권장해요) */
+  notes: string[];
 };

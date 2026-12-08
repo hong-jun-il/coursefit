@@ -175,7 +175,12 @@ export function MainRoadmapView({
           />
         )}
         {opened && adding && (
-          <AddSheet key={`add-${opened.year}-${opened.term}`} term={opened} onClose={closeAdd} />
+          <AddSheet
+            key={`add-${opened.year}-${opened.term}`}
+            term={opened}
+            onClose={closeAdd}
+            upcoming={opened === terms.find((t) => t.state === "planned")}
+          />
         )}
       </AnimatePresence>
     </div>

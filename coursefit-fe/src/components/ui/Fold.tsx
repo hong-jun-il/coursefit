@@ -12,6 +12,7 @@ export function Fold({
   title,
   actions,
   closedClassName,
+  openClassName,
   children,
 }: {
   /** 화면 낭독기가 읽을 이름 (예: 3학년 2학기) */
@@ -24,6 +25,8 @@ export function Fold({
   actions?: ReactNode;
   /** 접혀 있을 때의 바탕을 바꾼다 (예: 지금 학기를 푸르게) */
   closedClassName?: string;
+  /** 펼쳤을 때의 테두리와 바탕을 바꾼다 (예: 방금 추가한 학기를 파란 테두리로) */
+  openClassName?: string;
   children: ReactNode;
 }) {
   const bodyId = useId();
@@ -32,7 +35,9 @@ export function Fold({
       aria-label={label}
       className={cn(
         "rounded-[14px] border transition-colors duration-200",
-        open ? "border-line bg-white" : (closedClassName ?? "border-surface bg-surface"),
+        open
+          ? (openClassName ?? "border-line bg-white")
+          : (closedClassName ?? "border-surface bg-surface"),
       )}
     >
       <div className="flex min-h-[54px] items-center gap-2 px-[15px]">

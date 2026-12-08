@@ -43,8 +43,10 @@ CATEGORIES: tuple[str, ...] = get_args(Category)
 NOT_EARNED = {"F", "NP"}
 # 성적조회(누적)의 과목 줄은 옛 영역 이름을, 이수 현황 표는 새 영역 이름을 쓴다.
 # 짝은 졸업(가)사정 화면의 두 표(같은 순서, 같은 값)에서 확인했다.
+# 예술·체육 영역은 과목 줄에 "예술과 체육 분야"로 적힌다 (두 번째 학생의 화면에서 확인).
 AREA_BY_OLD = {
     "사회봉사와심신수양": "예술과 스포츠 상상력",
+    "예술과체육": "예술과 스포츠 상상력",
     "인문학": "인문학적 상상력",
     "사회과학": "사회과학적 상상력",
     "자연과학및정보기술": "과학기술 상상력",
@@ -286,6 +288,7 @@ def build_student(
     now = enrolled.rows if enrolled else []
     left = dict(grades.area_credits)  # 학교가 센 영역별 학점에서 영역을 아는 과목을 뺀 나머지
     regular: set[tuple[int, int]] = set()
+    failed: dict[str, float] = {}
     courses: list[TakenCourse] = []
     unknown: list[TakenCourse] = []  # 영역이 화면에 적혀 있지 않은 교양
     for row in grades.rows:
@@ -293,7 +296,9 @@ def build_student(
         if is_regular:
             regular.add((row.year, term))
         if row.grade in NOT_EARNED:
-            continue  # 학점을 받지 못했다
+            # 학점을 받지 못했다. 이수 과목에는 넣지 않고, 그 학기에 신청했다는 것만 남긴다.
+            failed[f"{row.year}-{term}"] = failed.get(f"{row.year}-{term}", 0) + row.credits
+            continue
         category = _category(row.category)
         slot = re.search(r"현재\s*:\s*제([12])트랙", row.note)
         area = _area(row.note)
@@ -367,6 +372,7 @@ def build_student(
         program=Program(track1=track1, track2=track2, status="confirmed" if track1 else "none"),
         points=points or 0,
         courses=courses,
+        failed_credits=failed,
     )
 
 

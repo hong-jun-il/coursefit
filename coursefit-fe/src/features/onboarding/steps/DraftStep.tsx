@@ -100,9 +100,11 @@ export function DraftStep({ onDone }: StepProps) {
     >
       <Notice tone={graduation.delayed ? "warn" : "success"}>
         <b>
-          {graduation.delayed
-            ? `남은 요건을 채우려면 초과학기가 필요해요. ${graduation.year}년 ${graduation.month}월 졸업 예상이에요`
-            : `이대로면 ${graduation.year}년 ${graduation.month}월에 졸업할 수 있어요`}
+          {graduation.unplaced_credits > 0
+            ? `4학년 2학기까지 담지 못한 학점이 ${credits(graduation.unplaced_credits)}학점 있어요. 로드맵에서 학기를 추가해 담을 수 있어요`
+            : graduation.delayed
+              ? `남은 요건을 채우려면 초과학기가 필요해요. ${graduation.year}년 ${graduation.month}월 졸업 예상이에요`
+              : `이대로면 ${graduation.year}년 ${graduation.month}월에 졸업할 수 있어요`}
         </b>
       </Notice>
       {plan.terms.map((term) => (

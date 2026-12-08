@@ -175,6 +175,43 @@ def _main_roadmap(student_id: str) -> dict[str, Any]:
     return main
 
 
+class TermIn(BaseModel):
+    year: int = Field(ge=1, le=8)
+    term: int = Field(ge=1, le=2)
+
+
+@router.post("/roadmap/terms")
+def roadmap_add_term(student: StudentDep, catalog: CatalogDep) -> dict[str, Any]:
+    """로드맵 끝에 빈 학기 하나를 더한다 (4학년 2학기 뒤에 더 다닐 학기). 더한 학기를 돌려준다."""
+    main = _main_roadmap(student.id)
+    view = roadmap.main_view(student, main["plan"], check(student, catalog), saved_program_rows(student.id), catalog)
+    index = sum(len(y["terms"]) for y in view["years"])  # 지금 보이는 마지막 학기의 다음
+    try:
+        plan = plan_edit.add_term(student, main["plan"], index)
+    except ValueError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    store.replace_roadmap(student.id, "main", {**main, "plan": plan})
+    refresh_shared(student, catalog)
+    return {"year": index // 2 + 1, "term": index % 2 + 1}
+
+
+@router.post("/roadmap/terms/remove")
+def roadmap_remove_term(body: TermIn, student: StudentDep, catalog: CatalogDep) -> dict[str, Any]:
+    """추가한 학기를 담은 것과 함께 지운다. 뒤의 학기는 한 학기씩 당겨진다."""
+    main = _main_roadmap(student.id)
+    try:
+        plan = plan_edit.remove_term(main["plan"], body.year, body.term)
+    except ValueError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    store.replace_roadmap(student.id, "main", {**main, "plan": plan})
+    # 담아 둔 비교과는 운영 날짜로 학기에 놓이므로, 지운 학기에 놓인 것은 담기를 풀어야 함께 사라진다
+    for row in saved_program_rows(student.id):
+        if roadmap.program_term(student, row) == (body.year, body.term):
+            store.set_program_saved(student.id, row["id"], False)
+    refresh_shared(student, catalog)
+    return {"ok": True}
+
+
 @router.get("/roadmap/track-change/units")
 def roadmap_track_change_units(student: StudentDep, catalog: CatalogDep) -> dict[str, Any]:
     """트랙 바꿔보기에서 2트랙으로 고를 수 있는 다른 학부의 트랙."""

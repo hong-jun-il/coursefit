@@ -39,7 +39,16 @@ function summary(items: RoadmapItem[]): string {
 }
 
 /** 3a-5 ~ 3a-8 담기 시트: 학기에 과목, 비교과, 자격증, 교외 활동을 담는다. */
-export function AddSheet({ term, onClose }: { term: RoadmapTerm; onClose: () => void }) {
+export function AddSheet({
+  term,
+  onClose,
+  upcoming = false,
+}: {
+  term: RoadmapTerm;
+  onClose: () => void;
+  /** 앞으로의 학기 가운데 가장 가까운 학기다. 안내에서 "다음 학기"라고 부른다 */
+  upcoming?: boolean;
+}) {
   const sheet = useSheet(onClose);
   const actions = useAddItem(term);
   // 수강 중인 학기에는 과목을 더 담을 수 없어서 교과 탭을 두지 않는다
@@ -121,7 +130,7 @@ export function AddSheet({ term, onClose }: { term: RoadmapTerm; onClose: () => 
               resultsTitle="찾은 프로그램"
               hint={
                 term.state === "planned"
-                  ? "아직 오지 않은 학기라 열린 프로그램이 없어요. 이름만 계획으로 담아 두고, 비교과 포인트는 실제로 이수한 뒤에 반영돼요."
+                  ? `${upcoming ? "다음" : "이"} 학기 프로그램은 아직 올라오지 않았어요. 하고 싶은 활동은 이름으로 담아 두세요. 포인트는 실제로 이수한 뒤에 쌓여요.`
                   : "직접 입력한 항목은 내 로드맵에만 보이고, 비교과 포인트는 실제로 이수한 뒤에 반영돼요."
               }
             />

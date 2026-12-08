@@ -9,7 +9,7 @@ from app.catalog import Catalog, norm
 from app.models import Program, Student
 from app.rules.graduation import assign_slots, check
 
-EXTRA_TERMS = 4
+REGULAR_YEARS = 4  # 정규 학기는 4학년 2학기까지다
 
 
 def _next(year: int, term: int, cy: int, ct: int) -> tuple[int, int, int, int]:
@@ -20,11 +20,16 @@ def _next(year: int, term: int, cy: int, ct: int) -> tuple[int, int, int, int]:
 
 
 def _terms(student: Student) -> list[dict[str, Any]]:
+    """초안을 채울 학기: 4학년 2학기까지. 그 뒤의 학기는 학생이 로드맵에서 직접 추가한다.
+
+    이미 4학년을 넘긴 학생은 곧 시작할 학기 하나만 넣는다.
+    """
     cur = (student.year, student.term, student.calendar_year, student.calendar_term)
-    if any(c.state == "in_progress" for c in student.courses):
+    studying = any(c.state == "in_progress" for c in student.courses)
+    if studying:
         cur = _next(*cur)  # 이번 학기는 이미 듣고 있으므로 다음 학기부터 채운다
-    out = []
-    for _ in range(8 + EXTRA_TERMS):
+    out: list[dict[str, Any]] = []
+    while cur[0] <= REGULAR_YEARS or (not out and not studying):
         year, term, cy, ct = cur
         out.append(
             {
@@ -47,13 +52,15 @@ def plan(student: Student, catalog: Catalog, program: Program | None = None) -> 
     result = check(student, catalog, program)
     cap = catalog.rules["common"]["max_credits_per_term"]
     terms = _terms(student)
-    first_year = terms[0]["year"]
+    first_year = terms[0]["year"] if terms else student.year
+    unplaced = 0.0  # 채울 학기에 자리가 없어 넣지 못한 학점
     taken = {c.code or norm(c.name) for c in student.courses}
     taken_names = {norm(c.name) for c in student.courses}
     chosen: set[str] = set()
     warnings: list[str] = []
 
     def place(item: dict[str, Any], semester: int | None, min_year: int = 0) -> None:
+        nonlocal unplaced
         for strict in (True, False):
             for t in terms:
                 if semester and t["calendar_term"] != semester:
@@ -64,6 +71,7 @@ def plan(student: Student, catalog: Catalog, program: Program | None = None) -> 
                     t["items"].append(item)
                     t["credits"] += item["credits"]
                     return
+        unplaced += item["credits"]
 
     # 1) 전공: 트랙마다 기초 → 필수 → 선택 순으로 부족분을 채운다.
     for tr in result["tracks"]:
@@ -157,7 +165,7 @@ def plan(student: Student, catalog: Catalog, program: Program | None = None) -> 
         sel_need = max(lib["selective"]["short"], new_area)
         placeholders(min(sel_need, new_area), "선택필수교양", "새 분야에서 듣기")
         placeholders(max(0, sel_need - new_area), "선택필수교양", "교양 부족")
-    planned = sum(t["credits"] for t in terms)
+    planned = sum(t["credits"] for t in terms) + unplaced
     placeholders(max(0, result["total"]["short"] - planned), "자유선택", "졸업학점 부족")
 
     # 3) 비교과: 학기당 200포인트까지만 인정된다.
@@ -182,11 +190,15 @@ def plan(student: Student, catalog: Catalog, program: Program | None = None) -> 
         left -= got
 
     used = [i for i, t in enumerate(terms) if t["items"]]
-    end = max(used, default=0)
-    shown = terms[: end + 1]
-    final = shown[-1]
-    month = 8 if final["calendar_term"] == 1 else 2
-    grad_year = final["calendar_year"] if final["calendar_term"] == 1 else final["calendar_year"] + 1
+    shown = terms[: max(used, default=0) + 1]
+    # 마지막으로 다니는 학기: 초안의 마지막 학기, 채울 학기가 없으면 지금 다니는 학기
+    last_year, last_term = (
+        (shown[-1]["calendar_year"], shown[-1]["calendar_term"])
+        if shown
+        else (student.calendar_year, student.calendar_term)
+    )
+    month = 8 if last_term == 1 else 2
+    grad_year = last_year if last_term == 1 else last_year + 1
     return {
         "program": {
             "type": program.type,
@@ -194,7 +206,13 @@ def plan(student: Student, catalog: Catalog, program: Program | None = None) -> 
             "track2": catalog.unit_name(program.track2),
         },
         "terms": [{**t, "label": f"{t['year']}학년 {t['term']}학기" if not t["extra"] else "초과학기"} for t in shown],
-        "graduation": {"year": grad_year, "month": month, "delayed": final["extra"]},
+        # delayed: 이 초안대로는 그때 졸업할 수 없다 (넣지 못한 학점이 있거나 이미 초과학기다)
+        "graduation": {
+            "year": grad_year,
+            "month": month,
+            "delayed": unplaced > 0 or bool(shown and shown[-1]["extra"]),
+            "unplaced_credits": unplaced,
+        },
         "remaining_credits": result["remaining_credits"],
         "warnings": warnings,
         "assumption": "과목은 편성표의 학기에 맞춰 넣었어요. 실제 개설 학기는 수강신청 때 확인하세요.",

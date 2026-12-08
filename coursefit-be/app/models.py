@@ -54,6 +54,8 @@ class Student(BaseModel):
     courses: list[TakenCourse] = Field(default_factory=list)
     activities: list[Activity] = Field(default_factory=list)
     certified_slots: list[int] = Field(default_factory=list)  # 졸업 인증을 통과한 트랙 (1, 2)
+    # 학점을 받지 못한(F, NP) 과목의 학점. 키는 "달력연도-학기"다. 이수 과목에는 넣지 않으므로 따로 둔다.
+    failed_credits: dict[str, float] = Field(default_factory=dict)
 
 
 class InterestTest(BaseModel):

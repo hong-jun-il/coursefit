@@ -34,11 +34,12 @@ export function HomeSkeleton() {
       <div className="flex flex-col gap-2.5 px-4 pt-3 pb-4">
         <CardSkeleton>
           <Block className="h-6 w-20" />
-          <div className="grid grid-cols-2 gap-2">
-            {["a", "b", "c", "d"].map((key) => (
-              <Block key={key} className="h-[113px] rounded-[14px]" />
+          <div className="grid grid-cols-3 gap-2">
+            {["a", "b", "c"].map((key) => (
+              <Block key={key} className="h-[100px] rounded-[14px]" />
             ))}
           </div>
+          <Block className="h-12 rounded-xl" />
           <Block className="h-5 w-44" />
           {["a", "b", "c"].map((key) => (
             <div key={key} className="flex flex-col gap-1.5">

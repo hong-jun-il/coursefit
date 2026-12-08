@@ -72,6 +72,8 @@ export type RoadmapTerm = {
   gpa: number | null;
   max_credits: number;
   items: RoadmapItem[];
+  /** 직접 추가한 학기이고 비어 있어서 지울 수 있다 */
+  deletable: boolean;
 };
 
 export type MainRoadmap = {

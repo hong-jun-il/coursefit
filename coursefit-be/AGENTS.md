@@ -6,7 +6,7 @@ FastAPI 백엔드. 저장소 공통 규칙은 [../AGENTS.md](../AGENTS.md)에 �
 
 ```
 coursefit-be
-├─ app/rules/        규칙 엔진 (순수 함수): graduation, flow, interest, draft, progress, programs, roadmap, plan_edit(학기에 담기)
+├─ app/rules/        규칙 엔진 (순수 함수): graduation, flow, interest, draft, progress, programs, roadmap, plan_edit(학기에 담기, 학기 추가·삭제), credit_cap(학기 최대 학점), certification(트랙 졸업 인증)
 ├─ app/api/          FastAPI 라우트와 화면용 데이터 조립 (routes, deps, views: 온보딩 단계, home: 홈)
 ├─ app/catalog.py    기준 데이터 읽기
 ├─ app/notices.py    학교 홈페이지 공지 게시판 읽기 (10분 캐시)

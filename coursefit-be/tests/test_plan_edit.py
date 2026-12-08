@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 from app.catalog import get_catalog
 from app.main import app
 from app.store import store
-from tests.test_api import finish_confirmed
+from tests.test_api import finish_confirmed, step
 
 HAS_CERTIFICATES = bool(get_catalog().certificates)
 
@@ -172,3 +172,112 @@ def test_로드맵이_없거나_요청이_틀리면_알린다(client):
     assert client.get("/api/roadmap/add-options", headers=h, params={"year": 9, "term": 1}).status_code == 422
     assert add(client, h, lane="동아리", name="가").status_code == 422
     assert add(client, h, lane="자격증", name="").status_code == 422
+
+
+def test_추가한_학기는_담은_것과_함께_지운다(client):
+    h = finish_confirmed(client, "2471002")
+    assert max(terms(client, h)) == (4, 2)  # 초안은 4학년 2학기에서 끝난다
+    assert not any(t["deletable"] for t in terms(client, h).values())  # 정규 학기는 지울 수 없다
+    r = client.post("/api/roadmap/terms", headers=h)
+    assert r.status_code == 200 and r.json() == {"year": 5, "term": 1}
+    added = terms(client, h)[(5, 1)]
+    assert (added["state"], added["items"], added["deletable"]) == ("planned", [], True)
+    # 담은 것이 있어도 지울 수 있다
+    body = {"year": 5, "term": 1, "lane": "교외", "name": "졸업 작품 전시", "activity": "기타"}
+    assert client.post("/api/roadmap/items", headers=h, json=body).status_code == 200
+    assert terms(client, h)[(5, 1)]["deletable"] is True
+    assert client.post("/api/roadmap/terms/remove", headers=h, json={"year": 5, "term": 1}).status_code == 200
+    assert max(terms(client, h)) == (4, 2)
+    # 정규 학기는 지울 수 없다
+    assert client.post("/api/roadmap/terms/remove", headers=h, json={"year": 4, "term": 2}).status_code == 409
+
+
+def test_가운데_학기를_지우면_뒤_학기를_당긴다(client):
+    h = finish_confirmed(client, "2471002")
+    for _ in range(3):
+        client.post("/api/roadmap/terms", headers=h)  # 5-1, 5-2, 6-1
+    body = {"year": 5, "term": 2, "lane": "교외", "name": "하계 인턴십", "activity": "인턴십"}
+    assert client.post("/api/roadmap/items", headers=h, json=body).status_code == 200
+    # 모든 추가 학기에 삭제 버튼이 있다
+    assert [terms(client, h)[k]["deletable"] for k in ((5, 1), (5, 2), (6, 1))] == [True, True, True]
+    assert client.post("/api/roadmap/terms/remove", headers=h, json={"year": 5, "term": 1}).status_code == 200
+    view = terms(client, h)
+    assert max(view) == (5, 2)
+    # 5학년 2학기에 담았던 것이 5학년 1학기로 당겨졌다
+    assert [i["name"] for i in view[(5, 1)]["items"]] == ["하계 인턴십"]
+    assert view[(5, 2)]["items"] == []
+
+
+def test_학기는_8학년까지만_추가할_수_있다(client):
+    h = finish_confirmed(client, "2471002")
+    for _ in range(8):
+        assert client.post("/api/roadmap/terms", headers=h).status_code == 200
+    assert max(terms(client, h)) == (8, 2)
+    assert client.post("/api/roadmap/terms", headers=h).status_code == 409
+
+
+def test_직전_학기_평점이_4점을_넘으면_21학점까지_담는다(client):
+    from tests import students
+
+    # 3학년 2학기 수강 중인 학생의 직전 학기(15학점, F 없음) 성적을 모두 A0로 바꾼다
+    base = students.load()["2471002"]
+    graded = [
+        c.model_copy(update={"grade": "A0"}) if (c.taken_year, c.taken_term) == (2026, 1) and c.grade != "P" else c
+        for c in base.courses
+    ]
+    student = base.model_copy(update={"courses": graded})
+    store.upsert_student(student)
+    h = {"X-Student-Id": students.deps.sessions.create(student)}
+    assert client.post("/api/onboarding/consent", headers=h).status_code == 200
+    step(client, h, "summary")
+    step(client, h, "interest", {"fields": ["it"]})
+    step(client, h, "draft")
+    view = terms(client, h)
+    # 성적이 나온 마지막 학기의 바로 다음 학기(지금 학기)만 21학점이고, 그 뒤는 직전 성적이 아직 없다
+    assert view[(3, 2)]["max_credits"] == 21
+    assert view[(4, 1)]["max_credits"] == 18 and view[(4, 2)]["max_credits"] == 18
+
+
+def test_과목을_담은_추가_학기가_있으면_그_학기에_졸업심사_서류를_낸다(client):
+    h = finish_confirmed(client, "2471002")
+    submit = lambda: client.get("/api/home", headers=h).json()["requirements"]["certs"]["submit_term"]  # noqa: E731
+    assert client.post("/api/roadmap/terms", headers=h).json() == {"year": 5, "term": 1}
+    assert submit() == {"year": 4, "term": 2, "current": False}  # 빈 학기는 졸업 학기를 늦추지 않는다
+    pick = next(i for i in options(client, h, year=5, term=1)["offered"] if i["state"] == "open")
+    body = {
+        "year": 5,
+        "term": 1,
+        "lane": "교과",
+        "name": pick["name"],
+        "code": pick["code"],
+        "unit_id": pick["unit_id"],
+    }
+    assert client.post("/api/roadmap/items", headers=h, json=body).status_code == 200
+    assert submit() == {"year": 5, "term": 1, "current": False}
+
+
+def test_트랙_졸업_인증은_로드맵에_담은_것과_잇는다(client):
+    h = finish_confirmed(client, "2471002")  # 모바일소프트웨어 × 빅데이터, 3학년 2학기
+
+    def options(slot):
+        tracks = client.get("/api/home", headers=h).json()["requirements"]["certs"]["tracks"]
+        track = next(t for t in tracks if t["slot"] == slot)
+        return {o["text"]: o["matches"] for o in track["options"]}
+
+    # 초안이 넣어 둔 트랙 캡스톤디자인(전공필수)은 그 트랙에만 이어진다
+    capstone = "캡스톤디자인 발표회 작품 출품"
+    assert all("캡스톤" in m["name"] and m["state"] == "planned" for m in options(1)[capstone] + options(2)[capstone])
+    assert {m["name"] for m in options(1)[capstone]}.isdisjoint({m["name"] for m in options(2)[capstone]})
+    # 자격증과 공모전은 담으면 두 트랙 모두에 이어진다
+    cert = {"year": 4, "term": 1, "lane": "자격증", "name": "정보처리기사"}
+    contest = {"year": 4, "term": 2, "lane": "교외", "name": "교내 해커톤", "activity": "공모전"}
+    assert client.post("/api/roadmap/items", headers=h, json=cert).status_code == 200
+    assert client.post("/api/roadmap/items", headers=h, json=contest).status_code == 200
+    for slot in (1, 2):
+        assert options(slot)["전공 자격증 (정보처리기사 등)"] == [
+            {"name": "정보처리기사", "year": 4, "term": 1, "state": "planned"}
+        ]
+        assert options(slot)["교내외 공모전 입상"] == [
+            {"name": "교내 해커톤", "year": 4, "term": 2, "state": "planned"}
+        ]
+        assert options(slot)["졸업논문 발표"] == []

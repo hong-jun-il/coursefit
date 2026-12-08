@@ -129,7 +129,8 @@ def test_2트랙_후보는_가이드북_연계트랙(catalog):
 
 def test_초안은_편성_학기에_맞춰_넣는다(catalog, students):
     p = draft.plan(students["2171001"], catalog)
-    assert len(p["terms"]) == 1 and p["graduation"] == {"year": 2027, "month": 8, "delayed": False}
+    assert len(p["terms"]) == 1
+    assert p["graduation"] == {"year": 2027, "month": 8, "delayed": False, "unplaced_credits": 0.0}
     majors = [i for i in p["terms"][0]["items"] if i["code"]]
     assert len(majors) == 1 and majors[0]["reason"] == "2트랙 전공필수"
     assert "1학기 편성" in majors[0]["offered"]  # 2027년 1학기에 듣는다
@@ -244,3 +245,65 @@ def test_이전_학번과_대체_과목은_고정하지_않는다(catalog, stude
     )
     by_name = {i["name"]: i.get("assigned", False) for _, i in _liberal_basic(plan)}
     assert by_name["창의융합 전공탐색"] is False and by_name["사고와 표현"] is True
+
+
+def test_초안은_4학년을_넘는_학기를_만들지_않는다(catalog, students):
+    # 4학년 2학기를 다니는 중이면 채울 학기가 없다. 모자란 학점은 넣지 못한 것으로 알린다.
+    base = students["2171001"]
+    now = base.courses[0].model_copy(
+        update={"state": "in_progress", "grade": None, "taken_year": 2027, "taken_term": 1, "credits": 0.0}
+    )
+    senior = base.model_copy(update={"courses": [*base.courses, now]})
+    p = draft.plan(senior, catalog)
+    assert p["terms"] == []
+    assert p["graduation"] == {"year": 2027, "month": 8, "delayed": True, "unplaced_credits": 5.0}
+    # 남은 학기가 있는 학생의 초안도 4학년 2학기에서 끝난다
+    for sid in ("2471002", "2671004", "2771003"):
+        assert all(t["year"] <= 4 and not t["extra"] for t in draft.plan(students[sid], catalog)["terms"])
+
+
+def test_넣을_자리가_없는_학점은_세어_둔다(catalog, students):
+    # 3학년 2학기 수강 중이라 남은 학기는 둘(36학점)이다. 수강 중인 과목을 빼면 그보다 많이 모자란다.
+    base = students["2471002"]
+    less = base.model_copy(update={"courses": [c for c in base.courses if c.state == "done"][:20]})
+    studying = less.model_copy(update={"courses": [*less.courses, base.courses[-1]]})
+    assert any(c.state == "in_progress" for c in studying.courses)
+    p = draft.plan(studying, catalog)
+    assert [t["credits"] <= 18 for t in p["terms"]] == [True, True]
+    short = check(studying, catalog)["total"]["short"]
+    assert p["graduation"]["delayed"] and p["graduation"]["unplaced_credits"] > 0
+    assert sum(t["credits"] for t in p["terms"]) + p["graduation"]["unplaced_credits"] >= short
+
+
+def test_직전_학기_성적이_좋으면_3학점을_더_담을_수_있다(catalog, students):
+    from app.rules.credit_cap import term_cap
+    from app.rules.progress import term_index
+
+    base = students["2471002"]  # 3학년 2학기 수강 중. 직전 학기(2026-1)는 15학점
+    current = term_index(base.year, base.term)
+    assert term_cap(base, catalog, current) == 18  # 직전 학기 평점이 4.0에 못 미친다
+
+    def with_grades(grade):
+        return base.model_copy(
+            update={
+                "courses": [
+                    c.model_copy(update={"grade": grade})
+                    if (c.taken_year, c.taken_term) == (2026, 1) and c.grade != "P"
+                    else c
+                    for c in base.courses
+                ]
+            }
+        )
+
+    best = with_grades("A0")
+    assert term_cap(best, catalog, current) == 21
+    assert term_cap(best, catalog, current + 1) == 18  # 그다음 학기는 직전 성적이 아직 없다
+    assert term_cap(best, catalog, current - 1) == 18
+    # F가 있었거나 15학점에 못 미치면 받지 못한다
+    assert term_cap(best.model_copy(update={"failed_credits": {"2026-1": 3.0}}), catalog, current) == 18
+    fewer = best.model_copy(
+        update={
+            "courses": [c for i, c in enumerate(best.courses) if (c.taken_year, c.taken_term) != (2026, 1) or i % 2]
+        }
+    )
+    assert term_cap(fewer, catalog, current) == 18
