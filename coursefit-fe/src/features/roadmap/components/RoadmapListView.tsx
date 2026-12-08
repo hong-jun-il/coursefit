@@ -1,13 +1,19 @@
 "use client";
 
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence } from "motion/react";
 import Link from "next/link";
 import { useState } from "react";
 import { Intro, Rise } from "@/components/ui";
+import { errorMessage } from "@/lib/api";
+import { queryKeys } from "@/lib/queryKeys";
+import { toast } from "@/stores/toastStore";
 import type { MainRoadmap, RoadmapTerm } from "@/types/roadmap";
 import { credits } from "@/utils/format";
 import { shortUnitName } from "@/utils/korean";
+import { roadmapApi } from "../api";
 import { AddSheet } from "./AddSheet";
+import { DeleteTermDialog } from "./DeleteTermDialog";
 import { TermFold } from "./TermFold";
 import { TermSheet } from "./TermSheet";
 
@@ -37,6 +43,39 @@ export function RoadmapListView({
   const terms = data.years.flatMap((y) => y.terms);
   const [open, setOpen] = useState(() => initialOpen(terms));
   const [sheet, setSheet] = useState<Sheet | null>(null);
+  // 방금 추가한 학기. 다시 받은 목록에 나타나면 펼쳐서 파란 테두리로 보여준다
+  const [fresh, setFresh] = useState<string | null>(null);
+  const client = useQueryClient();
+  const refetch = () => {
+    client.invalidateQueries({ queryKey: queryKeys.roadmap });
+    client.invalidateQueries({ queryKey: queryKeys.home });
+  };
+  const addTerm = useMutation({
+    mutationFn: roadmapApi.addTerm,
+    onSuccess: (added) => {
+      const key = keyOf(added);
+      setFresh(key);
+      setOpen((prev) => new Set(prev).add(key));
+      refetch();
+    },
+    onError: (error) => toast(errorMessage(error)),
+  });
+  // 지울지 묻고 있는 학기
+  const [deleting, setDeleting] = useState<{ year: number; term: number } | null>(null);
+  const removeTerm = useMutation({
+    mutationFn: roadmapApi.removeTerm,
+    onSuccess: () => {
+      setFresh(null);
+      setDeleting(null);
+      refetch();
+      // 비교과 담기도 함께 풀릴 수 있다
+      client.invalidateQueries({ queryKey: ["programs"] });
+    },
+    onError: (error) => {
+      setDeleting(null);
+      toast(errorMessage(error));
+    },
+  });
   // 서버에서 다시 받은 값으로 열려 있는 학기를 찾는다 (담거나 빼면 내용이 바뀐다)
   const shown = sheet ? terms.find((term) => keyOf(term) === sheet.key) : undefined;
 
@@ -119,12 +158,26 @@ export function RoadmapListView({
                       onToggle={() => toggle(key)}
                       onAdd={() => setSheet({ key, view: "add", from: "list" })}
                       onDetail={() => setSheet({ key, view: "detail", from: "detail" })}
+                      fresh={fresh === key}
+                      onDelete={() => setDeleting({ year: term.year, term: term.term })}
                     />
                   );
                 })}
               </section>
             </Rise>
           ))}
+          {/* 4학년 2학기 뒤에 더 다닐 학기는 학생이 직접 추가한다 */}
+          <button
+            type="button"
+            onClick={() => addTerm.mutate()}
+            disabled={addTerm.isPending}
+            className="border-line-dash text-primary-strong flex min-h-[52px] items-center justify-center gap-1.5 rounded-[14px] border-[1.5px] border-dashed text-[14.5px] font-bold transition-opacity duration-150 active:opacity-60 disabled:opacity-50"
+          >
+            <span aria-hidden="true" className="text-lg leading-none">
+              +
+            </span>
+            학기 추가
+          </button>
         </div>
         <div className="mx-5 mt-auto pt-3.5 pb-2">
           <Link
@@ -151,8 +204,23 @@ export function RoadmapListView({
             onAdd={() => setSheet({ key: sheet.key, view: "add", from: "detail" })}
           />
         )}
+        {deleting && (
+          <DeleteTermDialog
+            key="delete-term"
+            year={deleting.year}
+            term={deleting.term}
+            pending={removeTerm.isPending}
+            onConfirm={() => removeTerm.mutate(deleting)}
+            onClose={() => setDeleting(null)}
+          />
+        )}
         {shown && sheet?.view === "add" && (
-          <AddSheet key={`add-${sheet.key}`} term={shown} onClose={closeAdd} />
+          <AddSheet
+            key={`add-${sheet.key}`}
+            term={shown}
+            onClose={closeAdd}
+            upcoming={shown === terms.find((term) => term.state === "planned")}
+          />
         )}
       </AnimatePresence>
     </div>
