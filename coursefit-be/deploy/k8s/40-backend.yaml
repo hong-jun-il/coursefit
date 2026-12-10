@@ -41,6 +41,12 @@ spec:
                 secretKeyRef:
                   name: coursefit-db
                   key: REDIS_URL
+            - name: SENTRY_DSN # 에러를 알릴 곳 (app/monitoring.py). Secret이 없으면 알리지 않고 그냥 뜬다
+              valueFrom:
+                secretKeyRef:
+                  name: coursefit-sentry
+                  key: SENTRY_DSN
+                  optional: true
           ports:
             - containerPort: 8000
           readinessProbe: # 준비(DB와 Redis 연결 포함)되기 전에는 트래픽을 보내지 않는다

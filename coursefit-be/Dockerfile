@@ -19,6 +19,9 @@ WORKDIR /app
 RUN useradd --system --uid 10001 appuser
 COPY --from=build /app /app
 ENV PATH="/app/.venv/bin:$PATH"
+# 어느 커밋에서 난 에러인지 Sentry에 남긴다. 커밋마다 바뀌니 캐시를 깨지 않게 뒤에 둔다.
+ARG RELEASE=""
+ENV SENTRY_RELEASE=$RELEASE
 USER appuser
 EXPOSE 8000
 # 운영에서는 --reload를 쓰지 않는다. DATABASE_URL은 환경 변수로 넣는다.

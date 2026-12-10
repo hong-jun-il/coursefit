@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
 
+from app import monitoring
 from app.api import seniors
 from app.api.routes import router
 from app.scheduler import scheduler
@@ -23,6 +24,9 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     yield
     scheduler.stop()
 
+
+# 앱을 만들기 전에 켜야 요청을 처리하다 난 에러를 잡는다.
+monitoring.start()
 
 app = FastAPI(title="CourseFit API", version="0.1.0", lifespan=lifespan)
 app.add_middleware(
