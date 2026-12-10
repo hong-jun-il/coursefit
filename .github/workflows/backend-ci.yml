@@ -109,6 +109,7 @@ jobs:
             org.opencontainers.image.revision=${{ github.sha }}
           # 부가 정보(attestation)를 붙이지 않아 k3s가 받는 이미지를 단순하게 둔다
           provenance: false
+          build-args: RELEASE=${{ steps.rev.outputs.tag }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
