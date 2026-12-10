@@ -1,0 +1,20 @@
+# k3s에 들어 있는 Traefik의 설정. k3s가 이 값을 합쳐 Traefik을 다시 띄운다.
+# 네임스페이스가 coursefit이 아니라 kube-system인 것은 k3s가 거기서만 찾기 때문이다. k3s에만 있는 종류라 kind에서는 쓸 수 없다.
+apiVersion: helm.cattle.io/v1
+kind: HelmChartConfig
+metadata:
+  name: traefik
+  namespace: kube-system
+spec:
+  valuesContent: |-
+    additionalArguments:
+      # http로 온 요청은 모두 https로 돌려보낸다. 로그인할 때 종정시 비밀번호가 오가므로 평문으로 열지 않는다.
+      - "--entrypoints.web.http.redirections.entrypoint.to=:443"
+      - "--entrypoints.web.http.redirections.entrypoint.scheme=https"
+      # Let's Encrypt 인증서를 자동으로 받고 갱신한다. 도메인 확인은 80 포트로 한다.
+      - "--certificatesresolvers.letsencrypt.acme.httpchallenge.entrypoint=web"
+      - "--certificatesresolvers.letsencrypt.acme.storage=/data/acme.json"
+    # 받은 인증서를 디스크에 남긴다. 다시 뜰 때마다 새로 받으면 Let's Encrypt의 발급 횟수 제한에 걸린다.
+    persistence:
+      enabled: true
+      size: 128Mi

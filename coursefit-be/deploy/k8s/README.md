@@ -13,7 +13,8 @@
 | `30-postgres.yaml`        | PostgreSQL StatefulSet + PVC + Service        |
 | `35-redis.yaml`           | Redis Deployment + Service (디스크에 쓰지 않는다) |
 | `40-backend.yaml`         | 백엔드 Deployment + Service (DB 대기 포함)    |
-| `50-ingress.yaml`         | 바깥 요청을 백엔드로 (k3s Traefik)            |
+| `45-traefik.yaml`         | Traefik 설정: https로 돌리기, 인증서 자동 발급 (k3s 전용) |
+| `50-ingress.yaml`         | 바깥 요청을 백엔드로. `/api`만 연다 (k3s Traefik) |
 
 `compose`와의 대응: `db` → `30-postgres`, `redis` → `35-redis`, `be` → `40-backend`, `environment` → Secret, 외부 포트 → Ingress.
 
@@ -53,7 +54,7 @@ kubectl apply -f deploy/k8s/20-secret.yaml
 ```
 
 - **운영 서버**: `kubectl apply -f deploy/argocd/application.yaml` 한 번이면 ArgoCD가 나머지를 올린다.
-- **로컬(kind)**: `kubectl apply -k deploy/k8s` (위 1~2에서 태그를 바꾼 상태로)
+- **로컬(kind)**: `kubectl apply -k deploy/k8s` (위 1~2에서 태그를 바꾼 상태로. `45-traefik.yaml`은 k3s 전용이라 이것만 실패하는데 무시해도 된다)
 
 확인:
 
@@ -64,7 +65,7 @@ kubectl -n coursefit logs deploy/backend
 
 ## 5. 열어 보기
 
-- **도메인이 있으면**: `50-ingress.yaml`의 host를 그 도메인으로 바꾸고, DNS를 노드 IP로 맞춘다. `https://<도메인>/health`.
+- **운영 서버**: `https://somap.co.kr/api/...`. 도메인을 바꾸려면 DNS를 노드 IP로 맞춘 뒤 `50-ingress.yaml`의 host를 고친다. 인증서를 받으려면 80과 443이 바깥에 열려 있어야 한다.
 - **도메인이 없으면**(로컬 연습): 포트 포워딩으로 바로 본다.
   ```bash
   kubectl -n coursefit port-forward svc/backend 8000:8000
