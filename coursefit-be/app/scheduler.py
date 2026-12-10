@@ -12,7 +12,10 @@ import threading
 from dataclasses import asdict
 from datetime import datetime, time, timedelta, timezone
 
-from app import programs_crawl
+import sentry_sdk
+from sentry_sdk.crons import monitor
+
+from app import monitoring, programs_crawl
 from app.store import store
 
 log = logging.getLogger("uvicorn.error")
@@ -70,8 +73,14 @@ def run_due(now: datetime, times: list[time], job=update_programs) -> str | None
     if not store.claim_job(JOB, slot):
         return None
     try:
-        detail = job()
+        config = monitoring.cron_config(times)
+        if config:
+            with monitor(monitor_slug="programs-crawl", monitor_config=config):
+                detail = job()
+        else:
+            detail = job()
     except Exception as error:  # 어떤 이유로 실패하든 백엔드는 계속 돌아야 한다
+        sentry_sdk.capture_exception(error)
         store.finish_job(JOB, slot, "failed", f"{type(error).__name__}: {error}")
         log.warning("비교과 수집 실패 (%s): %s", slot, error)
         return "failed"

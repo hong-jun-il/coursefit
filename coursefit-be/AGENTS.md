@@ -14,6 +14,7 @@ coursefit-be
 ├─ app/jongjeongsi.py  종합정보시스템에 학생 계정으로 로그인해 학적·이수내역 읽기 (로그인할 때 쓴다. `scripts/check_jongjeongsi.py`로 따로 확인할 수 있다)
 ├─ app/sessions.py   종정시로 로그인한 학생의 데이터를 로그인해 있는 동안만 Redis에 둔다 (설정이 없으면 메모리)
 ├─ app/scheduler.py  켜져 있는 동안 정해진 시각에 비교과를 수집해 DB에 넣는다
+├─ app/monitoring.py 에러와 비교과 수집 실패를 Sentry로 알리기 (SENTRY_DSN이 있을 때만, 학생 정보는 가린다)
 ├─ app/models.py     학생 쪽 데이터 모델 (pydantic)
 ├─ app/db.py         DB 연결과 테이블 정의 (SQLAlchemy Core)
 ├─ app/store.py      학생 쪽 상태 읽기·쓰기 (PostgreSQL)

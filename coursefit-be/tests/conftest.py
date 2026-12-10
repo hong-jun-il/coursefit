@@ -32,3 +32,4 @@ except OperationalError:
 os.environ["DATABASE_URL"] = url
 
 os.environ["REDIS_URL"] = os.environ["REDIS_PASSWORD"] = ""
+os.environ["SENTRY_DSN"] = ""  # 테스트에서 난 에러를 Sentry로 보내지 않는다
