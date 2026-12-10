@@ -1,16 +1,21 @@
-# 바깥에서 들어오는 요청을 백엔드로 보낸다. k3s는 Traefik Ingress를 기본으로 깔아 둔다.
-# host를 실제 도메인으로 바꾸세요. 도메인이 없으면 이 파일 대신 NodePort를 써도 된다(README 참고).
+# 바깥에서 온 요청을 백엔드로 보낸다 (k3s Traefik). https로만 받는다. 인증서 설정은 45-traefik.yaml에 있다.
+# /api만 연다. /docs, /health, /ready는 바깥에 드러내지 않는다. 프런트를 올리면 path: / 를 더한다.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: coursefit
   namespace: coursefit
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+    traefik.ingress.kubernetes.io/router.tls.certresolver: letsencrypt
 spec:
+  ingressClassName: traefik
   rules:
-    - host: api.coursefit.example # 바꾸세요
+    - host: somap.co.kr
       http:
         paths:
-          - path: /
+          - path: /api
             pathType: Prefix
             backend:
               service:
