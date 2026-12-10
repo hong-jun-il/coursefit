@@ -121,13 +121,15 @@ def main_view(
         studying = any(c.state == "in_progress" for c in t["courses"])
         state = "current" if studying else "done" if i < current else "planned"
         taken_credits = sum(c.credits for c in t["courses"])
+        taken_in = {f"{c.taken_year}-{c.taken_term}" for c in t["courses"]}
+        f_credits = sum(student.f_credits.get(key, 0) for key in taken_in)
         out_terms.append(
             {
                 "year": i // 2 + 1,
                 "term": i % 2 + 1,
                 "state": state,
                 "credits": t["plan_credits"] if state == "planned" else taken_credits,
-                "gpa": gpa(t["courses"]) if state == "done" else None,
+                "gpa": gpa(t["courses"], f_credits) if state == "done" else None,
                 "max_credits": term_cap(student, catalog, i),
                 "items": t["items"],
                 # 4학년 2학기 뒤에 추가한 앞으로의 학기는 담은 것과 함께 지울 수 있다
