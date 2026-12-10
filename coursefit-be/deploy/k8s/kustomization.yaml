@@ -17,4 +17,4 @@ resources:
 images:
   - name: coursefit-be
     newName: ghcr.io/hong-jun-il/coursefit-be
-    newTag: "cdfeffa"
+    newTag: "e739106"
