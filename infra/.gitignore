@@ -1,0 +1,7 @@
+# 상태 파일과 변수 값에는 계정 정보(OCID, 이메일 태그)가 들어 있다. 공개 저장소라 올리지 않는다.
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfplan
+backend.hcl
