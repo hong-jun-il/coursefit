@@ -2,6 +2,7 @@ from typing import Annotated
 
 from fastapi import Depends, Header, HTTPException
 
+from app.api.sharing import planned
 from app.catalog import Catalog, get_catalog
 from app.models import Onboarding, Student
 from app.sessions import sessions
@@ -31,3 +32,11 @@ def current_onboarding(student: Annotated[Student, Depends(current_student)]) ->
 StudentDep = Annotated[Student, Depends(current_student)]
 OnboardingDep = Annotated[Onboarding, Depends(current_onboarding)]
 CatalogDep = Annotated[Catalog, Depends(get_catalog)]
+
+
+def planned_student(student: StudentDep, catalog: CatalogDep) -> Student:
+    """대표 로드맵에 맞춘 학생. 트랙이 다른 로드맵을 대표로 정했으면 그 트랙으로 판정한다."""
+    return planned(student, catalog)
+
+
+PlannedDep = Annotated[Student, Depends(planned_student)]

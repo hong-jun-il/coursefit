@@ -39,6 +39,16 @@ class Activity(BaseModel):
     related_units: list[str] = Field(default_factory=list)
 
 
+class PastActivity(BaseModel):
+    """학생이 지난 학기에 했다고 직접 적은 활동 (비교과, 자격증, 교외)."""
+
+    year: int
+    term: int
+    lane: str
+    name: str
+    activity: str | None = None  # 교외일 때 어떤 활동인지
+
+
 class Student(BaseModel):
     id: str
     name: str
@@ -53,6 +63,7 @@ class Student(BaseModel):
     points: int = 0
     courses: list[TakenCourse] = Field(default_factory=list)
     activities: list[Activity] = Field(default_factory=list)
+    past_activities: list[PastActivity] = Field(default_factory=list)  # DB에서 읽어 붙인다 (세션에는 없다)
     certified_slots: list[int] = Field(default_factory=list)  # 졸업 인증을 통과한 트랙 (1, 2)
     # 학점을 받지 못한(F, NP) 과목의 학점. 키는 "달력연도-학기"다. 이수 과목에는 넣지 않으므로 따로 둔다.
     failed_credits: dict[str, float] = Field(default_factory=dict)

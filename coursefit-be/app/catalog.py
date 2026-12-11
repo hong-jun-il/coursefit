@@ -128,14 +128,6 @@ class Catalog:
                 out.append(r)
         return out
 
-    def offered_semesters(self, unit_id: str, code: str | None, name: str) -> set[int]:
-        key = code or norm(name)
-        return {
-            r["semester"]
-            for r in self.curriculum.get(unit_id, [])
-            if (r["code"] or norm(r["name"])) == key and r["semester"]
-        }
-
     # --- 찾기 ---
     def search_courses(self, query: str, prefer: list[str], limit: int) -> list[tuple[str, dict]]:
         """편성표 전체에서 과목명이나 과목코드로 찾는다. prefer의 단위에 있는 과목을 먼저 돌려준다.

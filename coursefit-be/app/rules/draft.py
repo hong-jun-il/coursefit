@@ -7,7 +7,7 @@ from typing import Any
 
 from app.catalog import Catalog, norm
 from app.models import Program, Student
-from app.rules.graduation import assign_slots, check
+from app.rules.graduation import check
 
 REGULAR_YEARS = 4  # 정규 학기는 4학년 2학기까지다
 
@@ -284,6 +284,3 @@ def yearly(result: dict[str, Any]) -> list[dict[str, Any]]:
             }
         )
     return out
-
-
-__all__ = ["plan", "outline", "yearly", "assign_slots"]

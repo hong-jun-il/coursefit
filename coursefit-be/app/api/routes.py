@@ -8,13 +8,13 @@ from pydantic import BaseModel, Field
 
 from app import jongjeongsi as portal
 from app import notices as notice_board
-from app.api.deps import CatalogDep, OnboardingDep, StudentDep
+from app.api.deps import CatalogDep, OnboardingDep, PlannedDep, StudentDep
 from app.api.home import home_view
-from app.api.sharing import main_plan, refresh_shared, saved_program_rows
+from app.api.sharing import planned, refresh_shared, roadmap_list, roadmap_row, saved_program_rows, view_of
 from app.api.views import _track2_max, planned_program, step_view, student_brief
 from app.catalog import Catalog, get_catalog
 from app.models import Program, ProgramType, Student
-from app.rules import draft, flow, plan_edit, programs, roadmap
+from app.rules import draft, flow, plan_edit, programs, roadmap, roadmaps
 from app.rules.graduation import check, simulate
 from app.sessions import sessions
 from app.store import store
@@ -107,7 +107,7 @@ def me(student: StudentDep, catalog: CatalogDep) -> dict[str, Any]:
 
 
 @router.get("/home")
-def home(student: StudentDep, catalog: CatalogDep) -> dict[str, Any]:
+def home(student: PlannedDep, catalog: CatalogDep) -> dict[str, Any]:
     """홈 화면: 졸업요건 진행 현황과 로드맵 달성률. 온보딩을 마친 뒤에만 볼 수 있다."""
     if not store.get_onboarding(student).completed_at:
         raise HTTPException(status_code=409, detail="온보딩을 먼저 마쳐 주세요.")
@@ -131,89 +131,222 @@ def _points(student: Student, catalog: Catalog, rows: list[dict[str, Any]], save
 
 # ---------- 로드맵 ----------
 @router.get("/roadmap")
-def roadmap_view(student: StudentDep, catalog: CatalogDep) -> dict[str, Any]:
-    """로드맵 화면. 확정 로드맵이 있으면 학기별 이수·계획을, 없으면 탐색 로드맵의 조합을 준다."""
+def roadmap_view(
+    student: StudentDep, catalog: CatalogDep, roadmap_id: Annotated[int | None, Query(alias="id")] = None
+) -> dict[str, Any]:
+    """로드맵 화면. 확정 로드맵이 있으면 학기별 이수·계획을, 없으면 탐색 로드맵의 조합을 준다.
+
+    id를 안 주거나 없는 번호면(지운 로드맵 등) 대표 로드맵을 준다.
+    """
     if not store.get_onboarding(student).completed_at:
         raise HTTPException(status_code=409, detail="온보딩을 먼저 마쳐 주세요.")
-    main = main_plan(student.id)
-    brief = student_brief(student, catalog)
-    if main is None:
-        return {"student": brief, **roadmap.explore_view(store.roadmaps(student.id), catalog)}
-    view = roadmap.main_view(student, main, check(student, catalog), saved_program_rows(student.id), catalog)
+    row = roadmap_row(student.id, roadmap_id) or roadmap_row(student.id)
+    if row is None:
+        return {
+            "student": student_brief(student, catalog),
+            **roadmap.explore_view(store.roadmaps(student.id), catalog),
+        }
     # 로드맵을 공개한 학생이면, 로그인한 뒤 처음 열 때 새 이수내역으로 공개 내용을 맞춘다
-    refresh_shared(student, catalog, view)
-    return {"student": brief, **view}
+    refresh_shared(student, catalog)
+    mine = planned(student, catalog, row)
+    settings = store.share_settings(student.id)
+    listed = roadmap_list(student, catalog)
+    return {
+        "student": student_brief(mine, catalog),
+        "id": row["id"],
+        "name": row["name"],
+        "main": row["kind"] == "main",
+        "shared": bool(settings and settings["public"]),
+        "roadmaps": listed,
+        "limit": roadmaps.LIMIT,
+        "next_name": roadmaps.default_name({r["name"] for r in listed}),
+        **view_of(mine, catalog, row),
+    }
 
 
+def _roadmap(student: Student, roadmap_id: int | None) -> dict[str, Any]:
+    """고칠 로드맵. 번호를 안 주면 대표 로드맵이다."""
+    row = roadmap_row(student.id, roadmap_id)
+    if row is None:
+        raise HTTPException(status_code=404, detail="로드맵을 찾지 못했어요.")
+    return row
+
+
+def _save_plan(student: Student, catalog: Catalog, row: dict[str, Any], plan: dict[str, Any]) -> None:
+    store.update_roadmap(student.id, {**row, "plan": plan})
+    refresh_shared(student, catalog)
+
+
+# ---------- 로드맵 여러 개 (시안 3c) ----------
+class NewRoadmapIn(BaseModel):
+    name: str = Field(max_length=40)
+    source: Literal["copy", "blank", "senior"]
+    from_id: int | None = None  # copy일 때 복사할 내 로드맵. 안 주면 대표
+    shared_id: int | None = None  # senior일 때 가져올 선배 로드맵
+
+
+class RoadmapNameIn(BaseModel):
+    name: str = Field(max_length=40)
+
+
+@router.post("/roadmaps")
+def roadmap_create(body: NewRoadmapIn, student: StudentDep, catalog: CatalogDep) -> dict[str, Any]:
+    """로드맵을 하나 더 만든다. 지금 로드맵을 복사하거나, 비우거나, 선배 로드맵에서 가져온다."""
+    main = _roadmap(student, None)
+    rows = store.my_roadmaps(student.id)
+    if len(rows) >= roadmaps.LIMIT:
+        raise HTTPException(status_code=409, detail=f"로드맵은 {roadmaps.LIMIT}개까지 만들 수 있어요.")
+    try:
+        name = roadmaps.clean_name(body.name, {r["name"] for r in rows})
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    taken = None
+    if body.source == "copy":
+        data = {**_roadmap(student, body.from_id), "name": name}
+    else:
+        data = {"name": name, "plan": roadmaps.blank_plan(main["plan"])}
+    if body.source == "senior":
+        shared = store.shared_roadmap(body.shared_id) if body.shared_id is not None else None
+        if shared is None:
+            raise HTTPException(status_code=404, detail="공개하지 않은 로드맵이에요.")
+        tracks = [u for u in (shared["track1_id"], shared["track2_id"]) if u]
+        program = roadmaps.senior_program(student, tracks, catalog)
+        if program:
+            data["program"] = program.model_dump(include={"type", "track1", "track2"})
+        mine = planned(student, catalog, {**data, "kind": "spare"})
+        data["plan"], taken = roadmaps.from_senior(mine, data["plan"], shared["data"], catalog)
+    return {"id": store.add_roadmap(student.id, data), "name": name, "taken": taken}
+
+
+@router.put("/roadmaps/{roadmap_id}")
+def roadmap_rename(roadmap_id: int, body: RoadmapNameIn, student: StudentDep) -> dict[str, Any]:
+    row = _roadmap(student, roadmap_id)
+    others = {r["name"] for r in store.my_roadmaps(student.id) if r["id"] != roadmap_id}
+    try:
+        name = roadmaps.clean_name(body.name, others)
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    store.update_roadmap(student.id, {**row, "name": name})
+    return {"id": roadmap_id, "name": name}
+
+
+@router.put("/roadmaps/{roadmap_id}/main")
+def roadmap_set_main(roadmap_id: int, student: StudentDep, catalog: CatalogDep) -> dict[str, Any]:
+    """대표 로드맵으로 정한다. 공개 중이면 공개하는 로드맵도 이것으로 바뀐다."""
+    row = _roadmap(student, roadmap_id)
+    store.set_main_roadmap(student.id, row["id"])
+    refresh_shared(student, catalog)
+    return {"id": row["id"]}
+
+
+@router.post("/roadmaps/{roadmap_id}/remove")
+def roadmap_remove(roadmap_id: int, student: StudentDep) -> dict[str, Any]:
+    if _roadmap(student, roadmap_id)["kind"] == "main":
+        raise HTTPException(status_code=409, detail="대표 로드맵은 지울 수 없어요.")
+    store.delete_roadmap(student.id, roadmap_id)
+    return {"ok": True}
+
+
+# ---------- 지난 활동 (시안 3a-5) ----------
+class PastIn(BaseModel):
+    year: int = Field(ge=1, le=8)
+    term: int = Field(ge=1, le=2)
+    lane: Literal["비교과", "자격증", "교외"]
+    name: str = Field(min_length=1, max_length=60)
+    activity: str | None = Field(default=None, max_length=10)
+
+
+class RemovePastIn(BaseModel):
+    index: int = Field(ge=0)
+    name: str
+
+
+@router.post("/roadmap/past")
+def roadmap_add_past(body: PastIn, student: PlannedDep, catalog: CatalogDep) -> dict[str, Any]:
+    """지난 학기에 한 활동을 적는다. 모든 로드맵에 함께 보인다."""
+    try:
+        items = roadmaps.add_past(student, body.year, body.term, body.lane, body.name, body.activity)
+    except ValueError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    store.put_past_activities(student.id, items)
+    refresh_shared(student, catalog)
+    return {"ok": True}
+
+
+@router.post("/roadmap/past/remove")
+def roadmap_remove_past(body: RemovePastIn, student: PlannedDep, catalog: CatalogDep) -> dict[str, Any]:
+    try:
+        items = roadmaps.remove_past(student, body.index, body.name)
+    except ValueError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    store.put_past_activities(student.id, items)
+    refresh_shared(student, catalog)
+    return {"ok": True}
+
+
+# ---------- 계획 고치기 ----------
 class RemoveItemIn(BaseModel):
     year: int
     term: int
     index: int
     name: str
+    roadmap_id: int | None = None  # 안 주면 대표 로드맵
 
 
 @router.post("/roadmap/items/remove")
 def roadmap_remove_item(body: RemoveItemIn, student: StudentDep, catalog: CatalogDep) -> dict[str, Any]:
     """계획에서 과목 하나를 뺀다."""
-    saved = store.roadmaps(student.id)
-    main = next((r for r in saved if r["kind"] == "main"), None)
-    if main is None:
-        raise HTTPException(status_code=404, detail="확정 로드맵이 없어요.")
+    row = _roadmap(student, body.roadmap_id)
     try:
-        plan = roadmap.remove_plan_item(main["plan"], body.year, body.term, body.index, body.name)
+        plan = roadmap.remove_plan_item(row["plan"], body.year, body.term, body.index, body.name)
     except ValueError as error:
         raise HTTPException(status_code=409, detail=str(error)) from error
-    store.replace_roadmap(student.id, "main", {**main, "plan": plan})
-    refresh_shared(student, catalog)
+    _save_plan(student, catalog, row, plan)
     return {"ok": True}
 
 
-def _main_roadmap(student_id: str) -> dict[str, Any]:
-    main = next((r for r in store.roadmaps(student_id) if r["kind"] == "main"), None)
-    if main is None:
-        raise HTTPException(status_code=404, detail="확정 로드맵이 없어요.")
-    return main
+class RoadmapIn(BaseModel):
+    roadmap_id: int | None = None
 
 
-class TermIn(BaseModel):
+class TermIn(RoadmapIn):
     year: int = Field(ge=1, le=8)
     term: int = Field(ge=1, le=2)
 
 
 @router.post("/roadmap/terms")
-def roadmap_add_term(student: StudentDep, catalog: CatalogDep) -> dict[str, Any]:
+def roadmap_add_term(student: StudentDep, catalog: CatalogDep, body: RoadmapIn | None = None) -> dict[str, Any]:
     """로드맵 끝에 빈 학기 하나를 더한다 (4학년 2학기 뒤에 더 다닐 학기). 더한 학기를 돌려준다."""
-    main = _main_roadmap(student.id)
-    view = roadmap.main_view(student, main["plan"], check(student, catalog), saved_program_rows(student.id), catalog)
-    index = sum(len(y["terms"]) for y in view["years"])  # 지금 보이는 마지막 학기의 다음
+    row = _roadmap(student, body.roadmap_id if body else None)
+    mine = planned(student, catalog, row)
+    # 지금 보이는 마지막 학기의 다음
+    index = sum(len(y["terms"]) for y in view_of(mine, catalog, row)["years"])
     try:
-        plan = plan_edit.add_term(student, main["plan"], index)
+        plan = plan_edit.add_term(mine, row["plan"], index)
     except ValueError as error:
         raise HTTPException(status_code=409, detail=str(error)) from error
-    store.replace_roadmap(student.id, "main", {**main, "plan": plan})
-    refresh_shared(student, catalog)
+    _save_plan(student, catalog, row, plan)
     return {"year": index // 2 + 1, "term": index % 2 + 1}
 
 
 @router.post("/roadmap/terms/remove")
 def roadmap_remove_term(body: TermIn, student: StudentDep, catalog: CatalogDep) -> dict[str, Any]:
     """추가한 학기를 담은 것과 함께 지운다. 뒤의 학기는 한 학기씩 당겨진다."""
-    main = _main_roadmap(student.id)
+    row = _roadmap(student, body.roadmap_id)
     try:
-        plan = plan_edit.remove_term(main["plan"], body.year, body.term)
+        plan = plan_edit.remove_term(row["plan"], body.year, body.term)
     except ValueError as error:
         raise HTTPException(status_code=409, detail=str(error)) from error
-    store.replace_roadmap(student.id, "main", {**main, "plan": plan})
     # 담아 둔 비교과는 운영 날짜로 학기에 놓이므로, 지운 학기에 놓인 것은 담기를 풀어야 함께 사라진다
-    for row in saved_program_rows(student.id):
-        if roadmap.program_term(student, row) == (body.year, body.term):
-            store.set_program_saved(student.id, row["id"], False)
-    refresh_shared(student, catalog)
+    for saved in saved_program_rows(student.id):
+        if roadmap.program_term(student, saved) == (body.year, body.term):
+            store.set_program_saved(student.id, saved["id"], False)
+    _save_plan(student, catalog, row, plan)
     return {"ok": True}
 
 
 @router.get("/roadmap/track-change/units")
-def roadmap_track_change_units(student: StudentDep, catalog: CatalogDep) -> dict[str, Any]:
+def roadmap_track_change_units(student: PlannedDep, catalog: CatalogDep) -> dict[str, Any]:
     """트랙 바꿔보기에서 2트랙으로 고를 수 있는 다른 학부의 트랙."""
     if not student.program.track1:
         raise HTTPException(status_code=409, detail="아직 정한 트랙이 없어요.")
@@ -228,13 +361,15 @@ def roadmap_add_options(
     term: int = Query(ge=1, le=2),
     tab: Literal["course", "program", "certificate"] = "course",
     q: str = Query("", max_length=40),
+    roadmap_id: int | None = None,
 ) -> dict[str, Any]:
     """학기에 담을 수 있는 것. tab: course(교과), program(비교과), certificate(자격증)."""
-    plan = _main_roadmap(student.id)["plan"]
+    row = _roadmap(student, roadmap_id)
+    plan, mine = row["plan"], planned(student, catalog, row)
     if tab == "course":
-        return plan_edit.course_options(student, plan, catalog, check(student, catalog), year, term, q)
+        return plan_edit.course_options(mine, plan, catalog, check(mine, catalog), year, term, q)
     if tab == "certificate":
-        return plan_edit.certificate_options(plan, catalog, q)
+        return plan_edit.certificate_options(plan, catalog, q, mine.past_activities)
     return plan_edit.program_options(store.programs(), plan, store.saved_programs(student.id), q)
 
 
@@ -247,6 +382,7 @@ class AddItemIn(BaseModel):
     unit_id: str | None = Field(default=None, max_length=80)
     activity: str | None = Field(default=None, max_length=10)
     program_id: int | None = None
+    roadmap_id: int | None = None  # 안 주면 대표 로드맵
 
 
 @router.post("/roadmap/items")
@@ -257,26 +393,27 @@ def roadmap_add_item(body: AddItemIn, student: StudentDep, catalog: CatalogDep) 
 
 
 def add_to_roadmap(student: Student, catalog: Catalog, body: AddItemIn) -> dict[str, Any]:
-    """학기에 항목 하나를 담고, 되돌릴 때 쓸 값을 돌려준다.
+    """학기에 항목 하나를 담고, 되돌릴 때 쓸 값을 돌려준다. student는 트랙을 바꾸지 않은 본래의 학생이다.
 
     수집해 둔 비교과이고 운영 학기가 그 학기면 프로그램 담기로 처리한다 (포인트가 함께 잡힌다): {"program_id"}.
     그 밖에는 계획에 넣는다: {"year", "term", "index", "name"} (빼기에 그대로 쓴다).
     """
-    main = _main_roadmap(student.id)
+    row = _roadmap(student, body.roadmap_id)
+    mine = planned(student, catalog, row)
     if body.lane == "비교과" and body.program_id is not None:
-        row = store.program(body.program_id)
-        if row is None:
+        program = store.program(body.program_id)
+        if program is None:
             raise HTTPException(status_code=404, detail="없는 프로그램이에요.")
-        if roadmap.program_term(student, row) == (body.year, body.term):
+        if roadmap.program_term(student, program) == (body.year, body.term):
             store.set_program_saved(student.id, body.program_id, True)
             refresh_shared(student, catalog)
             return {"program_id": body.program_id}
     try:
         plan = plan_edit.add_item(
-            student,
-            main["plan"],
+            mine,
+            row["plan"],
             catalog,
-            check(student, catalog),
+            check(mine, catalog),
             body.year,
             body.term,
             body.lane,
@@ -287,15 +424,14 @@ def add_to_roadmap(student: Student, catalog: Catalog, body: AddItemIn) -> dict[
         )
     except ValueError as error:
         raise HTTPException(status_code=409, detail=str(error)) from error
-    store.replace_roadmap(student.id, "main", {**main, "plan": plan})
-    refresh_shared(student, catalog)
+    _save_plan(student, catalog, row, plan)
     target = next(t for t in plan["terms"] if (t["year"], t["term"]) == (body.year, body.term))
     added = target["items"][-1]
     return {"year": body.year, "term": body.term, "index": len(target["items"]) - 1, "name": added["name"]}
 
 
 @router.get("/roadmap/track-change")
-def roadmap_track_change(student: StudentDep, catalog: CatalogDep) -> dict[str, Any]:
+def roadmap_track_change(student: PlannedDep, catalog: CatalogDep) -> dict[str, Any]:
     """트랙 바꿔보기의 후보. 실제로 바꾸지는 않는다."""
     if not student.program.track1:
         raise HTTPException(status_code=409, detail="아직 정한 트랙이 없어요.")
@@ -528,21 +664,11 @@ class SimulateIn(BaseModel):
     track2: str | None = None
 
 
-@router.get("/graduation/check")
-def graduation_check(student: StudentDep, catalog: CatalogDep) -> dict[str, Any]:
-    return check(student, catalog)
-
-
 @router.post("/graduation/simulate")
-def graduation_simulate(body: SimulateIn, student: StudentDep, catalog: CatalogDep) -> dict[str, Any]:
+def graduation_simulate(body: SimulateIn, student: PlannedDep, catalog: CatalogDep) -> dict[str, Any]:
     """트랙이나 이수 유형을 바꿨을 때의 판정. 실제 기록은 바꾸지 않는다."""
     for uid in (body.track1, body.track2):
         if uid and uid not in catalog.units:
             raise HTTPException(status_code=422, detail="없는 트랙이에요.")
     program = Program(type=body.type, track1=body.track1, track2=body.track2, status="planned")
     return simulate(student, program, catalog)
-
-
-@router.get("/catalog/units")
-def units(catalog: CatalogDep) -> list[dict[str, Any]]:
-    return [catalog.unit_brief(u) for u in catalog.selectable_units()]

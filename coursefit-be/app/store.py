@@ -12,7 +12,7 @@ from sqlalchemy.exc import IntegrityError
 
 from app import db
 from app.catalog import get_catalog
-from app.models import Onboarding, Program, Student
+from app.models import Onboarding, PastActivity, Program, Student
 from app.rules.flow import decide_branch
 
 KST = timezone(timedelta(hours=9))
@@ -54,6 +54,14 @@ def _from_time(value: datetime | None) -> str | None:
         return None
     aware = value if value.tzinfo else value.replace(tzinfo=UTC)
     return aware.astimezone(KST).isoformat(timespec="seconds")
+
+
+CONFIRMED = ("main", "spare")  # 확정 로드맵의 종류: 대표, 그 밖
+
+
+def _roadmap_data(row: dict[str, Any]) -> dict[str, Any]:
+    """로드맵 행에 넣을 내용. 번호와 종류는 칼럼에 있다."""
+    return {k: v for k, v in row.items() if k not in ("id", "kind")}
 
 
 # 온보딩 행의 칼럼으로 따로 두는 값. 나머지는 answers(JSON)에 넣는다.
@@ -283,21 +291,75 @@ class Store:
                     )
                 )
 
-    def replace_roadmap(self, student_id: str, kind: str, data: dict[str, Any]) -> None:
-        """저장된 로드맵의 내용을 바꾼다 (계획에서 항목을 빼거나 넣었을 때)."""
-        with self.engine.begin() as conn:
-            conn.execute(
-                update(db.roadmap)
-                .where((db.roadmap.c.student_id == student_id) & (db.roadmap.c.kind == kind))
-                .values(data=data)
-            )
-
     def roadmaps(self, student_id: str) -> list[dict]:
         with self.engine.connect() as conn:
             rows = conn.execute(
-                select(db.roadmap.c.data).where(db.roadmap.c.student_id == student_id).order_by(db.roadmap.c.id)
+                select(db.roadmap.c.kind, db.roadmap.c.data)
+                .where(db.roadmap.c.student_id == student_id)
+                .order_by(db.roadmap.c.id)
             )
-            return [r[0] for r in rows]
+            return [{**r.data, "kind": r.kind} for r in rows]
+
+    # --- 확정 로드맵 (세 개까지. 하나가 대표다) ---
+    def my_roadmaps(self, student_id: str) -> list[dict[str, Any]]:
+        """확정 로드맵들을 만든 순으로. 온보딩에서 만든 것은 이름이 없어서 "로드맵 1"로 부른다."""
+        t = db.roadmap
+        with self.engine.connect() as conn:
+            rows = conn.execute(
+                select(t.c.id, t.c.kind, t.c.data)
+                .where((t.c.student_id == student_id) & t.c.kind.in_(CONFIRMED))
+                .order_by(t.c.id)
+            )
+            return [{"name": "로드맵 1", **r.data, "id": r.id, "kind": r.kind} for r in rows]
+
+    def add_roadmap(self, student_id: str, data: dict[str, Any]) -> int:
+        """대표가 아닌 로드맵을 하나 더한다."""
+        with self.engine.begin() as conn:
+            query = insert(db.roadmap).values(student_id=student_id, kind="spare", data=_roadmap_data(data))
+            return int(conn.execute(query.returning(db.roadmap.c.id)).scalar_one())
+
+    def update_roadmap(self, student_id: str, row: dict[str, Any]) -> None:
+        """my_roadmaps에서 읽은 로드맵을 고쳐서 되돌려 쓴다 (이름, 계획). 대표인지는 바꾸지 않는다."""
+        t = db.roadmap
+        with self.engine.begin() as conn:
+            conn.execute(
+                update(t).where((t.c.id == row["id"]) & (t.c.student_id == student_id)).values(data=_roadmap_data(row))
+            )
+
+    def set_main_roadmap(self, student_id: str, roadmap_id: int) -> None:
+        """대표 로드맵을 바꾼다. 있던 대표는 보통 로드맵이 된다."""
+        t = db.roadmap
+        mine = (t.c.student_id == student_id) & t.c.kind.in_(CONFIRMED)
+        with self.engine.begin() as conn:
+            conn.execute(update(t).where(mine).values(kind="spare"))
+            changed = conn.execute(update(t).where(mine & (t.c.id == roadmap_id)).values(kind="main"))
+            if changed.rowcount != 1:
+                raise LookupError("없는 로드맵")  # 되돌린다. 대표는 늘 하나 있어야 한다
+
+    def delete_roadmap(self, student_id: str, roadmap_id: int) -> None:
+        """대표가 아닌 로드맵을 지운다."""
+        t = db.roadmap
+        with self.engine.begin() as conn:
+            conn.execute(
+                delete(t).where((t.c.student_id == student_id) & (t.c.id == roadmap_id) & (t.c.kind == "spare"))
+            )
+
+    def past_activities(self, student_id: str) -> list[PastActivity]:
+        """학생이 지난 학기에 했다고 적은 활동. 모든 로드맵이 함께 쓴다."""
+        t = db.roadmap
+        with self.engine.connect() as conn:
+            data = conn.execute(
+                select(t.c.data).where((t.c.student_id == student_id) & (t.c.kind == "past"))
+            ).scalar_one_or_none()
+        return [PastActivity.model_validate(i) for i in (data or {}).get("items", [])]
+
+    def put_past_activities(self, student_id: str, items: list[PastActivity]) -> None:
+        t = db.roadmap
+        with self.engine.begin() as conn:
+            conn.execute(delete(t).where((t.c.student_id == student_id) & (t.c.kind == "past")))
+            if items:
+                data = {"items": [i.model_dump() for i in items]}
+                conn.execute(insert(t).values(student_id=student_id, kind="past", data=data))
 
     # --- 선배 로드맵 (학생이 공개한 로드맵) ---
     def share_settings(self, student_id: str) -> dict[str, Any] | None:
@@ -310,7 +372,7 @@ class Store:
     def put_share_settings(
         self, student_id: str, public: bool, outcome: str, career: dict[str, Any], show: dict[str, bool]
     ) -> None:
-        """공개 설정을 저장한다. 공개를 끄면 공개 내용을 비우고, 그 로드맵의 저장과 좋아요를 지운다."""
+        """공개 설정을 저장한다. 공개를 끄면 공개 내용을 비우고, 그 로드맵의 저장을 지운다."""
         now = datetime.now(UTC)
         values = {"public": public, "outcome": outcome, "career": career, "show": show, "updated_at": now}
         table = db.shared_roadmap
@@ -333,7 +395,6 @@ class Store:
             if not public:
                 values["data"] = {"terms": []}
                 conn.execute(delete(db.roadmap_save).where(db.roadmap_save.c.shared_id == row["id"]))
-                conn.execute(delete(db.roadmap_like).where(db.roadmap_like.c.shared_id == row["id"]))
             conn.execute(update(table).where(table.c.id == row["id"]).values(**values))
 
     def put_shared_data(self, student_id: str, data: dict[str, Any], year: int, term: int) -> None:
@@ -358,6 +419,10 @@ class Store:
         for key in ("published_at", "updated_at"):
             if out.get(key) is not None:
                 out[key] = _aware(out[key])
+        tracks = (out.get("data") or {}).get("tracks")
+        if tracks and "track1_id" in out:
+            # 공개한 로드맵이 실제 트랙과 다른 조합일 수 있다 (rules/roadmaps.py)
+            out["track1_id"], out["track2_id"] = tracks
         return out
 
     def shared_roadmaps(self) -> list[dict[str, Any]]:
@@ -391,24 +456,18 @@ class Store:
             )
             return [(r[0], _aware(r[1])) for r in rows]
 
-    def roadmap_marks(self, student_id: str, shared_id: int) -> dict[str, Any]:
-        """로드맵 하나의 저장 수와 좋아요 수, 그리고 내가 저장했는지와 좋아요를 눌렀는지."""
-        out: dict[str, Any] = {}
+    def save_status(self, student_id: str, shared_id: int) -> dict[str, Any]:
+        """로드맵 하나를 내가 저장했는지와, 지금까지 저장된 수."""
         with self.engine.connect() as conn:
-            for key, table in (("saved", db.roadmap_save), ("liked", db.roadmap_like)):
-                mine = conn.execute(
-                    select(table.c.student_id).where(
-                        (table.c.shared_id == shared_id) & (table.c.student_id == student_id)
-                    )
-                ).first()
-                count = conn.execute(select(func.count()).where(table.c.shared_id == shared_id)).scalar_one()
-                out[key] = mine is not None
-                out[f"{key}_count"] = count
-        return out
+            savers = conn.execute(
+                select(db.roadmap_save.c.student_id).where(db.roadmap_save.c.shared_id == shared_id)
+            ).scalars()
+            ids = set(savers)
+        return {"saved": student_id in ids, "saved_count": len(ids)}
 
-    def set_roadmap_mark(self, kind: str, student_id: str, shared_id: int, on: bool) -> None:
-        """선배 로드맵을 저장하거나(kind="saved") 좋아요를 누른다(kind="liked"). on이 False면 취소한다."""
-        table = db.roadmap_save if kind == "saved" else db.roadmap_like
+    def set_roadmap_saved(self, student_id: str, shared_id: int, on: bool) -> None:
+        """선배 로드맵을 저장한다. on이 False면 취소한다."""
+        table = db.roadmap_save
         mine = (table.c.student_id == student_id) & (table.c.shared_id == shared_id)
         with self.engine.begin() as conn:
             conn.execute(delete(table).where(mine))

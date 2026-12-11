@@ -1,20 +1,21 @@
-"""선배 로드맵 화면 (시안 4b 랭킹, 4c 상세, 4e 저장함, 4f 공개 설정).
+"""선배 로드맵 화면 (시안 4a 이번 학기, 4b 랭킹, 4c 상세, 4e 저장함, 4f 공개 설정).
 
 다른 학생에게는 학번을 보내지 않는다. 로드맵은 공개용 번호(shared_roadmap.id)로만 가리킨다.
 """
 
-from datetime import UTC, datetime
-from typing import Any, Literal
+from collections.abc import Callable
+from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
-from app.api.deps import CatalogDep, StudentDep
+from app.api.deps import CatalogDep, PlannedDep, StudentDep
 from app.api.routes import AddItemIn, add_to_roadmap
-from app.api.sharing import my_view, refresh_shared
+from app.api.sharing import my_view, planned, refresh_shared, roadmap_list
 from app.catalog import Catalog
 from app.models import Student
 from app.rules import seniors
+from app.rules.progress import term_index
 from app.store import store
 
 router = APIRouter(prefix="/api/seniors")
@@ -42,47 +43,114 @@ def _me(student: Student) -> dict[str, Any]:
 
 @router.get("/ranking")
 def ranking(
-    student: StudentDep, catalog: CatalogDep, scope: Literal["all", "division", "combo"] = "division"
+    student: PlannedDep, catalog: CatalogDep, scope: Literal["all", "division", "combo"] = "division"
 ) -> dict[str, Any]:
-    """4b 이번 주 많이 저장한 로드맵. 내 로드맵은 목록에서 빼고, 아래 줄에 내 조합 순위로 보여준다."""
-    now = datetime.now(UTC)
+    """4b 많이 저장한 로드맵. 내 로드맵도 제 순위에 나온다(own)."""
     rows = store.shared_roadmaps()
     saves = store.roadmap_saves()
     me = _me(student)
-    have = seniors.holdings(student, my_view(student, catalog))
     by_id = {r["id"]: r for r in rows}
+    mine_saved = {shared_id for shared_id, _ in store.saved_roadmaps(student.id)}
     scoped = [r for r in rows if seniors.in_scope(r, me, scope)]
     items = []
-    for entry in seniors.ranking(scoped, saves, now):
+    for entry in seniors.ranking(scoped, saves):
         row = by_id[entry["id"]]
-        if row["student_id"] == student.id:
-            continue
         items.append(
             {
                 **entry,
                 **_card(row, catalog),
+                "own": row["student_id"] == student.id,
                 "mine": seniors.same_combo(row, me),
                 "activities": seniors.activities(row["data"]),
-                "similarity": seniors.similarity(row["data"], have),
+                "saved": row["id"] in mine_saved,
+                "published_at": row["published_at"].astimezone(seniors.KST).date().isoformat(),
             }
         )
-    own = next((r for r in rows if r["student_id"] == student.id), None)
-    combo_rank = None
-    if own is not None:
-        combo = [r for r in rows if seniors.same_combo(r, me)]
-        combo_rank = next((e["rank"] for e in seniors.ranking(combo, saves, now) if e["id"] == own["id"]), None)
+    # 아무도 저장하지 않았으면 순위를 매길 수 없다. 최근에 공개한 순으로 보여준다 (시안 4b-3)
+    ranked = any(item["saves"] for item in items)
+    if not ranked:
+        items.sort(key=lambda item: by_id[item["id"]]["published_at"], reverse=True)
     return {
-        "week": seniors.week_label(seniors.week_start(now)),
         "scope": scope,
+        "ranked": ranked,
         "items": [{**item, "rank": i + 1} for i, item in enumerate(items[:RANKING_LIMIT])],
-        "me": {"public": own is not None, "combo_rank": combo_rank},
+    }
+
+
+def _takeable(student: Student, catalog: Catalog, view: dict[str, Any] | None) -> Callable[[dict[str, Any]], bool]:
+    """선배 항목을 내 로드맵에 담을 수 있는지 보는 함수."""
+    tracks = [u for u in (student.program.track1, student.program.track2) if u]
+
+    def takeable(item: dict[str, Any]) -> bool:
+        """확정 로드맵이 있어야 담는다. 과목은 내 트랙이나 선배 트랙의 편성표에 있어야 한다 (교양은 없다)."""
+        if view is None:
+            return False
+        if item["lane"] != "교과":
+            return True
+        units = [*tracks, item.get("unit_id")]
+        return any(catalog.lookup(u, item.get("code"), item["name"]) for u in units)
+
+    return takeable
+
+
+@router.get("/term")
+def this_term(
+    student: PlannedDep,
+    catalog: CatalogDep,
+    group: Literal["combo", "track1"] = "combo",
+    year: Annotated[int | None, Query(ge=1, le=8)] = None,
+    term: Annotated[int | None, Query(ge=1, le=2)] = None,
+) -> dict[str, Any]:
+    """4a 이번 학기 비교: 같은 조합(또는 같은 1트랙) 선배들이 그 학기에 많이 한 것. 학기를 안 주면 지금 내 학기다."""
+    me = _me(student)
+    others = [r for r in store.shared_roadmaps() if r["student_id"] != student.id]
+    combo = [r for r in others if seniors.same_combo(r, me)]
+    track1 = [r for r in others if me["track1_id"] and r["track1_id"] == me["track1_id"]]
+    rows = combo if group == "combo" else track1
+    current = term_index(student.year, student.term)
+    index = term_index(year, term) if year and term else current
+    window = seniors.term_window(current, index)
+    view = my_view(student, catalog)
+    have = seniors.holdings(student, view)
+    return {
+        "group": group,
+        "tracks": _tracks(me, catalog)[: 1 if group == "track1" else 2],
+        "count": len(rows),
+        # 같은 조합 선배가 없을 때 대신 볼 수 있는 같은 1트랙 선배의 수
+        "track1_count": len(track1),
+        # 취업·진학 결과를 공개한 선배의 수
+        "answered": sum(r["outcome"] != "재학 중" and r["show"].get("outcome", True) for r in rows),
+        "terms": [{"year": i // 2 + 1, "term": i % 2 + 1} for i in window],
+        "year": index // 2 + 1,
+        "term": index % 2 + 1,
+        **seniors.this_term(rows, index, have, _takeable(student, catalog, view)),
+    }
+
+
+@router.get("/careers")
+def careers(
+    student: PlannedDep, catalog: CatalogDep, group: Literal["combo", "track1", "track2"] = "combo"
+) -> dict[str, Any]:
+    """4d 취업현황: 같은 조합(또는 같은 트랙) 선배들이 졸업하고 어디로 갔는지. 공개한 로드맵에서만 센다."""
+    me = _me(student)
+    others = [r for r in store.shared_roadmaps() if r["student_id"] != student.id]
+    combo = [r for r in others if seniors.same_combo(r, me)]
+    unit = me[f"{group}_id"] if group != "combo" else None
+    rows = combo if group == "combo" else [r for r in others if unit and unit in (r["track1_id"], r["track2_id"])]
+    return {
+        "group": group,
+        "tracks": _tracks(me, catalog),
+        "count": len(rows),
+        **seniors.careers(rows),
     }
 
 
 @router.get("/saved")
-def saved(student: StudentDep, catalog: CatalogDep) -> dict[str, Any]:
+def saved(student: PlannedDep, catalog: CatalogDep) -> dict[str, Any]:
     """4e 저장함: 내가 저장한 로드맵, 최근 저장한 순. 선배가 공개를 끄면 여기서도 빠진다."""
-    have = seniors.holdings(student, my_view(student, catalog))
+    view = my_view(student, catalog)
+    have = seniors.holdings(student, view)
+    takeable = _takeable(student, catalog, view)
     items = []
     for shared_id, at in store.saved_roadmaps(student.id):
         row = store.shared_roadmap(shared_id)
@@ -91,7 +159,7 @@ def saved(student: StudentDep, catalog: CatalogDep) -> dict[str, Any]:
         items.append(
             {
                 **_card(row, catalog),
-                "missing": seniors.missing_count(row["data"], have),
+                "takeable": seniors.takeable_count(row["data"], have, takeable),
                 "saved_at": at.astimezone(seniors.KST).date().isoformat(),
             }
         )
@@ -99,18 +167,15 @@ def saved(student: StudentDep, catalog: CatalogDep) -> dict[str, Any]:
 
 
 class Career(BaseModel):
-    company: str | None = Field(default=None, max_length=30)
-    role: str | None = Field(default=None, max_length=30)
-    industry: str | None = Field(default=None, max_length=30)
-    school: str | None = Field(default=None, max_length=30)
-    major: str | None = Field(default=None, max_length=30)
+    company: str | None = Field(default=None, max_length=20)
+    role: str | None = Field(default=None, max_length=20)
+    links: list[str] = Field(default_factory=list, max_length=seniors.LINKS_MAX)
+    school: str | None = Field(default=None, max_length=20)
+    major: str | None = Field(default=None, max_length=20)
     note: str | None = Field(default=None, max_length=20)
 
 
 class Show(BaseModel):
-    outcome: bool = True
-    company: bool = True
-    role: bool = True
     grades: bool = False
 
 
@@ -123,29 +188,37 @@ class ShareIn(BaseModel):
 
 def _settings_view(student: Student, catalog: Catalog) -> dict[str, Any]:
     settings = store.share_settings(student.id)
+    outcome, career = seniors.editable_settings(settings)
     return {
         "public": bool(settings and settings["public"]),
-        "outcome": settings["outcome"] if settings else "재학 중",
-        "career": {**Career().model_dump(), **(settings["career"] if settings else {})},
-        "show": {**seniors.DEFAULT_SHOW, **(settings["show"] if settings else {})},
+        "outcome": outcome,
+        "career": {**Career().model_dump(), **{k: v for k, v in career.items() if k in Career.model_fields}},
+        "show": {"grades": bool(settings and settings["show"].get("grades"))},
+        # 공개할 수 있는 내 로드맵. 공개되는 것은 늘 대표 로드맵이다
+        "roadmaps": roadmap_list(student, catalog),
         # 미리보기를 그릴 값
         "cohort": student.cohort,
         "year": student.year,
         "term": student.term,
-        "tracks": _tracks(_me(student), catalog),
+        "tracks": _tracks(_me(planned(student, catalog)), catalog),
     }
 
 
 @router.get("/me")
 def my_settings(student: StudentDep, catalog: CatalogDep) -> dict[str, Any]:
-    """4f 내 로드맵 공개 설정."""
+    """4f 내 로드맵 공개."""
     return _settings_view(student, catalog)
 
 
 @router.put("/me")
 def put_my_settings(body: ShareIn, student: StudentDep, catalog: CatalogDep) -> dict[str, Any]:
-    """공개 설정을 저장한다. 공개를 켜면 지금 로드맵으로 공개 내용을 만든다."""
+    """공개 설정을 저장한다. 공개를 켜면 지금 대표 로드맵으로 공개 내용을 만든다."""
+    if any(link.strip() and seniors.clean_link(link) is None for link in body.career.links):
+        raise HTTPException(status_code=422, detail="링크 주소를 확인해 주세요.")
     career = seniors.clean_career(body.outcome, body.career.model_dump())
+    missing = seniors.missing_field(body.outcome, career) if body.public else None
+    if missing:
+        raise HTTPException(status_code=422, detail=f"{missing}{'를' if missing == '직무' else '을'} 적어 주세요.")
     store.put_share_settings(student.id, body.public, body.outcome, career, body.show.model_dump())
     refresh_shared(student, catalog)
     return _settings_view(student, catalog)
@@ -159,42 +232,33 @@ def _public(shared_id: int) -> dict[str, Any]:
 
 
 @router.get("/{shared_id}")
-def detail(shared_id: int, student: StudentDep, catalog: CatalogDep) -> dict[str, Any]:
-    """4c 선배 로드맵 상세: 학기별 항목과 내게 있는지, 좋아요·저장."""
+def detail(shared_id: int, student: PlannedDep, catalog: CatalogDep) -> dict[str, Any]:
+    """4c 선배 로드맵 상세: 학기별 항목과 내게 있는지, 저장."""
     row = _public(shared_id)
     view = my_view(student, catalog)
     have = seniors.holdings(student, view)
-    tracks = [u for u in (student.program.track1, student.program.track2) if u]
-
-    def takeable(item: dict[str, Any]) -> bool:
-        """확정 로드맵이 있어야 담는다. 과목은 내 트랙이나 선배 트랙의 편성표에 있어야 한다 (교양은 없다)."""
-        if view is None:
-            return False
-        if item["lane"] != "교과":
-            return True
-        units = [*tracks, item.get("unit_id")]
-        return any(catalog.lookup(u, item.get("code"), item["name"]) for u in units)
-
+    takeable = _takeable(student, catalog, view)
     return {
         **_card(row, catalog),
         "mine": row["student_id"] == student.id,
+        "me": {"year": student.year, "term": student.term},
         **seniors.compare(row["data"], have, (student.year, student.term), takeable),
-        **store.roadmap_marks(student.id, shared_id),
+        **store.save_status(student.id, shared_id),
     }
 
 
-class MarkIn(BaseModel):
+class SaveIn(BaseModel):
     on: bool
 
 
-@router.put("/{shared_id}/{kind}")
-def mark(shared_id: int, kind: Literal["saved", "liked"], body: MarkIn, student: StudentDep) -> dict[str, Any]:
-    """저장하거나(saved) 좋아요를 누른다(liked). 내 로드맵에는 누를 수 없다."""
+@router.put("/{shared_id}/saved")
+def save(shared_id: int, body: SaveIn, student: StudentDep) -> dict[str, Any]:
+    """저장하거나 저장을 취소한다. 내 로드맵은 저장할 수 없다."""
     row = _public(shared_id)
     if row["student_id"] == student.id:
         raise HTTPException(status_code=409, detail="내 로드맵이에요.")
-    store.set_roadmap_mark(kind, student.id, shared_id, body.on)
-    return store.roadmap_marks(student.id, shared_id)
+    store.set_roadmap_saved(student.id, shared_id, body.on)
+    return store.save_status(student.id, shared_id)
 
 
 class TakeIn(BaseModel):
