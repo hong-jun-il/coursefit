@@ -4,9 +4,9 @@
 선택지와 로드맵 항목은 종류(kind)로 잇는다.
 실제로 인정되는지는 트랙이 심사하므로, 여기서는 이을 만한 것을 보여 줄 뿐이다.
 - capstone: 그 트랙 편성표의 전공필수 가운데 이름에 "캡스톤"이 든 과목 (들었거나, 듣고 있거나, 계획에 담은 것)
-- certificate: 계획에 담은 자격증
-- contest: 계획에 담은 교외 활동 가운데 종류가 공모전인 것
-- thesis: 계획에 담은 활동 가운데 이름에 "논문"이 든 것
+- certificate: 계획에 담았거나 지난 학기에 땄다고 적은 자격증
+- contest: 계획에 담았거나 지난 학기에 했다고 적은 교외 활동 가운데 종류가 공모전인 것
+- thesis: 계획에 담았거나 지난 학기에 했다고 적은 활동 가운데 이름에 "논문"이 든 것
 """
 
 from typing import Any
@@ -41,18 +41,25 @@ def _capstones(student: Student, plan: dict[str, Any] | None, catalog: Catalog, 
     return out
 
 
-def _planned(plan: dict[str, Any] | None, kind: str) -> list[dict[str, Any]]:
-    out = []
+def _matches(kind: str, lane: str, name: str, activity: str | None) -> bool:
+    """활동이 그 선택지(kind)와 이어지는지."""
+    return (
+        (kind == "certificate" and lane == "자격증")
+        or (kind == "contest" and lane == "교외" and activity == "공모전")
+        or (kind == "thesis" and lane != "교과" and "논문" in name)
+    )
+
+
+def _activities(student: Student, plan: dict[str, Any] | None, kind: str) -> list[dict[str, Any]]:
+    out = [
+        {"name": p.name, "year": p.year, "term": p.term, "state": "done"}
+        for p in student.past_activities
+        if _matches(kind, p.lane, p.name, p.activity)
+    ]
     for t in (plan or {}).get("terms", []):
         for item in t["items"]:
-            lane, name = item["lane"], item["name"]
-            hit = (
-                (kind == "certificate" and lane == "자격증")
-                or (kind == "contest" and lane == "교외" and item.get("activity") == "공모전")
-                or (kind == "thesis" and lane != "교과" and "논문" in name)
-            )
-            if hit:
-                out.append({"name": name, "year": t["year"], "term": t["term"], "state": "planned"})
+            if _matches(kind, item["lane"], item["name"], item.get("activity")):
+                out.append({"name": item["name"], "year": t["year"], "term": t["term"], "state": "planned"})
     return out
 
 
@@ -69,7 +76,7 @@ def tracks(student: Student, plan: dict[str, Any] | None, catalog: Catalog) -> l
             if kind == "capstone":
                 matches = _capstones(student, plan, catalog, unit_id)
             elif kind:
-                matches = _planned(plan, kind)
+                matches = _activities(student, plan, kind)
             else:
                 matches = []
             matches.sort(key=lambda m: -STATE_ORDER[m["state"]])

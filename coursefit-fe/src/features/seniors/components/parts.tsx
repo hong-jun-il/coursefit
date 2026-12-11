@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { RankChange, SeniorCard } from "@/types/seniors";
+import type { SeniorCard, SeniorResult } from "@/types/seniors";
 import { cn } from "@/utils/cn";
 import { shortUnitName } from "@/utils/korean";
 
@@ -8,58 +8,59 @@ export function comboOf(tracks: string[]): string {
   return tracks.map(shortUnitName).join(" × ");
 }
 
-/** 카드의 큰 줄: 진로를 공개했으면 "모아페이 · 앱 개발자", 아니면 조합. */
-export function headline(card: Pick<SeniorCard, "lines" | "tracks">): string {
-  return card.lines.length > 0 ? card.lines.join(" · ") : comboOf(card.tracks);
-}
-
-const BADGE_BASE = "flex-none rounded-md px-1.5 py-0.5 text-[11.5px] font-bold";
-
-export function Badge({
-  tone,
-  children,
-}: {
-  tone: "success" | "primary" | "muted";
-  children: ReactNode;
-}) {
+/** 학기 이름 옆의 작은 파란 표시 (예: 담을 거리 3). */
+export function Badge({ children }: { children: ReactNode }) {
   return (
-    <span
-      className={cn(
-        BADGE_BASE,
-        tone === "success" && "bg-success-soft text-success-deep",
-        tone === "primary" && "bg-primary-soft text-primary-strong",
-        tone === "muted" && "bg-surface-2 text-muted",
-      )}
-    >
+    <span className="bg-primary-soft text-primary-strong flex-none rounded-md px-1.5 py-0.5 text-[11.5px] font-bold">
       {children}
     </span>
   );
 }
 
-/** 진로 배지 (취업, 대학원, 기타)와 "기업 공개". */
-export function CareerBadges({ card }: { card: Pick<SeniorCard, "badge" | "company_shown"> }) {
+const RESULT_TONE: Record<SeniorResult, string> = {
+  취업: "bg-success-soft text-success-deep",
+  대학원: "bg-grad-soft text-grad",
+  "재학 중": "bg-surface-2 text-muted",
+  기타: "bg-warn-soft text-warn",
+};
+
+/** 선배가 누구인지 보여주는 칩: 학번, 결과, 하는 일, 있는 곳. */
+export function CareerChips({
+  card,
+  large = false,
+}: {
+  card: Pick<SeniorCard, "cohort" | "result" | "job" | "place">;
+  /** 상세 화면의 조금 큰 모양 */
+  large?: boolean;
+}) {
+  const size = large
+    ? "rounded-lg px-[9px] py-[5px] text-[13px]"
+    : "rounded-[7px] px-2 py-1 text-[12.5px]";
   return (
-    <>
-      {card.badge && <Badge tone={card.badge === "기타" ? "muted" : "success"}>{card.badge}</Badge>}
-      {card.company_shown && <Badge tone="primary">기업 공개</Badge>}
-    </>
+    <span className={cn("flex min-w-0 flex-wrap font-bold", large ? "gap-1.5" : "gap-[5px]")}>
+      <span
+        className={cn(
+          "border-line-chip flex-none border bg-white",
+          large
+            ? "rounded-lg px-2 py-1 text-[13px]"
+            : "rounded-[7px] px-[7px] py-[3px] text-[12.5px]",
+        )}
+      >
+        {card.cohort}
+      </span>
+      {card.result && (
+        <span className={cn("flex-none", size, RESULT_TONE[card.result])}>{card.result}</span>
+      )}
+      {card.job && (
+        <span className={cn("bg-primary-soft text-primary-strong min-w-0 truncate", size)}>
+          {card.job}
+        </span>
+      )}
+      {card.place && (
+        <span className={cn("bg-surface text-body min-w-0 truncate", size)}>{card.place}</span>
+      )}
+    </span>
   );
-}
-
-/** 랭킹의 변동: ▲2, ▼1, –, NEW */
-export function changeText(change: RankChange): { text: string; className: string } {
-  if (change.kind === "new") return { text: "NEW", className: "text-success" };
-  if (change.kind === "up") return { text: `▲${change.by}`, className: "text-danger" };
-  if (change.kind === "down") return { text: `▼${change.by}`, className: "text-muted" };
-  return { text: "–", className: "text-muted" };
-}
-
-/** 랭킹 변동을 화면 낭독기가 읽을 말 */
-export function changeLabel(change: RankChange): string {
-  if (change.kind === "new") return "새로 올라옴";
-  if (change.kind === "up") return `지난주보다 ${change.by}계단 올라감`;
-  if (change.kind === "down") return `지난주보다 ${change.by}계단 내려감`;
-  return "지난주와 같음";
 }
 
 export function BookmarkIcon({ filled, className }: { filled: boolean; className?: string }) {
@@ -79,29 +80,4 @@ export function BookmarkIcon({ filled, className }: { filled: boolean; className
       <path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z" />
     </svg>
   );
-}
-
-export function HeartIcon({ filled, className }: { filled: boolean; className?: string }) {
-  return (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill={filled ? "currentColor" : "none"}
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className={className}
-    >
-      <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
-    </svg>
-  );
-}
-
-/** "12. 2." 처럼 저장한 날 */
-export function shortDate(iso: string): string {
-  const [, month, day] = iso.split("-").map(Number);
-  return `${month}. ${day}.`;
 }

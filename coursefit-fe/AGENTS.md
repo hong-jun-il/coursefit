@@ -32,16 +32,19 @@ coursefit-fe/src
 │  ├─ (sub)/home/notices/   학사공지 전체
 │  ├─ (sub)/my/consent/     수집·이용 동의 내역
 │  ├─ (sub)/roadmap/track-change/  트랙 바꿔보기 (고르기 → 계산 중 → 결과)
+│  ├─ (sub)/roadmap/publish/  내 로드맵 공개
+│  ├─ (sub)/roadmap/seniors/  선배 로드맵 (이번 학기·랭킹·저장함), [id]는 상세, careers는 취업현황
 │  └─ providers.tsx         TanStack Query, Motion 설정
 ├─ components/
-│  ├─ ui/                   공용 컴포넌트 (Button, OptionCard, PickCard, Notice, Chip, FilterChips, Meter, Tabs, Card, TextField, Spinner, motion)
+│  ├─ ui/                   공용 컴포넌트 (Button, OptionCard, PickCard, Notice, Chip, FilterChips, Meter, Tabs, Card, TextField, Spinner, BottomSheet, ConfirmDialog, PopMenu, motion)
 │  └─ layout/               PhoneFrame, OnboardingHeader, BottomNav, SubHeader, StepLayout, PagePlaceholder
 ├─ features/onboarding/     온보딩 화면 (steps/, components/, api.ts, LoginScreen, OnboardingFlow)
 ├─ features/home/           홈 화면과 그 아래 화면 (HomeScreen, ProgramsScreen, NoticesScreen, components/, api.ts)
-├─ features/roadmap/        로드맵 화면 (RoadmapScreen, TrackChangeScreen, components/, api.ts). 담기 시트는 components/AddSheet와 components/add/
+├─ features/roadmap/        로드맵 화면 (RoadmapScreen, TrackChangeScreen, components/, api.ts). 학기 시트의 내용은 components/TermDetail(상세)과 components/AddPanel·add/(담기), 로드맵 바꾸기·만들기 시트는 components/RoadmapSheets
+├─ features/seniors/        선배 로드맵 화면 (SeniorsScreen, SeniorDetailScreen, CareersScreen, PublishScreen, components/, api.ts)
 ├─ features/my/             MY 화면 (MyScreen, ConsentScreen, components/, api.ts)
 ├─ hooks/                   훅 (useFlowState, useStepData, useSubmitStep, useOnboardingHeader, useStudentId, useRequireStudent, usePrograms, useNotices, useMe, useSheet, useDebounced)
-├─ stores/                  zustand 스토어 (온보딩 헤더의 뒤로 가기와 테스트 문항 표시, 토스트)
+├─ stores/                  zustand 스토어 (온보딩 헤더의 뒤로 가기와 테스트 문항 표시, 토스트, 보고 있는 로드맵, 선배 로드맵의 탭)
 ├─ lib/                     바깥 것을 감싼 코드: fetch(api.ts), localStorage(session.ts), 캐시 키(queryKeys.ts)
 ├─ utils/                   입력만으로 결과가 정해지는 작은 함수 (cn, format, korean, date)
 └─ types/                   백엔드 응답 타입
@@ -54,7 +57,8 @@ coursefit-fe/src
 - 서버에서 온 데이터는 전부 TanStack Query로 다룬다. 캐시 키는 `lib/queryKeys.ts`에 모은다.
 - 누르자마자 바뀌어야 하는 동작(담기 등)은 화면을 먼저 바꾸고 실패하면 되돌린다 (`hooks/usePrograms.ts`의 `useSaveProgram` 참고).
 - 캐시 키에는 학번이 없다. 로그아웃할 때 캐시를 통째로 비운다 (`features/my/MyScreen.tsx`). 비우지 않으면 다음에 로그인한 학생에게 앞사람의 화면이 잠깐 보인다.
-- zustand는 화면끼리 주고받는 상태에만 쓴다. 지금은 온보딩 헤더와 토스트다.
+- zustand는 화면끼리 주고받는 상태에만 쓴다. 온보딩 헤더, 토스트, 보고 있는 로드맵, 선배 로드맵의 탭이다. 학생마다 다른 것은 로그아웃할 때 함께 비운다.
+- 시트에서 다음 단계로 넘어갈 때 시트를 하나 더 띄우지 않는다. `BottomSheet`의 `view`만 바꿔 같은 시트 안에서 내용을 바꾸고, 왼쪽 위에 뒤로 가기를 둔다.
 - 잠깐 알리고 사라질 안내는 토스트로 띄운다 (`stores/toastStore.ts`의 `toast`). 토스트는 `components/ui/Toaster.tsx`가 앱 전체에 한 번만 그린다.
 - 시안에는 있지만 아직 만들지 않은 버튼은 모양을 시안대로 두고, 누르면 `toastSoon()`으로 준비 중이라고 알린다. 화면 안에 안내 문구를 끼워 넣지 않는다.
 - 여러 화면에 걸쳐 그대로 있어야 하는 것은 `layout.tsx`에 둔다. 하단 네브바는 최상위 `app/layout.tsx`에 있어 모든 화면에 항상 나온다. 로그인 전인 온보딩에서만 숨는다 (`BottomNav`가 주소를 보고 숨긴다). 온보딩 헤더는 `onboarding/layout.tsx`에 있다.

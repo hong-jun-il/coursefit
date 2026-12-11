@@ -18,14 +18,13 @@ OUT = Path(__file__).resolve().parents[2] / "docs" / "schema.dbml"
 TABLE_NOTES = {
     "student": "학생 자리. 학생이 만든 것을 학번에 매어 둔다. 이름, 이수 과목, 성적은 DB에 넣지 않는다",
     "onboarding": "온보딩 상태. 학생당 1행",
-    "roadmap": "온보딩을 마치며 만든 로드맵. 탐색 로드맵 여러 개 또는 확정 로드맵 1개",
+    "roadmap": "학생의 로드맵. 탐색 로드맵 여러 개 또는 확정 로드맵 세 개까지. 지난 활동 기록도 여기에 한 행으로 둔다",
     "saved_program": "학생이 담아 둔 비교과 프로그램",
     "job_run": "정해진 시각에 도는 작업의 실행 기록. 한 회차가 한 번만 돌게 한다",
     "program": "비교과 프로그램. 백엔드의 예약 수집이 스마트자기관리시스템에서 읽어 넣는다",
     "shared_roadmap": "학생이 공개한 선배 로드맵. 학생당 1행. 공개를 끄면 data를 비운다. "
     "이수 과목을 담는 유일한 표이고, 이름과 학번은 담지 않는다",
     "roadmap_save": "선배 로드맵 저장함. 선배가 공개를 끄면 지운다",
-    "roadmap_like": "선배 로드맵 좋아요. 선배가 공개를 끄면 지운다",
 }
 NOTES = {
     "student.id": "학번",
@@ -42,15 +41,16 @@ NOTES = {
     "onboarding.completed_at": "온보딩을 마친 시각. 비어 있으면 진행 중",
     "onboarding.answers": "단계에서 답한 내용 {passed, way, single, interest_fields, interest_unknown, "
     "track1, direction, track2_ids, browse_ids, test}",
-    "roadmap.kind": "explore(탐색) | main(확정)",
-    "roadmap.data": "로드맵 내용. explore: {track1, track2, outline}, main: {plan}",
+    "roadmap.kind": "explore(탐색) | main(대표) | spare(대표가 아닌 확정 로드맵) | past(지난 활동 기록)",
+    "roadmap.data": "로드맵 내용. explore: {track1, track2, outline}, main과 spare: {name, plan, program?}, "
+    "past: {items: [{year, term, lane, name, activity}]}",
     "saved_program.program_id": "비교과 프로그램 번호",
     "shared_roadmap.id": "공개용 번호. 다른 학생에게는 학번 대신 이 번호로 가리킨다",
     "shared_roadmap.public": "로드맵 익명 공개를 켰는지",
     "shared_roadmap.outcome": "졸업 후 진로: 재학 중 | 취업 | 진학 | 기타",
-    "shared_roadmap.career": "진로 칸 {company, role, industry} | {school, major} | {note}",
-    "shared_roadmap.show": "보여줄 것 {outcome, company, role, grades}",
-    "shared_roadmap.data": "공개 내용 {terms: [{year, term, items: [...]}]}. "
+    "shared_roadmap.career": "진로 칸 {company, role} | {school, major} | {note}. 모두 links(공개용 링크)를 함께 둔다",
+    "shared_roadmap.show": "더 보여줄 것 {grades}. 전에 저장한 행에는 {outcome, company, role}도 있다",
+    "shared_roadmap.data": "공개 내용 {tracks: [1트랙, 2트랙], terms: [{year, term, items: [...]}]}. "
     "항목은 {lane, name, tag, code, credits, unit_id, grade?}이고 grade는 성적 공개를 켰을 때만 있다",
     "shared_roadmap.year": "공개 내용을 마지막으로 만든 때의 학년",
     "shared_roadmap.published_at": "마지막으로 공개를 켠 때",

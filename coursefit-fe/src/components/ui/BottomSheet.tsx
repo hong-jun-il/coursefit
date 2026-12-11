@@ -1,0 +1,109 @@
+"use client";
+
+import { motion } from "motion/react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useSheet } from "@/hooks/useSheet";
+
+/**
+ * 아래에서 올라오는 시트. AnimatePresence 안에 두면 닫힐 때 내려간다.
+ * 한 시트 안에서 다음 단계로 넘어갈 때는 시트를 새로 띄우지 않고 view만 바꾼다. 내용이 바뀌고 높이가 따라 움직인다.
+ */
+export function BottomSheet({
+  label,
+  view = "only",
+  onClose,
+  className = "flex flex-col gap-2.5 px-5 pt-2.5 pb-[30px]",
+  children,
+}: {
+  /** 화면 낭독기가 읽을 이름 */
+  label: string;
+  /** 지금 보여주는 내용의 이름. 바뀌면 시트는 그대로 두고 내용만 바꾼다 */
+  view?: string;
+  onClose: () => void;
+  /** 내용의 여백과 높이 */
+  className?: string;
+  children: ReactNode;
+}) {
+  const sheet = useSheet(onClose);
+  // 내용이 바뀌면 누르던 버튼이 사라지므로 초점을 시트로 되돌린다
+  useEffect(() => {
+    sheet.current?.focus({ preventScroll: true });
+  }, [view, sheet]);
+
+  // 처음 올라올 때는 흐려지지 않고, 내용이 바뀔 때만 서서히 나타난다. 한 번이라도 바뀌면 null이 된다
+  const [firstView, setFirstView] = useState<string | null>(view);
+  if (firstView !== null && firstView !== view) setFirstView(null);
+
+  // 시트의 높이는 내용의 높이를 따라간다
+  const content = useRef<HTMLDivElement>(null);
+  const [height, setHeight] = useState<number | "auto">("auto");
+  useEffect(() => {
+    if (!content.current) return;
+    const observer = new ResizeObserver(([entry]) => setHeight(entry.borderBoxSize[0].blockSize));
+    observer.observe(content.current);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div className="fixed inset-0 z-30 flex items-end justify-center">
+      <motion.button
+        type="button"
+        aria-label="닫기"
+        onClick={onClose}
+        className="bg-ink/50 absolute inset-0"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.2 }}
+      />
+      <motion.div
+        ref={sheet}
+        role="dialog"
+        aria-modal="true"
+        aria-label={label}
+        tabIndex={-1}
+        className="relative w-full max-w-[430px] rounded-t-3xl bg-white outline-none"
+        initial={{ y: "100%" }}
+        animate={{ y: 0, height }}
+        exit={{ y: "100%" }}
+        transition={{ duration: 0.25, ease: "easeOut" }}
+      >
+        <div ref={content} className="flex flex-col">
+          <span
+            aria-hidden="true"
+            className="bg-line-strong mt-2.5 h-1 w-10 flex-none self-center rounded-full"
+          />
+          <motion.div
+            key={view}
+            className={className}
+            initial={firstView === null ? { opacity: 0 } : false}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.2 }}
+          >
+            {children}
+          </motion.div>
+        </div>
+      </motion.div>
+    </div>
+  );
+}
+
+/** 시트의 제목 줄. 앞 단계가 있으면 왼쪽에 뒤로 가기를 둔다. */
+export function SheetTitle({ children, onBack }: { children: ReactNode; onBack?: () => void }) {
+  return (
+    <div className="flex items-center pt-1.5 pb-0.5">
+      {onBack && (
+        <button
+          type="button"
+          onClick={onBack}
+          aria-label="뒤로"
+          // 제목 줄이 높아지지 않게 위아래로 넘치게 둔다
+          className="-my-2.5 -ml-3.5 flex size-11 flex-none items-center justify-center text-[22px] font-medium"
+        >
+          ‹
+        </button>
+      )}
+      <h2 className="text-xl font-extrabold tracking-[-0.02em]">{children}</h2>
+    </div>
+  );
+}

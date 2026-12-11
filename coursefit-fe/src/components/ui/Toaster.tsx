@@ -1,12 +1,16 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
+import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { useToastStore } from "@/stores/toastStore";
+import { cn } from "@/utils/cn";
 
-/** 토스트가 떠 있는 시간. 되돌리기 같은 버튼이 있으면 누를 시간을 더 준다. */
+/** 토스트가 떠 있는 시간. 버튼이 있으면 누를 시간을 더 준다. */
 const SHOWN_MS = 2200;
 const WITH_ACTION_MS = 4500;
+/** 네브바 위에 버튼 줄이 하나 더 붙어 있는 화면 (선배 로드맵 상세와 내 로드맵 공개의 저장 버튼) */
+const WITH_BOTTOM_BAR = /^\/roadmap\/(seniors\/\d+|publish)$/;
 
 /**
  * 화면 아래에서 올라왔다가 잠시 뒤 사라지는 안내. 앱 전체에 한 번만 둔다 (providers.tsx).
@@ -18,6 +22,7 @@ export function Toaster() {
   const action = useToastStore((state) => state.action);
   const id = useToastStore((state) => state.id);
   const hide = useToastStore((state) => state.hide);
+  const raised = WITH_BOTTOM_BAR.test(usePathname());
 
   useEffect(() => {
     if (message === null) return;
@@ -28,7 +33,12 @@ export function Toaster() {
   return (
     <div
       aria-live="polite"
-      className="pointer-events-none fixed inset-x-0 bottom-[calc(96px+env(safe-area-inset-bottom))] z-50 grid justify-items-center px-5"
+      className={cn(
+        "pointer-events-none fixed inset-x-0 z-50 grid justify-items-center px-5",
+        raised
+          ? "bottom-[calc(172px+env(safe-area-inset-bottom))]"
+          : "bottom-[calc(96px+env(safe-area-inset-bottom))]",
+      )}
     >
       <AnimatePresence>
         {message !== null && (

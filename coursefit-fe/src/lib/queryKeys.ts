@@ -5,14 +5,18 @@ export const queryKeys = {
   me: ["me"] as const,
   home: ["home"] as const,
   roadmap: ["roadmap"] as const,
+  /** id가 null이면 대표 로드맵 */
+  roadmapView: (id: number | null) => ["roadmap", "view", id] as const,
   trackChange: ["roadmap", "track-change"] as const,
   otherTracks: ["roadmap", "track-change", "units"] as const,
   // roadmap으로 시작하므로, 로드맵을 다시 받게 하면 담기 시트의 목록도 함께 다시 받는다
-  addOptions: (year: number, term: number, tab: string, query: string) =>
-    ["roadmap", "add-options", year, term, tab, query] as const,
+  addOptions: (roadmapId: number, year: number, term: number, tab: string, query: string) =>
+    ["roadmap", "add-options", roadmapId, year, term, tab, query] as const,
   // seniors로 시작하므로, 저장하거나 담은 뒤 seniors를 다시 받게 하면 랭킹·저장함·상세가 함께 새로워진다
   seniors: ["seniors"] as const,
   seniorRanking: (scope: string) => ["seniors", "ranking", scope] as const,
+  seniorTerm: (group: string, term: string) => ["seniors", "term", group, term] as const,
+  seniorCareers: (group: string) => ["seniors", "careers", group] as const,
   seniorSaved: ["seniors", "saved"] as const,
   senior: (id: number) => ["seniors", "detail", id] as const,
   shareSettings: ["seniors", "me"] as const,

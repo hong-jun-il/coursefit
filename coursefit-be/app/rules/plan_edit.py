@@ -8,7 +8,7 @@ import copy
 from typing import Any
 
 from app.catalog import Catalog, norm
-from app.models import Student
+from app.models import PastActivity, Student
 from app.rules.credit_cap import term_cap
 from app.rules.progress import term_index
 
@@ -132,9 +132,14 @@ def _named(plan: dict[str, Any], lane: str) -> set[str]:
     return {norm(i["name"]) for t in plan.get("terms", []) for i in t["items"] if i["lane"] == lane}
 
 
-def certificate_options(plan: dict[str, Any], catalog: Catalog, query: str) -> dict[str, Any]:
+def _noted(past: list[PastActivity], lane: str) -> set[str]:
+    """지난 학기에 했다고 적은 활동의 이름."""
+    return {norm(p.name) for p in past if p.lane == lane}
+
+
+def certificate_options(plan: dict[str, Any], catalog: Catalog, query: str, past: list[PastActivity]) -> dict[str, Any]:
     """자격증 탭: 목록에서 찾은 자격증. 검색어가 없으면 아무것도 보여주지 않는다."""
-    added = _named(plan, "자격증")
+    added = _named(plan, "자격증") | _noted(past, "자격증")
     found = catalog.search_certificates(query, SEARCH_LIMIT) if query.strip() else []
     return {
         "results": [
@@ -294,6 +299,8 @@ def add_item(
 
     if lane == "교외" and activity not in ACTIVITIES:
         raise ValueError("어떤 활동인지 골라 주세요.")
+    if lane == "자격증" and norm(name) in _noted(student.past_activities, lane):
+        raise ValueError("이미 딴 자격증이에요.")
     target = _plan_term(plan, student, year, term)
     # 자격증은 한 번만 따면 되므로 어느 학기에 담았든 다시 담지 않는다
     scope = plan["terms"] if lane == "자격증" else [target]

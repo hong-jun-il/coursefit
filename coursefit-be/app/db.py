@@ -91,7 +91,8 @@ roadmap = Table(
     metadata,
     Column("id", Integer, primary_key=True, autoincrement=True),
     Column("student_id", String(20), ForeignKey("student.id", ondelete="CASCADE"), index=True, nullable=False),
-    Column("kind", String(20), nullable=False),  # explore | main
+    # explore(탐색) | main(대표) | spare(대표가 아닌 확정 로드맵) | past(지난 활동 기록, 학생당 1행)
+    Column("kind", String(20), nullable=False),
     Column("data", Json, nullable=False),
 )
 
@@ -157,21 +158,13 @@ shared_roadmap = Table(
     Column("updated_at", DateTime(timezone=True), nullable=False),
 )
 
-# 선배 로드맵 저장함과 좋아요. 선배가 공개를 끄면 함께 지운다.
+# 선배 로드맵 저장함. 선배가 공개를 끄면 함께 지운다.
 roadmap_save = Table(
     "roadmap_save",
     metadata,
     Column("student_id", String(20), ForeignKey("student.id", ondelete="CASCADE"), primary_key=True),
     Column("shared_id", Integer, ForeignKey("shared_roadmap.id", ondelete="CASCADE"), primary_key=True),
     Column("created_at", DateTime(timezone=True), nullable=False, index=True),
-)
-
-roadmap_like = Table(
-    "roadmap_like",
-    metadata,
-    Column("student_id", String(20), ForeignKey("student.id", ondelete="CASCADE"), primary_key=True),
-    Column("shared_id", Integer, ForeignKey("shared_roadmap.id", ondelete="CASCADE"), primary_key=True),
-    Column("created_at", DateTime(timezone=True), nullable=False),
 )
 
 # 정해진 시각에 도는 작업의 실행 기록. (이름, 회차)가 같은 줄은 하나만 들어가므로,

@@ -50,7 +50,7 @@ def main_view(
     saved_programs: list[dict[str, Any]],
     catalog: Catalog,
 ) -> dict[str, Any]:
-    """확정 로드맵: 지난 학기는 들은 과목, 앞으로의 학기는 계획."""
+    """확정 로드맵: 지난 학기는 들은 과목과 학생이 적은 활동, 앞으로의 학기는 계획."""
     current = term_index(student.year, student.term)
     index_of = taken_term_index(student)
     terms: dict[int, dict[str, Any]] = {}
@@ -96,6 +96,20 @@ def main_view(
                     "plan_index": position,
                 }
             )
+    for position, past in enumerate(student.past_activities):
+        term(term_index(past.year, past.term))["items"].append(
+            {
+                "kind": "record",
+                "name": past.name,
+                "activity": past.activity,
+                "tag": past.lane,
+                "credits": None,
+                "points": None,
+                "grade": None,
+                "removable": True,
+                "record_index": position,
+            }
+        )
     for program in saved_programs:
         placed = program_term(student, program)
         if placed is None:

@@ -45,7 +45,7 @@ def timeline(
     """학기마다 계획한 과목 수와 마친 과목 수, 그리고 지금까지 교과·비교과·교외에서 계획한 것과 마친 것의 수.
 
     들은 학기는 달력 연도가 아니라 순서로 붙인다. 휴학을 하면 달력과 학년이 어긋나기 때문이다.
-    비교과와 교외는 마쳤는지 기록하는 곳이 아직 없어서, 종정시에서 온 활동 기록만 마친 것으로 센다.
+    비교과와 교외는 종정시에서 온 활동 기록과, 학생이 지난 학기에 했다고 적은 것만 마친 것으로 센다.
     교외에는 자격증을 함께 센다.
     """
     current = term_index(student.year, student.term)
@@ -75,6 +75,8 @@ def timeline(
     records = {"비교과": 0, "교외": 0}
     for activity in student.activities:
         records["비교과" if activity.kind == "비교과" else "교외"] += 1
+    for past in student.past_activities:  # 학생이 지난 학기에 했다고 적은 것
+        records["비교과" if past.lane == "비교과" else "교외"] += 1
 
     count = max(8, max(total, default=0) + 1)
     terms: list[dict[str, Any]] = []
@@ -102,3 +104,18 @@ def timeline(
         "done": finished,
         "rate": round(finished / planned * 100) if planned else None,
     }
+
+
+def graduating_term(student: Student, plan: dict[str, Any] | None) -> dict[str, Any]:
+    """졸업하는 학기: 4학년 2학기, 지금 다니는 학기, 과목을 담아 둔 가장 늦은 학기 가운데 가장 늦은 학기.
+
+    current는 그 학기가 지금 다니는 학기인지다.
+    """
+    now = term_index(student.year, student.term)
+    planned = [
+        term_index(t["year"], t["term"])
+        for t in (plan or {}).get("terms", [])
+        if any(i["lane"] == "교과" for i in t["items"])
+    ]
+    last = max([term_index(4, 2), now, *planned])
+    return {"year": last // 2 + 1, "term": last % 2 + 1, "current": last == now}

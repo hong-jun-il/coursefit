@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-/** 토스트 오른쪽에 두는 버튼 하나 (예: 되돌리기) */
+/** 토스트 오른쪽에 두는 버튼 하나 (예: 보기) */
 export type ToastAction = { label: string; onClick: () => void };
 
 type ToastState = {

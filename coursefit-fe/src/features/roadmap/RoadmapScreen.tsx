@@ -1,12 +1,13 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Notice } from "@/components/ui";
 import { useRequireStudent } from "@/hooks/useRequireStudent";
 import { ApiError, errorMessage } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
+import { useRoadmapStore } from "@/stores/roadmapStore";
 import { roadmapApi } from "./api";
 import { ExploreRoadmapView } from "./components/ExploreRoadmapView";
 import { RoadmapListView } from "./components/RoadmapListView";
@@ -16,9 +17,11 @@ import { RoadmapSkeleton } from "./components/RoadmapSkeleton";
 export function RoadmapScreen() {
   const router = useRouter();
   const studentId = useRequireStudent();
+  const selected = useRoadmapStore((state) => state.selected);
   const { data, error } = useQuery({
-    queryKey: queryKeys.roadmap,
-    queryFn: roadmapApi.view,
+    queryKey: queryKeys.roadmapView(selected),
+    queryFn: () => roadmapApi.view(selected),
+    placeholderData: keepPreviousData, // 로드맵을 바꾸는 동안 앞의 것을 보여준다
     enabled: Boolean(studentId),
     retry: false,
   });
@@ -40,7 +43,7 @@ export function RoadmapScreen() {
   }
   if (!data) return <RoadmapSkeleton />;
   return data.kind === "main" ? (
-    <RoadmapListView data={data} intro={intro} />
+    <RoadmapListView key={data.id} data={data} intro={intro} />
   ) : (
     <ExploreRoadmapView data={data} intro={intro} />
   );

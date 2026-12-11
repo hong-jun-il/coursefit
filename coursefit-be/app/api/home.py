@@ -12,10 +12,10 @@ from app.rules.progress import term_index
 from app.rules.roadmap import plan_tag
 
 
-def _part(label: str, line: dict[str, Any], required: float | None = None, met: bool | None = None) -> dict[str, Any]:
+def _part(label: str, line: dict[str, Any], required: float | None = None) -> dict[str, Any]:
     need = line["required"] if required is None else required
     got = line["earned"] + line["in_progress"]
-    return {"label": label, "earned": got, "required": need, "met": got >= need if met is None else met}
+    return {"label": label, "earned": got, "required": need, "met": got >= need}
 
 
 def _row(
@@ -44,9 +44,7 @@ def _planned(plan: dict[str, Any] | None) -> dict[str, float]:
     return out
 
 
-def _breakdown(
-    student: Student, result: dict[str, Any], catalog: Catalog, plan: dict[str, Any] | None
-) -> list[dict[str, Any]]:
+def _breakdown(result: dict[str, Any], plan: dict[str, Any] | None) -> list[dict[str, Any]]:
     """교과 학점을 채우는 묶음: 트랙마다, 교양, 자유선택.
 
     covered는 들은 학점과 계획한 학점을 더하면 기준이 채워지는지다. 계획이 없는 학생은 따지지 않는다.
@@ -143,21 +141,6 @@ def _alert(student: Student, plan: dict[str, Any], rows: list[dict[str, Any]]) -
     return None
 
 
-def _graduating_term(student: Student, plan: dict[str, Any] | None) -> dict[str, Any]:
-    """졸업하는 학기: 4학년 2학기, 지금 다니는 학기, 과목을 담아 둔 가장 늦은 학기 가운데 가장 늦은 학기.
-
-    current는 그 학기가 지금 다니는 학기인지다.
-    """
-    now = term_index(student.year, student.term)
-    planned = [
-        term_index(t["year"], t["term"])
-        for t in (plan or {}).get("terms", [])
-        if any(i["lane"] == "교과" for i in t["items"])
-    ]
-    last = max([term_index(4, 2), now, *planned])
-    return {"year": last // 2 + 1, "term": last % 2 + 1, "current": last == now}
-
-
 def home_view(
     student: Student,
     roadmaps: list[dict],
@@ -169,7 +152,7 @@ def home_view(
     total = result["total"]
     slots = [tr["slot"] for tr in result["tracks"]]
     main = next((r["plan"] for r in roadmaps if r["kind"] == "main"), None)
-    rows = _breakdown(student, result, catalog, main)
+    rows = _breakdown(result, main)
     roadmap: dict[str, Any]
     if main:
         roadmap = {"kind": "main", **progress.timeline(student, main, saved_programs)}
@@ -195,7 +178,7 @@ def home_view(
                 "total": len(slots),
                 "missing": [s for s in slots if s not in student.certified_slots],
                 # 졸업심사 서류(논문, 자격증, 캡스톤 출품 등)는 졸업하는 학기에 낸다
-                "submit_term": _graduating_term(student, main),
+                "submit_term": progress.graduating_term(student, main),
                 # 트랙마다의 인증기준과, 로드맵에서 채울 것으로 보이는 항목 (트랙 졸업 인증 모달)
                 "tracks": certification.tracks(student, main, catalog),
             }

@@ -4,16 +4,18 @@ import { motion } from "motion/react";
 import { useId } from "react";
 import { useSheet } from "@/hooks/useSheet";
 
-/** 3a 학기 삭제 확인: 추가한 학기를 담은 것과 함께 지울지 묻는다. */
-export function DeleteTermDialog({
-  year,
-  term,
+/** 되돌릴 수 없는 일을 하기 전에 한 번 더 묻는 창 (시안 3a-4). */
+export function ConfirmDialog({
+  title,
+  body,
+  confirmLabel,
   pending,
   onConfirm,
   onClose,
 }: {
-  year: number;
-  term: number;
+  title: string;
+  body: string;
+  confirmLabel: string;
   pending: boolean;
   onConfirm: () => void;
   onClose: () => void;
@@ -47,10 +49,10 @@ export function DeleteTermDialog({
         transition={{ duration: 0.2, ease: "easeOut" }}
       >
         <h2 id={titleId} className="text-[19px] leading-[1.4] font-extrabold tracking-[-0.02em]">
-          {year}학년 {term}학기를 삭제할까요?
+          {title}
         </h2>
         <p id={bodyId} className="text-muted text-[14.5px] leading-[1.55]">
-          담아 둔 과목과 활동도 모두 사라져요.
+          {body}
         </p>
         <div className="mt-2 flex gap-2">
           <button
@@ -66,7 +68,7 @@ export function DeleteTermDialog({
             disabled={pending}
             className="bg-danger flex h-[52px] flex-1 items-center justify-center rounded-[14px] text-[15.5px] font-bold text-white transition-[scale,opacity] duration-200 active:scale-[0.98] disabled:opacity-60"
           >
-            학기 삭제
+            {confirmLabel}
           </button>
         </div>
       </motion.div>
