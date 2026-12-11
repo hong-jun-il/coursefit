@@ -2,6 +2,7 @@ import { Fold, LaneBox, laneRow, type Lane } from "@/components/ui/Fold";
 import type { RoadmapItem, RoadmapTerm } from "@/types/roadmap";
 import { cn } from "@/utils/cn";
 import { credits } from "@/utils/format";
+import { RecordTag } from "./parts";
 import { RetakeBadge } from "./RetakeBadge";
 
 const ORDER: Lane[] = ["교과", "비교과", "자격증", "교외"];
@@ -26,10 +27,10 @@ function laneCount(lane: Lane, items: RoadmapItem[]): string {
   return `${items.length}과목 · ${credits(total)}학점`;
 }
 
-/** 학기 이름 옆의 한 줄: 지난 학기는 학점과 평점, 접힌 학기는 상태까지 함께 적는다. */
+/** 학기 이름 옆의 한 줄: 학점. 접힌 학기는 상태까지 함께 적는다. 지난 학기의 평점은 따로 굵게 보여준다. */
 function meta(term: RoadmapTerm, open: boolean): string {
   const total = `${credits(term.credits)}학점`;
-  if (term.state === "done") return term.gpa !== null ? `${total} · ${term.gpa.toFixed(2)}` : total;
+  if (term.state === "done") return total;
   if (term.state === "current") return open ? total : `수강 중 · ${total}`;
   return open ? `${total} 담음` : `계획 · ${total} 담음`;
 }
@@ -56,23 +57,15 @@ function ItemLine({ item, past }: { item: RoadmapItem; past: boolean }) {
             : ""}
       </span>
       {past && course && item.grade && (
-        // A 학점은 눈에 띄게 한다
-        <span
-          className={cn(
-            "min-w-[22px] flex-none text-right text-[13px] font-extrabold",
-            item.grade.startsWith("A") && "text-primary-strong",
-          )}
-        >
-          {item.grade}
-        </span>
+        <span className="min-w-7 flex-none text-right text-sm font-bold">{item.grade}</span>
       )}
     </>
   );
 }
 
 /**
- * 3c-1 내 로드맵의 학기 한 줄. 누르면 접히거나 펼쳐지고, 펼치면 담긴 것이 종류별 상자로 나온다.
- * 이번 학기와 남은 학기에는 "+ 담기"가 있고, 담긴 줄을 누르면 그 학기의 상세가 열린다.
+ * 3a-2 · 3a-2b 내 로드맵의 학기 한 줄. 누르면 접히거나 펼쳐지고, 펼치면 담긴 것이 종류별 상자로 나온다.
+ * 담긴 줄을 누르면 그 학기의 상세가 열린다. 이번 학기와 남은 학기에는 "+ 담기"가, 지난 학기에는 상세를 여는 "수정"이 있다.
  */
 export function TermFold({
   term,
@@ -88,7 +81,7 @@ export function TermFold({
   onToggle: () => void;
   /** 담기 시트를 연다 */
   onAdd: () => void;
-  /** 학기 상세를 연다 (담은 것을 빼는 곳) */
+  /** 학기 상세를 연다 (담은 것을 빼고, 지난 활동을 적는 곳) */
   onDetail: () => void;
   /** 방금 추가한 학기다. 눈에 띄게 파란 테두리를 두른다 */
   fresh?: boolean;
@@ -98,19 +91,24 @@ export function TermFold({
   const past = term.state === "done";
   const name = `${term.year}학년 ${term.term}학기`;
   const groups = lanes(term.items);
-  // 펼친 이번 학기와 남은 학기는 이름 옆에 상태와 학점을 붙여 쓰고, 그 밖에는 오른쪽 끝에 적는다
-  const inline = open && !past;
 
   return (
     <Fold
       label={name}
       open={open}
       onToggle={onToggle}
-      openClassName={fresh ? "border-primary bg-white" : undefined}
+      openClassName={
+        fresh
+          ? "border-primary border-[1.5px] bg-white"
+          : past
+            ? "border-primary-line border-[1.5px] bg-white"
+            : undefined
+      }
       title={
         <>
-          <span className={cn("text-[15px] font-bold", !inline && "flex-1")}>{name}</span>
-          {inline && term.state !== "done" && (
+          {/* 펼치면 이름 옆에 상태와 학점을 붙여 쓰고, 접으면 오른쪽 끝에 적는다 */}
+          <span className={cn("text-[15px] font-bold", !open && "flex-1")}>{name}</span>
+          {open && term.state !== "done" && (
             <span
               className={cn(
                 "flex-none rounded-md px-1.5 py-0.5 text-[11.5px] font-bold",
@@ -120,18 +118,38 @@ export function TermFold({
               {BADGE[term.state].text}
             </span>
           )}
-          <span className="text-muted flex-none text-[13px] tabular-nums">{meta(term, open)}</span>
+          <span
+            className={cn("flex flex-none items-baseline tabular-nums", open ? "gap-1.5" : "gap-2")}
+          >
+            <span className="text-muted text-[13px]">{meta(term, open)}</span>
+            {past && term.gpa !== null && (
+              <span className="text-sm font-bold">
+                <span className="sr-only">평점 </span>
+                {term.gpa.toFixed(2)}
+              </span>
+            )}
+          </span>
         </>
       }
       actions={
-        inline && (
+        open && (
           <button
             type="button"
-            onClick={onAdd}
-            aria-label={`${name}에 담기`}
-            className="bg-primary-soft text-primary-strong flex h-8 flex-none items-center rounded-[10px] px-3 text-[13.5px] font-bold transition-[scale] duration-200 active:scale-[0.96]"
+            onClick={past ? onDetail : onAdd}
+            aria-label={past ? `${name} 수정` : `${name}에 담기`}
+            className={cn(
+              "bg-primary-soft text-primary-strong flex h-8 flex-none items-center rounded-[10px] text-[13.5px] font-bold transition-[scale] duration-200 active:scale-[0.96]",
+              past ? "gap-1 px-2.5" : "px-3",
+            )}
           >
-            + 담기
+            {past ? (
+              <>
+                <PencilIcon />
+                수정
+              </>
+            ) : (
+              "+ 담기"
+            )}
           </button>
         )
       }
@@ -145,22 +163,21 @@ export function TermFold({
           </p>
         ))}
       {groups.map((group) => (
-        <LaneBox key={group.lane} lane={group.lane} count={laneCount(group.lane, group.items)}>
+        <LaneBox
+          key={group.lane}
+          lane={group.lane}
+          count={laneCount(group.lane, group.items)}
+          aside={past && group.lane === "교과" && <RecordTag />}
+        >
           {group.items.map((item, i) => (
             <li key={`${item.kind}-${item.name}-${i}`}>
-              {past ? (
-                <div className={laneRow}>
-                  <ItemLine item={item} past />
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={onDetail}
-                  className={cn(laneRow, "transition-opacity duration-150 active:opacity-60")}
-                >
-                  <ItemLine item={item} past={false} />
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={onDetail}
+                className={cn(laneRow, "transition-opacity duration-150 active:opacity-60")}
+              >
+                <ItemLine item={item} past={past} />
+              </button>
             </li>
           ))}
         </LaneBox>
@@ -179,5 +196,25 @@ export function TermFold({
         </div>
       )}
     </Fold>
+  );
+}
+
+function PencilIcon() {
+  return (
+    <svg
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.1"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="flex-none"
+    >
+      <path d="M4 20h4L19 9l-4-4L4 16z" />
+      <path d="M13.5 6.5l4 4" />
+    </svg>
   );
 }

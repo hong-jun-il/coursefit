@@ -7,7 +7,7 @@ import { queryKeys } from "@/lib/queryKeys";
 import type { CourseOption, RoadmapTerm } from "@/types/roadmap";
 import { credits } from "@/utils/format";
 import { roadmapApi } from "../../api";
-import { Pending } from "../Pending";
+import { SeniorsTermLink } from "../SeniorsTermLink";
 import { AddButton } from "@/components/ui";
 import { OptionRow, SearchBox, SectionTitle, StateText } from "./parts";
 import type { AddActions } from "./useAddItem";
@@ -67,12 +67,20 @@ function CourseList({ courses, actions }: { courses: CourseOption[]; actions: Ad
 }
 
 /** 3a-5 교과: 졸업요건에 부족한 과목과 이 학기에 열리는 과목에서 고르거나, 검색해서 담는다. */
-export function CourseTab({ term, actions }: { term: RoadmapTerm; actions: AddActions }) {
+export function CourseTab({
+  roadmapId,
+  term,
+  actions,
+}: {
+  roadmapId: number;
+  term: RoadmapTerm;
+  actions: AddActions;
+}) {
   const [query, setQuery] = useState("");
   const settled = useDebounced(query.trim());
   const { data } = useQuery({
-    queryKey: queryKeys.addOptions(term.year, term.term, "course", settled),
-    queryFn: () => roadmapApi.courseOptions(term.year, term.term, settled),
+    queryKey: queryKeys.addOptions(roadmapId, term.year, term.term, "course", settled),
+    queryFn: () => roadmapApi.courseOptions(roadmapId, term, settled),
     placeholderData: keepPreviousData,
   });
 
@@ -114,10 +122,7 @@ export function CourseTab({ term, actions }: { term: RoadmapTerm; actions: AddAc
           </>
         )}
         <div className="border-surface-2 border-t">
-          <Pending className="text-primary-strong flex min-h-12 w-full items-center gap-2.5 text-left text-sm font-bold">
-            <span className="flex-1">선배들이 이 학기에 들은 과목 보기</span>
-            <span className="text-base">›</span>
-          </Pending>
+          <SeniorsTermLink term={term} className="min-h-12 text-sm" />
         </div>
       </div>
     </>

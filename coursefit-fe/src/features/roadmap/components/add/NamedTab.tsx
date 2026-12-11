@@ -15,6 +15,7 @@ import type { AddActions } from "./useAddItem";
  * 두 탭은 찾는 곳과 문구만 다르다.
  */
 export function NamedTab({
+  roadmapId,
   term,
   actions,
   tab,
@@ -23,6 +24,7 @@ export function NamedTab({
   resultsTitle,
   hint,
 }: {
+  roadmapId: number;
   term: RoadmapTerm;
   actions: AddActions;
   tab: "program" | "certificate";
@@ -35,8 +37,8 @@ export function NamedTab({
   const typed = query.trim();
   const settled = useDebounced(typed);
   const { data } = useQuery({
-    queryKey: queryKeys.addOptions(term.year, term.term, tab, settled),
-    queryFn: () => roadmapApi.namedOptions(term.year, term.term, tab, settled),
+    queryKey: queryKeys.addOptions(roadmapId, term.year, term.term, tab, settled),
+    queryFn: () => roadmapApi.namedOptions(roadmapId, term, tab, settled),
     placeholderData: keepPreviousData,
     enabled: settled.length > 0,
   });

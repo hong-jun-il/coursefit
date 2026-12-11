@@ -11,20 +11,22 @@ type Props = {
   inProgress?: number;
   required: number;
   unit: string;
-  /** 숫자만으로 채워지지 않는 요건(다른 과목으로 인정 등)을 충족으로 표시할 때 */
-  met?: boolean;
 };
 
 /** 요건 한 줄: 이름, 얻은 값 / 필요한 값, 막대(이수 + 이번 학기 신청). */
-export function Meter({ label, earned, inProgress = 0, required, unit, met }: Props) {
+export function Meter({ label, earned, inProgress = 0, required, unit }: Props) {
   const total = earned + inProgress;
-  const done = met ?? total >= required;
   const width = (v: number) => `${Math.min(100, (v / required) * 100)}%`;
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex justify-between gap-3 text-sm">
         <span className="font-semibold">{label}</span>
-        <span className={cn("font-bold tabular-nums", done ? "text-success-deep" : "text-ink")}>
+        <span
+          className={cn(
+            "font-bold tabular-nums",
+            total >= required ? "text-success-deep" : "text-ink",
+          )}
+        >
           {total} / {required}
           {unit}
         </span>

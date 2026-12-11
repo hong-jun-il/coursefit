@@ -8,6 +8,8 @@ import { useMe } from "@/hooks/useMe";
 import { errorMessage } from "@/lib/api";
 import { clearStudentId } from "@/lib/session";
 import { toastSoon } from "@/stores/toastStore";
+import { useRoadmapStore } from "@/stores/roadmapStore";
+import { useSeniorsTabStore } from "@/stores/seniorsTabStore";
 import type { StudentBrief } from "@/types/onboarding";
 import { shortUnitName } from "@/utils/korean";
 import { myApi } from "./api";
@@ -124,6 +126,8 @@ export function MyScreen() {
     clearStudentId();
     // 캐시 키에 학번이 없어서, 비우지 않으면 다음에 로그인한 학생에게 앞사람의 화면이 잠깐 보인다
     client.clear();
+    useRoadmapStore.getState().reset();
+    useSeniorsTabStore.getState().reset();
     router.replace("/onboarding");
   };
 

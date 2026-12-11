@@ -25,7 +25,7 @@ export function Fold({
   actions?: ReactNode;
   /** 접혀 있을 때의 바탕을 바꾼다 (예: 지금 학기를 푸르게) */
   closedClassName?: string;
-  /** 펼쳤을 때의 테두리와 바탕을 바꾼다 (예: 방금 추가한 학기를 파란 테두리로) */
+  /** 펼쳤을 때의 테두리와 바탕을 바꾼다. 테두리 굵기까지 적는다 (예: 방금 추가한 학기를 파란 테두리로) */
   openClassName?: string;
   children: ReactNode;
 }) {
@@ -34,10 +34,10 @@ export function Fold({
     <section
       aria-label={label}
       className={cn(
-        "rounded-[14px] border transition-colors duration-200",
+        "rounded-[14px] transition-colors duration-200",
         open
-          ? (openClassName ?? "border-line bg-white")
-          : (closedClassName ?? "border-surface bg-surface"),
+          ? (openClassName ?? "border-line border bg-white")
+          : cn("border", closedClassName ?? "border-surface bg-surface"),
       )}
     >
       <div className="flex min-h-[54px] items-center gap-2 px-[15px]">
@@ -95,30 +95,26 @@ export function Fold({
 export type Lane = "교과" | "비교과" | "자격증" | "교외";
 
 /** 종류마다의 이름과 색. 교과는 파랑, 비교과는 하늘, 자격증은 초록, 교외 활동은 회색이다. */
-export const LANES: Record<Lane, { label: string; dot: string; text: string; chip: string }> = {
+export const LANES: Record<Lane, { label: string; dot: string; text: string }> = {
   교과: {
     label: "교과",
     dot: "bg-primary-strong",
     text: "text-primary-strong",
-    chip: "bg-primary-soft text-primary-strong",
   },
   비교과: {
     label: "비교과",
     dot: "bg-lane-program",
     text: "text-lane-program",
-    chip: "bg-lane-program-soft text-lane-program",
   },
   자격증: {
     label: "자격증",
     dot: "bg-success-deep",
     text: "text-success-deep",
-    chip: "bg-lane-outside-soft text-lane-outside",
   },
   교외: {
     label: "교외 활동",
     dot: "bg-lane-outside",
     text: "text-lane-outside",
-    chip: "bg-lane-outside-soft text-lane-outside",
   },
 };
 
@@ -126,11 +122,14 @@ export const LANES: Record<Lane, { label: string; dot: string; text: string; chi
 export function LaneBox({
   lane,
   count,
+  aside,
   children,
 }: {
   lane: Lane;
   /** 이름 옆의 개수 (예: 4과목 · 12학점) */
   count: string;
+  /** 제목 줄 오른쪽 끝에 둘 것 (예: 종정시 기록) */
+  aside?: ReactNode;
   children: ReactNode;
 }) {
   const style = LANES[lane];
@@ -140,6 +139,7 @@ export function LaneBox({
         <span aria-hidden="true" className={cn("size-2 flex-none rounded-full", style.dot)} />
         <span className={cn("text-[13.5px] font-bold", style.text)}>{style.label}</span>
         <span className="text-muted text-[12.5px] font-normal">{count}</span>
+        {aside && <span className="ml-auto flex-none">{aside}</span>}
       </h3>
       <ul className="flex flex-col gap-1.5">{children}</ul>
     </div>

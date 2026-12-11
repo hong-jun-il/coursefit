@@ -3,21 +3,29 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence } from "motion/react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Intro, Rise } from "@/components/ui";
+import { BottomSheet } from "@/components/ui/BottomSheet";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { errorMessage } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
+import { useRoadmapStore } from "@/stores/roadmapStore";
 import { toast } from "@/stores/toastStore";
-import type { MainRoadmap, RoadmapTerm } from "@/types/roadmap";
+import type { MainRoadmap, RoadmapBrief, RoadmapTerm } from "@/types/roadmap";
+import { cn } from "@/utils/cn";
 import { credits } from "@/utils/format";
-import { shortUnitName } from "@/utils/korean";
+import { shortUnitName, withEul } from "@/utils/korean";
 import { roadmapApi } from "../api";
-import { AddSheet } from "./AddSheet";
-import { DeleteTermDialog } from "./DeleteTermDialog";
+import { AddPanel, addPanelSheet, addTitle } from "./AddPanel";
+import { MainTag } from "./parts";
+import { CreateRoadmap, RenameRoadmap, RoadmapList } from "./RoadmapSheets";
+import { TermDetail, termDetailSheet } from "./TermDetail";
 import { TermFold } from "./TermFold";
-import { TermSheet } from "./TermSheet";
 
 const keyOf = (term: { year: number; term: number }) => `${term.year}-${term.term}`;
+
+/** 문서 맨 위에서 이 요소까지의 거리. 스크롤해도 달라지지 않는다. */
+const topOf = (element: Element) => element.getBoundingClientRect().top + window.scrollY;
 
 /** 처음에는 이번 학기와 바로 다음에 올 학기만 펼쳐 둔다. */
 function initialOpen(terms: RoadmapTerm[]): ReadonlySet<string> {
@@ -26,10 +34,16 @@ function initialOpen(terms: RoadmapTerm[]): ReadonlySet<string> {
   return new Set([current, next].filter((term) => term !== undefined).map(keyOf));
 }
 
-/** 화면 위에 겹쳐 연 시트. 담기 시트는 학기 줄에서 바로 열거나(list), 학기 상세에서 연다(detail). */
+/** 로드맵을 바꾸거나 관리하는 시트 */
+type Panel =
+  { view: "list" | "create" } | { view: "rename" | "delete"; roadmap: RoadmapBrief } | null;
+
+const PANEL_LABEL = { list: "내 로드맵", create: "새 로드맵", rename: "이름 변경" };
+
+/** 학기의 시트. 담기는 학기 줄에서 바로 열거나(list), 열려 있는 학기 상세에서 넘어간다(detail). */
 type Sheet = { key: string; view: "detail" | "add"; from: "list" | "detail" };
 
-/** 3c-1 내 로드맵: 학기를 접고 펴는 목록. 펼친 학기는 교과, 비교과, 자격증, 교외 활동 상자로 나뉜다. */
+/** 3a-2 내 로드맵: 학기를 접고 펴는 목록. 펼친 학기는 교과, 비교과, 자격증, 교외 활동 상자로 나뉜다. */
 export function RoadmapListView({
   data,
   intro,
@@ -47,23 +61,37 @@ export function RoadmapListView({
   const [fresh, setFresh] = useState<string | null>(null);
   const client = useQueryClient();
   const refetch = () => {
-    client.invalidateQueries({ queryKey: queryKeys.roadmap });
     client.invalidateQueries({ queryKey: queryKeys.home });
+    return client.invalidateQueries({ queryKey: queryKeys.roadmap });
   };
+  // "학기 추가" 버튼, 그리고 누른 순간 그 버튼이 문서의 어디에 있었는지
+  const addButton = useRef<HTMLButtonElement>(null);
+  const addedFrom = useRef<number | null>(null);
   const addTerm = useMutation({
-    mutationFn: roadmapApi.addTerm,
+    mutationFn: () => roadmapApi.addTerm(data.id),
     onSuccess: (added) => {
       const key = keyOf(added);
       setFresh(key);
       setOpen((prev) => new Set(prev).add(key));
-      refetch();
+      return refetch(); // 새 학기가 화면에 나올 때까지 버튼을 다시 누르지 못하게 한다
     },
-    onError: (error) => toast(errorMessage(error)),
+    onError: (error) => {
+      addedFrom.current = null;
+      toast(errorMessage(error));
+    },
   });
+  // 새 학기가 버튼 위에 끼어들어 버튼이 밀려난 만큼 함께 스크롤해서, 버튼이 화면의 같은 자리에 남게 한다
+  useLayoutEffect(() => {
+    if (addedFrom.current === null || !addButton.current) return;
+    const pushed = topOf(addButton.current) - addedFrom.current;
+    addedFrom.current = null;
+    window.scrollBy({ top: pushed, behavior: "instant" });
+  }, [terms.length]);
   // 지울지 묻고 있는 학기
   const [deleting, setDeleting] = useState<{ year: number; term: number } | null>(null);
   const removeTerm = useMutation({
-    mutationFn: roadmapApi.removeTerm,
+    mutationFn: (at: { year: number; term: number }) =>
+      roadmapApi.removeTerm({ ...at, roadmap_id: data.id }),
     onSuccess: () => {
       setFresh(null);
       setDeleting(null);
@@ -76,11 +104,34 @@ export function RoadmapListView({
       toast(errorMessage(error));
     },
   });
+  const [panel, setPanel] = useState<Panel>(null);
+  const closePanel = () => setPanel(null);
+  const select = useRoadmapStore((state) => state.select);
+  // 대표를 바꾸면 홈, 공개 내용, 선배와 견준 것이 모두 달라진다
+  const refetchAll = () => {
+    refetch();
+    client.invalidateQueries({ queryKey: queryKeys.seniors });
+  };
+  const setMain = useMutation({
+    mutationFn: roadmapApi.setMain,
+    onSuccess: refetchAll,
+    onError: (error) => toast(errorMessage(error)),
+  });
+  const remove = useMutation({
+    mutationFn: roadmapApi.remove,
+    onSuccess: (_ok, id) => {
+      if (id === data.id) select(null);
+      closePanel();
+      refetchAll();
+    },
+    onError: (error) => {
+      closePanel();
+      toast(errorMessage(error));
+    },
+  });
   // 서버에서 다시 받은 값으로 열려 있는 학기를 찾는다 (담거나 빼면 내용이 바뀐다)
   const shown = sheet ? terms.find((term) => keyOf(term) === sheet.key) : undefined;
 
-  const allOpen = terms.every((term) => open.has(keyOf(term)));
-  const toggleAll = () => setOpen(allOpen ? new Set() : new Set(terms.map(keyOf)));
   const toggle = (key: string) =>
     setOpen((prev) => {
       const next = new Set(prev);
@@ -88,9 +139,8 @@ export function RoadmapListView({
       return next;
     });
   const closeSheet = () => setSheet(null);
-  // 학기 상세에서 연 담기 시트를 닫으면 학기 상세로 돌아간다
-  const closeAdd = () =>
-    setSheet((prev) => (prev?.from === "detail" ? { ...prev, view: "detail" } : null));
+  // 떠난 화면은 숨겨진 채로 남으므로, 시트에서 다른 화면으로 갔다가 돌아왔을 때 열려 있지 않게 닫아 둔다
+  useEffect(() => () => setSheet(null), []);
 
   const groups = [
     { title: "지난 학기", terms: terms.filter((term) => term.state === "done") },
@@ -100,13 +150,33 @@ export function RoadmapListView({
   return (
     <div className="flex flex-1 flex-col">
       <Intro play={intro} className="flex flex-1 flex-col">
-        <div className="flex items-center gap-2.5 px-5 pt-3">
-          <h1 className="flex-none text-2xl font-extrabold tracking-[-0.03em]">로드맵</h1>
-          {tracks.length > 0 && (
-            <span className="bg-primary-soft text-primary-strong min-w-0 truncate rounded-lg px-[9px] py-[5px] text-[12.5px] font-bold">
-              {tracks.map((t) => shortUnitName(t.name)).join(" × ")}
-            </span>
-          )}
+        <div className="flex items-center gap-2 px-5 pt-3">
+          <h1 className="min-w-0 text-2xl font-extrabold tracking-[-0.03em]">
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              aria-label={`${data.name}, 다른 로드맵 보기`}
+              onClick={() => setPanel({ view: "list" })}
+              className="flex min-h-11 max-w-full items-center gap-1 transition-opacity duration-150 active:opacity-60"
+            >
+              <span className="truncate">{data.name}</span>
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                className="flex-none"
+              >
+                <path d="M5 7.5l5 5 5-5" />
+              </svg>
+            </button>
+          </h1>
+          {data.main && <MainTag />}
           <Link
             href="/roadmap/seniors"
             className="border-primary-line text-primary-strong ml-auto flex min-h-11 flex-none items-center gap-1 rounded-xl border px-3 text-[13.5px] font-bold transition-opacity duration-150 active:opacity-60"
@@ -114,40 +184,49 @@ export function RoadmapListView({
             선배 로드맵 ›
           </Link>
         </div>
-        <p className="text-muted flex items-baseline gap-2.5 px-5 pt-1.5 text-sm">
-          <span>
-            평점{" "}
-            <b className="text-ink text-base">
-              {summary.gpa !== null ? summary.gpa.toFixed(2) : "-"}
-            </b>{" "}
-            / {summary.gpa_max}
-          </span>
-          <span aria-hidden="true">·</span>
-          <span>
-            이수 <b className="text-ink text-base">{credits(summary.earned)}</b> /{" "}
-            {summary.required}학점
-          </span>
-        </p>
+        <div className="text-muted flex flex-col gap-2 px-5 pt-1.5 text-sm">
+          <ul className="flex flex-wrap gap-1.5">
+            {tracks.map((track, i) => (
+              <li
+                key={track.id}
+                className="bg-primary-soft text-primary-strong rounded-lg px-[9px] py-[5px] text-[12.5px] font-bold"
+              >
+                {/* 트랙이 하나뿐이면(심화전공) 순서를 붙이지 않는다 */}
+                {tracks.length > 1 && `${i + 1}트랙 `}
+                {shortUnitName(track.name)}
+              </li>
+            ))}
+          </ul>
+          <div className="flex items-center gap-x-2.5 whitespace-nowrap">
+            <span>
+              평점{" "}
+              <b className="text-ink text-base">
+                {summary.gpa !== null ? summary.gpa.toFixed(2) : "-"}
+              </b>{" "}
+              / {summary.gpa_max}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>
+              이수{" "}
+              <b className="text-ink text-base">{credits(summary.earned + summary.in_progress)}</b>{" "}
+              / {summary.required}학점
+            </span>
+            {/* 공개는 늘 대표 로드맵 하나만 된다 */}
+            {data.main && <ShareBadge shared={data.shared} />}
+          </div>
+        </div>
         <div className="flex flex-col gap-2 px-4 pt-4 pb-2">
           {groups.map((group, i) => (
             <Rise key={group.title}>
               <section className="flex flex-col gap-2">
-                {i === 0 ? (
-                  <div className="flex items-center justify-between px-1.5">
-                    <h2 className="text-muted text-[13.5px] font-bold">{group.title}</h2>
-                    <button
-                      type="button"
-                      onClick={toggleAll}
-                      className="text-primary-strong flex min-h-11 items-center text-[13.5px] font-bold transition-opacity duration-150 active:opacity-60"
-                    >
-                      {allOpen ? "모두 접기" : "모두 펼치기"}
-                    </button>
-                  </div>
-                ) : (
-                  <h2 className="text-muted px-1.5 pt-3.5 pb-0.5 text-[13.5px] font-bold">
-                    {group.title}
-                  </h2>
-                )}
+                <h2
+                  className={cn(
+                    "text-muted px-1.5 text-[13.5px] font-bold",
+                    i > 0 && "pt-3.5 pb-0.5",
+                  )}
+                >
+                  {group.title}
+                </h2>
                 {group.terms.map((term) => {
                   const key = keyOf(term);
                   return (
@@ -168,8 +247,12 @@ export function RoadmapListView({
           ))}
           {/* 4학년 2학기 뒤에 더 다닐 학기는 학생이 직접 추가한다 */}
           <button
+            ref={addButton}
             type="button"
-            onClick={() => addTerm.mutate()}
+            onClick={(event) => {
+              addedFrom.current = topOf(event.currentTarget);
+              addTerm.mutate();
+            }}
             disabled={addTerm.isPending}
             className="border-line-dash text-primary-strong flex min-h-[52px] items-center justify-center gap-1.5 rounded-[14px] border-[1.5px] border-dashed text-[14.5px] font-bold transition-opacity duration-150 active:opacity-60 disabled:opacity-50"
           >
@@ -196,33 +279,133 @@ export function RoadmapListView({
       </Intro>
       {/* 시트는 화면 전체를 덮으므로 등장 효과의 틀 밖에 둔다 */}
       <AnimatePresence>
-        {shown && sheet?.view === "detail" && (
-          <TermSheet
-            key={`detail-${sheet.key}`}
-            term={shown}
+        {shown && sheet && (
+          <BottomSheet
+            key={`term-${sheet.key}`}
+            label={sheet.view === "add" ? addTitle(shown) : `${shown.year}학년 ${shown.term}학기`}
+            view={sheet.view}
             onClose={closeSheet}
-            onAdd={() => setSheet({ key: sheet.key, view: "add", from: "detail" })}
-          />
+            className={sheet.view === "add" ? addPanelSheet : termDetailSheet}
+          >
+            {sheet.view === "add" ? (
+              <AddPanel
+                roadmapId={data.id}
+                term={shown}
+                onClose={closeSheet}
+                onBack={
+                  sheet.from === "detail" ? () => setSheet({ ...sheet, view: "detail" }) : undefined
+                }
+                upcoming={shown === terms.find((term) => term.state === "planned")}
+              />
+            ) : (
+              <TermDetail
+                roadmapId={data.id}
+                term={shown}
+                onClose={closeSheet}
+                onAdd={() => setSheet({ ...sheet, view: "add" })}
+              />
+            )}
+          </BottomSheet>
         )}
         {deleting && (
-          <DeleteTermDialog
+          <ConfirmDialog
             key="delete-term"
-            year={deleting.year}
-            term={deleting.term}
+            title={`${deleting.year}학년 ${deleting.term}학기를 삭제할까요?`}
+            body="담아 둔 과목과 활동도 모두 사라져요."
+            confirmLabel="학기 삭제"
             pending={removeTerm.isPending}
             onConfirm={() => removeTerm.mutate(deleting)}
             onClose={() => setDeleting(null)}
           />
         )}
-        {shown && sheet?.view === "add" && (
-          <AddSheet
-            key={`add-${sheet.key}`}
-            term={shown}
-            onClose={closeAdd}
-            upcoming={shown === terms.find((term) => term.state === "planned")}
+        {panel && panel.view !== "delete" && (
+          <BottomSheet
+            key="panel"
+            label={PANEL_LABEL[panel.view]}
+            view={panel.view}
+            onClose={closePanel}
+          >
+            {panel.view === "list" && (
+              <RoadmapList
+                data={data}
+                onSelect={(id) => {
+                  closePanel();
+                  select(id);
+                }}
+                onCreate={() => setPanel({ view: "create" })}
+                onMain={(id) => {
+                  select(data.id); // 대표가 바뀌어도 보고 있던 로드맵을 그대로 본다
+                  setMain.mutate(id);
+                }}
+                onRename={(roadmap) => setPanel({ view: "rename", roadmap })}
+                onDelete={(roadmap) => setPanel({ view: "delete", roadmap })}
+              />
+            )}
+            {panel.view === "create" && (
+              <CreateRoadmap
+                data={data}
+                onBack={() => setPanel({ view: "list" })}
+                onClose={closePanel}
+              />
+            )}
+            {panel.view === "rename" && (
+              <RenameRoadmap
+                roadmap={panel.roadmap}
+                onBack={() => setPanel({ view: "list" })}
+                onClose={closePanel}
+              />
+            )}
+          </BottomSheet>
+        )}
+        {panel?.view === "delete" && (
+          <ConfirmDialog
+            key="delete-roadmap"
+            title={`${withEul(panel.roadmap.name)} 삭제할까요?`}
+            body="담아 둔 계획이 모두 사라져요."
+            confirmLabel="삭제"
+            pending={remove.isPending}
+            onConfirm={() => remove.mutate(panel.roadmap.id)}
+            onClose={closePanel}
           />
         )}
       </AnimatePresence>
     </div>
+  );
+}
+
+/** 내 로드맵의 공개 상태. 누르면 공개 설정으로 간다. */
+function ShareBadge({ shared }: { shared: boolean }) {
+  return (
+    <Link
+      href="/roadmap/publish?from=roadmap"
+      aria-label={`로드맵 ${shared ? "공개 중" : "비공개"}, 공개 설정 열기`}
+      className={cn(
+        // 보이는 크기는 시안대로 두고 눌리는 곳만 넓힌다
+        "relative ml-auto flex min-h-8 flex-none items-center gap-1 rounded-[9px] pr-1 pl-2.5 text-[13px] font-bold transition-opacity duration-150 after:absolute after:-inset-x-1 after:-inset-y-1.5 active:opacity-60",
+        shared ? "bg-success-soft text-success-deep" : "bg-surface",
+      )}
+    >
+      {/* 공개 중이면 열린 자물쇠, 비공개면 닫힌 자물쇠 */}
+      <svg
+        width="13"
+        height="13"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap={shared ? "round" : undefined}
+        aria-hidden="true"
+        className="flex-none"
+      >
+        <rect x="5" y="10.5" width="14" height="10" rx="2" />
+        <path
+          d={shared ? "M8.5 10.5V7.5a3.5 3.5 0 0 1 6.8-1.2" : "M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"}
+        />
+      </svg>
+      {shared ? "공개 중" : "비공개"}
+      <span aria-hidden="true" className="text-[15px] font-semibold">
+        ›
+      </span>
+    </Link>
   );
 }

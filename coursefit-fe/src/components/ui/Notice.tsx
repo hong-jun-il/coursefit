@@ -11,20 +11,12 @@ const tones: Record<Tone, { box: string; dot: string; mark: string }> = {
 };
 
 /** 안내·성공·주의 문구 상자. */
-export function Notice({
-  tone = "info",
-  children,
-  className,
-}: {
-  tone?: Tone;
-  children: ReactNode;
-  className?: string;
-}) {
+export function Notice({ tone = "info", children }: { tone?: Tone; children: ReactNode }) {
   const t = tones[tone];
   return (
     <div
       role={tone === "danger" ? "alert" : undefined}
-      className={cn("flex items-start gap-2.5 rounded-2xl px-4 py-3.5", t.box, className)}
+      className={cn("flex items-start gap-2.5 rounded-2xl px-4 py-3.5", t.box)}
     >
       <span
         aria-hidden

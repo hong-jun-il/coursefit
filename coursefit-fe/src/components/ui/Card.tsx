@@ -7,20 +7,17 @@ export function Card({
   title,
   aside,
   children,
-  className,
 }: {
   tone?: "soft" | "outline";
   title?: ReactNode;
   aside?: ReactNode;
   children: ReactNode;
-  className?: string;
 }) {
   return (
     <section
       className={cn(
         "flex flex-col gap-3 px-5 py-[18px]",
         tone === "soft" ? "bg-surface rounded-[18px]" : "border-line rounded-[20px] border",
-        className,
       )}
     >
       {(title || aside) && (

@@ -1,8 +1,8 @@
 import type { GraduationCheck, StudentBrief, Unit } from "./onboarding";
 
-/** 학기 안의 한 줄: 들은 과목, 계획한 과목, 담아 둔 비교과 */
+/** 학기 안의 한 줄: 들은 과목, 계획한 것, 담아 둔 비교과, 지난 학기에 했다고 적은 활동 */
 export type RoadmapItem = {
-  kind: "course" | "plan" | "program";
+  kind: "course" | "plan" | "program" | "record";
   name: string;
   /** 전공기초, 교양, 1트랙, 비교과 등 */
   tag: string;
@@ -16,6 +16,8 @@ export type RoadmapItem = {
   assigned?: boolean;
   plan_index?: number;
   program_id?: number;
+  /** 지난 활동 목록에서의 순번 (record) */
+  record_index?: number;
 };
 
 /** 담기 시트의 과목 한 줄. state: 담을 수 있음, 이 학기에 담음, 이미 들음, 다른 학기에 담음 */
@@ -61,6 +63,7 @@ export type AddItemBody = {
   unit_id?: string;
   activity?: string;
   program_id?: number;
+  roadmap_id?: number;
 };
 
 export type RoadmapTerm = {
@@ -76,9 +79,31 @@ export type RoadmapTerm = {
   deletable: boolean;
 };
 
+/** 내 로드맵 목록의 한 줄 */
+export type RoadmapBrief = {
+  id: number;
+  name: string;
+  /** 대표 로드맵인지 */
+  main: boolean;
+  tracks: string[];
+  /** 이 계획대로면 졸업하는 학기 */
+  graduates: { year: number; term: number };
+};
+
 export type MainRoadmap = {
   kind: "main";
+  /** 이 로드맵의 트랙에 맞춘 학생 */
   student: StudentBrief;
+  id: number;
+  name: string;
+  main: boolean;
+  /** 내 로드맵 전부와 만들 수 있는 수 */
+  roadmaps: RoadmapBrief[];
+  limit: number;
+  /** 새로 만들 때 채워 둘 이름 */
+  next_name: string;
+  /** 내 로드맵을 후배에게 공개하고 있는지 */
+  shared: boolean;
   summary: {
     gpa: number | null;
     gpa_max: number;
