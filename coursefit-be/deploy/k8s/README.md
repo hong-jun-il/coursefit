@@ -16,6 +16,7 @@
 | `45-traefik.yaml`         | Traefik 설정: https로 돌리기, 인증서 자동 발급 (k3s 전용) |
 | `50-ingress.yaml`         | 바깥 요청을 백엔드로. `/api`만 연다 (k3s Traefik) |
 | `60-collect.yaml`         | 비교과 수집 CronJob (매일 05:00, 12:00)       |
+| `70-network-policy.yaml`  | 파드마다 통신할 수 있는 곳 (NetworkPolicy)    |
 
 `compose`와의 대응: `db` → `30-postgres`, `redis` → `35-redis`, `be` → `40-backend`, `environment` → Secret, 외부 포트 → Ingress.
 
@@ -73,13 +74,29 @@ kubectl -n coursefit logs deploy/backend
   curl localhost:8000/health
   ```
 
+## 6. 모니터링 (Grafana)
+
+`../argocd/monitoring.yaml`이 Prometheus와 Grafana를 `monitoring` 네임스페이스에 설치한다. 인터넷에는 열지 않는다.
+설치 전에 Grafana 비밀번호를 Secret으로 먼저 만든다 (방법은 그 파일 맨 위에 있다).
+
+로그는 `../argocd/logging.yaml`이 Loki와 Alloy를 설치해 모은다(백엔드, 비교과 수집, Traefik, 7일 보관). `monitoring.yaml` 다음에 적용한다.
+Grafana의 Explore에서 Loki를 고르고 `{app="backend"}`로 찾는다.
+
+서버에서 포트를 열어 두고(켜 둔 채로), 내 컴퓨터에서 SSH 터널로 이어 `http://localhost:3001`을 연다.
+
+```bash
+sudo kubectl -n monitoring port-forward svc/monitoring-grafana 3001:80   # 서버에서
+ssh -L 3001:localhost:3001 <서버>                                         # 내 컴퓨터에서
+```
+
 ## 알아 둘 것
 
 - **시작할 때 테이블을 만든다.** 백엔드가 뜨면서 없는 테이블을 만든다(`app/main.py`). 학생 행은 학생이 로그인할 때 생긴다.
-- **`replicas`는 1로 둔다.** 비교과 수집은 CronJob으로 뺐지만, 테이블 만들기가 여러 파드에서 겹치는 것을 따로 확인하지 않았다.
+- **백엔드 파드는 2개다.** 배포할 때는 새 파드가 준비된 뒤 옛 파드를 내리고, 옛 파드는 꺼지기 전에 10초 기다린다(`preStop`). 서버는 한 대라서 서버 자체가 꺼지면 둘 다 멈춘다.
 - **로그인은 종정시 계정으로만 된다.** `40-backend.yaml`에 `JONGJEONGSI_LOGIN=on`이 들어 있다. 빼면 아무도 로그인할 수 없다.
 - **종정시 세션은 Redis에 있다.** 종정시로 로그인한 학생의 이름·과목·성적은 Redis 메모리에만 있고 디스크에 쓰지 않는다. 백엔드를 다시 올려도 로그인이 유지되지만, Redis 파드가 다시 뜨면 모두 풀린다. 전에 만든 Secret에 `REDIS_PASSWORD`, `REDIS_URL`이 없으면 백엔드와 Redis 파드가 뜨지 않으니 Secret부터 다시 넣는다.
 - **데이터는 PVC에 남는다.** 백엔드를 다시 올려도 DB 데이터는 유지된다. 지우려면 `kubectl -n coursefit delete pvc data-postgres-0` 후 다시 올린다.
 - **CORS는 아직 로컬용이다.** `app/main.py`의 허용 주소가 `http://localhost:3000`으로 박혀 있다. 프런트를 다른 주소에 올리면 그 주소를 환경 변수로 받도록 고쳐야 브라우저 요청이 막히지 않는다. (별도 작업)
 - **마이그레이션 도구는 없다.** 테이블을 바꾸면 PVC를 지우고 다시 올리거나 직접 `ALTER TABLE` 한다.
+- **파드의 통신은 필요한 곳만 열려 있다** (`70-network-policy.yaml`). 파드를 새로 더하거나 다른 곳과 통신하게 되면 여기에도 열어야 한다. 안 열면 연결이 시간 초과로 실패한다.
 - **메모리.** 쿠버네티스 자체가 램을 먹으므로 오라클 Arm 무료 서버라면 4GB 이상으로 잡는 편이 좋다.
