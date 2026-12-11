@@ -81,14 +81,14 @@ Table onboarding {
 Table roadmap {
   id integer [pk, increment]
   student_id varchar(20) [not null]
-  kind varchar(20) [not null, note: 'explore(탐색) | main(확정)']
-  data jsonb [not null, note: '로드맵 내용. explore: {track1, track2, outline}, main: {plan}']
+  kind varchar(20) [not null, note: 'explore(탐색) | main(대표) | spare(대표가 아닌 확정 로드맵) | past(지난 활동 기록)']
+  data jsonb [not null, note: '로드맵 내용. explore: {track1, track2, outline}, main과 spare: {name, plan, program?}, past: {items: [{year, term, lane, name, activity}]}']
 
   indexes {
     student_id
   }
 
-  Note: '온보딩을 마치며 만든 로드맵. 탐색 로드맵 여러 개 또는 확정 로드맵 1개'
+  Note: '학생의 로드맵. 탐색 로드맵 여러 개 또는 확정 로드맵 세 개까지. 지난 활동 기록도 여기에 한 행으로 둔다'
 }
 
 Table saved_program {
@@ -108,27 +108,15 @@ Table shared_roadmap {
   student_id varchar(20) [not null]
   public boolean [not null, note: '로드맵 익명 공개를 켰는지']
   outcome varchar(10) [not null, note: '졸업 후 진로: 재학 중 | 취업 | 진학 | 기타']
-  career jsonb [not null, note: '진로 칸 {company, role, industry} | {school, major} | {note}']
-  show jsonb [not null, note: '보여줄 것 {outcome, company, role, grades}']
-  data jsonb [not null, note: '공개 내용 {terms: [{year, term, items: [...]}]}. 항목은 {lane, name, tag, code, credits, unit_id, grade?}이고 grade는 성적 공개를 켰을 때만 있다']
+  career jsonb [not null, note: '진로 칸 {company, role} | {school, major} | {note}. 모두 links(공개용 링크)를 함께 둔다']
+  show jsonb [not null, note: '더 보여줄 것 {grades}. 전에 저장한 행에는 {outcome, company, role}도 있다']
+  data jsonb [not null, note: '공개 내용 {tracks: [1트랙, 2트랙], terms: [{year, term, items: [...]}]}. 항목은 {lane, name, tag, code, credits, unit_id, grade?}이고 grade는 성적 공개를 켰을 때만 있다']
   year integer [not null, note: '공개 내용을 마지막으로 만든 때의 학년']
   term integer [not null]
   published_at timestamptz [note: '마지막으로 공개를 켠 때']
   updated_at timestamptz [not null]
 
   Note: '학생이 공개한 선배 로드맵. 학생당 1행. 공개를 끄면 data를 비운다. 이수 과목을 담는 유일한 표이고, 이름과 학번은 담지 않는다'
-}
-
-Table roadmap_like {
-  student_id varchar(20)
-  shared_id integer
-  created_at timestamptz [not null]
-
-  indexes {
-    (student_id, shared_id) [pk]
-  }
-
-  Note: '선배 로드맵 좋아요. 선배가 공개를 끄면 지운다'
 }
 
 Table roadmap_save {
@@ -149,7 +137,5 @@ Ref: roadmap.student_id > student.id [delete: cascade]
 Ref: saved_program.student_id > student.id [delete: cascade]
 Ref: saved_program.program_id > program.id [delete: cascade]
 Ref: shared_roadmap.student_id > student.id [delete: cascade]
-Ref: roadmap_like.student_id > student.id [delete: cascade]
-Ref: roadmap_like.shared_id > shared_roadmap.id [delete: cascade]
 Ref: roadmap_save.student_id > student.id [delete: cascade]
 Ref: roadmap_save.shared_id > shared_roadmap.id [delete: cascade]
