@@ -60,13 +60,15 @@ def assign_slots(courses: list[TakenCourse], program: Program, catalog: Catalog)
     return out
 
 
-def gpa(courses: list[TakenCourse]) -> float | None:
+def gpa(courses: list[TakenCourse], f_credits: float = 0) -> float | None:
+    """평점 평균. 소수 셋째 자리에서 버린다. F는 이수 과목에 없으므로 학점을 따로 받아 0점으로 넣는다."""
     graded = [c for c in courses if c.state == "done" and c.grade in GRADE_POINTS]
-    credits = sum(c.credits for c in graded)
+    credits = sum(c.credits for c in graded) + f_credits
     if not credits:
         return None
     points = sum(GRADE_POINTS[c.grade or ""] * c.credits for c in graded)
-    return int(points / credits * 100) / 100
+    # 100을 먼저 곱해야 4.1이 4.09로 잘리지 않는다
+    return int(points * 100 / credits) / 100
 
 
 def check(
@@ -160,7 +162,7 @@ def check(
 
     total = _line(_sum(courses, "done"), _sum(courses, "in_progress"), common["total_credits"])
     remaining = max(total["short"], major_need + liberal_need)
-    grade = gpa(courses)
+    grade = gpa(courses, sum(student.f_credits.values()))
     return {
         "program": {
             "type": program.type,

@@ -275,6 +275,24 @@ def test_넣을_자리가_없는_학점은_세어_둔다(catalog, students):
     assert sum(t["credits"] for t in p["terms"]) + p["graduation"]["unplaced_credits"] >= short
 
 
+def test_평점은_소수_셋째_자리에서_버린다():
+    from app.models import TakenCourse
+    from app.rules.graduation import gpa
+
+    def taken(*grades):
+        return [
+            TakenCourse(
+                code=None, name="과목", credits=credits, grade=grade, category="일선", taken_year=2026, taken_term=1
+            )
+            for grade, credits in grades
+        ]
+
+    assert gpa(taken(("A+", 2), ("A0", 8))) == 4.1  # 부동소수점 때문에 4.09로 잘리면 안 된다
+    assert gpa(taken(("A+", 3), ("A0", 3), ("B+", 1))) == 4.14  # 4.142…
+    assert gpa(taken(("A0", 3)), 3) == 2.0
+    assert gpa([], 3) == 0.0 and gpa([]) is None
+
+
 def test_직전_학기_성적이_좋으면_3학점을_더_담을_수_있다(catalog, students):
     from app.rules.credit_cap import term_cap
     from app.rules.progress import term_index

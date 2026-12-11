@@ -90,6 +90,37 @@ def test_못_받은_학점과_다시_듣는_과목은_한_번만_센다(student)
     assert [c.code for c in student.courses if c.retake] == ["V024003"]
 
 
+def test_F는_0점으로_평점에_들어가고_NP는_들어가지_않는다():
+    from app.rules.graduation import gpa
+    from app.rules.roadmap import main_view
+
+    catalog = get_catalog()
+    basic = portal.parse_basic(page(portal.BASIC))
+    grades = portal.parse_grades(page(portal.GRADES))
+
+    def read():
+        return portal.build_student("2100000", basic, grades, None, None, catalog)
+
+    failed = next(r for r in grades.rows if r.grade == "F")
+    student = read()
+    assert student.f_credits == {f"{failed.year}-{failed.term}": failed.credits} == {"2021-1": 3.0}
+    graded = [c for c in student.courses if c.grade != "P"]
+    points = {"A+": 4.5, "A0": 4.0, "B+": 3.5, "B0": 3.0, "C+": 2.5}
+
+    def expected(rows):
+        return int(sum(points[c.grade] * c.credits for c in rows) * 100 / (sum(c.credits for c in rows) + 3)) / 100
+
+    result = check(student, catalog)
+    assert result["gpa"]["value"] == expected(graded) < gpa(student.courses)
+    first = main_view(student, {}, result, [], catalog)["years"][0]["terms"][0]
+    assert first["gpa"] == expected([c for c in graded if (c.taken_year, c.taken_term) == (2021, 1)])
+
+    failed.grade = "NP"
+    student = read()
+    assert student.failed_credits == {"2021-1": 3.0} and student.f_credits == {}
+    assert check(student, catalog)["gpa"]["value"] == gpa(student.courses)
+
+
 def test_다시_듣는_과목의_전_성적은_평점에_남는다(student):
     from app.rules.graduation import gpa
 

@@ -289,6 +289,7 @@ def build_student(
     left = dict(grades.area_credits)  # 학교가 센 영역별 학점에서 영역을 아는 과목을 뺀 나머지
     regular: set[tuple[int, int]] = set()
     failed: dict[str, float] = {}
+    f_credits: dict[str, float] = {}
     courses: list[TakenCourse] = []
     unknown: list[TakenCourse] = []  # 영역이 화면에 적혀 있지 않은 교양
     for row in grades.rows:
@@ -297,7 +298,10 @@ def build_student(
             regular.add((row.year, term))
         if row.grade in NOT_EARNED:
             # 학점을 받지 못했다. 이수 과목에는 넣지 않고, 그 학기에 신청했다는 것만 남긴다.
-            failed[f"{row.year}-{term}"] = failed.get(f"{row.year}-{term}", 0) + row.credits
+            key = f"{row.year}-{term}"
+            failed[key] = failed.get(key, 0) + row.credits
+            if row.grade == "F":
+                f_credits[key] = f_credits.get(key, 0) + row.credits
             continue
         category = _category(row.category)
         slot = re.search(r"현재\s*:\s*제([12])트랙", row.note)
@@ -373,6 +377,7 @@ def build_student(
         points=points or 0,
         courses=courses,
         failed_credits=failed,
+        f_credits=f_credits,
     )
 
 
