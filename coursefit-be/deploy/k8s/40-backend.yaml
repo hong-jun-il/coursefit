@@ -36,6 +36,8 @@ spec:
                   key: DATABASE_URL
             - name: JONGJEONGSI_LOGIN # 로그인은 종정시 계정으로만 된다. 빼면 아무도 로그인할 수 없다
               value: "on"
+            - name: PROGRAM_SCHEDULE # 비교과 수집은 CronJob이 한다 (60-collect.yaml)
+              value: "off"
             - name: REDIS_URL # 종정시 세션을 두는 곳. Redis가 아직 안 떴으면 /ready가 503을 주며 기다린다
               valueFrom:
                 secretKeyRef:

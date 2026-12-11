@@ -20,6 +20,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     store.init()
     # 켜져 있는 동안 정해진 시각에 비교과를 수집해 테이블에 넣는다 (PROGRAM_SCHEDULE).
     # 켜질 때 가장 최근 회차가 아직 안 돌았으면 바로 수집하므로, 새 DB도 1~2분 안에 채워진다.
+    # 운영에서는 꺼 두고 쿠버네티스 CronJob이 대신 수집한다 (app/collect.py).
     scheduler.start()
     yield
     scheduler.stop()
