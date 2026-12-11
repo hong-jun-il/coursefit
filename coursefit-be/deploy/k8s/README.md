@@ -15,6 +15,7 @@
 | `40-backend.yaml`         | 백엔드 Deployment + Service (DB 대기 포함)    |
 | `45-traefik.yaml`         | Traefik 설정: https로 돌리기, 인증서 자동 발급 (k3s 전용) |
 | `50-ingress.yaml`         | 바깥 요청을 백엔드로. `/api`만 연다 (k3s Traefik) |
+| `60-collect.yaml`         | 비교과 수집 CronJob (매일 05:00, 12:00)       |
 
 `compose`와의 대응: `db` → `30-postgres`, `redis` → `35-redis`, `be` → `40-backend`, `environment` → Secret, 외부 포트 → Ingress.
 
@@ -75,7 +76,7 @@ kubectl -n coursefit logs deploy/backend
 ## 알아 둘 것
 
 - **시작할 때 테이블을 만든다.** 백엔드가 뜨면서 없는 테이블을 만든다(`app/main.py`). 학생 행은 학생이 로그인할 때 생긴다.
-- **`replicas`는 1로 둔다.** 정해진 시각에 도는 비교과 수집과 테이블 만들기가 여러 파드에서 겹치는 것을 따로 확인하지 않았다.
+- **`replicas`는 1로 둔다.** 비교과 수집은 CronJob으로 뺐지만, 테이블 만들기가 여러 파드에서 겹치는 것을 따로 확인하지 않았다.
 - **로그인은 종정시 계정으로만 된다.** `40-backend.yaml`에 `JONGJEONGSI_LOGIN=on`이 들어 있다. 빼면 아무도 로그인할 수 없다.
 - **종정시 세션은 Redis에 있다.** 종정시로 로그인한 학생의 이름·과목·성적은 Redis 메모리에만 있고 디스크에 쓰지 않는다. 백엔드를 다시 올려도 로그인이 유지되지만, Redis 파드가 다시 뜨면 모두 풀린다. 전에 만든 Secret에 `REDIS_PASSWORD`, `REDIS_URL`이 없으면 백엔드와 Redis 파드가 뜨지 않으니 Secret부터 다시 넣는다.
 - **데이터는 PVC에 남는다.** 백엔드를 다시 올려도 DB 데이터는 유지된다. 지우려면 `kubectl -n coursefit delete pvc data-postgres-0` 후 다시 올린다.

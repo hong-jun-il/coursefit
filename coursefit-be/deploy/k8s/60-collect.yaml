@@ -1,0 +1,57 @@
+# 비교과 수집. 정해진 시각에 파드를 하나 띄워 수집하고 끝낸다.
+# 백엔드와 같은 이미지를 쓰고 실행하는 명령만 다르다 (app/collect.py).
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: program-collect
+  namespace: coursefit
+spec:
+  # 시각을 바꾸면 app/scheduler.py의 DEFAULT_SCHEDULE도 같이 바꾼다 (회차 기록과 Sentry 감시가 그 값을 쓴다).
+  schedule: "0 5,12 * * *"
+  timeZone: Asia/Seoul
+  concurrencyPolicy: Forbid # 앞 수집이 안 끝났으면 새로 띄우지 않는다
+  startingDeadlineSeconds: 3600 # 서버가 꺼져 시각을 놓쳤으면 1시간 안에는 늦게라도 돌린다
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0 # 실패한 회차는 DB에 기록돼 다시 돌려도 건너뛴다. 다음 회차를 기다린다
+      activeDeadlineSeconds: 900 # 15분이 지나도 안 끝나면 멈춘다
+      template:
+        metadata:
+          labels:
+            app: program-collect
+        spec:
+          restartPolicy: Never
+          initContainers:
+            # DB가 받을 준비가 될 때까지 기다린 뒤 시작한다.
+            - name: wait-db
+              image: postgres:17-alpine
+              command:
+                - sh
+                - -c
+                - until pg_isready -h postgres -U coursefit; do echo "DB 기다리는 중"; sleep 2; done
+          containers:
+            - name: collect
+              image: coursefit-be # kustomization.yaml의 images가 백엔드와 같은 태그로 바꾼다
+              imagePullPolicy: IfNotPresent
+              command: ["python", "-m", "app.collect"]
+              env:
+                - name: DATABASE_URL
+                  valueFrom:
+                    secretKeyRef:
+                      name: coursefit-db
+                      key: DATABASE_URL
+                - name: SENTRY_DSN
+                  valueFrom:
+                    secretKeyRef:
+                      name: coursefit-sentry
+                      key: SENTRY_DSN
+                      optional: true
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 128Mi
+                limits:
+                  cpu: "1"
+                  memory: 512Mi

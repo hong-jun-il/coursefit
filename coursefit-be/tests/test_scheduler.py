@@ -6,7 +6,7 @@ from pathlib import Path
 import bs4
 import pytest
 
-from app import programs_crawl, scheduler
+from app import collect, programs_crawl, scheduler
 from app.scheduler import KST, latest_slot, parse_schedule, run_due
 from app.store import store
 from tests.students import load
@@ -129,3 +129,10 @@ def test_아무것도_수집되지_않으면_DB를_건드리지_않는다(monkey
     with pytest.raises(RuntimeError):
         scheduler.update_programs()
     assert store.programs() == []
+
+
+@pytest.mark.parametrize(("result", "code"), [("ok", 0), (None, 0), ("failed", 1)])
+def test_한_번만_수집하는_명령은_실패를_종료_코드로_알린다(monkeypatch, result, code):
+    monkeypatch.setattr(collect.monitoring, "start", lambda: None)
+    monkeypatch.setattr(scheduler, "run_due", lambda now, times: result)
+    assert collect.main() == code

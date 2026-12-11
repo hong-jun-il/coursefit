@@ -67,6 +67,9 @@ cd coursefit-be && uv run python -c "from app.scheduler import update_programs; 
 파싱만 손으로 확인하려면 `uv run scripts/crawl_programs.py --approved --out /tmp/programs.json`을 쓴다. DB는 건드리지 않는다.
 
 **예약 실행**은 `coursefit-be/app/scheduler.py`가 맡는다. 따로 걸어 둘 예약 작업(cron)이 없어도 된다.
+**운영(쿠버네티스)에서는** 이것을 끄고(`PROGRAM_SCHEDULE=off`) CronJob `program-collect`가 같은 시각에 `python -m app.collect`를 돌린다
+(`coursefit-be/deploy/k8s/60-collect.yaml`). 운영에서 시각을 바꾸려면 CronJob의 `schedule`과 `scheduler.py`의 `DEFAULT_SCHEDULE`을 같이 고친다.
+새로 만든 DB는 위의 "지금 바로 한 번 수집하기"로 채운다.
 
 - 기본은 매일 05:00과 12:00(한국 시간)이다. `PROGRAM_SCHEDULE=06:00,13:00`처럼 바꾸고, `off`로 끈다.
 - 꺼져 있던 동안 지나간 회차는 켜질 때 가장 최근 것 하나만 따라잡는다. 그래서 가끔만 켜는 로컬에서도 켤 때 한 번 갱신되고, 새로 만든 DB도 백엔드가 뜨고 1~2분 안에 채워진다.
