@@ -1,9 +1,20 @@
 import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import { Suspense } from "react";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { PhoneFrame } from "@/components/layout/PhoneFrame";
 import "./globals.css";
 import { Providers } from "./providers";
+
+const pretendard = localFont({
+  // Pretendard 1.3.9에서 자주 쓰는 한글 2,350자(KS X 1001)와 영문·숫자·기호, 우리 데이터에 나오는 글자만 남긴 파일.
+  // 빠진 글자는 대체 글꼴로 보인다. 라이선스(OFL)에 따라 고친 글꼴에는 Pretendard라는 이름을 쓰지 않는다.
+  src: "./fonts/CourseFitSans.woff2",
+  weight: "45 920",
+  variable: "--font-pretendard",
+  // 자동으로 끼는 대체 글꼴(Arial)에는 한글이 없다. 대체 글꼴은 globals.css의 --font-sans에 적는다.
+  adjustFontFallback: false,
+});
 
 export const metadata: Metadata = {
   title: "CourseFit",
@@ -18,7 +29,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ko" className="h-full">
+    <html lang="ko" className={`${pretendard.variable} h-full`}>
       <body className="min-h-full">
         <Providers>
           {/* 화면 틀과 하단 네브바는 여기에 한 번만 둔다. 어느 페이지로 가도 다시 만들어지지 않는다. */}
