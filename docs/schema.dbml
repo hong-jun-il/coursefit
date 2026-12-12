@@ -91,7 +91,8 @@ Table community_post {
 Table community_profile {
   student_id varchar(20) [pk]
   nickname varchar(10) [not null]
-  changed_at timestamptz [not null]
+  changed_at timestamptz
+  avatar varchar(32)
 
   indexes {
     nickname
@@ -171,6 +172,7 @@ Table community_comment {
   parent_id integer
   student_id varchar(20) [not null]
   body varchar(1000) [not null]
+  anonymous boolean [not null, default: 'false']
   created_at timestamptz [not null]
   deleted_at timestamptz
 
