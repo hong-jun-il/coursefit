@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 from PIL import Image
 from sqlalchemy import select, update
 
-from app import clean_photos, community, db
+from app import clean_photos, community, db, nicknames
 from app.api import community as api
 from app.images import MAX_SIDE, BadImage, to_webp
 from app.main import app
@@ -59,9 +59,9 @@ def detail(client, h, post_id):
     return client.get(f"/api/community/posts/{post_id}", headers=h).json()
 
 
-def comment(client, h, post_id, body="댓글", parent_id=None):
+def comment(client, h, post_id, body="댓글", parent_id=None, anonymous=False):
     path = f"/api/community/posts/{post_id}/comments"
-    return client.post(path, headers=h, json={"body": body, "parent_id": parent_id})
+    return client.post(path, headers=h, json={"body": body, "parent_id": parent_id, "anonymous": anonymous})
 
 
 # ---------- 사진 바꾸기 ----------
@@ -311,7 +311,7 @@ def test_인기글은_남의_좋아요를_5개_받은_글이다(client, monkeypa
         monkeypatch.setattr(community, "_now", lambda: start + timedelta(**after))
 
     def like(post_id, who, on=True):
-        client.put(f"/api/community/posts/{post_id}/like", headers=who, json={"on": on})
+        return client.put(f"/api/community/posts/{post_id}/like", headers=who, json={"on": on})
 
     def popular():
         return [(p["id"], p["likes"]) for p in client.get("/api/community/posts", headers=h).json()["popular"]]
@@ -321,7 +321,7 @@ def test_인기글은_남의_좋아요를_5개_받은_글이다(client, monkeypa
     for post_id, count in ((a, 4), (b, 5)):
         for who in others[:count]:
             like(post_id, who)
-    like(a, h)  # 내 글에 누른 좋아요는 숫자에는 보이지만 인기글을 가릴 때는 세지 않는다
+    assert like(a, h).status_code == 403  # 내 글에는 좋아요를 누를 수 없다
     assert popular() == []
     clock(hours=22, minutes=59)  # 다음 날 09:59
     assert popular() == []
@@ -334,7 +334,7 @@ def test_인기글은_남의_좋아요를_5개_받은_글이다(client, monkeypa
         like(a, who)
     assert popular() == [(b, 5)]
     clock(hours=47)
-    assert popular() == [(a, 7), (b, 5)]
+    assert popular() == [(a, 6), (b, 5)]
     clock(days=8)
     assert popular() == []
 
@@ -358,6 +358,21 @@ def test_학번은_어디에도_나가지_않는다(client):
         text = client.get(f"/api/community/{path}", headers=other).text
         assert WRITER not in text and SENIOR not in text and "student_id" not in text
     assert detail(client, other, post_id)["author"] == "24학번"
+
+
+def test_내_글과_댓글에는_좋아요를_누를_수_없다(client):
+    h, other = sign_in(WRITER), sign_in(SENIOR)
+    post_id = write(client, h).json()["id"]
+    top = comment(client, h, post_id).json()["id"]
+    response = client.put(f"/api/community/posts/{post_id}/like", headers=h, json={"on": True})
+    assert (response.status_code, response.json()["detail"]) == (403, "내 글에는 좋아요를 누를 수 없어요.")
+    response = client.put(f"/api/community/comments/{top}/like", headers=h, json={"on": True})
+    assert (response.status_code, response.json()["detail"]) == (403, "내 댓글에는 좋아요를 누를 수 없어요.")
+    # 남은 누를 수 있고, 끄는 것은 언제든 된다
+    assert client.put(f"/api/community/posts/{post_id}/like", headers=other, json={"on": True}).status_code == 200
+    assert client.put(f"/api/community/posts/{post_id}/like", headers=h, json={"on": False}).status_code == 200
+    view = detail(client, h, post_id)
+    assert (view["likes"], view["liked"]) == (1, False)
 
 
 # ---------- 댓글 ----------
@@ -441,7 +456,9 @@ def problem(client, h, name):
         ("Dawn24", None),
         ("새", "short"),
         ("열한글자가넘는닉네임이야", "long"),
-        ("새벽 코딩", "chars"),
+        ("새벽 코딩", None),
+        ("새벽  코딩", "chars"),
+        ("새벽 코딩 중", "chars"),
         ("ㅋㅋㅋ", "chars"),
         ("코딩!", "chars"),
         ("운영자", "reserved"),
@@ -453,21 +470,48 @@ def test_닉네임의_꼴(name, expected):
     assert api.nickname_problem(name) == expected
 
 
-def test_닉네임이_없으면_익명으로만_글을_쓴다(client):
+def test_지어_준_닉네임은_모두_쓸_수_있는_꼴이다():
+    assert len(set(nicknames.ALL)) == len(nicknames.ADJECTIVES) * len(nicknames.ANIMALS)
+    assert [name for name in nicknames.ALL if api.nickname_problem(name) is not None] == []
+
+
+def test_닉네임은_남이_쓰는_것을_피해_고른다():
+    taken = {name.lower() for name in nicknames.ALL[1:]}
+    assert nicknames.pick(taken) == nicknames.ALL[0]
+    # 조합이 다 차면 짧은 조합 뒤에 숫자를 붙인다
+    full = nicknames.pick({name.lower() for name in nicknames.ALL})
+    assert full not in nicknames.ALL and api.nickname_problem(full) is None
+
+
+def test_닉네임이_없던_학생도_커뮤니티를_열면_닉네임을_받는다(client):
     h = bare_sign_in(WRITER)
-    assert client.get("/api/community/me", headers=h).json() == {
-        "nickname": None,
-        "author": "24학번",
-        "changeable_at": None,
-    }
-    assert write(client, h).status_code == 409
-    post_id = write(client, h, anonymous=True).json()["id"]
+    me = client.get("/api/community/me", headers=h).json()
+    assert me["nickname"] in nicknames.ALL
+    assert (me["author"], me["changeable_at"]) == ("24학번", None)
+    # 다시 열어도 같은 이름이다
+    assert client.get("/api/community/me", headers=h).json()["nickname"] == me["nickname"]
+    post_id = write(client, h).json()["id"]
+    assert detail(client, h, post_id)["nickname"] == me["nickname"]
+
+
+def test_닉네임_없이_바로_글을_써도_이름을_받는다(client):
+    h, other = bare_sign_in(WRITER), bare_sign_in(SENIOR)
+    post_id = write(client, h).json()["id"]
+    assert comment(client, other, post_id).status_code == 200
     view = detail(client, h, post_id)
-    assert (view["nickname"], view["author"], view["anonymous"]) == (None, "24학번", True)
-    # 익명 글에 글쓴이가 다는 댓글은 닉네임 없이도 단다. 남의 글에는 닉네임이 있어야 한다
-    assert comment(client, h, post_id).status_code == 200
-    other = bare_sign_in(SENIOR)
-    assert comment(client, other, post_id).status_code == 409
+    assert view["nickname"] in nicknames.ALL
+    assert view["thread"][0]["nickname"] in nicknames.ALL
+
+
+def test_받은_닉네임은_바로_한_번_바꿀_수_있다(client, monkeypatch):
+    h = bare_sign_in(WRITER)
+    start = datetime(2026, 12, 12, 3, tzinfo=UTC)
+    monkeypatch.setattr(community, "_now", lambda: start)
+    client.get("/api/community/me", headers=h)
+    changed = nickname(client, h, "새벽 코딩").json()
+    assert changed["nickname"] == "새벽 코딩"
+    assert datetime.fromisoformat(changed["changeable_at"]) == start + timedelta(days=30)
+    assert nickname(client, h, "밤샘코딩").status_code == 409
 
 
 def test_닉네임을_정하면_글과_댓글에_보인다(client):
@@ -477,7 +521,7 @@ def test_닉네임을_정하면_글과_댓글에_보인다(client):
     # 대소문자만 달라도 남의 것이면 쓸 수 없다
     assert nickname(client, other, "Dawn").status_code == 200
     assert problem(client, h, "dawn") == "taken"
-    assert nickname(client, h, "DAWN").json()["detail"] == "이미 다른 사람이 쓰고 있어요"
+    assert nickname(client, h, "DAWN").json()["detail"] == "이미 사용 중인 닉네임이에요."
     assert nickname(client, h, "새").json()["detail"] == "2자 이상 써주세요"
     # 지금 내 닉네임은 쓸 수 있다고 본다
     assert problem(client, h, "새벽코딩") is None
@@ -518,3 +562,78 @@ def test_닉네임은_30일에_한_번_바꾼다(client, monkeypatch):
     assert response.json()["detail"] == "닉네임은 30일에 한 번 바꿀 수 있어요. 2027년 1월 11일부터 바꿀 수 있어요."
     monkeypatch.setattr(community, "_now", lambda: start + timedelta(days=30))
     assert nickname(client, h, "밤샘코딩").json()["nickname"] == "밤샘코딩"
+
+
+# ---------- 프로필 사진 ----------
+def avatar(client, h, raw=None):
+    return client.post("/api/community/avatar", headers=h, content=raw or picture(size=(600, 300)))
+
+
+def test_프로필_사진은_가운데를_정사각형으로_잘라_둔다(client):
+    h = sign_in(WRITER)
+    assert client.get("/api/community/me", headers=h).json()["avatar_url"] is None
+    url = avatar(client, h).json()["avatar_url"]
+    assert client.get("/api/community/me", headers=h).json()["avatar_url"] == url
+    image = opened(client.get(url).content)
+    assert (image.format, image.size) == ("WEBP", (256, 256))
+    assert avatar(client, h, b"not an image").status_code == 422
+
+
+def test_프로필_사진은_댓글에_보이고_익명이면_숨긴다(client):
+    h, other = sign_in(WRITER), sign_in(SENIOR)
+    url = avatar(client, h).json()["avatar_url"]
+    shown = write(client, h).json()["id"]
+    comment(client, h, shown)
+    assert detail(client, other, shown)["thread"][0]["avatar_url"] == url
+    assert detail(client, other, shown)["avatar_url"] == url
+    hidden = write(client, h, anonymous=True).json()["id"]
+    comment(client, h, hidden)
+    assert detail(client, other, hidden)["thread"][0]["avatar_url"] is None
+    assert detail(client, other, hidden)["avatar_url"] is None
+
+
+def test_프로필_사진을_바꾸거나_지우면_전_사진은_보이지_않는다(client):
+    h = sign_in(WRITER)
+    first = avatar(client, h).json()["avatar_url"]
+    second = avatar(client, h).json()["avatar_url"]
+    assert first != second
+    assert client.get(first).status_code == 404 and client.get(second).status_code == 200
+    assert client.post("/api/community/avatar/remove", headers=h).json()["avatar_url"] is None
+    assert client.get(second).status_code == 404
+    # 글 사진 주소로는 프로필 사진을 받을 수 없다
+    third = avatar(client, h).json()["avatar_url"]
+    assert client.get(third.replace("/avatars/", "/photos/")).status_code == 404
+
+
+# ---------- 익명 댓글 ----------
+def test_익명으로_단_댓글은_닉네임과_사진을_숨긴다(client):
+    h, other = sign_in(WRITER), sign_in(SENIOR)
+    avatar(client, other)
+    post_id = write(client, h).json()["id"]
+    top = comment(client, other, post_id, anonymous=True).json()["id"]
+    comment(client, other, post_id, "답글", top, anonymous=True)
+    comment(client, other, post_id)
+    a, b = detail(client, h, post_id)["thread"]
+    assert (a["nickname"], a["avatar_url"], a["author"]) == (None, None, "21학번")
+    assert (a["replies"][0]["nickname"], a["replies"][0]["avatar_url"]) == (None, None)
+    assert b["nickname"] == "학생1001" and b["avatar_url"] is not None
+    # 내가 단 익명 댓글도 내 것으로는 보인다
+    assert detail(client, other, post_id)["thread"][0]["mine"] is True
+
+
+def test_닉네임이_보이는_글에_글쓴이가_익명으로_달면_글쓴이_표시도_숨긴다(client):
+    h = sign_in(WRITER)
+    post_id = write(client, h).json()["id"]
+    comment(client, h, post_id, anonymous=True)
+    (c,) = detail(client, h, post_id)["thread"]
+    assert (c["nickname"], c["by_writer"], c["mine"]) == (None, False, True)
+
+
+def test_내_익명_글에는_늘_익명으로_단다(client):
+    h, other = sign_in(WRITER), sign_in(SENIOR)
+    post_id = write(client, h, anonymous=True).json()["id"]
+    comment(client, h, post_id, anonymous=False)
+    # 글을 고쳐 익명을 꺼도, 익명으로 단 댓글은 그대로 익명이다
+    client.put(f"/api/community/posts/{post_id}", headers=h, json={"track_id": MOBILE, "title": "제목", "body": "내용"})
+    (c,) = detail(client, other, post_id)["thread"]
+    assert (c["nickname"], c["by_writer"]) == (None, False)

@@ -6,6 +6,7 @@ from typing import Annotated, Any, Literal
 from fastapi import APIRouter, Header, HTTPException, Query, Response
 from pydantic import BaseModel, Field
 
+from app import community
 from app import jongjeongsi as portal
 from app import notices as notice_board
 from app.api.deps import CatalogDep, OnboardingDep, PlannedDep, StudentDep
@@ -63,6 +64,7 @@ def login(body: LoginIn, catalog: CatalogDep, response: Response) -> dict[str, A
             status_code=502, detail="종정시에 연결하지 못했어요. 잠시 뒤에 다시 시도해 주세요."
         ) from error
     store.upsert_student(student)
+    community.ensure_nickname(student.id)  # 처음 로그인하면 "근엄한 날치" 같은 커뮤니티 닉네임을 지어 준다
     program = store.get_program(student_no)
     if program is not None:
         student = student.model_copy(update={"program": program})

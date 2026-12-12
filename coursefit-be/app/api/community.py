@@ -4,6 +4,7 @@
 학번과 이름은 어떤 응답에도 넣지 않는다.
 """
 
+import logging
 import re
 import secrets
 from typing import Annotated, Any, Literal
@@ -16,12 +17,13 @@ from app import community as data
 from app.api.deps import CatalogDep, StudentDep
 from app.catalog import Catalog
 from app.clean_photos import remove as remove_photos
-from app.images import BadImage, to_webp
+from app.images import BadImage, to_avatar, to_webp
 from app.models import Student
-from app.photos import photos
+from app.photos import PhotosUnavailable, photos
 from app.store import KST
 
 router = APIRouter(prefix="/api/community")
+log = logging.getLogger(__name__)
 PAGE = 20
 UPLOAD_MAX = 10 * 1024 * 1024
 UNUSED_MAX = 20  # 글에 붙이지 않고 올려 둘 수 있는 사진의 수
@@ -146,7 +148,7 @@ NICKNAME_MESSAGE: dict[str, str] = {
     "long": "10자까지 쓸 수 있어요",
     "chars": "한글, 영문, 숫자만 쓸 수 있어요",
     "reserved": "이 닉네임은 쓸 수 없어요",
-    "taken": "이미 다른 사람이 쓰고 있어요",
+    "taken": "이미 사용 중인 닉네임이에요.",
 }
 
 
@@ -156,7 +158,8 @@ def nickname_problem(nickname: str) -> NicknameProblem | None:
         return "short"
     if len(nickname) > NICKNAME_MAX:
         return "long"
-    if not re.fullmatch(r"[가-힣A-Za-z0-9]+", nickname):
+    # 띄어쓰기는 "근엄한 날치"처럼 낱말 사이에 한 칸만 쓸 수 있다
+    if not re.fullmatch(r"[가-힣A-Za-z0-9]+( [가-힣A-Za-z0-9]+)?", nickname):
         return "chars"
     if any(word in nickname.lower() for word in RESERVED):
         return "reserved"
@@ -164,12 +167,15 @@ def nickname_problem(nickname: str) -> NicknameProblem | None:
 
 
 def _profile(student: Student) -> dict[str, Any]:
-    row = data.profile(student.id)
+    # 이 기능 전에 로그인한 학생은 닉네임이 없으므로 여기서 지어 준다
+    row = data.ensure_nickname(student.id)
+    changed = row["changed_at"]
     return {
-        "nickname": row["nickname"] if row else None,
+        "nickname": row["nickname"],
+        "avatar_url": _avatar_url(row["avatar"]),
         "author": _who(student.cohort),
-        # 이때부터 닉네임을 바꿀 수 있다. 아직 정하지 않았으면 비어 있다
-        "changeable_at": (row["changed_at"] + data.NICKNAME_EVERY).isoformat() if row else None,
+        # 이때부터 닉네임을 바꿀 수 있다. 자동으로 받은 이름을 아직 바꾸지 않았으면 비어 있다 (바로 바꿀 수 있다)
+        "changeable_at": (changed + data.NICKNAME_EVERY).isoformat() if changed else None,
     }
 
 
@@ -212,12 +218,9 @@ def set_nickname(body: NicknameIn, student: StudentDep) -> dict[str, Any]:
     return _profile(student)
 
 
-NO_NICKNAME = HTTPException(status_code=409, detail="닉네임을 먼저 정해 주세요.")
-
-
 def _need_nickname(student: Student) -> None:
-    if data.profile(student.id) is None:
-        raise NO_NICKNAME
+    """글과 댓글에 보일 닉네임. 이 기능 전에 로그인해 아직 없는 학생에게는 지어 준다."""
+    data.ensure_nickname(student.id)
 
 
 # ---------- 글 ----------
@@ -237,11 +240,10 @@ BAD_PHOTO = HTTPException(status_code=422, detail="사진을 다시 올려 주�
 
 @router.post("/posts")
 def write(body: PostIn, student: StudentDep, catalog: CatalogDep) -> dict[str, Any]:
-    """6c 글쓰기. 내 1트랙과 2트랙에만 쓸 수 있다. 익명이 아니면 닉네임이 있어야 한다."""
+    """6c 글쓰기. 내 1트랙과 2트랙에만 쓸 수 있다."""
     if body.track_id not in my_tracks(student, catalog):
         raise HTTPException(status_code=403, detail="내 트랙에만 글을 쓸 수 있어요.")
-    if not body.anonymous:
-        _need_nickname(student)
+    _need_nickname(student)
     try:
         post_id = data.add_post(student.id, body.track_id, body.title, body.body, body.photo_ids, body.anonymous)
         return {"id": post_id}
@@ -260,6 +262,8 @@ def detail(post_id: int, student: StudentDep, catalog: CatalogDep) -> dict[str, 
         **_card(row, catalog),
         "body": row["body"],
         "anonymous": row["anonymous"],
+        # 맨 위 글쓴이 줄의 프로필 사진. 익명 글이면 비어 있고 상상부기가 보인다
+        "avatar_url": None if row["anonymous"] else _avatar_url(row["avatar"]),
         "mine": mine,
         "liked": data.liked_post(student.id, post_id),
         "popular": post_id in {p["id"] for p in data.popular([row["track_id"]])},
@@ -272,18 +276,25 @@ def detail(post_id: int, student: StudentDep, catalog: CatalogDep) -> dict[str, 
 
 
 def _thread(post: dict[str, Any], student: Student) -> list[dict[str, Any]]:
-    """댓글을 답글과 묶는다. 지운 댓글은 자리만 남긴다. 익명 글에 글쓴이가 단 댓글은 닉네임을 숨긴다."""
+    """댓글을 답글과 묶는다. 지운 댓글은 자리만 남긴다.
+
+    익명으로 단 댓글과 익명 글에 글쓴이가 단 댓글은 닉네임과 프로필 사진을 숨긴다.
+    닉네임이 보이는 글에 글쓴이가 익명으로 단 댓글은 "글쓴이" 표시도 숨긴다 (누구인지 드러나므로).
+    """
     out: list[dict[str, Any]] = []
     by_id: dict[int, dict[str, Any]] = {}
     for c in data.comments(post["id"], student.id):
         gone = c["deleted_at"] is not None
-        by_writer = not gone and c["student_id"] == post["student_id"]
+        writer = not gone and c["student_id"] == post["student_id"]
+        hidden = gone or c["anonymous"] or (writer and post["anonymous"])
         item = {
             "id": c["id"],
             "deleted": gone,
             "author": None if gone else _who(c["cohort"]),
-            "nickname": None if gone or (by_writer and post["anonymous"]) else c["nickname"],
-            "by_writer": by_writer,
+            "nickname": None if hidden else c["nickname"],
+            # 프로필 사진도 닉네임과 같이 숨긴다. 비어 있으면 상상부기다
+            "avatar_url": None if hidden else _avatar_url(c["avatar"]),
+            "by_writer": writer and (post["anonymous"] or not c["anonymous"]),
             "mine": not gone and c["student_id"] == student.id,
             "body": c["body"],
             "created_at": c["created_at"].isoformat(),
@@ -304,8 +315,7 @@ def edit(post_id: int, body: PostIn, student: StudentDep, catalog: CatalogDep) -
     # 트랙을 바꾼 뒤에도 전에 쓴 글은 그 트랙에 둔 채로 고칠 수 있다
     if body.track_id not in {*my_tracks(student, catalog), row["track_id"]}:
         raise HTTPException(status_code=403, detail="내 트랙에만 글을 쓸 수 있어요.")
-    if not body.anonymous:
-        _need_nickname(student)
+    _need_nickname(student)
     try:
         removed = data.edit_post(row, body.track_id, body.title, body.body, body.photo_ids, body.anonymous)
     except data.PhotoError as error:
@@ -325,9 +335,17 @@ class LikeIn(BaseModel):
     on: bool
 
 
+# 내 글과 댓글에는 좋아요를 누를 수 없다. 전에 눌러 둔 것을 끄는 것은 된다
+OWN_POST_LIKE = HTTPException(status_code=403, detail="내 글에는 좋아요를 누를 수 없어요.")
+OWN_COMMENT_LIKE = HTTPException(status_code=403, detail="내 댓글에는 좋아요를 누를 수 없어요.")
+
+
 @router.put("/posts/{post_id}/like")
 def like(post_id: int, body: LikeIn, student: StudentDep) -> dict[str, Any]:
-    _post(post_id)
+    if body.on and _post(post_id)["student_id"] == student.id:
+        raise OWN_POST_LIKE
+    if not body.on:
+        _post(post_id)
     return data.set_post_like(student.id, post_id, body.on)
 
 
@@ -338,20 +356,20 @@ class CommentIn(BaseModel):
 
 class NewCommentIn(CommentIn):
     parent_id: int | None = None
+    anonymous: bool = False
 
 
 @router.post("/posts/{post_id}/comments")
 def write_comment(post_id: int, body: NewCommentIn, student: StudentDep) -> dict[str, Any]:
-    """댓글이나 답글을 단다. 답글은 한 단계까지만 단다. 닉네임이 있어야 한다."""
-    row = _post(post_id)
-    # 익명 글에 글쓴이가 다는 댓글은 닉네임이 보이지 않으니 없어도 된다
-    if not (row["anonymous"] and row["student_id"] == student.id):
-        _need_nickname(student)
+    """댓글이나 답글을 단다. 답글은 한 단계까지만 단다. 내가 익명으로 쓴 글에는 늘 익명으로 단다."""
+    post = _post(post_id)
+    anonymous = body.anonymous or (post["anonymous"] and post["student_id"] == student.id)
+    _need_nickname(student)
     if body.parent_id is not None:
         parent = _comment(body.parent_id)
         if parent["post_id"] != post_id or parent["parent_id"] is not None:
             raise HTTPException(status_code=422, detail="답글을 달 수 없는 댓글이에요.")
-    return {"id": data.add_comment(student.id, post_id, body.parent_id, body.body)}
+    return {"id": data.add_comment(student.id, post_id, body.parent_id, body.body, anonymous)}
 
 
 @router.put("/comments/{comment_id}")
@@ -369,7 +387,10 @@ def remove_comment(comment_id: int, student: StudentDep) -> dict[str, Any]:
 
 @router.put("/comments/{comment_id}/like")
 def like_comment(comment_id: int, body: LikeIn, student: StudentDep) -> dict[str, Any]:
-    _comment(comment_id)
+    if body.on and _comment(comment_id)["student_id"] == student.id:
+        raise OWN_COMMENT_LIKE
+    if not body.on:
+        _comment(comment_id)
     return data.set_comment_like(student.id, comment_id, body.on)
 
 
@@ -438,6 +459,57 @@ def photo(name: str) -> Response:
     if file is None:
         raise HTTPException(status_code=404, detail="없는 사진이에요.")
     # 같은 이름의 내용은 바뀌지 않으니 브라우저가 하루 동안 다시 받지 않게 한다
+    headers = {"Cache-Control": "private, max-age=86400", "X-Content-Type-Options": "nosniff"}
+    return Response(file, media_type="image/webp", headers=headers)
+
+
+# ---------- 프로필 사진 ----------
+def _avatar_url(avatar: str | None) -> str | None:
+    return f"/api/community/avatars/{avatar}.webp" if avatar else None
+
+
+def _drop_avatar(avatar: str | None) -> None:
+    """바꾸기 전의 프로필 사진 파일을 지운다. 지우지 못해도 다시 보여주지는 않는다 (avatar_visible)."""
+    if avatar is None:
+        return
+    try:
+        photos.delete(avatar)
+    except PhotosUnavailable:
+        log.warning("전에 쓰던 프로필 사진 파일을 지우지 못함")
+
+
+@router.post("/avatar")
+async def upload_avatar(request: Request, student: StudentDep) -> dict[str, Any]:
+    """프로필 사진을 바꾼다. 본문에 파일을 그대로 담아 보낸다. 가운데를 정사각형으로 잘라 둔다."""
+    raw = await _read_body(request)
+    return await run_in_threadpool(_save_avatar, raw, student)
+
+
+def _save_avatar(raw: bytes, student: Student) -> dict[str, Any]:
+    try:
+        photo = to_avatar(raw)
+    except BadImage as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    avatar = secrets.token_hex(16)
+    photos.put(avatar, photo.data)
+    _drop_avatar(data.set_avatar(student.id, avatar))
+    return _profile(student)
+
+
+@router.post("/avatar/remove")
+def remove_avatar(student: StudentDep) -> dict[str, Any]:
+    """프로필 사진을 지우고 상상부기로 되돌린다."""
+    _drop_avatar(data.set_avatar(student.id, None))
+    return _profile(student)
+
+
+@router.get("/avatars/{name}")
+def avatar(name: str) -> Response:
+    """프로필 사진 파일. 글 사진처럼 추측할 수 없는 이름을 아는 사람에게 준다."""
+    found = re.fullmatch(r"([0-9a-f]{32})\.webp", name)
+    file = photos.get(found[1]) if found and data.avatar_visible(found[1]) else None
+    if file is None:
+        raise HTTPException(status_code=404, detail="없는 사진이에요.")
     headers = {"Cache-Control": "private, max-age=86400", "X-Content-Type-Options": "nosniff"}
     return Response(file, media_type="image/webp", headers=headers)
 

@@ -196,7 +196,10 @@ community_profile = Table(
     metadata,
     Column("student_id", String(20), ForeignKey("student.id", ondelete="CASCADE"), primary_key=True),
     Column("nickname", String(10), nullable=False),
-    Column("changed_at", DateTime(timezone=True), nullable=False),  # 마지막으로 정하거나 바꾼 때
+    # 학생이 마지막으로 바꾼 때. 자동으로 받은 이름을 아직 안 바꿨으면 비어 있다 (바로 바꿀 수 있다)
+    Column("changed_at", DateTime(timezone=True)),
+    # 프로필 사진의 파일 이름 (사진을 두는 곳은 글 사진과 같다). 비어 있으면 상상부기를 보여준다
+    Column("avatar", String(32)),
 )
 Index("community_profile_nickname_key", func.lower(community_profile.c.nickname), unique=True)
 
@@ -221,6 +224,8 @@ community_comment = Table(
     Column("parent_id", Integer, ForeignKey("community_comment.id", ondelete="CASCADE"), index=True),  # 답글일 때
     Column("student_id", String(20), ForeignKey("student.id", ondelete="CASCADE"), index=True, nullable=False),
     Column("body", String(1000), nullable=False),
+    # 익명으로 단 댓글. 닉네임과 프로필 사진 대신 "익명"과 상상부기가 보인다
+    Column("anonymous", Boolean, nullable=False, default=False, server_default=false()),
     Column("created_at", DateTime(timezone=True), nullable=False),
     Column("deleted_at", DateTime(timezone=True)),  # 답글이 달린 댓글을 지우면 자리만 남긴다
 )

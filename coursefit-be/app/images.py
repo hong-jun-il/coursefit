@@ -15,6 +15,7 @@ register_heif_opener(thumbnails=False)  # Pillow가 HEIC도 열 수 있게 한�
 
 FORMATS = ("JPEG", "PNG", "WEBP", "HEIF")
 MAX_SIDE = 1600  # 긴 변의 길이
+AVATAR_SIDE = 256  # 프로필 사진은 가운데를 이 크기의 정사각형으로 자른다
 MAX_PIXELS = 50_000_000  # 이보다 큰 사진은 펼치지 않는다 (아이폰의 4800만 화소까지 받는다)
 QUALITY = 80
 
@@ -34,16 +35,25 @@ class Photo(NamedTuple):
 
 def to_webp(raw: bytes) -> Photo:
     """사진 파일을 작은 WebP로 바꾼다."""
+    return _safely(raw, square=False)
+
+
+def to_avatar(raw: bytes) -> Photo:
+    """프로필 사진. 가운데를 정사각형으로 잘라 작은 WebP로 바꾼다."""
+    return _safely(raw, square=True)
+
+
+def _safely(raw: bytes, square: bool) -> Photo:
     with _one_at_a_time:
         try:
-            return _convert(raw)
+            return _convert(raw, square)
         except BadImage:
             raise
         except Exception as error:  # 깨진 파일은 형식마다 다른 예외를 낸다
             raise BadImage("사진을 열지 못했어요. 다른 사진을 골라 주세요.") from error
 
 
-def _convert(raw: bytes) -> Photo:
+def _convert(raw: bytes, square: bool = False) -> Photo:
     # 1. 연다. 확장자가 아니라 내용을 보고 가린다. 이때는 크기만 읽고 아직 펼치지 않는다.
     with Image.open(BytesIO(raw), formats=FORMATS) as image:
         if image.width * image.height > MAX_PIXELS:
@@ -57,6 +67,8 @@ def _convert(raw: bytes) -> Photo:
 
         # 3. 눕혀 찍은 사진을 바로 세운다. 방향은 사진 정보에 적혀 있어서, 지우기 전에 해야 한다.
         small = ImageOps.exif_transpose(small)
+        if square:
+            small = ImageOps.fit(small, (AVATAR_SIDE, AVATAR_SIDE), Image.Resampling.LANCZOS)
 
         # 4. WebP로 저장한다. 빈 값을 넘겨 위치, 촬영 시각 같은 사진 정보를 뺀다.
         out = BytesIO()

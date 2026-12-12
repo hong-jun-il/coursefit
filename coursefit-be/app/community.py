@@ -9,7 +9,7 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.engine import Connection
 from sqlalchemy.exc import IntegrityError
 
-from app import db
+from app import db, nicknames
 from app.store import KST, store
 
 POST, PHOTO, COMMENT, REPORT = db.community_post, db.community_photo, db.community_comment, db.community_report
@@ -57,7 +57,14 @@ _likes = select(func.count()).where(POST_LIKE.c.post_id == POST.c.id).correlate(
 def _posts() -> Any:
     """글과 그 글을 쓴 학생의 입학 연도와 닉네임, 댓글 수, 좋아요 수. 지운 글은 빠진다."""
     return (
-        select(POST, db.student.c.cohort, PROFILE.c.nickname, _comments.label("comments"), _likes.label("likes"))
+        select(
+            POST,
+            db.student.c.cohort,
+            PROFILE.c.nickname,
+            PROFILE.c.avatar,
+            _comments.label("comments"),
+            _likes.label("likes"),
+        )
         .join(db.student, db.student.c.id == POST.c.student_id)
         .outerjoin(PROFILE, PROFILE.c.student_id == POST.c.student_id)
         .where(POST.c.deleted_at.is_(None))
@@ -247,7 +254,14 @@ def comments(post_id: int, student_id: str) -> list[dict[str, Any]]:
     count = select(func.count()).where(COMMENT_LIKE.c.comment_id == COMMENT.c.id).correlate(COMMENT).scalar_subquery()
     liked = exists().where((COMMENT_LIKE.c.comment_id == COMMENT.c.id) & (COMMENT_LIKE.c.student_id == student_id))
     return _rows(
-        select(COMMENT, db.student.c.cohort, PROFILE.c.nickname, count.label("likes"), liked.label("liked"))
+        select(
+            COMMENT,
+            db.student.c.cohort,
+            PROFILE.c.nickname,
+            PROFILE.c.avatar,
+            count.label("likes"),
+            liked.label("liked"),
+        )
         .join(db.student, db.student.c.id == COMMENT.c.student_id)
         .outerjoin(PROFILE, PROFILE.c.student_id == COMMENT.c.student_id)
         .where(COMMENT.c.post_id == post_id)
@@ -265,9 +279,15 @@ def comment(comment_id: int) -> dict[str, Any] | None:
     return rows[0] if rows else None
 
 
-def add_comment(student_id: str, post_id: int, parent_id: int | None, body: str) -> int:
+def add_comment(student_id: str, post_id: int, parent_id: int | None, body: str, anonymous: bool = False) -> int:
     with store.engine.begin() as conn:
-        values = {"student_id": student_id, "post_id": post_id, "parent_id": parent_id, "body": body}
+        values = {
+            "student_id": student_id,
+            "post_id": post_id,
+            "parent_id": parent_id,
+            "body": body,
+            "anonymous": anonymous,
+        }
         query = insert(COMMENT).values(**values, created_at=_now()).returning(COMMENT.c.id)
         return int(conn.execute(query).scalar_one())
 
@@ -299,9 +319,34 @@ def delete_comment(row: dict[str, Any]) -> None:
 
 # ---------- 닉네임 ----------
 def profile(student_id: str) -> dict[str, Any] | None:
-    """내 닉네임과 마지막으로 정한 때. 아직 정하지 않았으면 None."""
+    """내 닉네임과 마지막으로 바꾼 때(자동으로 받은 뒤 바꾼 적이 없으면 비어 있다). 아직 받지 않았으면 None."""
     rows = _rows(select(PROFILE).where(PROFILE.c.student_id == student_id))
     return rows[0] if rows else None
+
+
+def ensure_nickname(student_id: str) -> dict[str, Any]:
+    """닉네임이 없으면 "근엄한 날치" 같은 이름을 지어 준다. 처음 로그인할 때 부른다.
+
+    거의 같은 때에 다른 학생이 같은 이름을 받으면 다른 조합으로 다시 뽑는다.
+    """
+    for _ in range(5):
+        found = profile(student_id)
+        if found is not None:
+            return found
+        used = select(func.lower(PROFILE.c.nickname).label("name")).where(PROFILE.c.nickname.in_(nicknames.ALL))
+        taken = {row["name"] for row in _rows(used)}
+        name = nicknames.pick(taken)
+        with store.engine.begin() as conn:
+            # 이 학생의 줄이 이미 있거나 이름이 겹치면 아무것도 하지 않고 다시 본다
+            conn.execute(
+                pg_insert(PROFILE)
+                .values(student_id=student_id, nickname=name, changed_at=None)
+                .on_conflict_do_nothing()
+            )
+    found = profile(student_id)
+    if found is None:
+        raise NicknameTaken
+    return found
 
 
 def nickname_taken(nickname: str, student_id: str) -> bool:
@@ -313,7 +358,8 @@ def nickname_taken(nickname: str, student_id: str) -> bool:
 
 
 def set_nickname(student_id: str, nickname: str) -> dict[str, Any]:
-    """닉네임을 정하거나 바꾼다. 처음 정한 뒤로는 30일에 한 번 바꿀 수 있다. 지금과 같으면 그대로 둔다."""
+    """닉네임을 정하거나 바꾼다. 자동으로 받은 이름은 바로 바꿀 수 있고, 한 번 바꾼 뒤로는 30일에 한 번 바꿀 수 있다.
+    지금과 같으면 그대로 둔다."""
     now = _now()
     try:
         with store.engine.begin() as conn:
@@ -323,7 +369,7 @@ def set_nickname(student_id: str, nickname: str) -> dict[str, Any]:
                 values = {"student_id": student_id, "nickname": nickname, "changed_at": now}
                 conn.execute(insert(PROFILE).values(**values))
             elif row.nickname != nickname:
-                if now < row.changed_at + NICKNAME_EVERY:
+                if row.changed_at is not None and now < row.changed_at + NICKNAME_EVERY:
                     raise NicknameTooSoon(row.changed_at + NICKNAME_EVERY)
                 mine = PROFILE.c.student_id == student_id
                 conn.execute(update(PROFILE).where(mine).values(nickname=nickname, changed_at=now))
@@ -332,6 +378,21 @@ def set_nickname(student_id: str, nickname: str) -> dict[str, Any]:
     found = profile(student_id)
     assert found is not None
     return found
+
+
+def set_avatar(student_id: str, avatar: str | None) -> str | None:
+    """프로필 사진을 바꾸거나(None이면 상상부기로) 되돌린다. 전에 쓰던 사진의 파일 이름을 돌려준다."""
+    ensure_nickname(student_id)
+    with store.engine.begin() as conn:
+        mine = PROFILE.c.student_id == student_id
+        before = conn.execute(select(PROFILE.c.avatar).where(mine).with_for_update()).scalar_one()
+        conn.execute(update(PROFILE).where(mine).values(avatar=avatar))
+    return before
+
+
+def avatar_visible(avatar: str) -> bool:
+    """누군가 지금 프로필 사진으로 쓰고 있는지. 바꾸기 전의 사진은 파일이 남아 있어도 보여주지 않는다."""
+    return bool(_rows(select(PROFILE.c.student_id).where(PROFILE.c.avatar == avatar)))
 
 
 # ---------- 신고 ----------

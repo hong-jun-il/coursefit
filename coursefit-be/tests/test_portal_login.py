@@ -7,7 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
-from app import db, sessions
+from app import community, db, nicknames, sessions
 from app import jongjeongsi as portal
 from app.api import deps, routes
 from app.catalog import get_catalog
@@ -69,6 +69,7 @@ def test_동의하기_전에는_계정만_확인하고_아무것도_만들지_�
     assert body == {"student": None, "consented": False, "state": None, "session": None}
     assert client.calls == ["authenticate"]
     assert store.get_program(NO) is None
+    assert community.profile(NO) is None
 
 
 def test_동의하면_이수내역을_읽고_세션을_준다(client):
@@ -80,6 +81,15 @@ def test_동의하면_이수내역을_읽고_세션을_준다(client):
     assert client.post("/api/onboarding/consent", headers=h).status_code == 200
     summary = client.get("/api/onboarding/steps/summary", headers=h)
     assert summary.status_code == 200, summary.text
+
+
+def test_처음_로그인하면_커뮤니티_닉네임을_지어_준다(client):
+    login(client, consent=True)
+    first = community.profile(NO)
+    assert first is not None and first["nickname"] in nicknames.ALL and first["changed_at"] is None
+    # 다시 로그인해도 바꾸지 않는다
+    login(client, consent=True)
+    assert community.profile(NO) == first
 
 
 def test_이름과_이수_과목은_DB에_넣지_않는다(client):
