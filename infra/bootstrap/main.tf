@@ -8,6 +8,15 @@ terraform {
       version = "~> 9.16"
     }
   }
+
+  # 상태 파일은 아래에서 만드는 tfstate 버킷에 둔다. 버킷이 생기기 전 첫 적용은 로컬 상태로 하고,
+  # 그 뒤 init -migrate-state로 옮긴다. namespace와 auth는 init할 때 준다 (infra/README.md).
+  backend "oci" {
+    bucket              = "coursefit-tfstate"
+    key                 = "bootstrap.tfstate"
+    region              = "ap-singapore-2"
+    config_file_profile = "coursefit"
+  }
 }
 
 provider "oci" {
