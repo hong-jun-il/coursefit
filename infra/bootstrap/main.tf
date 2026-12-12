@@ -33,6 +33,22 @@ variable "ci_user_email" {
   description = "CI 계정의 이메일. OCI가 유저마다 요구한다"
 }
 
+variable "photos_user_email" {
+  type        = string
+  description = "커뮤니티 사진을 읽고 쓰는 계정의 이메일. CI 계정과 다른 주소여야 할 수 있다"
+}
+
+# 기본값을 두지 않는다 (공개 저장소라 OCID를 적지 않는다). terraform.tfvars에 둔다.
+variable "server_instance_id" {
+  type        = string
+  description = "k3s가 도는 A1 서버의 인스턴스 OCID. 이 서버만 운영 비밀을 읽을 수 있다"
+
+  validation {
+    condition     = startswith(var.server_instance_id, "ocid1.instance.")
+    error_message = "인스턴스 OCID(ocid1.instance.로 시작)를 terraform.tfvars에 적는다."
+  }
+}
+
 data "oci_objectstorage_namespace" "this" {
   compartment_id = var.tenancy_id
 }
@@ -87,6 +103,96 @@ resource "oci_identity_policy" "terraform" {
   ]
 }
 
+# 커뮤니티 사진을 두는 비공개 버킷. 사진은 백엔드가 읽어서 보여준다.
+resource "oci_objectstorage_bucket" "photos" {
+  compartment_id = var.tenancy_id
+  namespace      = data.oci_objectstorage_namespace.this.namespace
+  name           = "coursefit-photos"
+  access_type    = "NoPublicAccess"
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+# 백엔드가 쓰는 계정. 접속 키(Customer Secret Key)는 상태 파일에 남지 않게 OCI 콘솔에서 사람이 발급한다.
+resource "oci_identity_user" "photos" {
+  compartment_id = var.tenancy_id
+  name           = "coursefit-photos"
+  description    = "Backend reads and writes community photos"
+  email          = var.photos_user_email
+}
+
+resource "oci_identity_group" "photos" {
+  compartment_id = var.tenancy_id
+  name           = "coursefit-photos"
+  description    = "Community photo storage for coursefit backend"
+}
+
+resource "oci_identity_user_group_membership" "photos" {
+  user_id  = oci_identity_user.photos.id
+  group_id = oci_identity_group.photos.id
+}
+
+# 사진 버킷 하나만 쓸 수 있다.
+resource "oci_identity_policy" "photos" {
+  compartment_id = var.tenancy_id
+  name           = "coursefit-photos"
+  description    = "Community photo storage for coursefit backend"
+  statements = [
+    "Allow group ${oci_identity_group.photos.name} to read buckets in tenancy where target.bucket.name = '${oci_objectstorage_bucket.photos.name}'",
+    "Allow group ${oci_identity_group.photos.name} to manage objects in tenancy where target.bucket.name = '${oci_objectstorage_bucket.photos.name}'",
+  ]
+}
+
+# 운영 서버가 쓰는 비밀(DB·Redis 비밀번호, Sentry, 사진 키, Grafana)을 모아 두는 금고.
+# 비밀 값은 여기서 만들지 않는다. 값이 상태 파일에 남지 않게 OCI 콘솔에서 사람이 넣는다.
+# 클러스터의 External Secrets가 이 금고를 읽어 쿠버네티스 Secret을 만든다 (coursefit-be/deploy/secrets).
+resource "oci_kms_vault" "secrets" {
+  compartment_id = var.tenancy_id
+  display_name   = "coursefit-secrets"
+  vault_type     = "DEFAULT" # 무료. VIRTUAL_PRIVATE는 전용 하드웨어라 돈이 든다
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+# 금고 안의 비밀을 암호화하는 키. 소프트웨어 키라 무료다.
+resource "oci_kms_key" "secrets" {
+  compartment_id      = var.tenancy_id
+  display_name        = "coursefit-secrets"
+  management_endpoint = oci_kms_vault.secrets.management_endpoint
+  protection_mode     = "SOFTWARE"
+
+  key_shape {
+    algorithm = "AES"
+    length    = 32
+  }
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+# A1 서버 자체를 신원으로 인정한다. 서버 안의 External Secrets가 키 없이 금고에 접속한다.
+resource "oci_identity_dynamic_group" "server" {
+  compartment_id = var.tenancy_id
+  name           = "coursefit-server"
+  description    = "k3s server that reads coursefit secrets"
+  matching_rule  = "instance.id = '${var.server_instance_id}'"
+}
+
+# 서버는 이 금고의 비밀을 읽기만 한다. 비밀을 만들거나 바꾸거나 다른 금고를 볼 수 없다.
+resource "oci_identity_policy" "server" {
+  compartment_id = var.tenancy_id
+  name           = "coursefit-server"
+  description    = "k3s server reads coursefit secrets"
+  statements = [
+    "Allow dynamic-group ${oci_identity_dynamic_group.server.name} to read secret-family in tenancy where target.vault.id = '${oci_kms_vault.secrets.id}'",
+  ]
+}
+
 output "namespace" {
   value = data.oci_objectstorage_namespace.this.namespace
 }
@@ -97,4 +203,9 @@ output "user_id" {
 
 output "fingerprint" {
   value = oci_identity_api_key.terraform.fingerprint
+}
+
+# External Secrets의 저장소 설정(ClusterSecretStore)에 넣는다. 깃에는 올리지 않는다.
+output "vault_id" {
+  value = oci_kms_vault.secrets.id
 }
