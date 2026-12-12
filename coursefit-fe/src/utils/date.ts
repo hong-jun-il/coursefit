@@ -2,8 +2,9 @@ const KST = "Asia/Seoul";
 
 const dayParts = new Intl.DateTimeFormat("ko-KR", {
   timeZone: KST,
-  month: "numeric",
-  day: "numeric",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
   weekday: "short",
 });
 const timeParts = new Intl.DateTimeFormat("ko-KR", {
@@ -17,10 +18,10 @@ function pick(parts: Intl.DateTimeFormatPart[], type: Intl.DateTimeFormatPartTyp
   return parts.find((p) => p.type === type)?.value ?? "";
 }
 
-/** 날짜와 요일을 "12. 9.(수)"로. 한국 시간 기준이다. */
+/** 날짜와 요일을 "2026.12.09(수)"로. 한국 시간 기준이다. */
 export function dayLabel(iso: string): string {
   const parts = dayParts.formatToParts(new Date(iso));
-  return `${pick(parts, "month")}. ${pick(parts, "day")}.(${pick(parts, "weekday")})`;
+  return `${pick(parts, "year")}.${pick(parts, "month")}.${pick(parts, "day")}(${pick(parts, "weekday")})`;
 }
 
 /** 시각을 "13:30"으로. 한국 시간 기준이다. */
@@ -35,8 +36,8 @@ export function dotDate(date: string): string {
 }
 
 /**
- * 운영 기간을 한 줄로. 하루 안에 끝나면 "12. 9.(수) 13:30~15:30",
- * 여러 날이면 "9. 7.(월)~12. 11.(금)".
+ * 운영 기간을 한 줄로. 하루 안에 끝나면 "2026.12.09(수) 13:30~15:30",
+ * 여러 날이면 "2026.09.07(월)~2026.12.11(금)".
  */
 export function periodLabel(start: string | null, end: string | null): string | null {
   if (!start) return null;
@@ -46,10 +47,25 @@ export function periodLabel(start: string | null, end: string | null): string | 
     : `${dayLabel(start)}~${dayLabel(end)}`;
 }
 
-/** 시작 시점을 한 줄로. 하루짜리면 "12. 9.(수) 13:30", 여러 날이면 "9. 7.(월)~12. 11.(금)". */
+/** 시작 시점을 한 줄로. 하루짜리면 "2026.12.09(수) 13:30", 여러 날이면 "2026.09.07(월)~2026.12.11(금)". */
 export function startLabel(start: string | null, end: string | null): string | null {
   if (!start) return null;
   return end && dayLabel(start) !== dayLabel(end)
     ? `${dayLabel(start)}~${dayLabel(end)}`
     : `${dayLabel(start)} ${timeLabel(start)}`;
+}
+
+/** 지난 시간을 "3시간 전", "어제", "2주 전"으로. */
+export function agoLabel(iso: string): string {
+  const minutes = Math.floor((Date.now() - new Date(iso).getTime()) / 60_000);
+  const hours = Math.floor(minutes / 60);
+  const days = Math.floor(hours / 24);
+  if (minutes < 1) return "방금 전";
+  if (hours < 1) return `${minutes}분 전`;
+  if (days < 1) return `${hours}시간 전`;
+  if (days === 1) return "어제";
+  if (days < 7) return `${days}일 전`;
+  if (days < 30) return `${Math.floor(days / 7)}주 전`;
+  if (days < 365) return `${Math.floor(days / 30)}달 전`;
+  return `${Math.floor(days / 365)}년 전`;
 }

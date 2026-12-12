@@ -11,7 +11,7 @@ export function Spinner() {
         animate={{ rotate: 360 }}
         transition={{ duration: 1.4, ease: "linear", repeat: Infinity }}
       >
-        <Image src="/sangsangbugi.png" alt="" width={68} height={96} priority />
+        <Image src="/sangsangbugi.png" alt="" width={44} height={62} priority />
       </motion.div>
       <span className="text-muted text-sm">불러오는 중이에요</span>
     </div>

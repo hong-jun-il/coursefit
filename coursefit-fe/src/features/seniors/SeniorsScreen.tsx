@@ -2,7 +2,9 @@
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
+import { SubHeader } from "@/components/layout/SubHeader";
 import { FilterChips, Notice, Spinner } from "@/components/ui";
 import { useRequireStudent } from "@/hooks/useRequireStudent";
 import { errorMessage } from "@/lib/api";
@@ -33,6 +35,7 @@ const SCOPES: { id: RankingScope; label: string }[] = [
 /** 4a 이번 학기 · 4b 랭킹 · 4e 저장함: 선배 로드맵 탭. */
 export function SeniorsScreen() {
   const studentId = useRequireStudent();
+  const router = useRouter();
   const tab = useSeniorsTabStore((state) => state.tab);
   const setTab = useSeniorsTabStore((state) => state.setTab);
   const scope = useSeniorsTabStore((state) => state.scope);
@@ -50,43 +53,29 @@ export function SeniorsScreen() {
     queryFn: seniorsApi.saved,
     enabled: Boolean(studentId) && tab === "saved",
   });
+  const settings = useQuery({
+    queryKey: queryKeys.shareSettings,
+    queryFn: seniorsApi.settings,
+    enabled: Boolean(studentId),
+  });
 
   return (
     <div className="bg-surface flex flex-1 flex-col">
-      <div className="border-surface-2 flex flex-col gap-2.5 border-b bg-white px-6 pt-2 sm:rounded-t-[20px]">
-        <Link
-          href="/roadmap"
-          onClick={() => setImporting(null)}
-          className="-mt-1 -mb-1.5 flex min-h-11 w-fit items-center gap-2 text-sm font-bold transition-opacity duration-150 active:opacity-60"
-        >
-          <span aria-hidden="true" className="text-xl font-medium">
-            ‹
-          </span>
-          내 로드맵
-        </Link>
+      {/* 스크롤하면 뒤로 가기 줄과 탭만 위에 남고, 그 사이의 제목 줄은 올라간다 */}
+      <SubHeader
+        title="내 로드맵"
+        onBack={() => {
+          setImporting(null);
+          router.push("/roadmap");
+        }}
+      />
+      <div className="bg-white px-6 pt-1 pb-2.5">
         <div className="flex min-h-10 items-center justify-between gap-2.5">
           <h1 className="text-[23px] font-extrabold tracking-[-0.03em]">선배 로드맵</h1>
-          <Link
-            href="/roadmap/publish?publish=1"
-            className="bg-primary flex h-10 flex-none items-center gap-1.5 rounded-xl px-3 text-[13.5px] font-bold text-white transition-opacity duration-150 active:opacity-80"
-          >
-            <svg
-              width="17"
-              height="17"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.1"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M12 15V4M7.5 8.5L12 4l4.5 4.5" />
-              <path d="M5 13v5.5a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5V13" />
-            </svg>
-            내 로드맵 공개
-          </Link>
+          <PublishButton isPublic={settings.data?.public} pending={settings.isPending} />
         </div>
+      </div>
+      <div className="border-surface-2 sticky top-11 z-10 flex-none border-b bg-white px-6">
         <div role="tablist" aria-label="선배 로드맵 보기" className="flex gap-[22px]">
           {TABS.map((t) => (
             <button
@@ -401,5 +390,59 @@ function SavedTab({
         </div>
       ))}
     </div>
+  );
+}
+
+/** 헤더의 오른쪽 버튼. 공개 중이면 초록색 "공개 중"으로 바뀐다 (시안 4b-0). 둘 다 공개 설정으로 간다. */
+function PublishButton({ isPublic, pending }: { isPublic?: boolean; pending: boolean }) {
+  // 아직 모를 때는 다른 버튼이 잠깐 보였다 바뀌지 않게 비워 둔다
+  if (pending) return null;
+  if (isPublic) {
+    return (
+      <Link
+        href="/roadmap/publish"
+        className="bg-success-soft text-success-deep flex h-10 flex-none items-center gap-[5px] rounded-xl pr-2 pl-3 text-[13.5px] font-bold transition-opacity duration-150 active:opacity-70"
+      >
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          aria-hidden="true"
+        >
+          <rect x="5" y="10.5" width="14" height="10" rx="2" />
+          <path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 6.8-1.2" />
+        </svg>
+        공개 중
+        <span aria-hidden="true" className="text-base font-semibold">
+          ›
+        </span>
+      </Link>
+    );
+  }
+  return (
+    <Link
+      href="/roadmap/publish?publish=1"
+      className="bg-primary flex h-10 flex-none items-center gap-1.5 rounded-xl px-3 text-[13.5px] font-bold text-white transition-opacity duration-150 active:opacity-80"
+    >
+      <svg
+        width="17"
+        height="17"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M12 15V4M7.5 8.5L12 4l4.5 4.5" />
+        <path d="M5 13v5.5a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5V13" />
+      </svg>
+      내 로드맵 공개
+    </Link>
   );
 }

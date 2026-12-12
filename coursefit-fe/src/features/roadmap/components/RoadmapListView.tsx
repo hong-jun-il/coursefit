@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence } from "motion/react";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Intro, Rise } from "@/components/ui";
+import { Chevron, Intro, Rise } from "@/components/ui";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { errorMessage } from "@/lib/api";
@@ -114,7 +114,10 @@ export function RoadmapListView({
   };
   const setMain = useMutation({
     mutationFn: roadmapApi.setMain,
-    onSuccess: refetchAll,
+    onSuccess: () => {
+      toast("대표 로드맵을 변경했어요");
+      refetchAll();
+    },
     onError: (error) => toast(errorMessage(error)),
   });
   const remove = useMutation({
@@ -142,6 +145,18 @@ export function RoadmapListView({
   // 떠난 화면은 숨겨진 채로 남으므로, 시트에서 다른 화면으로 갔다가 돌아왔을 때 열려 있지 않게 닫아 둔다
   useEffect(() => () => setSheet(null), []);
 
+  // 들어올 때마다 이번 학기가 보이는 자리에서 시작한다. 지난 학기가 없으면 이미 맨 앞이라 옮길 것이 없다
+  const nowRef = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    // 화면을 옮기면 Next.js가 같은 때에 맨 위로 올린다. 그 뒤, 화면에 그려지기 전에 옮긴다
+    queueMicrotask(() => {
+      if (!nowRef.current) return;
+      // 위에 12px을 남긴다. 등장 효과를 틀면 카드가 12px 아래에서 시작하므로 그만큼 더 뺀다
+      const top = topOf(nowRef.current) - (intro ? 24 : 12);
+      window.scrollTo({ top, behavior: "instant" });
+    });
+  }, [intro]);
+
   const groups = [
     { title: "지난 학기", terms: terms.filter((term) => term.state === "done") },
     { title: "이번 학기와 남은 학기", terms: terms.filter((term) => term.state !== "done") },
@@ -160,20 +175,7 @@ export function RoadmapListView({
               className="flex min-h-11 max-w-full items-center gap-1 transition-opacity duration-150 active:opacity-60"
             >
               <span className="truncate">{data.name}</span>
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 20 20"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-                className="flex-none"
-              >
-                <path d="M5 7.5l5 5 5-5" />
-              </svg>
+              <Chevron size={20} className="flex-none" />
             </button>
           </h1>
           {data.main && <MainTag />}
@@ -218,7 +220,7 @@ export function RoadmapListView({
         <div className="flex flex-col gap-2 px-4 pt-4 pb-2">
           {groups.map((group, i) => (
             <Rise key={group.title}>
-              <section className="flex flex-col gap-2">
+              <section ref={i > 0 ? nowRef : undefined} className="flex flex-col gap-2">
                 <h2
                   className={cn(
                     "text-muted px-1.5 text-[13.5px] font-bold",
@@ -331,6 +333,7 @@ export function RoadmapListView({
                 onSelect={(id) => {
                   closePanel();
                   select(id);
+                  if (id !== data.id) toast("로드맵을 변경했어요");
                 }}
                 onCreate={() => setPanel({ view: "create" })}
                 onMain={(id) => {

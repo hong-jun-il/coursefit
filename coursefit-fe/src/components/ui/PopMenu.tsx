@@ -76,7 +76,7 @@ export function PopMenu({
                 className={cn(
                   "border-surface-2 flex flex-col justify-center gap-0.5 border-t px-3.5 text-left transition-opacity duration-150 first:border-t-0 active:opacity-60",
                   item.sub ? "min-h-14 py-2" : "min-h-[46px]",
-                  item.danger && "text-danger-strong",
+                  item.danger && "text-danger",
                 )}
               >
                 <span className="text-[15px] font-semibold">{item.label}</span>

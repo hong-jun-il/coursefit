@@ -84,7 +84,7 @@ export function CertificationModal({ certs, onClose }: { certs: Certs; onClose: 
         type="button"
         aria-label="닫기"
         onClick={onClose}
-        className="bg-ink/50 absolute inset-0"
+        className="bg-ink/45 absolute inset-0"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}

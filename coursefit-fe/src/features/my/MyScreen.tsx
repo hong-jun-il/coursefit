@@ -1,9 +1,11 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
+import { AnimatePresence } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Intro, Notice, Rise } from "@/components/ui";
+import { NicknameSheet, useCommunityMe } from "@/features/community/components/Nickname";
 import { useMe } from "@/hooks/useMe";
 import { errorMessage } from "@/lib/api";
 import { clearStudentId } from "@/lib/session";
@@ -117,6 +119,8 @@ export function MyScreen() {
   const router = useRouter();
   const client = useQueryClient();
   const { data, error } = useMe();
+  const community = useCommunityMe();
+  const [renaming, setRenaming] = useState(false);
   // 데이터를 기다렸다가 그릴 때만 등장 효과를 튼다
   const [intro] = useState(!data);
 
@@ -155,6 +159,17 @@ export function MyScreen() {
           </SettingsCard>
         </Rise>
         <Rise>
+          {/* 닉네임은 실명과 섞이지 않게 맨 위 프로필이 아닌 이 칸에 따로 둔다 */}
+          <SettingsCard title="커뮤니티">
+            <ActionRow
+              label="닉네임"
+              value={community.data ? (community.data.nickname ?? "아직 없어요") : ""}
+              onClick={() => community.data && setRenaming(true)}
+            />
+            <LinkRow href="/community/mine" label="내 글" />
+          </SettingsCard>
+        </Rise>
+        <Rise>
           <SettingsCard title="친구">
             <SoonRow label="친구 목록" trailing="chevron" />
             <SoonRow label="받은 친구 요청" trailing="chevron" />
@@ -176,6 +191,11 @@ export function MyScreen() {
           </SettingsCard>
         </Rise>
       </Intro>
+      <AnimatePresence>
+        {renaming && community.data && (
+          <NicknameSheet me={community.data} onClose={() => setRenaming(false)} />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

@@ -26,10 +26,13 @@
   --color-line-strong: #cfd5dc;
   --color-line-dash: #b5bcc5;
   --color-line-chip: #d5dbe2;
+  --color-line-thread: #dfe5ee;
   --color-surface: #f3f5f8;
   --color-surface-2: #eef1f4;
   --color-track: #e2e6eb;
   --color-icon: #a3abb5;
+  /* 꺼진 스위치. 흰 바탕에서도 잘 보이게 진하게 둔다 (커뮤니티 익명으로 쓰기) */
+  --color-switch-off: #7a828d;
 
   --color-primary: #3a74d0;
   --color-primary-strong: #2a5bab;
@@ -37,6 +40,7 @@
   --color-primary-soft: #e8f0fb;
   --color-primary-light: #9dbcec;
   --color-primary-line: #cfe0f7;
+  --color-primary-faint: #f6f9fe;
   --color-plan: #a9c3e6;
   --color-progress: #049ed8;
   --color-progress-deep: #03507a;
@@ -54,8 +58,10 @@
   --color-grad: #7a3fb0;
   --color-grad-soft: #f2eafb;
   --color-danger: #d6451f;
-  --color-danger-strong: #c23d17;
   --color-danger-soft: #fdece7;
+  /* 커뮤니티 인기글 카드의 테두리와 구분선 */
+  --color-danger-line: #f6cfc2;
+  --color-danger-line-soft: #fbe4dc;
 
   /* 마우스를 올린 카드가 살짝 떠 보이게 하는 그림자 */
   --shadow-lift: 0 8px 20px rgb(23 25 28 / 0.08);

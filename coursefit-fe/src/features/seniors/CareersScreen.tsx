@@ -3,6 +3,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { BottomBar } from "@/components/layout/BottomBar";
 import { SubHeader } from "@/components/layout/SubHeader";
 import { FilterChips, Notice, Spinner } from "@/components/ui";
 import { useRequireStudent } from "@/hooks/useRequireStudent";
@@ -173,7 +174,7 @@ function Body({ data, onGroup }: { data: CareersView; onGroup: (group: CareersGr
 
       {/* 랭킹에는 트랙 하나로 거르는 칸이 없어서 내 조합을 볼 때만 둔다 */}
       {data.group === "combo" && data.answered > 0 && (
-        <div className="mt-auto px-6 pb-5">
+        <BottomBar>
           <Link
             href="/roadmap/seniors"
             onClick={() => openRanking("combo")}
@@ -181,7 +182,7 @@ function Body({ data, onGroup }: { data: CareersView; onGroup: (group: CareersGr
           >
             이 조합 선배 로드맵 {data.count}개 보기
           </Link>
-        </div>
+        </BottomBar>
       )}
     </>
   );

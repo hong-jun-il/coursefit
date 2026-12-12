@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
+import { BottomBar } from "@/components/layout/BottomBar";
 import { SubHeader } from "@/components/layout/SubHeader";
 import type { Line, TrackCheck } from "@/types/onboarding";
 import type { SimulateResult } from "@/types/roadmap";
@@ -49,7 +50,7 @@ function Row({
       <span
         className={cn(
           "text-right text-[17px] font-extrabold tabular-nums",
-          short > 0 && "text-danger-strong",
+          short > 0 && "text-danger",
         )}
       >
         {after}
@@ -57,7 +58,7 @@ function Row({
       <span
         className={cn(
           "justify-self-end rounded-[7px] px-2 py-1 text-[12.5px] font-bold",
-          short > 0 ? "bg-danger-soft text-danger-strong" : "bg-success-soft text-success-deep",
+          short > 0 ? "bg-danger-soft text-danger" : "bg-success-soft text-success-deep",
         )}
       >
         {short > 0 ? `${credits(short)} 부족` : "충분"}
@@ -272,7 +273,7 @@ export function TrackChangeResult({
           )}
         </>
       )}
-      <div className="mt-auto flex gap-2 px-6 pt-[22px] pb-4">
+      <BottomBar>
         <button
           type="button"
           onClick={() => router.push("/roadmap")}
@@ -285,7 +286,7 @@ export function TrackChangeResult({
             비교용 로드맵으로 저장
           </Pending>
         </div>
-      </div>
+      </BottomBar>
     </div>
   );
 }

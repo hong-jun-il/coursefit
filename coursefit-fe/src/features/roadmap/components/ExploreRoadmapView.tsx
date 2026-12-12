@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { BottomBar } from "@/components/layout/BottomBar";
 import { Intro, Rise } from "@/components/ui";
 import type { ExploreRoadmap } from "@/types/roadmap";
 import { cn } from "@/utils/cn";
@@ -128,7 +129,7 @@ export function ExploreRoadmapView({
           )}
         </div>
       </Rise>
-      <div className="mt-auto flex gap-2 px-6 pt-4 pb-[30px]">
+      <BottomBar>
         <div className="w-28 flex-none">
           <Pending className="bg-surface text-ink flex h-14 w-full items-center justify-center rounded-2xl text-base font-bold">
             비교
@@ -142,7 +143,7 @@ export function ExploreRoadmapView({
             선배 로드맵 보기
           </Link>
         </div>
-      </div>
+      </BottomBar>
     </Intro>
   );
 }

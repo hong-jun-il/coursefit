@@ -4,6 +4,7 @@ import { AnimatePresence } from "motion/react";
 import Image from "next/image";
 import { useParams } from "next/navigation";
 import { useCallback, useState, type ReactNode } from "react";
+import { BottomBar } from "@/components/layout/BottomBar";
 import { SubHeader } from "@/components/layout/SubHeader";
 import { Button, Notice, Spinner } from "@/components/ui";
 import { useProgram, useSaveProgram } from "@/hooks/usePrograms";
@@ -135,30 +136,30 @@ export function ProgramDetailScreen() {
           )}
         </p>
       )}
-      <div className="mt-auto flex flex-col gap-2.5 px-5 pt-4 pb-4">
+      <div className="px-5 pt-4 pb-4">
         <p className="bg-warn-soft text-warn rounded-[10px] px-3 py-2 text-[12.5px] leading-normal">
           담기는 계획이에요. 실제 신청은 스마트자기관리시스템에서 따로 해야 해요.
         </p>
-        <div className="flex gap-2">
-          <a
-            href={program.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="bg-surface flex h-14 flex-1 items-center justify-center rounded-2xl text-[15.5px] font-bold"
-          >
-            신청하러 가기 ↗
-          </a>
-          <Button
-            variant={program.saved ? "secondary" : "primary"}
-            block={false}
-            aria-pressed={program.saved}
-            onClick={() => save.mutate({ id: program.id, saved: !program.saved })}
-            className="flex-1 text-[15.5px]"
-          >
-            {program.saved ? "담음 ✓" : "로드맵에 담기"}
-          </Button>
-        </div>
       </div>
+      <BottomBar>
+        <a
+          href={program.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="bg-surface flex h-14 flex-1 items-center justify-center rounded-2xl text-[15.5px] font-bold"
+        >
+          신청하러 가기 ↗
+        </a>
+        <Button
+          variant={program.saved ? "secondary" : "primary"}
+          block={false}
+          aria-pressed={program.saved}
+          onClick={() => save.mutate({ id: program.id, saved: !program.saved })}
+          className="flex-1 text-[15.5px]"
+        >
+          {program.saved ? "담음 ✓" : "로드맵에 담기"}
+        </Button>
+      </BottomBar>
       <AnimatePresence>
         {posterOpen && program.poster_url && (
           <PosterViewer

@@ -4,12 +4,16 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence } from "motion/react";
 import { useSearchParams } from "next/navigation";
 import { useId, useState, type ReactNode } from "react";
+import { BottomBar } from "@/components/layout/BottomBar";
 import { SubHeader } from "@/components/layout/SubHeader";
 import { Button, Notice, Spinner } from "@/components/ui";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { roadmapApi } from "@/features/roadmap/api";
 import { MainTag } from "@/features/roadmap/components/parts";
 import { PickMainSheet } from "@/features/roadmap/components/RoadmapSheets";
+import { useLeaveGuard } from "@/hooks/useLeaveGuard";
 import { useRequireStudent } from "@/hooks/useRequireStudent";
+import { useVisit } from "@/hooks/useVisit";
 import { errorMessage } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
 import { toast } from "@/stores/toastStore";
@@ -84,6 +88,18 @@ function preview(
   }
 }
 
+/** 저장된 것과 달라졌는지. 지금 고른 진로에서 적는 칸만 본다 (다른 칸은 저장되지 않는다). */
+function isChanged(form: ShareSettings, saved: ShareSettings): boolean {
+  const text = (value: string | null) => value?.trim() ?? "";
+  return (
+    form.public !== saved.public ||
+    form.outcome !== saved.outcome ||
+    form.show.grades !== saved.show.grades ||
+    FIELDS[form.outcome].some(({ key }) => text(form.career[key]) !== text(saved.career[key])) ||
+    form.career.links.join("\n") !== saved.career.links.join("\n")
+  );
+}
+
 /** 4f 내 로드맵 공개: 후배에게 보이는 모습, 공개할 로드맵, 졸업 후 진로, 링크. */
 export function PublishScreen() {
   const studentId = useRequireStudent();
@@ -92,6 +108,7 @@ export function PublishScreen() {
   const publish = params.get("publish") === "1";
   // 내 로드맵에서 들어왔으면 내 로드맵으로 돌아간다
   const backHref = params.get("from") === "roadmap" ? "/roadmap" : "/roadmap/seniors";
+  const visit = useVisit();
   const { data, error } = useQuery({
     queryKey: queryKeys.shareSettings,
     queryFn: seniorsApi.settings,
@@ -99,9 +116,14 @@ export function PublishScreen() {
   });
   return (
     <div className="bg-surface flex flex-1 flex-col">
-      <SubHeader title="내 로드맵 공개" backHref={backHref} tall />
+      <SubHeader title="내 로드맵 공개" backHref={backHref} />
       {data ? (
-        <SettingsForm key={String(publish)} view={data} publish={publish} />
+        <SettingsForm
+          key={`${publish}-${visit}`}
+          view={data}
+          publish={publish}
+          backHref={backHref}
+        />
       ) : error ? (
         <div className="px-5 pt-6">
           <Notice tone="danger">{errorMessage(error)}</Notice>
@@ -113,7 +135,15 @@ export function PublishScreen() {
   );
 }
 
-function SettingsForm({ view, publish }: { view: ShareSettingsView; publish: boolean }) {
+function SettingsForm({
+  view,
+  publish,
+  backHref,
+}: {
+  view: ShareSettingsView;
+  publish: boolean;
+  backHref: string;
+}) {
   const client = useQueryClient();
   // 저장하기 전까지 고치는 값
   const [form, setForm] = useState<ShareSettings>(() => ({
@@ -134,11 +164,22 @@ function SettingsForm({ view, publish }: { view: ShareSettingsView; publish: boo
     form.public && field.need === "required" && !form.career[field.key]?.trim();
   const main = view.roadmaps.find((roadmap) => roadmap.main);
   const shownLinks = links.map((link) => link.url.trim()).filter(Boolean);
+  const changed = isChanged({ ...form, career: { ...form.career, links: shownLinks } }, view);
+
+  const guard = useLeaveGuard({ dirty: changed, backHref });
 
   const save = useMutation({
     mutationFn: seniorsApi.saveSettings,
     onSuccess: (saved) => {
       client.setQueryData(queryKeys.shareSettings, saved);
+      // 서버가 다듬은 값(링크의 https:// 등)으로 맞춰야 저장하자마자 바뀐 것으로 보이지 않는다
+      setForm({
+        public: saved.public,
+        outcome: saved.outcome,
+        career: saved.career,
+        show: saved.show,
+      });
+      setLinks(saved.career.links.map((url, id) => ({ id, url })));
       client.invalidateQueries({ queryKey: queryKeys.seniors });
       client.invalidateQueries({ queryKey: queryKeys.roadmap }); // 내 로드맵의 공개 표시
       toast(
@@ -157,6 +198,7 @@ function SettingsForm({ view, publish }: { view: ShareSettingsView; publish: boo
     mutationFn: roadmapApi.setMain,
     onSuccess: () => {
       setPicking(false);
+      toast("로드맵을 변경했어요");
       client.invalidateQueries({ queryKey: queryKeys.seniors });
       client.invalidateQueries({ queryKey: queryKeys.roadmap });
       client.invalidateQueries({ queryKey: queryKeys.home });
@@ -295,19 +337,31 @@ function SettingsForm({ view, publish }: { view: ShareSettingsView; publish: boo
         )}
       </div>
 
-      <div className="border-surface-2 sticky bottom-[84px] z-[5] mt-auto border-t bg-white px-5 py-3">
-        <Button onClick={submit} disabled={save.isPending}>
+      <BottomBar>
+        <Button onClick={submit} disabled={!changed || save.isPending}>
           저장
         </Button>
-      </div>
+      </BottomBar>
 
       <AnimatePresence>
         {picking && (
           <PickMainSheet
+            key="pick"
             roadmaps={view.roadmaps}
             pending={setMain.isPending}
             onPick={(id) => setMain.mutate(id)}
             onClose={() => setPicking(false)}
+          />
+        )}
+        {guard.asking && (
+          <ConfirmDialog
+            key="leave"
+            title="저장하지 않고 나갈까요?"
+            body="바꾼 내용이 저장되지 않았어요."
+            confirmLabel="나가기"
+            pending={false}
+            onConfirm={guard.leave}
+            onClose={guard.stay}
           />
         )}
       </AnimatePresence>
@@ -372,7 +426,7 @@ function Field({
         )}
       />
       {error && (
-        <p id={`${id}-error`} role="alert" className="text-danger-strong text-[13px] font-semibold">
+        <p id={`${id}-error`} role="alert" className="text-danger text-[13px] font-semibold">
           {error}
         </p>
       )}

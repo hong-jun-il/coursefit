@@ -116,12 +116,6 @@ export function ThisTermTab({
         </span>
         <span className="text-primary text-[13px] font-bold">보기 ›</span>
       </Link>
-      <button type="button" onClick={onShowRanking} className={linkRow}>
-        <span className="flex-1 text-sm font-bold">선배 로드맵 랭킹 보기</span>
-        <span aria-hidden="true" className="text-muted text-base">
-          ›
-        </span>
-      </button>
     </div>
   );
 }

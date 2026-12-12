@@ -50,7 +50,7 @@ export function BottomSheet({
         type="button"
         aria-label="닫기"
         onClick={onClose}
-        className="bg-ink/50 absolute inset-0"
+        className="bg-ink/45 absolute inset-0"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
@@ -62,7 +62,7 @@ export function BottomSheet({
         aria-modal="true"
         aria-label={label}
         tabIndex={-1}
-        className="relative w-full max-w-[430px] rounded-t-3xl bg-white outline-none"
+        className="relative w-full max-w-[430px] rounded-t-[20px] bg-white outline-none"
         initial={{ y: "100%" }}
         animate={{ y: 0, height }}
         exit={{ y: "100%" }}
@@ -71,7 +71,7 @@ export function BottomSheet({
         <div ref={content} className="flex flex-col">
           <span
             aria-hidden="true"
-            className="bg-line-strong mt-2.5 h-1 w-10 flex-none self-center rounded-full"
+            className="bg-line-strong mt-2.5 h-[5px] w-10 flex-none self-center rounded-full"
           />
           <motion.div
             key={view}

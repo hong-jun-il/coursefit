@@ -43,12 +43,26 @@ export function LinkRow({ href, label }: { href: string; label: string }) {
   );
 }
 
-/** 누르면 바로 동작하는 줄. */
-export function ActionRow({ label, onClick }: { label: string; onClick: () => void }) {
+/** 누르면 바로 동작하는 줄. value를 주면 오른쪽에 값과 화살표를 둔다. */
+export function ActionRow({
+  label,
+  value,
+  onClick,
+}: {
+  label: string;
+  value?: string;
+  onClick: () => void;
+}) {
   return (
     <li className={ITEM}>
       <button type="button" onClick={onClick} className={cn(ROW, PRESS, "min-h-[52px]")}>
         <span className={LABEL}>{label}</span>
+        {value !== undefined && (
+          <>
+            <span className="text-muted text-[13.5px]">{value}</span>
+            {chevron}
+          </>
+        )}
       </button>
     </li>
   );
@@ -101,9 +115,7 @@ export function SoonRow({
         className={cn(ROW, PRESS, detail ? "min-h-[60px]" : "min-h-[52px]")}
       >
         <span className="flex flex-1 flex-col gap-0.5">
-          <span className={cn("text-[15px] font-semibold", danger && "text-danger-strong")}>
-            {label}
-          </span>
+          <span className={cn("text-[15px] font-semibold", danger && "text-danger")}>{label}</span>
           {detail && <span className="text-muted text-[12.5px]">{detail}</span>}
         </span>
         {aside && <span className="text-muted text-[12.5px]">{aside}</span>}

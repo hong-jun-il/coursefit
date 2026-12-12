@@ -4,6 +4,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { motion } from "motion/react";
 import Image from "next/image";
 import { useRef, useState } from "react";
+import { BottomBar } from "@/components/layout/BottomBar";
 import { SubHeader } from "@/components/layout/SubHeader";
 import { Button, Notice, Spinner } from "@/components/ui";
 import { useRequireStudent } from "@/hooks/useRequireStudent";
@@ -73,11 +74,11 @@ export function TrackChangeScreen() {
       <div className="flex flex-1 flex-col">
         <div className="flex flex-1 flex-col items-center justify-center gap-2.5 px-8 pb-10 text-center">
           <motion.div
-            className="flex size-[156px] items-center justify-center"
+            className="flex size-[100px] items-center justify-center"
             animate={{ rotate: 360 }}
             transition={{ duration: 1.6, ease: "linear", repeat: Infinity }}
           >
-            <Image src="/sangsangbugi.png" alt="" width={85} height={120} priority />
+            <Image src="/sangsangbugi.png" alt="" width={54} height={76} priority />
           </motion.div>
           <h1
             role="status"
@@ -227,11 +228,11 @@ export function TrackChangeScreen() {
           <Notice tone="danger">{errorMessage(simulate.error)}</Notice>
         </div>
       )}
-      <div className="mt-auto px-6 pt-[18px] pb-4">
+      <BottomBar>
         <Button onClick={run} disabled={!change}>
           계산해 보기
         </Button>
-      </div>
+      </BottomBar>
     </div>
   );
 }

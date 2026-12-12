@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { roadmapApi } from "@/features/roadmap/api";
+import { BottomBar } from "@/components/layout/BottomBar";
 import { SubHeader } from "@/components/layout/SubHeader";
 import { AddButton, Fold, LaneBox, laneRow, Notice, Spinner, type Lane } from "@/components/ui";
 import { useRequireStudent } from "@/hooks/useRequireStudent";
@@ -264,13 +265,13 @@ function DetailBody({ data }: { data: SeniorDetail }) {
         })}
       </div>
       {!data.mine && (
-        <div className="border-surface-2 sticky bottom-[84px] z-[5] mt-auto flex gap-2 border-t bg-white px-5 py-3">
+        <BottomBar>
           <button
             type="button"
             aria-pressed={data.saved}
             onClick={() => save.mutate(!data.saved)}
             className={cn(
-              "flex h-[52px] items-center justify-center gap-[7px] rounded-[14px] text-[15px] font-bold transition-opacity duration-150 active:opacity-80",
+              "flex h-14 items-center justify-center gap-[7px] rounded-2xl text-[15px] font-bold transition-opacity duration-150 active:opacity-80",
               importing === null
                 ? "bg-primary flex-1 text-white"
                 : "bg-surface text-primary-strong flex-none px-4",
@@ -285,12 +286,12 @@ function DetailBody({ data }: { data: SeniorDetail }) {
               type="button"
               onClick={() => bring.mutate(importing)}
               disabled={bring.isPending}
-              className="bg-primary flex h-[52px] flex-1 items-center justify-center rounded-[14px] text-[15px] font-bold text-white transition-opacity duration-150 active:opacity-80 disabled:opacity-60"
+              className="bg-primary flex h-14 flex-1 items-center justify-center rounded-2xl text-[15px] font-bold text-white transition-opacity duration-150 active:opacity-80 disabled:opacity-60"
             >
               내 로드맵으로 가져오기
             </button>
           )}
-        </div>
+        </BottomBar>
       )}
     </div>
   );

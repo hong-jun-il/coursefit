@@ -148,10 +148,7 @@ export function AddPanel({
         {tab === "activity" && <ActivityTab actions={actions} />}
       </div>
       {actions.error && (
-        <p
-          role="alert"
-          className="text-danger-strong flex-none px-5 pb-2 text-[13px] font-semibold"
-        >
+        <p role="alert" className="text-danger flex-none px-5 pb-2 text-[13px] font-semibold">
           {actions.error}
         </p>
       )}
