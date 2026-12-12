@@ -1,0 +1,172 @@
+# 로그 모으기(Loki + Alloy). Alloy가 파드의 로그를 읽어 Loki에 보내고, Grafana(monitoring.yaml)에서 본다.
+# monitoring.yaml을 적용한 다음 한 번만:
+#   kubectl apply -f deploy/argocd/logging.yaml
+# 이 파일 자체는 ArgoCD가 보지 않는다. 고치면 다시 apply 한다.
+#
+# 로그인 없이 볼 수 있으므로 인터넷에 열지 않는다. 클러스터 안에서만 닿는다.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: loki
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://grafana-community.github.io/helm-charts
+    chart: loki
+    targetRevision: 22.0.0
+    helm:
+      releaseName: loki
+      valuesObject:
+        # 서버가 한 대라 파드 하나에 모두 담는다.
+        deploymentMode: Monolithic
+        # 여러 파드로 나누는 방식은 쓰지 않는다.
+        read: { replicas: 0 }
+        write: { replicas: 0 }
+        backend: { replicas: 0 }
+        singleBinary:
+          replicas: 1
+          podDisruptionBudget:
+            enabled: false
+          persistence:
+            size: 5Gi
+          resources:
+            requests: { cpu: 50m, memory: 256Mi }
+            limits: { memory: 768Mi }
+        loki:
+          auth_enabled: false
+          commonConfig:
+            replication_factor: 1
+          storage:
+            type: filesystem
+          schemaConfig:
+            configs:
+              - from: "2026-01-01"
+                store: tsdb
+                object_store: filesystem
+                schema: v13
+                index:
+                  prefix: index_
+                  period: 24h
+          # 7일이 지난 로그는 지운다.
+          limits_config:
+            retention_period: 168h
+          compactor:
+            retention_enabled: true
+            delete_request_store: filesystem
+          analytics:
+            reporting_enabled: false
+        # 로그가 많을 때 쓰는 것들. 켜 두면 캐시만 메모리를 9GB 넘게 잡는다.
+        chunksCache:
+          enabled: false
+        resultsCache:
+          enabled: false
+        gateway:
+          enabled: false
+        lokiCanary:
+          enabled: false
+        test:
+          enabled: false
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      selfHeal: true
+      prune: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: alloy
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://grafana.github.io/helm-charts
+    chart: alloy
+    targetRevision: 1.16.1
+    helm:
+      releaseName: alloy
+      valuesObject:
+        # 쿠버네티스 API로 로그를 읽으므로 하나면 된다.
+        controller:
+          type: deployment
+          replicas: 1
+        crds:
+          create: false
+        alloy:
+          enableReporting: false
+          resources:
+            requests: { cpu: 20m, memory: 128Mi }
+            limits: { memory: 384Mi }
+          configMap:
+            content: |
+              discovery.kubernetes "pods" {
+                role = "pod"
+                namespaces {
+                  names = ["coursefit", "kube-system"]
+                }
+              }
+
+              // 백엔드, 비교과 수집, Traefik만 모은다.
+              // DB 로그에는 학번 같은 값이 섞일 수 있어 모으지 않는다.
+              discovery.relabel "pods" {
+                targets = discovery.kubernetes.pods.targets
+
+                rule {
+                  source_labels = ["__meta_kubernetes_namespace", "__meta_kubernetes_pod_label_app", "__meta_kubernetes_pod_label_app_kubernetes_io_name"]
+                  regex         = "coursefit;(backend|program-collect);.*|kube-system;.*;traefik"
+                  action        = "keep"
+                }
+                // 시작을 기다리는 wait-db는 뺀다.
+                rule {
+                  source_labels = ["__meta_kubernetes_pod_container_init"]
+                  regex         = "true"
+                  action        = "drop"
+                }
+                rule {
+                  source_labels = ["__meta_kubernetes_namespace"]
+                  target_label  = "namespace"
+                }
+                rule {
+                  source_labels = ["__meta_kubernetes_pod_name"]
+                  target_label  = "pod"
+                }
+                rule {
+                  source_labels = ["__meta_kubernetes_pod_container_name"]
+                  target_label  = "app"
+                }
+              }
+
+              loki.source.kubernetes "pods" {
+                targets    = discovery.relabel.pods.output
+                forward_to = [loki.process.pods.receiver]
+              }
+
+              // 쿠버네티스가 몇 초마다 부르는 상태 확인의 성공 기록은 버린다.
+              loki.process "pods" {
+                stage.drop {
+                  expression = "\"GET /(health|ready) HTTP/[0-9.]+\" 200"
+                }
+                forward_to = [loki.write.loki.receiver]
+              }
+
+              loki.write "loki" {
+                endpoint {
+                  url = "http://loki.monitoring.svc:3100/loki/api/v1/push"
+                }
+              }
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      selfHeal: true
+      prune: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

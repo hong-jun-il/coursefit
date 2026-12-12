@@ -5,7 +5,12 @@ metadata:
   name: backend
   namespace: coursefit
 spec:
-  replicas: 1 # 여러 파드에서 겹쳐 도는 것을 확인하지 않아 당분간 1로 둔다
+  replicas: 2 # 하나가 죽거나 교체되는 동안 다른 하나가 요청을 받는다
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1 # 새 파드를 하나 더 띄우고
+      maxUnavailable: 0 # 준비된 뒤에 옛 파드를 내린다
   selector:
     matchLabels:
       app: backend
@@ -14,6 +19,7 @@ spec:
       labels:
         app: backend
     spec:
+      terminationGracePeriodSeconds: 45 # preStop 10초와 처리 중인 요청이 끝날 시간을 합친 상한
       initContainers:
         # DB가 받을 준비가 될 때까지 기다린 뒤 백엔드를 시작한다.
         - name: wait-db
@@ -51,6 +57,10 @@ spec:
                   optional: true
           ports:
             - containerPort: 8000
+          lifecycle:
+            preStop: # 끄기 전에 10초 기다린다. 그동안 Traefik이 이 파드로 보내던 요청을 다른 파드로 돌린다
+              exec:
+                command: ["sleep", "10"]
           readinessProbe: # 준비(DB와 Redis 연결 포함)되기 전에는 트래픽을 보내지 않는다
             httpGet:
               path: /ready

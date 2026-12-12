@@ -1,0 +1,153 @@
+# 모니터링(Prometheus + Grafana). ArgoCD가 공개 Helm 차트 kube-prometheus-stack을 monitoring 네임스페이스에 설치한다.
+# 앱(application.yaml)과 따로 두어, 모니터링이 잘못돼도 앱 배포에 영향이 없게 한다.
+#
+# 먼저 Grafana 관리자 비밀번호를 클러스터에 Secret으로 만든다 (깃에는 넣지 않는다):
+#   kubectl create namespace monitoring
+#   kubectl -n monitoring create secret generic grafana-admin \
+#     --from-literal=admin-user=admin --from-literal=admin-password=<비밀번호>
+# 그다음 한 번만:
+#   kubectl apply -f deploy/argocd/monitoring.yaml
+# 이 파일 자체는 ArgoCD가 보지 않는다. 고치면 다시 apply 한다.
+#
+# Grafana는 인터넷에 열지 않는다. 서버에서 포트 포워딩하고 SSH 터널로 본다 (k8s/README.md "모니터링").
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: monitoring
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://prometheus-community.github.io/helm-charts
+    chart: kube-prometheus-stack
+    targetRevision: 95.0.0
+    helm:
+      releaseName: monitoring
+      valuesObject:
+        # k3s는 이것들을 한 프로세스에 합쳐 돌려 따로 잴 수 없다. 켜 두면 "죽었다"는 거짓 경고가 난다.
+        kubeControllerManager:
+          enabled: false
+        kubeScheduler:
+          enabled: false
+        kubeProxy:
+          enabled: false
+        kubeEtcd:
+          enabled: false
+
+        # 알림을 보낼 곳을 정하지 않아 끈다.
+        alertmanager:
+          enabled: false
+
+        # 서버는 리눅스뿐이라 다른 운영체제용 대시보드는 뺀다.
+        nodeExporter:
+          operatingSystems:
+            aix:
+              enabled: false
+            darwin:
+              enabled: false
+
+        prometheusOperator:
+          # 설정 파일의 오타를 검사해 주는 기능. 인증서를 따로 관리해야 해서 끈다.
+          admissionWebhooks:
+            enabled: false
+          tls:
+            enabled: false
+          resources:
+            requests: { cpu: 20m, memory: 64Mi }
+            limits: { memory: 256Mi }
+
+        prometheus:
+          prometheusSpec:
+            # 7일이 지나거나 8GB를 넘으면 오래된 것부터 지운다.
+            retention: 7d
+            retentionSize: 8GB
+            scrapeInterval: 30s
+            storageSpec:
+              volumeClaimTemplate:
+                spec:
+                  accessModes: ["ReadWriteOnce"]
+                  resources:
+                    requests:
+                      storage: 10Gi
+            resources:
+              requests: { cpu: 100m, memory: 512Mi }
+              limits: { memory: 1536Mi }
+          # Traefik의 요청 수, 응답 속도, 에러율을 가져온다. k3s의 Traefik은 metrics 포트를 이미 열어 두고 있다.
+          additionalPodMonitors:
+            - name: traefik
+              namespaceSelector:
+                matchNames: ["kube-system"]
+              selector:
+                matchLabels:
+                  app.kubernetes.io/name: traefik
+              podMetricsEndpoints:
+                - port: metrics
+                  path: /metrics
+
+        grafana:
+          admin:
+            existingSecret: grafana-admin
+            userKey: admin-user
+            passwordKey: admin-password
+          defaultDashboardsTimezone: Asia/Seoul
+          testFramework:
+            enabled: false
+          sidecar:
+            datasources:
+              alertmanager:
+                enabled: false
+          # 로그를 모아 두는 곳 (logging.yaml)
+          additionalDataSources:
+            - name: Loki
+              uid: loki
+              type: loki
+              access: proxy
+              url: http://loki.monitoring.svc:3100
+          grafana.ini:
+            analytics:
+              reporting_enabled: false
+              check_for_updates: false
+          resources:
+            requests: { cpu: 50m, memory: 192Mi }
+            limits: { memory: 512Mi }
+          # 쿠버네티스 대시보드는 차트에 들어 있다. 아래는 grafana.com의 템플릿을 번호로 더 받는 것이다.
+          # 디스크에 저장하지 않으므로, 화면에서 만든 대시보드는 파드가 다시 뜨면 사라진다. 남길 것은 여기에 적는다.
+          dashboardProviders:
+            dashboardproviders.yaml:
+              apiVersion: 1
+              providers:
+                - name: templates
+                  orgId: 1
+                  folder: CourseFit
+                  type: file
+                  disableDeletion: true
+                  editable: true
+                  options:
+                    path: /var/lib/grafana/dashboards/templates
+          dashboards:
+            templates:
+              node-exporter: # 서버의 CPU, 메모리, 디스크
+                gnetId: 1860
+                revision: 46
+              traefik: # 요청 수, 응답 속도, 에러율
+                gnetId: 17347
+                revision: 9
+
+        kube-state-metrics:
+          resources:
+            requests: { cpu: 10m, memory: 64Mi }
+            limits: { memory: 256Mi }
+        prometheus-node-exporter:
+          resources:
+            requests: { cpu: 10m, memory: 32Mi }
+            limits: { memory: 128Mi }
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      selfHeal: true
+      prune: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true # 차트의 CRD가 커서 보통 방식으로는 적용되지 않는다
