@@ -1,10 +1,13 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { AnimatePresence } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Intro, Notice, Rise } from "@/components/ui";
+import { useCommunityMe } from "@/features/community/components/Nickname";
+import { ProfilePhotoSheet } from "@/features/community/components/ProfilePhoto";
 import { useStudentId } from "@/hooks/useStudentId";
 import { ApiError, errorMessage } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
@@ -27,6 +30,9 @@ export function HomeScreen() {
     enabled: Boolean(studentId),
     retry: false,
   });
+  // 프로필 사진. 커뮤니티에서 올린 것을 홈에도 보여준다. 기다리는 동안은 상상부기다
+  const community = useCommunityMe();
+  const [picking, setPicking] = useState(false);
   const status = error instanceof ApiError ? error.status : null;
   // 데이터를 기다렸다가 그릴 때만 등장 효과를 튼다. 받아 둔 데이터로 바로 그릴 때는 틀지 않는다.
   const [intro] = useState(!data);
@@ -50,7 +56,12 @@ export function HomeScreen() {
 
   return (
     <div className="bg-surface flex flex-1 flex-col sm:rounded-t-[20px]">
-      <ProfileHeader student={data.student} />
+      <ProfileHeader
+        student={data.student}
+        avatar={community.data?.avatar_url ?? null}
+        nickname={community.data?.nickname ?? null}
+        onAvatar={() => community.data && setPicking(true)}
+      />
       <Intro play={intro} className="flex flex-col gap-2.5 px-4 pt-3 pb-4">
         <Rise>
           <RequirementCard requirements={data.requirements} breakdown={data.breakdown} />
@@ -83,6 +94,11 @@ export function HomeScreen() {
           <NoticesCard />
         </Rise>
       </Intro>
+      <AnimatePresence>
+        {picking && community.data && (
+          <ProfilePhotoSheet me={community.data} onClose={() => setPicking(false)} />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

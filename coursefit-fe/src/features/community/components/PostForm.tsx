@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useId, useRef, useState } from "react";
 import { BottomBar } from "@/components/layout/BottomBar";
-import { FilterChips } from "@/components/ui";
+import { Avatar, FilterChips } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
 import { toast } from "@/stores/toastStore";
 import type { Photo, PostInput, TrackName } from "@/types/community";
@@ -11,7 +11,7 @@ import { cn } from "@/utils/cn";
 import { shortUnitName } from "@/utils/korean";
 import { communityApi } from "../api";
 import { shrink } from "../shrink";
-import { NicknameField, useCommunityMe, useNicknameCheck, useSaveNickname } from "./Nickname";
+import { useCommunityMe } from "./Nickname";
 
 const PHOTOS_MAX = 5;
 const TOO_BIG = 10 * 1024 * 1024;
@@ -24,8 +24,7 @@ const FIELD =
 
 /**
  * 6c 글쓰기와 글 고치기의 입력칸.
- * 아직 닉네임이 없으면 사진 아래에 닉네임 입력칸이 열리고, 등록할 때 닉네임을 먼저 저장한다 (6c-2).
- * 익명으로 쓰기를 켜면 닉네임 없이도 올릴 수 있다 (6c-3).
+ * 맨 위에 지금 닉네임이 보이고, 익명으로 쓰기를 켜면 그 자리가 "익명"으로 바뀐다 (6c, 6c-3).
  */
 export function PostForm({
   tracks,
@@ -48,21 +47,9 @@ export function PostForm({
     (initial?.photos ?? []).map((photo) => ({ key: photo.id, photo })),
   );
   const [anonymous, setAnonymous] = useState(initial?.anonymous ?? false);
-  const [nickname, setNickname] = useState("");
-  const [refused, setRefused] = useState<string | null>(null);
   const me = useCommunityMe();
-  const checked = useNicknameCheck(nickname);
-  const check = refused ? { kind: "bad" as const, message: refused } : checked;
-  const saveNickname = useSaveNickname(() => {});
-  const asksNickname = me.data?.nickname === null && !anonymous;
   const uploading = slots.some((slot) => slot.photo === null);
-  const ready =
-    trackId !== "" &&
-    title.trim() !== "" &&
-    body.trim() !== "" &&
-    !uploading &&
-    me.data !== undefined &&
-    (!asksNickname || check.kind === "ok");
+  const ready = trackId !== "" && title.trim() !== "" && body.trim() !== "" && !uploading;
 
   async function upload(key: string, file: File) {
     try {
@@ -100,24 +87,28 @@ export function PostForm({
       className="flex flex-1 flex-col"
       onSubmit={(e) => {
         e.preventDefault();
-        if (!ready || pending || saveNickname.isPending) return;
+        if (!ready || pending) return;
         const photo_ids = slots.flatMap((slot) => (slot.photo ? [slot.photo.id] : []));
-        const input = {
+        onSubmit({
           track_id: trackId,
           title: title.trim(),
           body: body.trim(),
           photo_ids,
           anonymous,
-        };
-        if (!asksNickname) return onSubmit(input);
-        saveNickname.mutate(nickname.trim(), {
-          onSuccess: () => onSubmit(input),
-          onError: (error) => setRefused(errorMessage(error)),
         });
       }}
     >
       <div className="flex flex-col gap-[18px] px-6 pt-2.5">
-        <AnonymousSwitch on={anonymous} onChange={setAnonymous} />
+        <div className="bg-primary-faint flex items-center gap-2.5 rounded-2xl py-3 pr-3 pl-3.5">
+          <Avatar size={36} src={anonymous ? null : (me.data?.avatar_url ?? null)} />
+          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span className="truncate text-[15px] font-bold">
+              {anonymous ? "익명" : (me.data?.nickname ?? "")}
+            </span>
+            <span className="text-muted text-[12.5px]">{me.data?.author}</span>
+          </span>
+          <AnonymousSwitch on={anonymous} onChange={setAnonymous} />
+        </div>
         <div className="flex flex-col gap-2">
           <span className="text-muted text-sm font-semibold">트랙</span>
           <FilterChips
@@ -153,9 +144,7 @@ export function PostForm({
           />
         </div>
       </div>
-      <div
-        className={cn("flex flex-col gap-2 px-6 pt-[18px]", asksNickname ? "pb-[18px]" : "pb-6")}
-      >
+      <div className="flex flex-col gap-2 px-6 pt-[18px] pb-6">
         <span className="text-muted text-sm font-semibold">
           사진{" "}
           <span className="font-medium">
@@ -229,29 +218,10 @@ export function PostForm({
           ))}
         </div>
       </div>
-      {asksNickname && (
-        <div className="px-6 pb-6">
-          <div className="bg-surface flex flex-col rounded-[14px] px-4 py-3">
-            <NicknameField
-              label={
-                <>
-                  닉네임 <span className="font-medium">· 처음 한 번만 정해요</span>
-                </>
-              }
-              value={nickname}
-              onChange={(next) => {
-                setNickname(next);
-                setRefused(null);
-              }}
-              check={check}
-            />
-          </div>
-        </div>
-      )}
       <BottomBar>
         <button
           type="submit"
-          disabled={!ready || pending || saveNickname.isPending}
+          disabled={!ready || pending}
           className="bg-primary disabled:bg-line-strong h-14 w-full rounded-2xl text-[16.5px] font-bold text-white transition-colors duration-200"
         >
           {initial ? "수정" : "등록"}
@@ -261,7 +231,7 @@ export function PostForm({
   );
 }
 
-/** 6c 맨 위의 "익명으로 쓰기". 글마다 따로 정하고, 새 글은 꺼진 채로 시작한다. */
+/** 6c 맨 위 카드의 "익명으로 쓰기". 글마다 따로 정하고, 새 글은 꺼진 채로 시작한다. */
 function AnonymousSwitch({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
   return (
     <button
@@ -269,9 +239,9 @@ function AnonymousSwitch({ on, onChange }: { on: boolean; onChange: (on: boolean
       role="switch"
       aria-checked={on}
       onClick={() => onChange(!on)}
-      className="flex min-h-11 items-center justify-between gap-3 text-left"
+      className="flex min-h-11 flex-none items-center gap-2.5"
     >
-      <span className="text-[15px] font-semibold">익명으로 쓰기</span>
+      <span className="text-muted text-sm font-semibold">익명으로 쓰기</span>
       <span
         aria-hidden="true"
         className={cn(

@@ -5,7 +5,7 @@ import { AnimatePresence } from "motion/react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
 import { SubHeader } from "@/components/layout/SubHeader";
-import { Notice, Spinner } from "@/components/ui";
+import { Avatar, Notice, Spinner } from "@/components/ui";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { PopMenu, type PopItem } from "@/components/ui/PopMenu";
 import { useRequireStudent } from "@/hooks/useRequireStudent";
@@ -14,14 +14,8 @@ import { queryKeys } from "@/lib/queryKeys";
 import { toast, toastSoon } from "@/stores/toastStore";
 import type { PostDetail, Reply, ReportTarget } from "@/types/community";
 import { cn } from "@/utils/cn";
-import { agoLabel } from "@/utils/date";
+import { agoLabel, dateTimeLabel } from "@/utils/date";
 import { communityApi } from "./api";
-import {
-  NicknameField,
-  useCommunityMe,
-  useNicknameCheck,
-  useSaveNickname,
-} from "./components/Nickname";
 import { CommentIcon, HeartIcon, PopularBadge, TrackBadge, writerName } from "./components/parts";
 import { Photos } from "./components/Photos";
 import { ReportSheet } from "./components/ReportSheet";
@@ -67,14 +61,6 @@ function Post({ post, back }: { post: PostDetail; back: string }) {
   const [mode, setMode] = useState<Mode>(null);
   const [text, setText] = useState("");
   const [dialog, setDialog] = useState<Dialog>(null);
-  // 처음 댓글을 달 때 닉네임이 없으면 입력칸 위에 닉네임 칸이 뜬다. 익명 글에 글쓴이가 달 때는 묻지 않는다
-  const me = useCommunityMe();
-  const [nickname, setNickname] = useState("");
-  const [refused, setRefused] = useState<string | null>(null);
-  const checked = useNicknameCheck(nickname);
-  const check = refused ? { kind: "bad" as const, message: refused } : checked;
-  const asksNickname = me.data?.nickname === null && !(post.mine && post.anonymous);
-  const saveNickname = useSaveNickname(() => {});
   const refresh = () => client.invalidateQueries({ queryKey: queryKeys.community });
   const fail = (e: unknown) => toast(errorMessage(e));
 
@@ -107,11 +93,14 @@ function Post({ post, back }: { post: PostDetail; back: string }) {
     onSuccess: refresh,
     onError: fail,
   });
+  // 내가 익명으로 쓴 글에는 늘 익명으로 단다. 이 글 안에서는 고른 것을 계속 쓴다
+  const anonymousOnly = post.mine && post.anonymous;
+  const [anonymous, setAnonymous] = useState(anonymousOnly);
   const send = useMutation({
     mutationFn: (body: string) =>
       mode?.kind === "edit"
         ? communityApi.editComment(mode.id, body)
-        : communityApi.comment(post.id, body, mode?.id ?? null),
+        : communityApi.comment(post.id, body, mode?.id ?? null, anonymous || anonymousOnly),
     onSuccess: () => {
       setMode(null);
       setText("");
@@ -119,12 +108,7 @@ function Post({ post, back }: { post: PostDetail; back: string }) {
     },
     onError: fail,
   });
-  const canSend =
-    text.trim() !== "" &&
-    !send.isPending &&
-    !saveNickname.isPending &&
-    me.data !== undefined &&
-    (!asksNickname || mode?.kind === "edit" || check.kind === "ok");
+  const canSend = text.trim() !== "" && !send.isPending;
   const removeComment = useMutation({
     mutationFn: communityApi.removeComment,
     onSuccess: (_result, id) => {
@@ -139,37 +123,52 @@ function Post({ post, back }: { post: PostDetail; back: string }) {
     router.replace(back);
   });
 
-  const row = (c: Reply, small: boolean) => (
-    <CommentRow
-      comment={c}
-      small={small}
-      marked={mode?.kind === "edit" && mode.id === c.id}
-      busy={likeComment.isPending}
-      onLike={() => likeComment.mutate({ id: c.id, on: !c.liked })}
-      onReply={
-        small ? undefined : () => start({ kind: "reply", id: c.id, author: writerName(c.nickname) })
-      }
-      menu={
-        c.mine
-          ? [
-              { label: "수정", onClick: () => start({ kind: "edit", id: c.id }, c.body) },
-              {
-                label: "삭제",
-                danger: true,
-                onClick: () => setDialog({ kind: "remove-comment", id: c.id }),
-              },
-            ]
-          : [
-              { label: "채팅하기", onClick: toastSoon },
-              {
-                label: "신고하기",
-                danger: true,
-                onClick: () => setDialog({ kind: "report", target: { kind: "comment", id: c.id } }),
-              },
-            ]
-      }
-    />
-  );
+  /**
+   * 댓글 한 줄. parentId는 답글일 때 그 답글이 달린 댓글이다.
+   * 답글은 한 단계까지라, 답글의 ⋯에서 "답글 달기"를 누르면 같은 댓글 아래에 그 사람에게 답글을 단다.
+   */
+  const row = (c: Reply, parentId: number | null) => {
+    const reply = () =>
+      start({ kind: "reply", id: parentId ?? c.id, author: writerName(c.nickname) });
+    const replyItem: PopItem = { label: "답글 달기", onClick: reply };
+    return (
+      <CommentRow
+        comment={c}
+        small={parentId !== null}
+        marked={mode?.kind === "edit" && mode.id === c.id}
+        busy={likeComment.isPending}
+        onLike={() =>
+          // 내 댓글에는 좋아요를 누를 수 없다. 전에 눌러 둔 것을 끄는 것만 된다
+          c.mine && !c.liked
+            ? toast("내 댓글에는 좋아요를 누를 수 없어요.")
+            : likeComment.mutate({ id: c.id, on: !c.liked })
+        }
+        onReply={parentId === null ? reply : undefined}
+        menu={
+          c.mine
+            ? [
+                replyItem,
+                { label: "수정", onClick: () => start({ kind: "edit", id: c.id }, c.body) },
+                {
+                  label: "삭제",
+                  danger: true,
+                  onClick: () => setDialog({ kind: "remove-comment", id: c.id }),
+                },
+              ]
+            : [
+                replyItem,
+                { label: "채팅하기", onClick: toastSoon },
+                {
+                  label: "신고하기",
+                  danger: true,
+                  onClick: () =>
+                    setDialog({ kind: "report", target: { kind: "comment", id: c.id } }),
+                },
+              ]
+        }
+      />
+    );
+  };
 
   return (
     <div className="flex flex-1 flex-col">
@@ -202,12 +201,22 @@ function Post({ post, back }: { post: PostDetail; back: string }) {
       />
       <article className="flex flex-col pt-2">
         <div className="flex flex-col gap-2.5 px-6">
-          <div className="flex items-center gap-1.5">
+          {/* 맨 위 글쓴이 줄: 썸네일, 닉네임과 학번, 쓴 날짜 (시안 6b) */}
+          <div className="flex items-center gap-2.5">
+            <Avatar size={40} src={post.avatar_url} />
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <div className="flex min-w-0 items-baseline gap-1.5">
+                <span className="truncate text-[14.5px] font-bold">
+                  {writerName(post.nickname)}
+                </span>
+                <span className="text-muted flex-none text-[12.5px]">{post.author}</span>
+              </div>
+              <span className="text-muted text-[12.5px]">{dateTimeLabel(post.created_at)}</span>
+            </div>
+          </div>
+          <div className="flex items-center gap-1.5 pt-1">
             <TrackBadge track={post.track} />
             {post.popular && <PopularBadge />}
-            <span className="text-muted text-[12.5px]">
-              {writerName(post.nickname)} · {post.author} · {agoLabel(post.created_at)}
-            </span>
           </div>
           <h2 className="text-[21px] leading-[1.35] font-extrabold tracking-[-0.02em] break-words">
             {post.title}
@@ -221,7 +230,11 @@ function Post({ post, back }: { post: PostDetail; back: string }) {
             aria-pressed={post.liked}
             aria-label={`좋아요 ${post.likes}`}
             disabled={like.isPending}
-            onClick={() => like.mutate(!post.liked)}
+            onClick={() =>
+              post.mine && !post.liked
+                ? toast("내 글에는 좋아요를 누를 수 없어요.")
+                : like.mutate(!post.liked)
+            }
             className={cn(
               "border-line flex min-h-10 items-center gap-[5px] rounded-full border px-3.5 text-[13.5px] font-bold transition-colors duration-200",
               post.liked && "border-danger-line bg-danger-soft text-danger",
@@ -256,12 +269,12 @@ function Post({ post, back }: { post: PostDetail; back: string }) {
                 <span className="text-hint text-sm">삭제된 댓글이에요</span>
               </div>
             ) : (
-              row(c, false)
+              row(c, null)
             )}
             {c.replies.length > 0 && (
               <div className="border-line-thread ml-[15px] flex flex-col gap-3 border-l-2 pl-4">
                 {c.replies.map((r) => (
-                  <div key={r.id}>{row(r, true)}</div>
+                  <div key={r.id}>{row(r, c.id)}</div>
                 ))}
               </div>
             )}
@@ -272,34 +285,10 @@ function Post({ post, back }: { post: PostDetail; back: string }) {
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          if (!canSend) return;
-          if (!asksNickname || mode?.kind === "edit") return send.mutate(text.trim());
-          saveNickname.mutate(nickname.trim(), {
-            onSuccess: () => send.mutate(text.trim()),
-            onError: (error) => setRefused(errorMessage(error)),
-          });
+          if (canSend) send.mutate(text.trim());
         }}
         className="border-surface-2 sticky bottom-[84px] z-[5] mt-auto flex flex-col border-t bg-white"
       >
-        {asksNickname && mode?.kind !== "edit" && (
-          <div className="px-4 pt-3">
-            <div className="bg-surface flex flex-col rounded-[14px] px-4 py-3">
-              <NicknameField
-                label={
-                  <>
-                    닉네임 <span className="font-medium">· 처음 한 번만 정해요</span>
-                  </>
-                }
-                value={nickname}
-                onChange={(next) => {
-                  setNickname(next);
-                  setRefused(null);
-                }}
-                check={check}
-              />
-            </div>
-          </div>
-        )}
         {mode && (
           <div className="bg-primary-faint flex min-h-9 items-center pr-3 pl-5 text-[13px]">
             <span className="text-muted">
@@ -322,6 +311,16 @@ function Post({ post, back }: { post: PostDetail; back: string }) {
           </div>
         )}
         <div className="flex items-center gap-2 px-4 py-2.5">
+          {mode?.kind !== "edit" && (
+            <AnonymousCheck
+              on={anonymous || anonymousOnly}
+              onClick={() =>
+                anonymousOnly
+                  ? toast("내 익명 글에는 익명으로만 댓글을 달 수 있어요.")
+                  : setAnonymous((on) => !on)
+              }
+            />
+          )}
           <input
             ref={input}
             value={text}
@@ -400,16 +399,7 @@ function CommentRow({
         marked && "bg-primary-soft -m-2 rounded-xl p-2",
       )}
     >
-      <span
-        aria-hidden="true"
-        className={cn(
-          "flex flex-none items-center justify-center rounded-full font-extrabold",
-          small ? "size-[26px] text-[11px]" : "size-8 text-xs",
-          comment.by_writer ? "bg-primary text-white" : "bg-surface-2 text-muted",
-        )}
-      >
-        {name.slice(0, 1)}
-      </span>
+      <Avatar size={small ? 26 : 32} src={comment.avatar_url} />
       <div className="flex min-w-0 flex-1 flex-col gap-[3px]">
         <div className="flex items-center gap-1.5">
           <span className="truncate text-[13px] font-bold">{name}</span>
@@ -449,5 +439,42 @@ function CommentRow({
         </div>
       </div>
     </div>
+  );
+}
+
+/** 댓글 입력칸 옆의 "익명". 켜고 달면 닉네임과 프로필 사진 대신 "익명"과 상상부기가 보인다. */
+function AnonymousCheck({ on, onClick }: { on: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={on}
+      onClick={onClick}
+      className={cn(
+        "flex h-12 flex-none items-center gap-1 pr-1 text-[13.5px] font-bold transition-colors duration-200",
+        on ? "text-primary-strong" : "text-muted",
+      )}
+    >
+      <span
+        aria-hidden="true"
+        className={cn(
+          "flex size-[18px] items-center justify-center rounded-[5px] border-2 transition-colors duration-200",
+          on ? "border-primary bg-primary" : "border-line-strong bg-white",
+        )}
+      >
+        {on && (
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M5 12.5l4.5 4.5L19 7.5"
+              stroke="#fff"
+              strokeWidth="3.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        )}
+      </span>
+      익명
+    </button>
   );
 }

@@ -32,8 +32,8 @@ export const communityApi = {
   remove: (id: number) => post(`/posts/${id}/remove`),
   like: (id: number, on: boolean) =>
     api<LikeResult>(`/community/posts/${id}/like`, { method: "PUT", body: { on } }),
-  comment: (postId: number, body: string, parentId: number | null) =>
-    post(`/posts/${postId}/comments`, { body, parent_id: parentId }),
+  comment: (postId: number, body: string, parentId: number | null, anonymous: boolean) =>
+    post(`/posts/${postId}/comments`, { body, parent_id: parentId, anonymous }),
   editComment: (id: number, body: string) =>
     api<{ id: number }>(`/community/comments/${id}`, { method: "PUT", body: { body } }),
   removeComment: (id: number) => post(`/comments/${id}/remove`),
@@ -44,6 +44,9 @@ export const communityApi = {
   uploadPhoto: (file: Blob) => api<Photo>("/community/photos", { method: "POST", body: file }),
   removePhoto: (id: string) => post(`/photos/${id}/remove`),
   me: () => api<CommunityMe>("/community/me"),
+  uploadAvatar: (file: Blob) =>
+    api<CommunityMe>("/community/avatar", { method: "POST", body: file }),
+  removeAvatar: () => api<CommunityMe>("/community/avatar/remove", { method: "POST" }),
   checkNickname: (name: string) =>
     api<{ problem: NicknameProblem | null }>(
       `/community/nickname?${new URLSearchParams({ name })}`,

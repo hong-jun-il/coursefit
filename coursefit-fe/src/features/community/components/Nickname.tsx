@@ -19,10 +19,10 @@ const PROBLEM: Record<NicknameProblem, string> = {
   long: "10자까지 쓸 수 있어요",
   chars: "한글, 영문, 숫자만 쓸 수 있어요",
   reserved: "이 닉네임은 쓸 수 없어요",
-  taken: "이미 다른 사람이 쓰고 있어요",
+  taken: "이미 사용 중인 닉네임이에요.",
 };
 
-/** 내 닉네임. 아직 정하지 않았으면 nickname이 비어 있다. */
+/** 내 닉네임. 처음 로그인할 때 서버가 지어 준다. */
 export function useCommunityMe() {
   const studentId = useStudentId();
   return useQuery({
@@ -39,7 +39,7 @@ export type NicknameCheck = { kind: "idle" } | { kind: "ok" } | { kind: "bad"; m
  * 입력하는 동안 쓸 수 있는 닉네임인지 서버에 묻는다. 글자를 멈추면 묻고, 묻는 동안은 아무것도 보이지 않는다.
  * current(지금 내 닉네임)와 같으면 묻지 않는다.
  */
-export function useNicknameCheck(value: string, current: string | null = null): NicknameCheck {
+export function useNicknameCheck(value: string, current: string): NicknameCheck {
   const name = value.trim();
   const settled = useDebounced(name, 300);
   const ask = name !== "" && name !== current;
@@ -109,7 +109,7 @@ function BadIcon() {
   );
 }
 
-/** 닉네임 입력칸과 그 아래의 안내 (6c-2, 6c-4, 6f, 6f-1). */
+/** 닉네임 입력칸과 그 아래의 안내 (6f, 6f-1). */
 export function NicknameField({
   value,
   onChange,
@@ -120,7 +120,6 @@ export function NicknameField({
   value: string;
   onChange: (value: string) => void;
   check: NicknameCheck;
-  /** 이름표. 글쓰기에서는 뒤에 "· 처음 한 번만 정해요"를 붙인다 */
   label: ReactNode;
   /** 시트에서는 조금 크게 그린다 */
   large?: boolean;
@@ -164,7 +163,8 @@ export function NicknameField({
       >
         {check.kind === "ok" && (
           <>
-            <OkIcon />쓸 수 있는 닉네임이에요
+            <OkIcon />
+            사용할 수 있는 닉네임이에요.
           </>
         )}
         {check.kind === "bad" && (
@@ -184,16 +184,16 @@ function longDate(iso: string): string {
   return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`;
 }
 
-/** 6f 닉네임 바꾸기. 6e 맨 위나 MY의 커뮤니티 칸에서 연다. 아직 닉네임이 없으면 여기서 처음 정한다. */
+/** 6f 닉네임 바꾸기. 6e 맨 위나 MY의 커뮤니티 칸에서 연다. 받은 닉네임은 바로 한 번 바꿀 수 있다. */
 export function NicknameSheet({ me, onClose }: { me: CommunityMe; onClose: () => void }) {
-  const [value, setValue] = useState("");
+  // 지금 닉네임을 넣어 둔 채로 연다. 그대로면 바꿀 것이 없으니 버튼은 꺼져 있다
+  const [value, setValue] = useState(me.nickname);
   // 서버가 거절한 까닭이나 아직 바꿀 수 없다는 안내. 입력을 고치면 사라진다
   const [refused, setRefused] = useState<string | null>(null);
   const checked = useNicknameCheck(value, me.nickname);
   const check: NicknameCheck = refused ? { kind: "bad", message: refused } : checked;
-  const first = me.nickname === null;
   const save = useSaveNickname(() => {
-    toast(first ? "닉네임을 정했어요" : "닉네임을 바꿨어요");
+    toast("닉네임을 바꿨어요");
     onClose();
   });
 
@@ -211,17 +211,11 @@ export function NicknameSheet({ me, onClose }: { me: CommunityMe; onClose: () =>
 
   return (
     <BottomSheet
-      label={first ? "닉네임 정하기" : "닉네임 바꾸기"}
+      label="닉네임 바꾸기"
       onClose={onClose}
       className="flex flex-col gap-[18px] px-6 pt-1 pb-[34px]"
     >
-      <SheetTitle>{first ? "닉네임 정하기" : "닉네임 바꾸기"}</SheetTitle>
-      {me.nickname && (
-        <div className="flex items-center justify-between text-sm">
-          <span className="text-muted">지금 닉네임</span>
-          <span className="font-bold">{me.nickname}</span>
-        </div>
-      )}
+      <SheetTitle>닉네임 바꾸기</SheetTitle>
       <NicknameField
         large
         label="닉네임"
@@ -232,11 +226,9 @@ export function NicknameSheet({ me, onClose }: { me: CommunityMe; onClose: () =>
         }}
         check={check}
       />
-      {!first && (
-        <p className="text-muted text-[13px] leading-normal">
-          이미 쓴 글과 댓글에도 새 닉네임이 보여요.
-        </p>
-      )}
+      <p className="text-muted text-[13px] leading-normal">
+        이미 쓴 글과 댓글에도 새 닉네임이 보여요.
+      </p>
       <div className="flex gap-2">
         <button
           type="button"
@@ -251,7 +243,7 @@ export function NicknameSheet({ me, onClose }: { me: CommunityMe; onClose: () =>
           onClick={submit}
           className="bg-primary disabled:bg-line-strong h-14 flex-1 rounded-2xl text-base font-bold text-white transition-colors duration-200"
         >
-          {first ? "정하기" : "바꾸기"}
+          바꾸기
         </button>
       </div>
     </BottomSheet>

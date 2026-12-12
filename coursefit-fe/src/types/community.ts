@@ -37,6 +37,8 @@ export type Reply = {
   author: string | null;
   /** 지운 댓글, 익명 글에 글쓴이가 단 댓글은 비어 있다 */
   nickname: string | null;
+  /** 프로필 사진. 비어 있으면 상상부기를 보여준다 */
+  avatar_url: string | null;
   /** 글쓴이가 단 댓글 */
   by_writer: boolean;
   mine: boolean;
@@ -51,6 +53,8 @@ export type Comment = Reply & { replies: Reply[] };
 export type PostDetail = PostCard & {
   body: string;
   anonymous: boolean;
+  /** 글쓴이의 프로필 사진. 익명 글이거나 올린 사진이 없으면 비어 있다 */
+  avatar_url: string | null;
   mine: boolean;
   liked: boolean;
   popular: boolean;
@@ -68,11 +72,13 @@ export type PostInput = {
 
 /** 커뮤니티에서의 나 (6e 맨 위, MY의 커뮤니티 칸). */
 export type CommunityMe = {
-  /** 아직 글이나 댓글을 쓰지 않아 정하지 않았으면 비어 있다 */
-  nickname: string | null;
+  /** 처음 로그인할 때 서버가 지어 준다 (예: 근엄한 날치) */
+  nickname: string;
+  /** 내 프로필 사진. 비어 있으면 상상부기를 보여준다 */
+  avatar_url: string | null;
   /** 내 입학 연도 (예: 24학번) */
   author: string;
-  /** 이때부터 닉네임을 바꿀 수 있다 */
+  /** 이때부터 닉네임을 바꿀 수 있다. 받은 이름을 아직 바꾸지 않았으면 비어 있다 (바로 바꿀 수 있다) */
   changeable_at: string | null;
 };
 

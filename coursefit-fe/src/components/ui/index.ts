@@ -1,4 +1,5 @@
 export { AddButton } from "./AddButton";
+export { Avatar } from "./Avatar";
 export { Button } from "./Button";
 export { Card, Row } from "./Card";
 export { Chevron } from "./Chevron";

@@ -30,6 +30,13 @@ export function timeLabel(iso: string): string {
   return `${pick(parts, "hour")}:${pick(parts, "minute")}`;
 }
 
+/** 날짜와 시각을 "2026.12.12 09:24"로. 한국 시간 기준이다 (커뮤니티 글 상세). */
+export function dateTimeLabel(iso: string): string {
+  const date = new Date(iso);
+  const day = dayParts.formatToParts(date);
+  return `${pick(day, "year")}.${pick(day, "month")}.${pick(day, "day")} ${timeLabel(iso)}`;
+}
+
 /** "2026-12-02"를 "2026.12.02"로. 학교 게시판의 표기와 같다. */
 export function dotDate(date: string): string {
   return date.replaceAll("-", ".");

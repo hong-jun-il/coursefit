@@ -18,6 +18,7 @@ import { agoLabel } from "@/utils/date";
 import { shortUnitName } from "@/utils/korean";
 import { communityApi } from "./api";
 import { NicknameSheet, useCommunityMe } from "./components/Nickname";
+import { AvatarButton, ProfilePhotoSheet } from "./components/ProfilePhoto";
 import { Counts } from "./components/parts";
 import { removePostBody, useRemovePost } from "./useRemovePost";
 
@@ -34,6 +35,7 @@ export function MineScreen() {
   const [tab, setTab] = useState<MineTab>("written");
   const [removing, setRemoving] = useState<PostCard | null>(null);
   const [renaming, setRenaming] = useState(false);
+  const [picking, setPicking] = useState(false);
   const me = useCommunityMe();
   const { data, error } = useQuery({
     queryKey: queryKeys.communityMine(tab),
@@ -47,19 +49,12 @@ export function MineScreen() {
   return (
     <div className="flex flex-1 flex-col">
       <SubHeader title="내 글" backHref="/community" />
-      {me.data?.nickname && (
+      {me.data && (
         <div className="bg-primary-faint mx-4 mt-0.5 mb-2 flex items-center gap-2.5 rounded-2xl py-3 pr-3 pl-3.5">
-          <span
-            aria-hidden="true"
-            className="bg-primary flex size-9 flex-none items-center justify-center rounded-full text-sm font-extrabold text-white"
-          >
-            {me.data.nickname.slice(0, 1)}
-          </span>
+          <AvatarButton size={36} src={me.data.avatar_url} onClick={() => setPicking(true)} />
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span className="truncate text-[15px] font-bold">{me.data.nickname}</span>
-            <span className="text-muted text-[12.5px]">
-              {me.data.author} · 커뮤니티에 보이는 이름
-            </span>
+            <span className="text-muted text-[12.5px]">{me.data.author}</span>
           </span>
           <button
             type="button"
@@ -123,6 +118,9 @@ export function MineScreen() {
       <AnimatePresence>
         {renaming && me.data && (
           <NicknameSheet key="nickname" me={me.data} onClose={() => setRenaming(false)} />
+        )}
+        {picking && me.data && (
+          <ProfilePhotoSheet key="photo" me={me.data} onClose={() => setPicking(false)} />
         )}
         {removing && (
           <ConfirmDialog
