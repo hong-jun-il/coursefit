@@ -9,7 +9,7 @@
 | ------------------------- | --------------------------------------------- |
 | `../../Dockerfile`        | 백엔드 이미지 (coursefit-be 폴더에 있다)      |
 | `00-namespace.yaml`       | 네임스페이스 `coursefit`                      |
-| `20-secret.example.yaml`  | DB·Redis 계정과 접속 주소 (복사해서 비밀번호를 바꾼다) |
+| `20-secret.example.yaml`  | DB·Redis 계정과 접속 주소. 로컬(kind) 연습용. 운영 서버는 `../secrets`가 금고에서 만든다 |
 | `30-postgres.yaml`        | PostgreSQL StatefulSet + PVC + Service        |
 | `35-redis.yaml`           | Redis Deployment + Service (디스크에 쓰지 않는다) |
 | `40-backend.yaml`         | 백엔드 Deployment + Service (DB 대기 포함)    |
@@ -38,6 +38,36 @@ cd deploy/k8s && kustomize edit set image coursefit-be=ghcr.io/hong-jun-il/cours
 
 ## 3. 비밀번호 넣기
 
+**운영 서버(k3s)**: 비밀 값은 OCI Vault(`coursefit-secrets`)에 있고, External Secrets가 쿠버네티스 Secret으로 만든다.
+무슨 비밀이 어디서 오는지는 [`../secrets`](../secrets)에 있다. 값은 깃에 없다.
+
+| Secret (네임스페이스) | 금고의 비밀 | 금고에 넣는 JSON의 키 |
+| --- | --- | --- |
+| `coursefit-db` (coursefit) | `coursefit-db` | `POSTGRES_PASSWORD`, `REDIS_PASSWORD` |
+| `coursefit-sentry` (coursefit) | `coursefit-sentry` | `SENTRY_DSN` |
+| `coursefit-photos` (coursefit) | `coursefit-photos` | `PHOTO_ENDPOINT`, `PHOTO_ACCESS_KEY`, `PHOTO_SECRET_KEY` |
+| `grafana-admin` (monitoring) | `grafana-admin` | `admin-password` |
+
+값을 바꾸려면 OCI 콘솔에서 그 비밀의 새 버전을 만든다. 한 시간 안에 Secret이 따라 바뀌고, 환경 변수는 파드가 다시 뜰 때 읽는다.
+DB 비밀번호는 금고만 바꾸면 접속이 끊긴다 (`../secrets/coursefit-db.yaml` 참고).
+
+처음 한 번 준비하기:
+
+1. `infra/bootstrap`을 적용해 금고와 서버의 읽기 권한을 만든다 ([infra/README.md](../../../infra/README.md)).
+2. OCI 콘솔에서 금고에 위 표의 비밀 네 개를 만든다. 암호화 키는 `coursefit-secrets`, 내용은 JSON 한 줄이다.
+   사진 키는 `coursefit-photos` 사용자의 Customer Secret Key로 발급한다.
+3. External Secrets를 설치하고 금고 연결을 넣는다 (저장소 맨 위에서).
+   ```bash
+   kubectl apply -f coursefit-be/deploy/argocd/external-secrets.yaml
+   sed "s|<금고 OCID>|$(terraform -chdir=infra/bootstrap output -raw vault_id)|" \
+     coursefit-be/deploy/secrets/cluster-secret-store.yaml | kubectl apply -f -
+   kubectl get clustersecretstore oci-vault   # READY True
+   kubectl apply -f coursefit-be/deploy/argocd/secrets.yaml
+   kubectl get externalsecret -A               # 모두 SecretSynced
+   ```
+
+**로컬(kind)**: 금고에 닿을 서버 신원이 없으니 Secret을 손으로 넣는다.
+
 ```bash
 cp deploy/k8s/20-secret.example.yaml deploy/k8s/20-secret.yaml
 # 20-secret.yaml 을 열어 비밀번호 두 곳(POSTGRES_PASSWORD, DATABASE_URL)을 같은 값으로 바꾼다.
@@ -47,12 +77,12 @@ cp deploy/k8s/20-secret.example.yaml deploy/k8s/20-secret.yaml
 
 ## 4. 올리기
 
-네임스페이스와 Secret은 손으로 먼저 넣는다. 나머지는 묶음(kustomization)으로 올린다.
+네임스페이스를 먼저 넣는다. 나머지는 묶음(kustomization)으로 올린다.
 `40-backend.yaml`만 따로 `apply -f` 하면 이미지 주소가 바뀌지 않아 받지 못한다.
 
 ```bash
 kubectl apply -f deploy/k8s/00-namespace.yaml
-kubectl apply -f deploy/k8s/20-secret.yaml
+kubectl apply -f deploy/k8s/20-secret.yaml   # 로컬(kind)만. 운영 서버는 3번의 금고에서 온다
 ```
 
 - **운영 서버**: `kubectl apply -f deploy/argocd/application.yaml` 한 번이면 ArgoCD가 나머지를 올린다.

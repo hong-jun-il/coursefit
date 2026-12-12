@@ -5,6 +5,6 @@ metadata:
   name: coursefit
   annotations:
     # ArgoCD에서 coursefit 앱을 지우거나 이 파일을 묶음에서 빼도 네임스페이스는 남긴다.
-    # 네임스페이스가 지워지면 안의 PostgreSQL 데이터(PVC)와 손으로 만든 Secret이 함께 사라진다.
+    # 네임스페이스가 지워지면 안의 PostgreSQL 데이터(PVC)와 Secret이 함께 사라진다.
     # 정말 지우려면 kubectl delete namespace coursefit을 직접 한다.
     argocd.argoproj.io/sync-options: Delete=false
