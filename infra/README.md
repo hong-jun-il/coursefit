@@ -5,7 +5,7 @@
 | 폴더 | 무엇 | 누가 적용하나 |
 |---|---|---|
 | `terraform` | 서버 앞의 방화벽(보안 목록) | GitHub Actions (`.github/workflows/terraform.yml`) |
-| `bootstrap` | 상태 파일 버킷, GitHub Actions용 OCI 계정과 권한 | 사람이 처음 한 번 |
+| `bootstrap` | 상태 파일 버킷, 커뮤니티 사진 버킷, 운영 비밀 금고(Vault), GitHub Actions용·사진용 OCI 계정과 권한, 서버가 금고를 읽는 권한 | 사람이 처음 한 번 |
 
 ## 바꾸는 법
 
