@@ -18,10 +18,12 @@
 oci session authenticate --region ap-singapore-2 --profile-name coursefit
 (umask 077 && openssl genrsa -out ~/.oci/coursefit-terraform.pem 2048)
 openssl rsa -in ~/.oci/coursefit-terraform.pem -pubout -out ~/.oci/coursefit-terraform.pub.pem
-terraform -chdir=infra/bootstrap init
+terraform -chdir=infra/bootstrap init -backend-config=../terraform/backend.hcl
 terraform -chdir=infra/bootstrap apply
 infra/bootstrap/set-secrets.sh
 ```
+
+`bootstrap`의 상태 파일도 `coursefit-tfstate` 버킷의 `bootstrap.tfstate`에 둔다. 버킷이 아직 없는 새 계정이라면 `bootstrap/main.tf`의 `backend "oci"` 블록을 잠시 빼고 적용한다. 그다음 `set-secrets.sh`로 `backend.hcl`을 만들고 블록을 되돌린 뒤 `init -migrate-state -backend-config=../terraform/backend.hcl`로 옮긴다.
 
 `terraform.tfvars`, `backend.hcl`, 상태 파일에는 계정 정보가 들어 있어 깃에 올리지 않는다.
 
