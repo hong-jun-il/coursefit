@@ -13,12 +13,16 @@ from sqlalchemy import (
     Column,
     DateTime,
     ForeignKey,
+    Index,
     Integer,
     MetaData,
     String,
     Table,
     Text,
+    UniqueConstraint,
     create_engine,
+    false,
+    func,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.engine import URL, Engine
@@ -165,6 +169,96 @@ roadmap_save = Table(
     Column("student_id", String(20), ForeignKey("student.id", ondelete="CASCADE"), primary_key=True),
     Column("shared_id", Integer, ForeignKey("shared_roadmap.id", ondelete="CASCADE"), primary_key=True),
     Column("created_at", DateTime(timezone=True), nullable=False, index=True),
+)
+
+# --- 커뮤니티 ---
+# 글과 댓글에는 쓴 학생의 학번이 있지만 밖으로는 보내지 않는다. 화면에는 입학 연도(24학번)만 나간다.
+community_post = Table(
+    "community_post",
+    metadata,
+    Column("id", Integer, primary_key=True, autoincrement=True),
+    Column("student_id", String(20), ForeignKey("student.id", ondelete="CASCADE"), index=True, nullable=False),
+    Column("track_id", String(40), index=True, nullable=False),
+    Column("title", String(60), nullable=False),
+    Column("body", Text, nullable=False),
+    Column("created_at", DateTime(timezone=True), index=True, nullable=False),
+    Column("seen_at", DateTime(timezone=True), nullable=False),  # 글쓴이가 마지막으로 본 때. "새 댓글"을 가린다
+    # 익명으로 쓴 글. 닉네임 대신 "익명"이 보인다. 이 글에 글쓴이가 단 댓글도 익명이다
+    Column("anonymous", Boolean, nullable=False, default=False, server_default=false()),
+    # 신고된 글을 지우면 바로 없애지 않고 이 시각만 적는다. 30일 뒤 정리 작업이 지운다
+    Column("deleted_at", DateTime(timezone=True)),
+)
+
+# 커뮤니티에 보이는 이름. 처음 글이나 댓글을 쓸 때 정하고, 30일에 한 번 바꿀 수 있다.
+# 대소문자만 다른 닉네임은 같은 것으로 본다.
+community_profile = Table(
+    "community_profile",
+    metadata,
+    Column("student_id", String(20), ForeignKey("student.id", ondelete="CASCADE"), primary_key=True),
+    Column("nickname", String(10), nullable=False),
+    # 학생이 마지막으로 바꾼 때. 자동으로 받은 이름을 아직 안 바꿨으면 비어 있다 (바로 바꿀 수 있다)
+    Column("changed_at", DateTime(timezone=True)),
+    # 프로필 사진의 파일 이름 (사진을 두는 곳은 글 사진과 같다). 비어 있으면 상상부기를 보여준다
+    Column("avatar", String(32)),
+)
+Index("community_profile_nickname_key", func.lower(community_profile.c.nickname), unique=True)
+
+community_photo = Table(
+    "community_photo",
+    metadata,
+    Column("id", String(32), primary_key=True),  # 추측할 수 없는 무작위 이름. 파일 이름이기도 하다
+    Column("student_id", String(20), ForeignKey("student.id", ondelete="SET NULL")),
+    # 비어 있으면 어느 글에도 붙지 않은 사진이다. 하루가 지나면 정리 작업이 지운다
+    Column("post_id", Integer, ForeignKey("community_post.id", ondelete="SET NULL"), index=True),
+    Column("position", Integer, nullable=False, default=0),
+    Column("width", Integer, nullable=False),
+    Column("height", Integer, nullable=False),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+)
+
+community_comment = Table(
+    "community_comment",
+    metadata,
+    Column("id", Integer, primary_key=True, autoincrement=True),
+    Column("post_id", Integer, ForeignKey("community_post.id", ondelete="CASCADE"), index=True, nullable=False),
+    Column("parent_id", Integer, ForeignKey("community_comment.id", ondelete="CASCADE"), index=True),  # 답글일 때
+    Column("student_id", String(20), ForeignKey("student.id", ondelete="CASCADE"), index=True, nullable=False),
+    Column("body", String(1000), nullable=False),
+    # 익명으로 단 댓글. 닉네임과 프로필 사진 대신 "익명"과 상상부기가 보인다
+    Column("anonymous", Boolean, nullable=False, default=False, server_default=false()),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+    Column("deleted_at", DateTime(timezone=True)),  # 답글이 달린 댓글을 지우면 자리만 남긴다
+)
+
+community_post_like = Table(
+    "community_post_like",
+    metadata,
+    Column("student_id", String(20), ForeignKey("student.id", ondelete="CASCADE"), primary_key=True),
+    Column("post_id", Integer, ForeignKey("community_post.id", ondelete="CASCADE"), primary_key=True, index=True),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+)
+
+community_comment_like = Table(
+    "community_comment_like",
+    metadata,
+    Column("student_id", String(20), ForeignKey("student.id", ondelete="CASCADE"), primary_key=True),
+    Column("comment_id", Integer, ForeignKey("community_comment.id", ondelete="CASCADE"), primary_key=True, index=True),
+)
+
+# 신고. 글이나 댓글이 지워져도 남도록 신고한 때의 내용을 함께 적어 둔다.
+community_report = Table(
+    "community_report",
+    metadata,
+    Column("id", Integer, primary_key=True, autoincrement=True),
+    Column("student_id", String(20), ForeignKey("student.id", ondelete="CASCADE"), nullable=False),  # 신고한 학생
+    Column("kind", String(10), nullable=False),  # post | comment
+    Column("target_id", Integer, nullable=False),
+    Column("author_id", String(20), nullable=False),  # 신고당한 글을 쓴 학생
+    Column("reason", String(20), nullable=False),
+    Column("detail", String(200)),
+    Column("snapshot", Text, nullable=False),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+    UniqueConstraint("student_id", "kind", "target_id"),  # 같은 것을 두 번 신고하지 않는다
 )
 
 # 정해진 시각에 도는 작업의 실행 기록. (이름, 회차)가 같은 줄은 하나만 들어가므로,

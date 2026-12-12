@@ -15,6 +15,11 @@ coursefit-be
 ├─ app/sessions.py   종정시로 로그인한 학생의 데이터를 로그인해 있는 동안만 Redis에 둔다 (설정이 없으면 메모리)
 ├─ app/scheduler.py  켜져 있는 동안 정해진 시각에 비교과를 수집해 DB에 넣는다
 ├─ app/monitoring.py 에러와 비교과 수집 실패를 Sentry로 알리기 (SENTRY_DSN이 있을 때만, 학생 정보는 가린다)
+├─ app/community.py  커뮤니티의 글·댓글·사진·신고를 DB에서 읽고 쓰기 (화면용 API는 app/api/community.py)
+├─ app/nicknames.py  처음 로그인한 학생에게 줄 커뮤니티 닉네임 ("근엄한 날치"처럼 형용사 + 동물·생선)
+├─ app/images.py     올린 사진을 작은 WebP로 바꾸기 (위치 정보 삭제)
+├─ app/photos.py     사진 파일을 두는 곳 (로컬 폴더 또는 OCI Object Storage)
+├─ app/clean_photos.py  쓰지 않는 사진 지우기
 ├─ app/models.py     학생 쪽 데이터 모델 (pydantic)
 ├─ app/db.py         DB 연결과 테이블 정의 (SQLAlchemy Core)
 ├─ app/store.py      학생 쪽 상태 읽기·쓰기 (PostgreSQL)

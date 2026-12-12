@@ -16,6 +16,7 @@
 | `45-traefik.yaml`         | Traefik 설정: https로 돌리기, 인증서 자동 발급 (k3s 전용) |
 | `50-ingress.yaml`         | 바깥 요청을 백엔드로. `/api`만 연다 (k3s Traefik) |
 | `60-collect.yaml`         | 비교과 수집 CronJob (매일 05:00, 12:00)       |
+| `65-clean-photos.yaml`    | 쓰지 않는 커뮤니티 사진 정리 CronJob (매일 04:30) |
 | `70-network-policy.yaml`  | 파드마다 통신할 수 있는 곳 (NetworkPolicy)    |
 
 `compose`와의 대응: `db` → `30-postgres`, `redis` → `35-redis`, `be` → `40-backend`, `environment` → Secret, 외부 포트 → Ingress.

@@ -38,7 +38,7 @@ export function TextField({ label, error, trailing, className, ...rest }: Props)
         <p
           id={`${id}-error`}
           role="alert"
-          className="text-danger-strong text-[13.5px] leading-normal font-semibold"
+          className="text-danger text-[13.5px] leading-normal font-semibold"
         >
           {error}
         </p>

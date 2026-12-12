@@ -13,3 +13,6 @@ deploy
 !.env.example
 programs_test.json
 .git
+
+# 개발할 때 올린 커뮤니티 사진
+uploads/

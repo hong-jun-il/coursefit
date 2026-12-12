@@ -25,7 +25,8 @@ coursefit-fe/src
 │  ├─ (main)/home/          홈: 졸업요건 진행 현황과 로드맵 달성률
 │  ├─ (main)/roadmap/       로드맵: 확정 로드맵 또는 탐색 로드맵, 학기 상세는 이 화면 위에 겹쳐 연다
 │  ├─ (main)/my/            MY: 내 정보, 동의 내역으로 가는 줄, 로그아웃, 버전
-│  ├─ (main)/timetable, community   아직 자리만 있는 페이지
+│  ├─ (main)/timetable/     아직 자리만 있는 페이지
+│  ├─ (main)/community/     커뮤니티: 내 트랙의 글 목록
 │  ├─ (sub)/                탭에서 한 단계 들어간 화면들. 위쪽에 뒤로 가기가 있고 네브바도 그대로 있다
 │  ├─ (sub)/home/programs/  비교과 전체
 │  ├─ (sub)/home/programs/[id]/  비교과 상세 (포스터 전체 보기는 이 화면 위에 겹쳐 연다)
@@ -34,16 +35,18 @@ coursefit-fe/src
 │  ├─ (sub)/roadmap/track-change/  트랙 바꿔보기 (고르기 → 계산 중 → 결과)
 │  ├─ (sub)/roadmap/publish/  내 로드맵 공개
 │  ├─ (sub)/roadmap/seniors/  선배 로드맵 (이번 학기·랭킹·저장함), [id]는 상세, careers는 취업현황
+│  ├─ (sub)/community/      글쓰기(new), 내 글(mine), 글 상세([id])와 수정([id]/edit)
 │  └─ providers.tsx         TanStack Query, Motion 설정
 ├─ components/
 │  ├─ ui/                   공용 컴포넌트 (Button, OptionCard, PickCard, Notice, Chip, FilterChips, Meter, Tabs, Card, TextField, Spinner, BottomSheet, ConfirmDialog, PopMenu, motion)
-│  └─ layout/               PhoneFrame, OnboardingHeader, BottomNav, SubHeader, StepLayout, PagePlaceholder
+│  └─ layout/               PhoneFrame, OnboardingHeader, BottomNav, BottomBar, SubHeader, StepLayout, PagePlaceholder
 ├─ features/onboarding/     온보딩 화면 (steps/, components/, api.ts, LoginScreen, OnboardingFlow)
 ├─ features/home/           홈 화면과 그 아래 화면 (HomeScreen, ProgramsScreen, NoticesScreen, components/, api.ts)
 ├─ features/roadmap/        로드맵 화면 (RoadmapScreen, TrackChangeScreen, components/, api.ts). 학기 시트의 내용은 components/TermDetail(상세)과 components/AddPanel·add/(담기), 로드맵 바꾸기·만들기 시트는 components/RoadmapSheets
 ├─ features/seniors/        선배 로드맵 화면 (SeniorsScreen, SeniorDetailScreen, CareersScreen, PublishScreen, components/, api.ts)
+├─ features/community/      커뮤니티 화면 (CommunityScreen, PostScreen, WriteScreen, EditScreen, MineScreen, components/, api.ts, shrink.ts: 사진 줄이기)
 ├─ features/my/             MY 화면 (MyScreen, ConsentScreen, components/, api.ts)
-├─ hooks/                   훅 (useFlowState, useStepData, useSubmitStep, useOnboardingHeader, useStudentId, useRequireStudent, usePrograms, useNotices, useMe, useSheet, useDebounced)
+├─ hooks/                   훅 (useFlowState, useStepData, useSubmitStep, useOnboardingHeader, useStudentId, useRequireStudent, usePrograms, useNotices, useMe, useSheet, useDebounced, useLeaveGuard, useVisit)
 ├─ stores/                  zustand 스토어 (온보딩 헤더의 뒤로 가기와 테스트 문항 표시, 토스트, 보고 있는 로드맵, 선배 로드맵의 탭)
 ├─ lib/                     바깥 것을 감싼 코드: fetch(api.ts), localStorage(session.ts), 캐시 키(queryKeys.ts)
 ├─ utils/                   입력만으로 결과가 정해지는 작은 함수 (cn, format, korean, date)
@@ -62,10 +65,11 @@ coursefit-fe/src
 - 잠깐 알리고 사라질 안내는 토스트로 띄운다 (`stores/toastStore.ts`의 `toast`). 토스트는 `components/ui/Toaster.tsx`가 앱 전체에 한 번만 그린다.
 - 시안에는 있지만 아직 만들지 않은 버튼은 모양을 시안대로 두고, 누르면 `toastSoon()`으로 준비 중이라고 알린다. 화면 안에 안내 문구를 끼워 넣지 않는다.
 - 여러 화면에 걸쳐 그대로 있어야 하는 것은 `layout.tsx`에 둔다. 하단 네브바는 최상위 `app/layout.tsx`에 있어 모든 화면에 항상 나온다. 로그인 전인 온보딩에서만 숨는다 (`BottomNav`가 주소를 보고 숨긴다). 온보딩 헤더는 `onboarding/layout.tsx`에 있다.
-- 네브바가 항상 있으므로, 화면 맨 아래에 붙는 버튼은 네브바 위에 온다. 맨 아래 여백을 크게 잡지 않는다.
+- 네브바가 항상 있으므로, 화면 맨 아래에 붙는 버튼은 네브바 위에 온다. 화면의 큰 버튼은 `components/layout/BottomBar`에 넣어 스크롤해도 같은 자리에 고정한다. 맨 아래 여백을 크게 잡지 않는다.
 - **줄 간격은 1.2배로 고정한다.** `normal`로 두면 글꼴이 늦게 바뀔 때 화면이 밀린다. `globals.css`에서 Tailwind의 기본 줄 간격(1.5배)을 껐다. 시안에 `line-height`가 적힌 글에만 `leading-[1.4]`처럼 직접 준다. 이것이 어긋나면 화면 전체가 세로로 늘어난다.
 - **시안과 맞는지는 크기로 확인한다.** 시안 화면과 우리 화면을 같은 너비(390px)로 띄워 카드의 높이를 재면 차이가 바로 드러난다. 구분선이 있는 줄은 줄 높이에 선이 포함되어야 한다.
 - 색과 글꼴은 `app/globals.css`의 `@theme` 토큰을 쓴다 (`bg-primary`, `text-muted`). 색 값을 직접 쓰지 않고, 시안에 새 색이 있으면 토큰을 더한다.
+- 큰 버튼은 높이 56px·모서리 16px(`h-14 rounded-2xl`), 시트·모달의 덮개는 `bg-ink/45`, 위험·경고는 `danger` 색 하나, 날짜는 `2026.12.02`, 드롭다운 화살표는 `components/ui/Chevron`, 빈 화면의 제목은 19px·800으로 통일한다 (시안 2026-12-11).
 - 움직임은 Motion으로 넣는다. 누름·선택 같은 상태 전환은 0.15~0.25초로 짧게 하고, 입력칸과 버튼의 포커스·선택 전환은 200ms로 맞춘다.
 - 화면이 처음 나타날 때의 효과(카드 등장, 숫자 세기, 막대 차오르기)는 0.35~0.6초까지 쓴다. 통통 튀는 효과는 쓰지 않는다.
 - 등장 효과는 데이터를 기다렸다가 그릴 때만 튼다. 받아 둔 데이터로 바로 그리거나 다른 탭에 다녀왔을 때는 틀지 않는다 (`components/ui/motion.tsx`의 `Intro`, `Rise`, `CountUp`, `Track`, `Fill`을 쓴다).

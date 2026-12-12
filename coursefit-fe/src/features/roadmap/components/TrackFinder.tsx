@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { BottomBar } from "@/components/layout/BottomBar";
 import { SubHeader } from "@/components/layout/SubHeader";
 import { Button, FilterChips, Notice, Spinner } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
@@ -141,11 +142,11 @@ export function TrackFinder({
           </p>
         )}
       </div>
-      <div className="sticky bottom-[84px] mt-auto bg-white px-6 pt-[18px] pb-4">
+      <BottomBar>
         <Button disabled={!picked} onClick={() => picked && onPick(picked)}>
           {picked ? `${withRo(picked.name)} 바꿔보기` : "트랙을 골라 주세요"}
         </Button>
-      </div>
+      </BottomBar>
     </div>
   );
 }

@@ -23,6 +23,14 @@ export const queryKeys = {
   programs: (filter: string) => ["programs", filter] as const,
   program: (id: number) => ["programs", "detail", id] as const,
   notices: (category: string, query: string) => ["notices", category, query] as const,
+  // community로 시작하므로, 글이나 댓글을 고친 뒤 community를 다시 받게 하면 목록·상세·내 글이 함께 새로워진다
+  community: ["community"] as const,
+  communityTracks: ["community", "tracks"] as const,
+  communityFeed: (track: string | null) => ["community", "feed", track] as const,
+  communityPost: (id: number) => ["community", "post", id] as const,
+  communityMine: (tab: string) => ["community", "mine", tab] as const,
+  communityMe: ["community", "me"] as const,
+  communityNickname: (name: string) => ["community", "nickname", name] as const,
   flowState: ["onboarding", "state"] as const,
   step: (step: StepId) => ["onboarding", "step", step] as const,
 };

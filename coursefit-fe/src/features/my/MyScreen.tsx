@@ -1,9 +1,12 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
+import { AnimatePresence } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Intro, Notice, Rise } from "@/components/ui";
+import { NicknameSheet, useCommunityMe } from "@/features/community/components/Nickname";
+import { AvatarButton, ProfilePhotoSheet } from "@/features/community/components/ProfilePhoto";
 import { useMe } from "@/hooks/useMe";
 import { errorMessage } from "@/lib/api";
 import { clearStudentId } from "@/lib/session";
@@ -15,20 +18,24 @@ import { shortUnitName } from "@/utils/korean";
 import { myApi } from "./api";
 import { ActionRow, LinkRow, SettingsCard, SoonRow, ValueRow } from "./components/SettingsCard";
 
-/** 맨 위: 이름, 소속·학기·주야, 트랙. */
-function Profile({ student }: { student: StudentBrief }) {
+/** 맨 위: 프로필 사진, 이름, 소속·학기·주야, 트랙. 사진을 누르면 바꿀 수 있다. */
+function Profile({
+  student,
+  avatar,
+  onAvatar,
+}: {
+  student: StudentBrief;
+  /** 커뮤니티에 올린 프로필 사진. 비어 있으면 상상부기다 */
+  avatar: string | null;
+  onAvatar: () => void;
+}) {
   const { track1, track2 } = student.program;
   const tracks = [track1, track2].filter((t) => t !== null);
   return (
     <header className="flex flex-col gap-3.5 bg-white px-6 pt-3.5 pb-1 sm:rounded-t-[20px]">
       <h1 className="text-[22px] font-extrabold tracking-[-0.03em]">MY</h1>
       <div className="flex items-center gap-3">
-        <span
-          aria-hidden="true"
-          className="bg-primary-soft text-primary-strong flex size-[52px] flex-none items-center justify-center rounded-full text-xl font-extrabold"
-        >
-          {student.name.slice(0, 1)}
-        </span>
+        <AvatarButton size={52} src={avatar} onClick={onAvatar} />
         <div className="flex flex-col gap-[3px]">
           <p className="text-[19px] font-extrabold tracking-[-0.02em]">{student.name}님</p>
           <p className="text-muted text-[13.5px]">
@@ -117,6 +124,9 @@ export function MyScreen() {
   const router = useRouter();
   const client = useQueryClient();
   const { data, error } = useMe();
+  const community = useCommunityMe();
+  const [renaming, setRenaming] = useState(false);
+  const [picking, setPicking] = useState(false);
   // 데이터를 기다렸다가 그릴 때만 등장 효과를 튼다
   const [intro] = useState(!data);
 
@@ -142,7 +152,11 @@ export function MyScreen() {
 
   return (
     <div className="bg-surface flex flex-1 flex-col sm:rounded-t-[20px]">
-      <Profile student={data.student} />
+      <Profile
+        student={data.student}
+        avatar={community.data?.avatar_url ?? null}
+        onAvatar={() => community.data && setPicking(true)}
+      />
       <Intro play={intro} className="flex flex-col gap-2.5 px-4 pt-3 pb-4">
         <Rise>
           <SettingsCard title="알림">
@@ -152,6 +166,17 @@ export function MyScreen() {
               trailing="switch"
             />
             <SoonRow label="야간에는 받지 않기" detail="21:00 ~ 08:00" trailing="switch" />
+          </SettingsCard>
+        </Rise>
+        <Rise>
+          {/* 닉네임은 실명과 섞이지 않게 맨 위 프로필이 아닌 이 칸에 따로 둔다 */}
+          <SettingsCard title="커뮤니티">
+            <ActionRow
+              label="닉네임"
+              value={community.data?.nickname ?? ""}
+              onClick={() => community.data && setRenaming(true)}
+            />
+            <LinkRow href="/community/mine" label="내 글" />
           </SettingsCard>
         </Rise>
         <Rise>
@@ -176,6 +201,14 @@ export function MyScreen() {
           </SettingsCard>
         </Rise>
       </Intro>
+      <AnimatePresence>
+        {renaming && community.data && (
+          <NicknameSheet key="nickname" me={community.data} onClose={() => setRenaming(false)} />
+        )}
+        {picking && community.data && (
+          <ProfilePhotoSheet key="photo" me={community.data} onClose={() => setPicking(false)} />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

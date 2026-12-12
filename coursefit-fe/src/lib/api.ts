@@ -18,10 +18,12 @@ export async function api<T>(path: string, { method = "GET", body }: Options = {
   const res = await fetch(`/api${path}`, {
     method,
     headers: {
-      "Content-Type": "application/json",
+      // 파일(사진)은 그대로 보내고, 나머지는 JSON으로 보낸다
+      "Content-Type":
+        body instanceof Blob ? body.type || "application/octet-stream" : "application/json",
       ...(studentId ? { "X-Student-Id": studentId } : {}),
     },
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body: body === undefined || body instanceof Blob ? body : JSON.stringify(body),
   });
   if (!res.ok) {
     let message = "요청을 처리하지 못했어요. 잠시 뒤에 다시 시도해 주세요.";

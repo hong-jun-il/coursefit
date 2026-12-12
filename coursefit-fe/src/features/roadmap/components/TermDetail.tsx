@@ -123,7 +123,7 @@ export function TermDetail({
         </>
       )}
       {error && (
-        <p role="alert" className="text-danger-strong pt-2 text-[13px] font-semibold">
+        <p role="alert" className="text-danger pt-2 text-[13px] font-semibold">
           {error}
         </p>
       )}

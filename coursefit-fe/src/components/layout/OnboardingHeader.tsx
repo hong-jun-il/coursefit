@@ -1,6 +1,7 @@
 "use client";
 
 import { useOnboardingHeaderStore } from "@/stores/onboardingHeaderStore";
+import { backButton, backHeader } from "./SubHeader";
 
 /** 온보딩 상단에 고정되는 헤더. 레이아웃에 한 번만 그려져서 단계가 바뀌어도 다시 만들어지지 않는다. */
 export function OnboardingHeader() {
@@ -9,14 +10,9 @@ export function OnboardingHeader() {
   const showBack = onBack && !override;
 
   return (
-    <header className="sticky top-0 z-10 flex h-11 flex-none items-center bg-white px-2 sm:rounded-t-[20px]">
+    <header className={backHeader}>
       {showBack && (
-        <button
-          type="button"
-          onClick={onBack}
-          aria-label="이전 단계로"
-          className="text-muted flex size-11 flex-none items-center justify-center text-2xl"
-        >
+        <button type="button" onClick={onBack} aria-label="이전 단계로" className={backButton}>
           ‹
         </button>
       )}

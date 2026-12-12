@@ -29,7 +29,7 @@ export function ConfirmDialog({
         type="button"
         aria-label="닫기"
         onClick={onClose}
-        className="bg-ink/50 absolute inset-0"
+        className="bg-ink/45 absolute inset-0"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
@@ -58,7 +58,7 @@ export function ConfirmDialog({
           <button
             type="button"
             onClick={onClose}
-            className="bg-surface flex h-[52px] flex-1 items-center justify-center rounded-[14px] text-[15.5px] font-bold transition-[scale] duration-200 active:scale-[0.98]"
+            className="bg-surface flex h-14 flex-1 items-center justify-center rounded-2xl text-[15.5px] font-bold transition-[scale] duration-200 active:scale-[0.98]"
           >
             취소
           </button>
@@ -66,7 +66,7 @@ export function ConfirmDialog({
             type="button"
             onClick={onConfirm}
             disabled={pending}
-            className="bg-danger flex h-[52px] flex-1 items-center justify-center rounded-[14px] text-[15.5px] font-bold text-white transition-[scale,opacity] duration-200 active:scale-[0.98] disabled:opacity-60"
+            className="bg-danger flex h-14 flex-1 items-center justify-center rounded-2xl text-[15.5px] font-bold text-white transition-[scale,opacity] duration-200 active:scale-[0.98] disabled:opacity-60"
           >
             {confirmLabel}
           </button>

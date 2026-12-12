@@ -9,8 +9,9 @@ import { cn } from "@/utils/cn";
 /** 토스트가 떠 있는 시간. 버튼이 있으면 누를 시간을 더 준다. */
 const SHOWN_MS = 2200;
 const WITH_ACTION_MS = 4500;
-/** 네브바 위에 버튼 줄이 하나 더 붙어 있는 화면 (선배 로드맵 상세와 내 로드맵 공개의 저장 버튼) */
-const WITH_BOTTOM_BAR = /^\/roadmap\/(seniors\/\d+|publish)$/;
+/** 네브바 위에 버튼 줄(BottomBar)이나 댓글 입력칸이 하나 더 붙어 있는 화면 */
+const WITH_BOTTOM_BAR =
+  /^\/(roadmap\/(seniors\/(\d+|careers)|publish|track-change)|community\/(new|\d+(\/edit)?)|home\/programs\/\d+)$/;
 
 /**
  * 화면 아래에서 올라왔다가 잠시 뒤 사라지는 안내. 앱 전체에 한 번만 둔다 (providers.tsx).

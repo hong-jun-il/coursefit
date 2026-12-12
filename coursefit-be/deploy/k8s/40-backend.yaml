@@ -34,6 +34,11 @@ spec:
           # 태그는 커밋마다 달라서 같은 태그를 다시 받을 일이 없다 (IfNotPresent).
           image: coursefit-be
           imagePullPolicy: IfNotPresent
+          envFrom:
+            # 커뮤니티 사진을 두는 버킷. Secret이 없으면 사진만 올릴 수 없고 나머지는 그대로 된다
+            - secretRef:
+                name: coursefit-photos
+                optional: true
           env:
             - name: DATABASE_URL
               valueFrom:

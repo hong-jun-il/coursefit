@@ -1,5 +1,5 @@
-import { PagePlaceholder } from "@/components/layout/PagePlaceholder";
+import { CommunityScreen } from "@/features/community/CommunityScreen";
 
 export default function CommunityPage() {
-  return <PagePlaceholder name="커뮤니티" />;
+  return <CommunityScreen />;
 }

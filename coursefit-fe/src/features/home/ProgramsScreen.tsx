@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useState } from "react";
 import { SubHeader } from "@/components/layout/SubHeader";
-import { CountUp, Fill, FilterChips, Intro, Rise, Track } from "@/components/ui";
+import { Chevron, CountUp, Fill, FilterChips, Intro, Rise, Track } from "@/components/ui";
 import { usePrograms } from "@/hooks/usePrograms";
 import { useRequireStudent } from "@/hooks/useRequireStudent";
 import { errorMessage } from "@/lib/api";
+import { toastSoon } from "@/stores/toastStore";
 import type { Program, ProgramFilter, ProgramPoints } from "@/types/home";
 import { startLabel } from "@/utils/date";
 import { DeadlineBadge } from "./components/DeadlineBadge";
@@ -150,9 +151,16 @@ export function ProgramsScreen() {
           <ListSkeleton />
         ) : (
           <Rise>
-            <div className="text-muted flex justify-between px-5 pt-2.5 text-[13px]">
+            <div className="text-muted flex items-center justify-between px-5 pt-2.5 text-[13px]">
               <span>{data.items.length}개</span>
-              <span className="text-ink font-bold">마감 빠른 순</span>
+              <button
+                type="button"
+                onClick={toastSoon}
+                className="text-ink -my-3 flex min-h-10 items-center gap-1 font-bold"
+              >
+                마감 빠른 순
+                <Chevron />
+              </button>
             </div>
             {data.items.length === 0 ? (
               <p className="text-muted px-5 py-6 text-sm">{EMPTY[filter]}</p>

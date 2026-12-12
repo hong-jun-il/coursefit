@@ -68,6 +68,53 @@ Table student {
   Note: '학생 자리. 학생이 만든 것을 학번에 매어 둔다. 이름, 이수 과목, 성적은 DB에 넣지 않는다'
 }
 
+Table community_post {
+  id integer [pk, increment]
+  student_id varchar(20) [not null]
+  track_id varchar(40) [not null]
+  title varchar(60) [not null]
+  body text [not null]
+  created_at timestamptz [not null]
+  seen_at timestamptz [not null]
+  anonymous boolean [not null, default: 'false']
+  deleted_at timestamptz
+
+  indexes {
+    created_at
+    student_id
+    track_id
+  }
+
+  Note: '커뮤니티 글. 밖으로는 학번 대신 닉네임과 입학 연도만 보낸다. 익명 글은 닉네임도 숨긴다'
+}
+
+Table community_profile {
+  student_id varchar(20) [pk]
+  nickname varchar(10) [not null]
+  changed_at timestamptz
+  avatar varchar(32)
+
+  indexes {
+    nickname
+  }
+
+  Note: '커뮤니티 닉네임. 30일에 한 번 바꾼다. 대소문자만 다른 이름은 같은 것으로 본다'
+}
+
+Table community_report {
+  id integer [pk, increment]
+  student_id varchar(20) [not null]
+  kind varchar(10) [not null]
+  target_id integer [not null]
+  author_id varchar(20) [not null]
+  reason varchar(20) [not null]
+  detail varchar(200)
+  snapshot text [not null]
+  created_at timestamptz [not null]
+
+  Note: '신고. 신고한 때의 내용을 함께 남긴다'
+}
+
 Table onboarding {
   student_id varchar(20) [pk]
   branch varchar(30) [not null, note: '갈래: confirmed | freshman | first_year_done | undeclared | dept_major']
@@ -119,6 +166,54 @@ Table shared_roadmap {
   Note: '학생이 공개한 선배 로드맵. 학생당 1행. 공개를 끄면 data를 비운다. 이수 과목을 담는 유일한 표이고, 이름과 학번은 담지 않는다'
 }
 
+Table community_comment {
+  id integer [pk, increment]
+  post_id integer [not null]
+  parent_id integer
+  student_id varchar(20) [not null]
+  body varchar(1000) [not null]
+  anonymous boolean [not null, default: 'false']
+  created_at timestamptz [not null]
+  deleted_at timestamptz
+
+  indexes {
+    parent_id
+    post_id
+    student_id
+  }
+
+  Note: '댓글과 답글(parent_id). 답글이 달린 댓글을 지우면 자리만 남긴다'
+}
+
+Table community_photo {
+  id varchar(32) [pk]
+  student_id varchar(20)
+  post_id integer
+  position integer [not null]
+  width integer [not null]
+  height integer [not null]
+  created_at timestamptz [not null]
+
+  indexes {
+    post_id
+  }
+
+  Note: '글에 붙인 사진. 파일은 Object Storage에 있다. post_id가 비어 있으면 하루 뒤 지운다'
+}
+
+Table community_post_like {
+  student_id varchar(20)
+  post_id integer
+  created_at timestamptz [not null]
+
+  indexes {
+    (student_id, post_id) [pk]
+    post_id
+  }
+
+  Note: '글 좋아요'
+}
+
 Table roadmap_save {
   student_id varchar(20)
   shared_id integer
@@ -132,10 +227,34 @@ Table roadmap_save {
   Note: '선배 로드맵 저장함. 선배가 공개를 끄면 지운다'
 }
 
+Table community_comment_like {
+  student_id varchar(20)
+  comment_id integer
+
+  indexes {
+    (student_id, comment_id) [pk]
+    comment_id
+  }
+
+  Note: '댓글 좋아요'
+}
+
+Ref: community_post.student_id > student.id [delete: cascade]
+Ref: community_profile.student_id - student.id [delete: cascade]
+Ref: community_report.student_id > student.id [delete: cascade]
 Ref: onboarding.student_id - student.id [delete: cascade]
 Ref: roadmap.student_id > student.id [delete: cascade]
 Ref: saved_program.student_id > student.id [delete: cascade]
 Ref: saved_program.program_id > program.id [delete: cascade]
 Ref: shared_roadmap.student_id > student.id [delete: cascade]
+Ref: community_comment.post_id > community_post.id [delete: cascade]
+Ref: community_comment.parent_id > community_comment.id [delete: cascade]
+Ref: community_comment.student_id > student.id [delete: cascade]
+Ref: community_photo.student_id > student.id [delete: set null]
+Ref: community_photo.post_id > community_post.id [delete: set null]
+Ref: community_post_like.student_id > student.id [delete: cascade]
+Ref: community_post_like.post_id > community_post.id [delete: cascade]
 Ref: roadmap_save.student_id > student.id [delete: cascade]
 Ref: roadmap_save.shared_id > shared_roadmap.id [delete: cascade]
+Ref: community_comment_like.student_id > student.id [delete: cascade]
+Ref: community_comment_like.comment_id > community_comment.id [delete: cascade]

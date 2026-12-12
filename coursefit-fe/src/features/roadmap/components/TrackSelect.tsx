@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, type ReactNode } from "react";
+import { Chevron } from "@/components/ui";
 import { cn } from "@/utils/cn";
 
 export type SelectOption = {
@@ -80,22 +81,13 @@ export function TrackSelect({
           >
             {changed ? "바꿔보는 중" : "지금 그대로"}
           </span>
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 20 20"
-            fill="none"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
+          <Chevron
+            size={20}
             className={cn(
               "ml-auto flex-none transition-transform duration-200",
-              open ? "stroke-primary rotate-180" : "stroke-muted",
+              open ? "text-primary rotate-180" : "text-muted",
             )}
-          >
-            <path d="M5 7.5l5 5 5-5" />
-          </svg>
+          />
         </button>
         {open && (
           <>

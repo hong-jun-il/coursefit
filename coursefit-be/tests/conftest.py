@@ -9,7 +9,10 @@
 종정시 세션도 로컬 Redis에 넣지 않고 메모리에 둔다 (app/sessions.py). .env에 Redis 설정이 있어도 쓰지 않는다.
 """
 
+import atexit
 import os
+import shutil
+import tempfile
 
 import pytest
 from sqlalchemy import create_engine, text
@@ -33,3 +36,8 @@ os.environ["DATABASE_URL"] = url
 
 os.environ["REDIS_URL"] = os.environ["REDIS_PASSWORD"] = ""
 os.environ["SENTRY_DSN"] = ""  # 테스트에서 난 에러를 Sentry로 보내지 않는다
+
+# 커뮤니티 사진은 임시 폴더에 둔다. 버킷 설정이 있어도 쓰지 않는다
+os.environ["PHOTO_BUCKET"] = ""
+os.environ["PHOTO_DIR"] = tempfile.mkdtemp(prefix="coursefit-photos-")
+atexit.register(shutil.rmtree, os.environ["PHOTO_DIR"], ignore_errors=True)

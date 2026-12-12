@@ -2,7 +2,7 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui";
 import { BottomSheet, SheetTitle } from "@/components/ui/BottomSheet";
 import { PopMenu, type PopItem } from "@/components/ui/PopMenu";
@@ -128,7 +128,7 @@ function NameField({ value, onChange }: { value: string; onChange: (value: strin
 
 function ErrorText({ children }: { children: string }) {
   return (
-    <p role="alert" className="text-danger-strong text-[13px] font-semibold">
+    <p role="alert" className="text-danger text-[13px] font-semibold">
       {children}
     </p>
   );
@@ -260,6 +260,21 @@ function RadioDot({ on }: { on: boolean }) {
   );
 }
 
+/** 로드맵 이름을 저장한다. 새 이름을 받아 온 뒤에 onDone을 부른다. */
+function useRename(roadmap: RoadmapBrief, onDone: () => void) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (name: string) => roadmapApi.rename(roadmap.id, name),
+    onSuccess: async () => {
+      await Promise.all([
+        client.invalidateQueries({ queryKey: queryKeys.roadmap }),
+        client.invalidateQueries({ queryKey: queryKeys.shareSettings }),
+      ]);
+      onDone();
+    },
+  });
+}
+
 /** 로드맵 이름 바꾸기. */
 export function RenameRoadmap({
   roadmap,
@@ -271,23 +286,15 @@ export function RenameRoadmap({
   onBack: () => void;
   onClose: () => void;
 }) {
-  const client = useQueryClient();
   const [name, setName] = useState(roadmap.name);
-  const rename = useMutation({
-    mutationFn: () => roadmapApi.rename(roadmap.id, name.trim()),
-    onSuccess: () => {
-      client.invalidateQueries({ queryKey: queryKeys.roadmap });
-      client.invalidateQueries({ queryKey: queryKeys.shareSettings });
-      onClose();
-    },
-  });
+  const rename = useRename(roadmap, onClose);
   return (
     <>
       <SheetTitle onBack={onBack}>이름 변경</SheetTitle>
       <NameField value={name} onChange={setName} />
       {rename.error && <ErrorText>{errorMessage(rename.error)}</ErrorText>}
       <Button
-        onClick={() => rename.mutate()}
+        onClick={() => rename.mutate(name.trim())}
         disabled={!name.trim() || rename.isPending}
         className="mt-1.5 text-[16.5px]"
       >
@@ -297,7 +304,60 @@ export function RenameRoadmap({
   );
 }
 
-/** 4f-5 공개할 로드맵 고르기. 고른 로드맵이 대표가 된다. */
+/** 목록의 한 줄에서 바로 이름을 고치는 칸. 엔터나 저장을 누르면 저장하고, Esc나 ✕를 누르면 그만둔다. */
+function RenameRow({ roadmap, onClose }: { roadmap: RoadmapBrief; onClose: () => void }) {
+  const [name, setName] = useState(roadmap.name);
+  const rename = useRename(roadmap, onClose);
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => input.current?.select(), []); // 바로 적을 수 있게 글자를 골라 둔다
+  const typed = name.trim();
+  return (
+    <div className="flex flex-col gap-1.5">
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!typed || rename.isPending) return;
+          if (typed === roadmap.name) onClose();
+          else rename.mutate(typed);
+        }}
+        onKeyDown={(event) => {
+          // 한글을 조합하는 중의 Esc는 조합만 끝낸다
+          if (event.key !== "Escape" || event.nativeEvent.isComposing) return;
+          event.stopPropagation(); // 시트까지 닫히지 않게 한다
+          onClose();
+        }}
+        className="border-primary flex min-h-16 items-center rounded-[14px] border-[1.5px] bg-white pr-1.5 pl-4"
+      >
+        <input
+          ref={input}
+          value={name}
+          maxLength={NAME_MAX}
+          onChange={(event) => setName(event.target.value)}
+          aria-label="로드맵 이름"
+          className="min-w-0 flex-1 bg-transparent text-base font-extrabold outline-none"
+        />
+        <button
+          type="submit"
+          disabled={!typed || rename.isPending}
+          className="text-primary disabled:text-hint min-h-11 flex-none px-2.5 text-[14.5px] font-bold transition-opacity duration-150 active:opacity-60"
+        >
+          저장
+        </button>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="이름 변경 그만두기"
+          className="text-muted flex size-10 flex-none items-center justify-center text-[15px]"
+        >
+          ✕
+        </button>
+      </form>
+      {rename.error && <ErrorText>{errorMessage(rename.error)}</ErrorText>}
+    </div>
+  );
+}
+
+/** 4f-5 공개할 로드맵 고르기. 고른 로드맵이 대표가 된다. ⋯를 누르면 그 줄에서 바로 이름을 바꾼다. */
 export function PickMainSheet({
   roadmaps,
   pending,
@@ -311,6 +371,7 @@ export function PickMainSheet({
 }) {
   const main = roadmaps.find((roadmap) => roadmap.main);
   const [picked, setPicked] = useState(main?.id ?? null);
+  const [renaming, setRenaming] = useState<number | null>(null);
   const chosen = roadmaps.find((roadmap) => roadmap.id === picked);
   return (
     <BottomSheet label="어떤 로드맵을 공개할까요?" onClose={onClose}>
@@ -321,35 +382,52 @@ export function PickMainSheet({
       <div role="radiogroup" aria-label="공개할 로드맵" className="flex flex-col gap-2.5">
         {roadmaps.map((roadmap) => {
           const on = roadmap.id === picked;
+          if (roadmap.id === renaming) {
+            return (
+              <RenameRow key={roadmap.id} roadmap={roadmap} onClose={() => setRenaming(null)} />
+            );
+          }
           return (
-            <button
+            <div
               key={roadmap.id}
-              type="button"
-              role="radio"
-              aria-checked={on}
-              onClick={() => setPicked(roadmap.id)}
               className={cn(
-                "flex min-h-16 items-center gap-3 rounded-[14px] border-[1.5px] px-4 py-2 text-left transition-colors duration-200",
+                "flex min-h-16 items-center rounded-[14px] border-[1.5px] pr-1.5 transition-colors duration-200",
                 on ? "border-primary bg-primary-soft" : "border-line bg-white",
               )}
             >
-              <RadioDot on={on} />
-              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="flex items-center gap-1.5">
-                  <span className={cn("truncate font-extrabold", on && "text-primary-deep")}>
-                    {roadmap.name}
+              <button
+                type="button"
+                role="radio"
+                aria-checked={on}
+                onClick={() => setPicked(roadmap.id)}
+                className="flex min-w-0 flex-1 items-center gap-3 self-stretch py-2 pl-4 text-left"
+              >
+                <RadioDot on={on} />
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="flex items-center gap-1.5">
+                    <span className={cn("truncate font-extrabold", on && "text-primary-deep")}>
+                      {roadmap.name}
+                    </span>
+                    {roadmap.main && <MainTag />}
                   </span>
-                  {roadmap.main && <MainTag />}
+                  <span className="text-muted truncate text-[13px]">{roadmapSub(roadmap)}</span>
                 </span>
-                <span className="text-muted truncate text-[13px]">{roadmapSub(roadmap)}</span>
-              </span>
-            </button>
+              </button>
+              <button
+                type="button"
+                aria-label={`${roadmap.name} 이름 변경`}
+                onClick={() => setRenaming(roadmap.id)}
+                className="text-muted flex size-11 flex-none items-center justify-center text-lg font-extrabold transition-opacity duration-150 active:opacity-60"
+              >
+                <span aria-hidden="true">⋯</span>
+              </button>
+            </div>
           );
         })}
       </div>
       <Button
         onClick={() => chosen && onPick(chosen.id)}
-        disabled={!chosen || chosen.main || pending}
+        disabled={!chosen || chosen.main || pending || renaming !== null}
         className="text-[16.5px]"
       >
         {chosen && `${withRo(chosen.name)} 바꾸기`}
