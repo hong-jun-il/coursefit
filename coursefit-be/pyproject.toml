@@ -14,6 +14,9 @@ dependencies = [
     "python-dotenv>=1.0",
     "redis>=5",
     "sentry-sdk>=3.1",
+    "pillow>=11",
+    "pillow-heif>=0.21",
+    "boto3>=1.36",
 ]
 
 [dependency-groups]

@@ -20,6 +20,13 @@ TABLE_NOTES = {
     "onboarding": "온보딩 상태. 학생당 1행",
     "roadmap": "학생의 로드맵. 탐색 로드맵 여러 개 또는 확정 로드맵 세 개까지. 지난 활동 기록도 여기에 한 행으로 둔다",
     "saved_program": "학생이 담아 둔 비교과 프로그램",
+    "community_post": "커뮤니티 글. 밖으로는 학번 대신 닉네임과 입학 연도만 보낸다. 익명 글은 닉네임도 숨긴다",
+    "community_profile": "커뮤니티 닉네임. 30일에 한 번 바꾼다. 대소문자만 다른 이름은 같은 것으로 본다",
+    "community_photo": "글에 붙인 사진. 파일은 Object Storage에 있다. post_id가 비어 있으면 하루 뒤 지운다",
+    "community_comment": "댓글과 답글(parent_id). 답글이 달린 댓글을 지우면 자리만 남긴다",
+    "community_post_like": "글 좋아요",
+    "community_comment_like": "댓글 좋아요",
+    "community_report": "신고. 신고한 때의 내용을 함께 남긴다",
     "job_run": "정해진 시각에 도는 작업의 실행 기록. 한 회차가 한 번만 돌게 한다",
     "program": "비교과 프로그램. 백엔드의 예약 수집이 스마트자기관리시스템에서 읽어 넣는다",
     "shared_roadmap": "학생이 공개한 선배 로드맵. 학생당 1행. 공개를 끄면 data를 비운다. "

@@ -100,7 +100,9 @@ def test_이름과_이수_과목은_DB에_넣지_않는다(client):
     tables = {"student", "onboarding", "roadmap", "program", "saved_program", "job_run"}
     # 선배 로드맵(이수 과목을 담는 유일한 표)은 학생이 공개 설정에서 직접 켰을 때만 채워진다
     shared = {"shared_roadmap", "roadmap_save"}
-    assert set(db.metadata.tables) == tables | shared
+    # 커뮤니티는 학생이 직접 쓴 글과 사진만 담는다
+    community = {name for name in db.metadata.tables if name.startswith("community_")}
+    assert set(db.metadata.tables) == tables | shared | community
     with store.engine.connect() as conn:
         assert conn.execute(select(db.shared_roadmap)).first() is None
 

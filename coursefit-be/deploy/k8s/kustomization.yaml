@@ -11,6 +11,7 @@ resources:
   - 45-traefik.yaml
   - 50-ingress.yaml
   - 60-collect.yaml
+  - 65-clean-photos.yaml
   - 70-network-policy.yaml
 
 # 백엔드 이미지. 40-backend.yaml의 image: coursefit-be를 GHCR 주소와 태그로 바꾼다.

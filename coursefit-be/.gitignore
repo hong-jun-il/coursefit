@@ -7,3 +7,6 @@ __pycache__/
 
 # 비교과 수집 결과는 저장소에 두지 않는다 (예약 수집이 DB에 넣는다)
 data/catalog/programs.json
+
+# 개발할 때 올린 커뮤니티 사진
+uploads/

@@ -7,8 +7,9 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
 
 from app import monitoring
-from app.api import seniors
+from app.api import community, seniors
 from app.api.routes import router
+from app.photos import PhotosUnavailable
 from app.scheduler import scheduler
 from app.sessions import SessionsUnavailable, sessions
 from app.store import store
@@ -38,6 +39,14 @@ app.add_middleware(
 )
 app.include_router(router)
 app.include_router(seniors.router)
+app.include_router(community.router)
+
+
+@app.exception_handler(PhotosUnavailable)
+def photos_unavailable(_: Request, __: PhotosUnavailable) -> JSONResponse:
+    return JSONResponse(
+        status_code=503, content={"detail": "사진을 저장하거나 불러오지 못했어요. 잠시 뒤에 다시 시도해 주세요."}
+    )
 
 
 @app.exception_handler(SessionsUnavailable)

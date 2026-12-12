@@ -1,0 +1,59 @@
+# 커뮤니티 사진 정리. 하루 한 번 파드를 하나 띄워 쓰지 않는 사진을 지우고 끝낸다.
+# 백엔드와 같은 이미지를 쓰고 실행하는 명령만 다르다 (app/clean_photos.py).
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: photo-clean
+  namespace: coursefit
+spec:
+  schedule: "30 4 * * *"
+  timeZone: Asia/Seoul
+  concurrencyPolicy: Forbid # 앞 정리가 안 끝났으면 새로 띄우지 않는다
+  startingDeadlineSeconds: 3600 # 서버가 꺼져 시각을 놓쳤으면 1시간 안에는 늦게라도 돌린다
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0 # 못 지운 사진은 다음 날 다시 지운다
+      activeDeadlineSeconds: 900 # 15분이 지나도 안 끝나면 멈춘다
+      template:
+        metadata:
+          labels:
+            app: photo-clean
+        spec:
+          restartPolicy: Never
+          initContainers:
+            # DB가 받을 준비가 될 때까지 기다린 뒤 시작한다.
+            - name: wait-db
+              image: postgres:17-alpine
+              command:
+                - sh
+                - -c
+                - until pg_isready -h postgres -U coursefit; do echo "DB 기다리는 중"; sleep 2; done
+          containers:
+            - name: clean
+              image: coursefit-be # kustomization.yaml의 images가 백엔드와 같은 태그로 바꾼다
+              imagePullPolicy: IfNotPresent
+              command: ["python", "-m", "app.clean_photos"]
+              envFrom:
+                - secretRef: # 없으면 이 파드는 뜨지 않는다. 사진을 둘 버킷이 없으면 지울 것도 없다
+                    name: coursefit-photos
+              env:
+                - name: DATABASE_URL
+                  valueFrom:
+                    secretKeyRef:
+                      name: coursefit-db
+                      key: DATABASE_URL
+                - name: SENTRY_DSN
+                  valueFrom:
+                    secretKeyRef:
+                      name: coursefit-sentry
+                      key: SENTRY_DSN
+                      optional: true
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 128Mi
+                limits:
+                  cpu: "1"
+                  memory: 512Mi
