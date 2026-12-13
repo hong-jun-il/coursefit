@@ -10,6 +10,7 @@ import { ApiError } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
 import { clearStudentId, setStudentId } from "@/lib/session";
 import { onboardingApi } from "./api";
+import { DemoLogin } from "./components/DemoLogin";
 import { ImportProgress } from "./components/ImportProgress";
 
 type Phase = "login" | "consent" | "loading" | "failed";
@@ -238,6 +239,7 @@ export function LoginScreen() {
           때만 써요.
         </Notice>
       )}
+      <DemoLogin disabled={loginMutation.isPending} />
     </StepLayout>
   );
 }

@@ -6,7 +6,7 @@ from typing import Annotated, Any, Literal
 from fastapi import APIRouter, Header, HTTPException, Query, Response
 from pydantic import BaseModel, Field
 
-from app import community
+from app import community, demo
 from app import jongjeongsi as portal
 from app import notices as notice_board
 from app.api.deps import CatalogDep, OnboardingDep, PlannedDep, StudentDep
@@ -72,6 +72,40 @@ def login(body: LoginIn, catalog: CatalogDep, response: Response) -> dict[str, A
     if not ob.consent:
         ob.consent = True
         store.save(student, ob)
+    return {
+        "student": student_brief(student, catalog),
+        "consented": True,
+        "state": flow.state(ob, catalog),
+        "session": sessions.create(student),
+    }
+
+
+class DemoIn(BaseModel):
+    persona: demo.Persona
+
+
+@router.get("/auth/demo")
+def demo_available() -> dict[str, bool]:
+    """로그인 화면에 데모 버튼을 띄울지."""
+    return {"enabled": demo.enabled()}
+
+
+@router.post("/auth/demo")
+def demo_login(body: DemoIn, catalog: CatalogDep, response: Response) -> dict[str, Any]:
+    """종정시 계정 없이 가상 학생으로 들어온다. DEMO_LOGIN=on일 때만 열린다.
+
+    누를 때마다 새 가상 학생을 만들어서, 여러 사람이 함께 둘러봐도 서로의 화면을 바꾸지 않는다.
+    어느 데모든 수집·이용 동의만 한 상태로, 온보딩 처음부터 시작한다.
+    """
+    response.headers["Cache-Control"] = "no-store"
+    if not demo.enabled():
+        raise HTTPException(status_code=404, detail="데모로 둘러보기를 쓸 수 없어요.")
+    student = demo.new_student(body.persona)
+    store.upsert_student(student)
+    community.ensure_nickname(student.id)
+    ob = store.get_onboarding(student)
+    ob.consent = True
+    store.save(student, ob)
     return {
         "student": student_brief(student, catalog),
         "consented": True,

@@ -17,7 +17,9 @@ const pretendard = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "CourseFit",
+  title: "한길 · 졸업 로드맵",
+  // 홈 화면에 추가할 때 아이콘 아래에 붙는 이름. 아이콘은 app/icon.svg, favicon.ico, apple-icon.png (시안 "한길 파비콘" A안)
+  appleWebApp: { title: "한길" },
   description: "한성대학교 진로 로드맵: 졸업요건에 맞춰 남은 학기를 채워 드려요.",
 };
 

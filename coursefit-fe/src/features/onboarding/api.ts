@@ -1,5 +1,12 @@
 import { api } from "@/lib/api";
-import type { FlowState, StepBody, StepId, StudentBrief, TestView } from "@/types/onboarding";
+import type {
+  DemoPersona,
+  FlowState,
+  StepBody,
+  StepId,
+  StudentBrief,
+  TestView,
+} from "@/types/onboarding";
 
 export const onboardingApi = {
   /**
@@ -17,6 +24,14 @@ export const onboardingApi = {
       method: "POST",
       body: { student_no: studentNo, password, consent },
     }),
+  /** 데모로 둘러보기를 쓸 수 있는지 (서버의 DEMO_LOGIN) */
+  demoAvailable: () => api<{ enabled: boolean }>("/auth/demo"),
+  /** 종정시 계정 없이 가상 학생으로 들어온다. 누를 때마다 새 가상 학생이다 */
+  demo: (persona: DemoPersona) =>
+    api<{ student: StudentBrief; consented: true; state: FlowState; session: string }>(
+      "/auth/demo",
+      { method: "POST", body: { persona } },
+    ),
   consent: () => api<FlowState>("/onboarding/consent", { method: "POST" }),
   me: () => api<{ student: StudentBrief; state: FlowState; roadmaps: unknown[] }>("/me"),
   state: () => api<FlowState>("/onboarding/state"),

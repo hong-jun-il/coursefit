@@ -12,6 +12,7 @@ coursefit-be
 ├─ app/notices.py    학교 홈페이지 공지 게시판 읽기 (10분 캐시)
 ├─ app/programs_crawl.py  스마트자기관리시스템의 비교과 프로그램 읽기
 ├─ app/jongjeongsi.py  종합정보시스템에 학생 계정으로 로그인해 학적·이수내역 읽기 (로그인할 때 쓴다. `scripts/check_jongjeongsi.py`로 따로 확인할 수 있다)
+├─ app/demo.py      데모 로그인: 종정시 계정 없이 가상 학생(data/demo/students.json)으로 둘러보기. DEMO_LOGIN=on일 때만 열린다
 ├─ app/sessions.py   종정시로 로그인한 학생의 데이터를 로그인해 있는 동안만 Redis에 둔다 (설정이 없으면 메모리)
 ├─ app/scheduler.py  켜져 있는 동안 정해진 시각에 비교과를 수집해 DB에 넣는다
 ├─ app/monitoring.py 에러와 비교과 수집 실패를 Sentry로 알리기 (SENTRY_DSN이 있을 때만, 학생 정보는 가린다)
@@ -36,7 +37,7 @@ coursefit-be
 - **바깥 사이트를 읽을 때는 조심한다.** robots.txt가 허용하는 주소만 읽고, 결과를 캐시해 같은 요청을 반복하지 않는다. 테스트에서는 네트워크를 쓰지 않고 저장해 둔 HTML로 파싱만 확인한다.
 - **라우트는 읽고, 고치고, 저장한다.** 요청마다 `store`에서 학생과 온보딩 상태를 읽고, 고친 뒤 `store.save`나 `store.complete`로 되돌려 쓴다. 백엔드가 메모리에 들고 있는 상태는 없다. 종정시에서 읽은 이수내역은 성적을 DB에 넣지 않으려고 Redis에 둔다 (`app/sessions.py`). Redis는 디스크에 쓰지 않게 띄운다. Redis 설정이 없을 때만(테스트 포함) 백엔드 메모리에 둔다.
 - **기준 데이터는 파일에 있다.** `data/catalog`의 JSON을 `Catalog`가 읽는다. `units`, `curriculum`, `careers`, `linked`는 `scripts/build_catalog.py`가 만들고, 나머지는 손으로 관리한다. 학교 자료에서 온 값에는 출처를 같이 적는다.
-- **`X-Student-Id` 헤더로 학생을 찾는다** (`app/api/deps.py`의 `current_student`). 로그인할 때 받은 세션 토큰을 보내고, 학번만으로는 들어올 수 없다. 로그인은 종정시 계정으로만 된다. 테스트는 종정시에 가지 않고 `tests/students.py`의 `sign_in`으로 가상 학생의 세션을 만든다.
+- **`X-Student-Id` 헤더로 학생을 찾는다** (`app/api/deps.py`의 `current_student`). 로그인할 때 받은 세션 토큰을 보내고, 학번만으로는 들어올 수 없다. 로그인은 종정시 계정으로 된다. 예외로 DEMO_LOGIN=on이면 `POST /api/auth/demo`로 가상 학생(누를 때마다 새 "demo…" 학번)이 들어올 수 있다. 로컬에서 데모를 볼 때는 `scripts/mock_seniors.py`, `scripts/seed_demo.py`로 선배 로드맵과 커뮤니티 글을 넣는다. 테스트는 종정시에 가지 않고 `tests/students.py`의 `sign_in`으로 가상 학생의 세션을 만든다.
 - **학생의 이름, 이수 과목, 성적, 포인트는 DB에 넣지 않는다.** 학생 행에는 학번, 소속, 입학 연도, 학년, 트랙, 처음 로그인한 때만 둔다 (`store.upsert_student`). 비밀번호 열은 없다. 비밀번호는 종정시에 보내고 바로 버리며 로그에도 남기지 않는다.
 - **테이블을 바꾸면 알린다.** 마이그레이션 도구가 없다. 칼럼을 바꾸면 개발 DB 초기화나 `ALTER TABLE`이 필요하다는 것을 함께 알린다 ([../docs/database.md](../docs/database.md)).
 

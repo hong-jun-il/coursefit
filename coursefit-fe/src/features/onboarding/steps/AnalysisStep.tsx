@@ -48,7 +48,6 @@ export function AnalysisStep({ onDone }: StepProps) {
           ))}
         </ul>
       </Card>
-      {data.condition_note && <Notice tone="warn">{data.condition_note}</Notice>}
     </StepLayout>
   );
 }

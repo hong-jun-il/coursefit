@@ -1,5 +1,8 @@
 /** 백엔드(coursefit-be) 응답 형태. app/api/views.py, app/rules/*.py와 맞춰 둔다. */
 
+/** 데모로 둘러보기: 1학년을 마친 학생(트랙 고르기) 또는 3학년 재학생(로드맵·졸업요건) */
+export type DemoPersona = "first" | "third";
+
 export type StepId =
   | "summary"
   | "interest"
@@ -106,7 +109,6 @@ export type AnalysisView = {
   counts: Counts;
   evidence: { name: string; tag: string; value: string | null }[];
   admission_unit: string;
-  condition_note: string | null;
 };
 
 export type RulesView = {
