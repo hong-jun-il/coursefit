@@ -280,9 +280,16 @@ export function RoadmapListView({
           </Link>
         </div>
       </Intro>
-      {/* 학사모 버튼: 화면 틀 폭 안에서 네브바 위 영역에 떠 있다. 시트(z-30)보다 아래에 둔다 */}
-      <div className="pointer-events-none fixed inset-x-0 top-0 bottom-[84px] z-[6] mx-auto max-w-[430px]">
-        <RequirementDock groups={data.requirements} roadmapName={data.name} />
+      {/*
+        학사모 버튼: 하단 네브바 바로 위에 붙는다. 화면 바닥에 고정(fixed)하지 않고 네브바 높이만큼 띄워 붙여(sticky),
+        끝까지 내려 네브바가 화면 틀의 아래 여백만큼 올라와도 가려지지 않는다. 시트(z-30)보다 아래에 둔다.
+        네브바 높이는 58px에 아래 여백(26px 또는 기기의 안전 영역)을 더한 값이다 (BottomNav).
+      */}
+      <div className="pointer-events-none sticky bottom-[calc(58px+max(26px,env(safe-area-inset-bottom)))] z-[6] h-0">
+        {/* 버튼과 펼친 카드가 놓이는 자리: 네브바 위로 화면 높이만큼 */}
+        <div className="absolute inset-x-0 bottom-0 h-[calc(100dvh-58px-max(26px,env(safe-area-inset-bottom)))]">
+          <RequirementDock groups={data.requirements} roadmapName={data.name} />
+        </div>
       </div>
       {/* 시트는 화면 전체를 덮으므로 등장 효과의 틀 밖에 둔다 */}
       <AnimatePresence>
