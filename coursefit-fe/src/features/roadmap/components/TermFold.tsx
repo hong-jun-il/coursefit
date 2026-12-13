@@ -3,6 +3,7 @@ import type { RoadmapItem, RoadmapTerm } from "@/types/roadmap";
 import { cn } from "@/utils/cn";
 import { credits } from "@/utils/format";
 import { RecordTag } from "./parts";
+import { MajorBadge } from "./MajorBadge";
 import { RetakeBadge } from "./RetakeBadge";
 
 const ORDER: Lane[] = ["교과", "비교과", "자격증", "교외"];
@@ -45,7 +46,10 @@ function ItemLine({ item, past }: { item: RoadmapItem; past: boolean }) {
   const course = item.credits !== null;
   return (
     <>
-      <span className="min-w-0 flex-1 text-[14.5px] font-semibold">{item.name}</span>
+      <span className="flex min-w-0 flex-1 items-center gap-1.5">
+        <span className="min-w-0 text-[14.5px] font-semibold">{item.name}</span>
+        <MajorBadge major={item.major} />
+      </span>
       {item.retake && <RetakeBadge />}
       <span className="text-muted flex-none text-[12.5px]">
         {course

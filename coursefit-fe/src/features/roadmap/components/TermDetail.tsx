@@ -12,6 +12,7 @@ import { cn } from "@/utils/cn";
 import { credits } from "@/utils/format";
 import { roadmapApi } from "../api";
 import { RecordTag } from "./parts";
+import { MajorText } from "./MajorBadge";
 import { RetakeBadge } from "./RetakeBadge";
 import { SeniorsTermLink } from "./SeniorsTermLink";
 
@@ -204,8 +205,15 @@ function ItemName({ item }: { item: RoadmapItem }) {
         <span className="text-[15px] font-semibold">{item.name}</span>
         {item.retake && <RetakeBadge />}
       </span>
+      {/* 학기 상세는 이름 아래 줄에 "2트랙 · 전기"처럼 적는다. 로드맵 메인은 이름 옆 색 태그로 보인다 */}
       <span className="text-muted text-[12.5px]">
         {item.tag}
+        {item.major && (
+          <>
+            {" · "}
+            <MajorText major={item.major} />
+          </>
+        )}
         {item.assigned && " · 학교가 반을 배정해요"}
       </span>
     </span>

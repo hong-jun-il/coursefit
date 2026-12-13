@@ -56,7 +56,9 @@ function Track({ track }: { track: CertTrack }) {
           <span className="text-success flex-none text-[12.5px] font-bold">통과 ✓</span>
         ) : (
           track.min !== null && (
-            <span className="text-muted flex-none text-[12.5px] font-bold">{track.min}개 이상</span>
+            <span className="text-muted flex-none text-[12.5px] font-bold">
+              {track.min === track.options.length ? "모두" : `${track.min}개 이상`}
+            </span>
           )
         )}
       </div>

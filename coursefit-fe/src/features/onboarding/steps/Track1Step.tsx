@@ -28,7 +28,7 @@ export function Track1Step({ onDone }: StepProps) {
   const wholeSchool = data.scope === "학교 전체 학부";
   const description = {
     test: wholeSchool ? "학부 구분 없이 학교 전체에서 골랐어요." : `${data.scope} 중에서 골랐어요.`,
-    grades: `1트랙은 ${data.scope.replace(" 트랙", "")} 중에서 골라요. 1학년 과목만으로는 구분이 어려워서 비교과 기록을 함께 봤어요.`,
+    grades: `1트랙은 ${data.scope.replace(" 트랙", "")} 중에서 골라요.`,
   }[data.mode];
 
   /** 후보 카드의 설명 줄. 시안 문장에 맞춘다: "진취형과 잘 맞아요. 마케팅 관리자, …로 이어져요." */

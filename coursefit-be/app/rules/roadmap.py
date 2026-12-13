@@ -18,6 +18,8 @@ CATEGORY_LABEL = {
     "일교": "교양",
     "일선": "일반선택",
 }
+# 로드맵 과목 이름 옆 태그. 편성표의 구분(basic 등)과 종정시의 이수 구분(전기 등)을 같은 줄임말로 맞춘다.
+MAJOR_SHORT = {"basic": "전기", "required": "전필", "elective": "전선"}
 COMBO_LABELS = "ABCDEFGH"
 REGULAR_TERMS = 8  # 4학년 2학기까지의 학기 수
 
@@ -35,6 +37,27 @@ def plan_tag(item: dict[str, Any]) -> str:
     if "졸업학점" in reason:
         return "자유선택"
     return "교양"
+
+
+def plan_major(item: dict[str, Any], program: Program, catalog: Catalog) -> str | None:
+    """계획에 담은 과목이 내 트랙의 전기·전필·전선 가운데 무엇인지. 트랙 편성표에 없으면 None."""
+    if item["lane"] != "교과":
+        return None
+    units = [program.track1, program.track2]
+    if plan_tag(item) == "2트랙":
+        units.reverse()
+    for unit_id in units:
+        hit = catalog.lookup(unit_id, item.get("code"), item["name"])
+        if hit and hit["category"] in MAJOR_SHORT:
+            return MAJOR_SHORT[hit["category"]]
+    return None
+
+
+def course_tag(category: str, slot: int | None, program: Program) -> str:
+    """들은 과목의 태그. 전공은 계획과 같이 1트랙·2트랙(트랙이 하나면 전공)으로, 나머지는 교양 등으로 쓴다."""
+    if category not in MAJOR_CATEGORIES:
+        return CATEGORY_LABEL[category]
+    return f"{slot}트랙" if slot and program.track2 else "전공"
 
 
 def program_term(student: Student, program: dict[str, Any]) -> tuple[int, int] | None:
@@ -67,7 +90,8 @@ def main_view(
                 "name": c.name,
                 "code": c.code,
                 "slot": c.slot,  # 귀속 트랙 (1, 2). 선배 로드맵에서 담을 때 어느 트랙 과목인지 본다
-                "tag": CATEGORY_LABEL[c.category],
+                "tag": course_tag(c.category, c.slot, student.program),
+                "major": c.category if c.category in MAJOR_CATEGORIES else None,
                 "credits": c.credits,
                 "grade": c.grade if c.state == "done" else None,
                 "retake": c.retake,
@@ -88,6 +112,7 @@ def main_view(
                     "code": item.get("code"),
                     "activity": item.get("activity"),
                     "tag": plan_tag(item),
+                    "major": plan_major(item, student.program, catalog),
                     "credits": item["credits"] if course else None,
                     "points": item.get("points"),
                     "grade": None,

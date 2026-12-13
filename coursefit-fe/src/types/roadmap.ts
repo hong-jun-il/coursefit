@@ -4,8 +4,10 @@ import type { GraduationCheck, StudentBrief, Unit } from "./onboarding";
 export type RoadmapItem = {
   kind: "course" | "plan" | "program" | "record";
   name: string;
-  /** 전공기초, 교양, 1트랙, 비교과 등 */
+  /** 1트랙, 2트랙, 전공(트랙이 하나일 때), 교양, 비교과 등 */
   tag: string;
+  /** 전공 과목의 구분. 과목 이름 옆에 색 태그로 보인다. 전공이 아니면 null */
+  major?: "전기" | "전필" | "전선" | null;
   credits: number | null;
   points?: number | null;
   grade: string | null;
@@ -25,8 +27,10 @@ export type CourseOption = {
   code: string | null;
   name: string;
   credits: number;
-  /** 1트랙 전공필수, 웹공학트랙 전공선택 등 */
+  /** 2트랙 · 전기, 웹공학트랙 · 전선, 트랙이 하나면 전필 등 */
   tag: string;
+  /** 꼬리표 끝의 전공 구분. 이 글자에만 색을 입힌다 */
+  major?: "전기" | "전필" | "전선" | null;
   unit_id: string;
   state: "open" | "added" | "taken" | "elsewhere";
   plan_index?: number;
@@ -114,7 +118,22 @@ export type MainRoadmap = {
     remaining: number;
   };
   years: { year: number; terms: RoadmapTerm[] }[];
+  /** 학사모 버튼: 이 로드맵의 계획대로면 졸업요건이 얼마나 채워지는지 */
+  requirements: DockGroup[];
 };
+
+/** 졸업요건 막대 한 줄. done은 들은 것, planned는 계획 몫이다. plain이면 이름표 없이 글자로 쓴다 */
+export type DockRow = {
+  label: string;
+  kind: "전기" | "전필" | "전선" | "교양" | "plain";
+  done: number;
+  planned: number;
+  required: number;
+  unit?: string;
+};
+
+/** 막대 묶음. title이 없으면 제목 없이 줄만 둔다 (자유선택, 비교과) */
+export type DockGroup = { title: string | null; rows: DockRow[] };
 
 export type ExploreSection = {
   title: string;

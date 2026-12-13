@@ -33,18 +33,75 @@ def add(client, h, **body):
     return client.post("/api/roadmap/items", headers=h, json={"year": 4, "term": 1, **body})
 
 
+def clear_courses(client, h):
+    """초안이 담아 둔 과목을 모두 뺀다. 빼면 순번이 당겨지므로 하나 뺄 때마다 다시 읽는다."""
+    while True:
+        found = next(
+            (
+                (at, i)
+                for at, t in terms(client, h).items()
+                for i in t["items"]
+                if i["kind"] == "plan" and i["removable"] and i["credits"] is not None
+            ),
+            None,
+        )
+        if not found:
+            return
+        (year, term), item = found
+        body = {"year": year, "term": term, "index": item["plan_index"], "name": item["name"]}
+        assert client.post("/api/roadmap/items/remove", headers=h, json=body).status_code == 200
+
+
+def short_of(label: str, category: str) -> float:
+    """ "전공기초 3학점 · 전공필수 12학점 남음"에서 한 종류의 학점."""
+    part = next(p for p in label.removesuffix(" 남음").split(" · ") if p.startswith(category))
+    return float(part.split()[-1].removesuffix("학점"))
+
+
 def test_교과_탭은_부족한_과목과_이_학기_과목을_보여준다(client):
     h = finish_confirmed(client, "2471002")  # 3학년 2학기 수강 중, 모바일소프트웨어 × 빅데이터
+    # 초안이 남은 전공기초·전공필수를 모두 담아 두어 부족한 과목이 없다
+    assert options(client, h)["lacking"] is None
+    clear_courses(client, h)
     view = options(client, h)
     lacking = view["lacking"]
     assert lacking["label"].endswith("남음") and "전공필수" in lacking["label"]
-    assert all(i["tag"].endswith(("전공기초", "전공필수")) and i["state"] != "taken" for i in lacking["items"])
-    # 초안이 이미 넣어 둔 과목은 담은 것으로 나온다
-    planned = {i["name"] for i in terms(client, h)[(4, 1)]["items"] if i["kind"] == "plan"}
-    assert {i["name"] for i in lacking["items"] if i["state"] == "added"} <= planned
+    # 꼬리표는 "2트랙 · 전기"처럼 줄여 쓴다
+    assert all(i["tag"].endswith((" · 전기", " · 전필")) and i["state"] == "open" for i in lacking["items"])
+    assert all(i["tag"].endswith(i["major"]) for i in lacking["items"] + view["offered"])
     assert view["offered"] and view["results"] is None
     names = [i["name"] for i in lacking["items"]] + [i["name"] for i in view["offered"]]
     assert len(names) == len(set(names))  # 두 목록에 같은 과목이 겹치지 않는다
+
+
+def test_남은_학점에서_담은_과목을_뺀다(client):
+    h = finish_confirmed(client, "2471002")
+    clear_courses(client, h)
+    before = options(client, h)["lacking"]
+    pick = next(i for i in before["items"] if i["tag"].endswith("전필"))
+    body = {"lane": "교과", "name": pick["name"], "code": pick["code"], "unit_id": pick["unit_id"]}
+    assert add(client, h, **body).status_code == 200
+    after = options(client, h)["lacking"]
+    left = short_of(before["label"], "전공필수") - pick["credits"]
+    if left > 0:
+        assert short_of(after["label"], "전공필수") == left
+        # 담은 과목은 목록에 담음으로 남는다
+        assert {i["name"]: i["state"] for i in after["items"]}[pick["name"]] == "added"
+    else:
+        # 다 담으면 그 종류는 남음 문구와 목록에서 빠진다
+        assert after is None or "전공필수" not in after["label"]
+
+
+def test_부족한_과목은_그_학기에_열리는_것만_보여준다(client):
+    h = finish_confirmed(client, "2471002")  # 4학년 1학기 = 달력 1학기, 4학년 2학기 = 달력 2학기
+    clear_courses(client, h)
+    catalog = get_catalog()
+    for term in (1, 2):
+        lacking = options(client, h, term=term)["lacking"]
+        assert lacking and lacking["items"]
+        for item in lacking["items"]:
+            rows = [r for r in catalog.curriculum[item["unit_id"]] if r["name"] == item["name"]]
+            assert term in {r["semester"] for r in rows}, item["name"]
 
 
 def test_과목을_담고_두_번은_담지_못한다(client):
@@ -281,3 +338,13 @@ def test_트랙_졸업_인증은_로드맵에_담은_것과_잇는다(client):
             {"name": "교내 해커톤", "year": 4, "term": 2, "state": "planned"}
         ]
         assert options(slot)["졸업논문 발표"] == []
+
+
+def test_이_학기_과목은_그_학년_편성만_보여준다(client):
+    h = finish_confirmed(client, "2471002")
+    catalog = get_catalog()
+    offered = options(client, h, year=4, term=1)["offered"]
+    assert offered
+    for item in offered:
+        rows = [r for r in catalog.curriculum[item["unit_id"]] if r["name"] == item["name"]]
+        assert 4 in {r["year"] for r in rows}, item["name"]

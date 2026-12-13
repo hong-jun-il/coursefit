@@ -15,7 +15,7 @@ from app.api.sharing import planned, refresh_shared, roadmap_list, roadmap_row, 
 from app.api.views import _track2_max, planned_program, step_view, student_brief
 from app.catalog import Catalog, get_catalog
 from app.models import Program, ProgramType, Student
-from app.rules import draft, flow, plan_edit, programs, roadmap, roadmaps
+from app.rules import draft, flow, plan_edit, plan_requirements, programs, roadmap, roadmaps
 from app.rules.graduation import check, simulate
 from app.sessions import sessions
 from app.store import store
@@ -187,6 +187,7 @@ def roadmap_view(
     mine = planned(student, catalog, row)
     settings = store.share_settings(student.id)
     listed = roadmap_list(student, catalog)
+    points = _points(student, catalog, store.programs(), store.saved_programs(student.id))
     return {
         "student": student_brief(mine, catalog),
         "id": row["id"],
@@ -196,6 +197,8 @@ def roadmap_view(
         "roadmaps": listed,
         "limit": roadmaps.LIMIT,
         "next_name": roadmaps.default_name({r["name"] for r in listed}),
+        # 학사모 버튼: 이 로드맵의 계획대로면 졸업요건이 얼마나 채워지는지
+        "requirements": plan_requirements.requirements(mine, row["plan"], catalog, points),
         **view_of(mine, catalog, row),
     }
 

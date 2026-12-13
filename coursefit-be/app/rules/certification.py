@@ -69,7 +69,7 @@ def tracks(student: Student, plan: dict[str, Any] | None, catalog: Catalog) -> l
     for slot, unit_id in ((1, student.program.track1), (2, student.program.track2)):
         if not unit_id:
             continue
-        rule = catalog.track_certification.get(unit_id) or {"min": None, "options": [], "notes": []}
+        rule = catalog.track_certification.get(unit_id) or {"min": None, "options": []}
         options = []
         for option in rule["options"]:
             kind = option["kind"]
@@ -89,7 +89,6 @@ def tracks(student: Student, plan: dict[str, Any] | None, catalog: Catalog) -> l
                 "passed": slot in student.certified_slots,
                 "min": rule["min"],
                 "options": options,
-                "notes": rule["notes"],
             }
         )
     return out

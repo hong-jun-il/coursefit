@@ -195,7 +195,7 @@ def test_홈_재학생은_졸업요건과_달성률을_본다(client):
     }
     mobile, bigdata = req["certs"]["tracks"]
     assert (mobile["slot"], mobile["name"], mobile["min"], mobile["passed"]) == (1, "모바일소프트웨어트랙", 1, False)
-    assert mobile["notes"] == ["GitHub 활동도 권장해요"]
+    assert "notes" not in mobile  # "GitHub 활동 권장"은 기준이 아니라서 버린다
     assert bigdata["min"] is None  # 빅데이터트랙 인증기준에는 몇 개를 채워야 하는지 적혀 있지 않다
     texts = [o["text"] for o in mobile["options"]]
     assert texts == [
@@ -290,6 +290,27 @@ def test_홈_새내기는_탐색_로드맵_조합을_본다(client):
 
 
 # ---------- 로드맵 ----------
+def test_로드맵은_계획대로면_졸업요건이_얼마나_채워지는지_준다(client):
+    h = finish_confirmed(client, "2471002")  # 3학년 2학기, 모바일소프트웨어 × 빅데이터
+    view = client.get("/api/roadmap", headers=h).json()
+    groups = view["requirements"]
+    titles = [g["title"] for g in groups]
+    assert titles[:2] == ["1트랙 모바일소프트웨어트랙", "2트랙 빅데이터트랙"] and "교양" in titles
+    track = groups[0]["rows"]
+    assert [r["label"] for r in track] == ["전기", "전필", "전선"]
+    # 초안이 남은 전필을 담아 두어서, 들은 것과 계획을 더하면 전필 기준을 채운다
+    req = track[1]
+    assert req["planned"] > 0 and req["done"] + req["planned"] >= req["required"]
+    # 교양에는 선필교 분야 수 줄이 선필교 다음에 들어간다
+    liberal = next(g for g in groups if g["title"] == "교양")["rows"]
+    assert [r["label"] for r in liberal][:3] == ["교필", "선필교", "분야"] and liberal[2]["unit"] == "개"
+    last = groups[-1]["rows"]
+    assert last[-1]["label"] == "비교과" and last[-1]["unit"] == "P" and last[-1]["required"] == 800
+    assert all(r["planned"] >= 0 for g in groups for r in g["rows"])
+    # 자유선택 말고는 기준을 넘겨 보이지 않는다 (넘친 학점은 자유선택에 들어 있다)
+    assert all(r["done"] + r["planned"] <= r["required"] for g in groups for r in g["rows"] if r["label"] != "자유선택")
+
+
 def test_확정_로드맵은_지난_학기와_계획을_이어_보여준다(client):
     h = finish_confirmed(client, "2471002")  # 3학년 2학기 재학
     view = client.get("/api/roadmap", headers=h).json()
@@ -298,9 +319,14 @@ def test_확정_로드맵은_지난_학기와_계획을_이어_보여준다(clie
     assert [t["state"] for t in terms[:8]] == ["done"] * 5 + ["current"] + ["planned"] * 2
     assert terms[0]["gpa"] is not None and terms[5]["gpa"] is None
     assert all(i["kind"] == "course" and not i["removable"] for i in terms[0]["items"])
-    assert terms[0]["items"][0]["tag"] in ("전공기초", "전공필수", "전공선택", "교양", "일반선택")
+    assert terms[0]["items"][0]["tag"] in ("1트랙", "2트랙", "교양", "일반선택")
+    # 전공 과목은 이름 옆 태그로 전기·전필·전선을 가른다. 들은 과목과 계획 모두 같다
+    taken = [i for t in terms[:5] for i in t["items"] if i["tag"] in ("1트랙", "2트랙")]
+    assert taken and all(i["major"] in ("전기", "전필", "전선") for i in taken)
+    assert all(i["major"] is None for t in terms[:5] for i in t["items"] if i["tag"] in ("교양", "일반선택"))
     plan_items = [i for i in terms[6]["items"] if i["kind"] == "plan"]
     assert plan_items and plan_items[0]["tag"] in ("1트랙", "2트랙")
+    assert all(i["major"] in ("전기", "전필", "전선") for i in plan_items if i["tag"] in ("1트랙", "2트랙"))
     s = view["summary"]
     assert s["required"] == 130 and s["remaining"] == 130 - s["earned"] - s["in_progress"]
     assert s["planned"] == sum(t["credits"] for t in terms if t["state"] == "planned")

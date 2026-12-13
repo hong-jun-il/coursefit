@@ -147,11 +147,6 @@ export function AddPanel({
         )}
         {tab === "activity" && <ActivityTab actions={actions} />}
       </div>
-      {actions.error && (
-        <p role="alert" className="text-danger flex-none px-5 pb-2 text-[13px] font-semibold">
-          {actions.error}
-        </p>
-      )}
       <div className="border-surface-2 flex flex-none items-center gap-3 border-t px-5 pt-3 pb-[30px]">
         <span className="flex-1 text-sm font-semibold">{summary(term.items)}</span>
         <button

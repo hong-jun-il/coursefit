@@ -43,7 +43,7 @@ export function OptionRow({
   children,
 }: {
   name: string;
-  detail?: string | null;
+  detail?: ReactNode;
   /** 담을 수 없는 줄은 이름을 흐리게 한다 */
   muted?: boolean;
   children: ReactNode;
