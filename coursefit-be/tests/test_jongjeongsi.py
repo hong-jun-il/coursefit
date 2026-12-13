@@ -201,6 +201,26 @@ def test_졸업사정_화면을_못_읽어도_나머지는_읽는다():
     assert student.points == 0 and len(student.courses) == 11
 
 
+def test_로그인_뒤_http로_보내도_https로만_요청한다():
+    """종정시는 로그인에 성공하면 http://info.hansung.ac.kr/h_dae/dae_main.html 로 보낸다 (2026-12-13 확인).
+    http(80번)로 가면 로그인 쿠키가 암호화 없이 나가고, 운영 서버의 통신 제한에도 막힌다."""
+    schemes: list[str] = []
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        schemes.append(request.url.scheme)
+        path = request.url.path
+        if path == portal.LOGIN:
+            return httpx.Response(302, headers={"location": f"http://{portal.HOST}/h_dae/dae_main.html"})
+        if path in PAGES:
+            return httpx.Response(200, content=page(path).encode(portal.ENCODING))
+        return httpx.Response(200, content="<html></html>".encode(portal.ENCODING))
+
+    client = httpx.Client(base_url=portal.BASE, transport=httpx.MockTransport(handle))
+    student = portal.fetch("2100000", "pw", get_catalog(), client=client)
+    assert student.name == "김가상"
+    assert schemes and set(schemes) == {"https"}
+
+
 def test_첫_화면으로_돌려보내면_로그인_실패다():
     with pytest.raises(portal.LoginFailed):
         portal.fetch("2100000", "pw", get_catalog(), client=_client("/"))
