@@ -106,7 +106,6 @@ export type AnalysisView = {
   counts: Counts;
   evidence: { name: string; tag: string; value: string | null }[];
   admission_unit: string;
-  condition_note: string | null;
 };
 
 export type RulesView = {
