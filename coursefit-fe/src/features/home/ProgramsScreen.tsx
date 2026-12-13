@@ -7,8 +7,8 @@ import { Chevron, CountUp, Fill, FilterChips, Intro, Rise, Track } from "@/compo
 import { usePrograms } from "@/hooks/usePrograms";
 import { useRequireStudent } from "@/hooks/useRequireStudent";
 import { errorMessage } from "@/lib/api";
-import { toastSoon } from "@/stores/toastStore";
 import type { Program, ProgramFilter, ProgramPoints } from "@/types/home";
+import { cn } from "@/utils/cn";
 import { startLabel } from "@/utils/date";
 import { DeadlineBadge } from "./components/DeadlineBadge";
 import { SaveButton } from "./components/SaveButton";
@@ -18,6 +18,19 @@ const FILTERS: { id: ProgramFilter; label: string }[] = [
   { id: "closing", label: "마감 임박" },
   { id: "saved", label: "담은 것" },
 ];
+
+type Sort = "deadline" | "points";
+
+const SORTS: { id: Sort; label: string }[] = [
+  { id: "deadline", label: "마감 빠른 순" },
+  { id: "points", label: "포인트 높은 순" },
+];
+
+/** 서버는 마감이 빠른 순으로 준다. 포인트 순은 포인트가 같으면 그 순서를 지키고, 포인트가 없으면 맨 뒤로 보낸다. */
+function sorted(items: Program[], sort: Sort): Program[] {
+  if (sort === "deadline") return items;
+  return [...items].sort((a, b) => (b.points ?? -1) - (a.points ?? -1));
+}
 
 const EMPTY: Record<ProgramFilter, string> = {
   open: "지금 신청할 수 있는 프로그램이 없어요.",
@@ -118,10 +131,11 @@ function ListSkeleton() {
   );
 }
 
-/** 6f 비교과 전체: 신청할 수 있는 프로그램을 마감이 빠른 순으로 보고 담는다. */
+/** 6f 비교과 전체: 신청할 수 있는 프로그램을 마감이 빠른 순이나 포인트 높은 순으로 보고 담는다. */
 export function ProgramsScreen() {
   const studentId = useRequireStudent();
   const [filter, setFilter] = useState<ProgramFilter>("open");
+  const [sort, setSort] = useState<Sort>("deadline");
   const { data, error } = usePrograms(filter, Boolean(studentId));
   const points = data?.points;
   // 데이터를 기다렸다가 그릴 때만 등장 효과를 튼다
@@ -153,20 +167,13 @@ export function ProgramsScreen() {
           <Rise>
             <div className="text-muted flex items-center justify-between px-5 pt-2.5 text-[13px]">
               <span>{data.items.length}개</span>
-              <button
-                type="button"
-                onClick={toastSoon}
-                className="text-ink -my-3 flex min-h-10 items-center gap-1 font-bold"
-              >
-                마감 빠른 순
-                <Chevron />
-              </button>
+              <SortMenu value={sort} onChange={setSort} />
             </div>
             {data.items.length === 0 ? (
               <p className="text-muted px-5 py-6 text-sm">{EMPTY[filter]}</p>
             ) : (
               <ul className="flex flex-col px-5 pt-1 pb-6">
-                {data.items.map((program) => (
+                {sorted(data.items, sort).map((program) => (
                   <ProgramRow key={program.id} program={program} />
                 ))}
               </ul>
@@ -174,6 +181,69 @@ export function ProgramsScreen() {
           </Rise>
         )}
       </Intro>
+    </div>
+  );
+}
+
+/** "마감 빠른 순 ⌄". 누르면 바로 아래에 정렬을 고르는 작은 메뉴가 뜬다. */
+function SortMenu({ value, onChange }: { value: Sort; onChange: (sort: Sort) => void }) {
+  const [open, setOpen] = useState(false);
+  const current = SORTS.find((s) => s.id === value) ?? SORTS[0];
+  return (
+    <div
+      className="relative -my-3"
+      onKeyDown={(event) => {
+        if (open && event.key === "Escape") setOpen(false);
+      }}
+    >
+      <button
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={`정렬: ${current.label}`}
+        onClick={() => setOpen((prev) => !prev)}
+        className="text-ink flex min-h-10 items-center gap-1 font-bold"
+      >
+        {current.label}
+        <Chevron />
+      </button>
+      {open && (
+        <>
+          {/* 바깥을 누르면 닫힌다 */}
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-hidden="true"
+            onClick={() => setOpen(false)}
+            className="fixed inset-0 z-10 cursor-default"
+          />
+          <div
+            role="menu"
+            aria-label="정렬"
+            className="absolute top-full right-0 z-20 mt-1 flex w-[168px] flex-col rounded-[14px] bg-white py-1 shadow-[0_0_0_1px_rgba(3,46,110,0.06),0_12px_32px_rgba(3,46,110,0.22)]"
+          >
+            {SORTS.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                role="menuitemradio"
+                aria-checked={s.id === value}
+                onClick={() => {
+                  setOpen(false);
+                  onChange(s.id);
+                }}
+                className={cn(
+                  "border-surface-2 flex min-h-[46px] items-center justify-between border-t px-3.5 text-left text-[15px] font-semibold transition-opacity duration-150 first:border-t-0 active:opacity-60",
+                  s.id === value ? "text-primary-strong" : "text-ink",
+                )}
+              >
+                {s.label}
+                {s.id === value && <span aria-hidden="true">✓</span>}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 }
