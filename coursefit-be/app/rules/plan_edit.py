@@ -15,6 +15,7 @@ from app.rules.progress import term_index
 LANES = ("교과", "비교과", "자격증", "교외")
 ACTIVITIES = ("인턴십", "동아리", "공모전", "대외활동", "어학", "기타")
 CATEGORY = {"basic": "전공기초", "required": "전공필수", "elective": "전공선택"}
+SHORT = {"basic": "전기", "required": "전필", "elective": "전선"}
 OFFERED_LIMIT = 15
 REGULAR_YEARS = 4  # 정규 학기는 4학년 2학기까지다
 MAX_YEAR = 8  # 학기를 추가할 수 있는 마지막 학년
@@ -49,6 +50,11 @@ def _planned_courses(plan: dict[str, Any]) -> dict[str, tuple[int, int, int]]:
     return out
 
 
+def _tag(where: str, category: str) -> str:
+    """담기 목록의 꼬리표: "2트랙 · 전기", 다른 단위면 "웹공학트랙 · 전선", 트랙이 하나면 "전기"."""
+    return f"{where.strip()} · {SHORT[category]}" if where.strip() else SHORT[category]
+
+
 def _calendar(student: Student, year: int, term: int) -> tuple[int, int]:
     """그 학년·학기의 달력 연도와 학기. 학생의 지금 학기에서 떨어진 만큼 옮긴다."""
     steps = term_index(year, term) - term_index(student.year, student.term)
@@ -76,6 +82,7 @@ def course_options(
             "name": r["name"],
             "credits": r["credits"],
             "tag": tag,
+            "major": SHORT.get(r["category"]),  # 전기·전필·전선. 꼬리표 끝의 이 글자에 색을 입힌다
             "unit_id": unit_id,
             "state": "open",
         }
@@ -88,29 +95,42 @@ def course_options(
             out.update(state="elsewhere", planned_term={"year": hit[0], "term": hit[1]})
         return out
 
+    # 졸업요건에 부족한 과목 가운데 이 학기(1학기·2학기)에 편성된 것만 보인다.
+    # 다른 학기에만 열리는 과목은 이 학기에 들을 수 없다.
+    # 남은 학점에서는 계획에 담은 과목도 뺀다. 다 담아 0이 된 종류(전공기초·전공필수)는 이 묶음에서 빠진다.
     lacking: list[dict[str, Any]] = []
     short: dict[str, float] = {}
     shown: set[str] = set()
+    counted: set[str] = set()
     for tr, prefix in _tracks(result):
         for category in ("basic", "required"):
-            if tr[category]["short"] <= 0:
-                continue
-            short[category] = short.get(category, 0) + tr[category]["short"]
+            need = tr[category]["short"]
             for r in catalog.unit_courses(tr["unit_id"]):
                 keys = _keys(r["code"], r["name"])
-                if r["category"] == category and not keys & taken and not keys & shown:
+                if r["category"] == category and keys & planned.keys() and not keys & taken and not keys & counted:
+                    counted |= keys
+                    need -= r["credits"] or 0
+            if need <= 0:
+                continue
+            short[category] = short.get(category, 0) + need
+            for r in catalog.curriculum.get(tr["unit_id"], []):
+                keys = _keys(r["code"], r["name"])
+                if r["category"] == category and r["semester"] == semester and not keys & taken and not keys & shown:
                     shown |= keys
-                    lacking.append(row(r, prefix + CATEGORY[category], tr["unit_id"]))
+                    lacking.append(row(r, _tag(prefix, category), tr["unit_id"]))
 
+    # 이 학기에 열리는 과목: 편성표에서 이 학년·이 학기에 놓인 과목만 보인다.
+    # 정규 학기를 넘겨 추가한 학기(5학년~)는 4학년 편성을 본다.
+    grade = min(year, REGULAR_YEARS)
     offered: list[dict[str, Any]] = []
     for tr, prefix in _tracks(result):
         for r in catalog.curriculum.get(tr["unit_id"], []):
             keys = _keys(r["code"], r["name"])
-            if r["semester"] == semester and not keys & shown:
+            if r["year"] == grade and r["semester"] == semester and not keys & shown:
                 shown |= keys
-                offered.append({**row(r, prefix + CATEGORY[r["category"]], tr["unit_id"]), "year": r["year"] or 0})
-    # 담을 수 있는 과목을 먼저, 그 안에서는 이 학년에 가까운 과목을 먼저 보여준다
-    offered.sort(key=lambda o: (o["state"] == "taken", abs(o.pop("year") - year), o["name"]))
+                offered.append(row(r, _tag(prefix, r["category"]), tr["unit_id"]))
+    # 담을 수 있는 과목을 먼저 보여준다
+    offered.sort(key=lambda o: (o["state"] == "taken", o["name"]))
 
     results = None
     if query.strip():
@@ -118,7 +138,7 @@ def course_options(
         results = []
         for unit_id, r in catalog.search_courses(query, prefer=list(mine), limit=SEARCH_LIMIT):
             where = mine[unit_id] if unit_id in mine else f"{catalog.unit_name(unit_id)} "
-            results.append(row(r, where + CATEGORY[r["category"]], unit_id))
+            results.append(row(r, _tag(where, r["category"]), unit_id))
 
     labels = [f"{CATEGORY[c]} {int(v) if float(v).is_integer() else v}학점" for c, v in short.items()]
     return {

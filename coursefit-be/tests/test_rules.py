@@ -325,3 +325,25 @@ def test_직전_학기_성적이_좋으면_3학점을_더_담을_수_있다(cata
         }
     )
     assert term_cap(fewer, catalog, current) == 18
+
+
+def test_트랙_인증기준_번호와_표를_선택지로_나눈다(catalog):
+    certs = catalog.track_certification
+    # 산업공학트랙: "다음의 4가지 기준 중 하나 이상" 뒤의 번호 1~4가 선택지 4개가 된다
+    industrial = certs["eng-4994"]
+    assert industrial["min"] == 1 and len(industrial["options"]) == 4
+    # 융합보안학과: 가이드북 표가 한 줄로 뭉친 것을 학과 홈페이지와 대조해 5개로 나눈다
+    security = certs["crecon-2789"]
+    assert security["min"] == 1
+    assert [o["text"] for o in security["options"]][-1] == "정보처리기사 자격증 (보안 엔지니어링 역량만)"
+    # AI응용학과: 세 필수요건을 모두 채운다
+    ai = certs["crecon-2779"]
+    assert ai["min"] == len(ai["options"]) == 3
+    # 공공행정트랙: "※ 다음중 택1"은 선택지가 아니라 1개 이상이라는 뜻이다
+    public = certs["sclscn-5297"]
+    assert public["min"] == 1 and not any("다음" in o["text"] for o in public["options"])
+    # 기업ㆍ경제분석트랙: ③(전공 39학점)을 채우고 ①·② 중 하나 → ③을 필수로 적고 2개 이상
+    economics = certs["sclscn-5276"]
+    assert economics["min"] == 2 and economics["options"][0]["text"] == "전공 39학점 이수 (필수)"
+    # 사회과학대학 선택지는 한 줄 길이로 줄였다 (원문은 300자가 넘는 것도 있었다)
+    assert all(len(o["text"]) <= 90 for u, r in certs.items() if u.startswith("sclscn") for o in r["options"])
