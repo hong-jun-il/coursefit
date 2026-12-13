@@ -18,6 +18,7 @@ import { shortUnitName, withEul } from "@/utils/korean";
 import { roadmapApi } from "../api";
 import { AddPanel, addPanelSheet, addTitle } from "./AddPanel";
 import { MainTag } from "./parts";
+import { RequirementDock } from "./RequirementDock";
 import { CreateRoadmap, RenameRoadmap, RoadmapList } from "./RoadmapSheets";
 import { TermDetail, termDetailSheet } from "./TermDetail";
 import { TermFold } from "./TermFold";
@@ -279,6 +280,10 @@ export function RoadmapListView({
           </Link>
         </div>
       </Intro>
+      {/* 학사모 버튼: 화면 틀 폭 안에서 네브바 위 영역에 떠 있다. 시트(z-30)보다 아래에 둔다 */}
+      <div className="pointer-events-none fixed inset-x-0 top-0 bottom-[84px] z-[6] mx-auto max-w-[430px]">
+        <RequirementDock groups={data.requirements} roadmapName={data.name} />
+      </div>
       {/* 시트는 화면 전체를 덮으므로 등장 효과의 틀 밖에 둔다 */}
       <AnimatePresence>
         {shown && sheet && (

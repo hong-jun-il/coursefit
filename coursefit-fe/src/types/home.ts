@@ -169,6 +169,4 @@ export type CertTrack = {
   /** 몇 개 이상 채워야 하는지. 기준 글에 적혀 있을 때만 있다 */
   min: number | null;
   options: { text: string; matches: CertMatch[] }[];
-  /** 덧붙이는 말 (예: GitHub 활동도 권장해요) */
-  notes: string[];
 };

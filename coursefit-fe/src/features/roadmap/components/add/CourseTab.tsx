@@ -7,13 +7,21 @@ import { queryKeys } from "@/lib/queryKeys";
 import type { CourseOption, RoadmapTerm } from "@/types/roadmap";
 import { credits } from "@/utils/format";
 import { roadmapApi } from "../../api";
+import { MajorText } from "../MajorBadge";
 import { SeniorsTermLink } from "../SeniorsTermLink";
 import { AddButton } from "@/components/ui";
 import { OptionRow, SearchBox, SectionTitle, StateText } from "./parts";
 import type { AddActions } from "./useAddItem";
 
 function CourseRow({ course, actions }: { course: CourseOption; actions: AddActions }) {
-  const detail = `${course.tag} · ${credits(course.credits)}학점`;
+  // "2트랙 · 전기 · 3학점"에서 전기 글자에만 색을 입힌다
+  const major = course.major && course.tag.endsWith(course.major) ? course.major : null;
+  const detail = (
+    <>
+      {major ? course.tag.slice(0, -major.length) : course.tag}
+      <MajorText major={major} /> · {credits(course.credits)}학점
+    </>
+  );
   if (course.state === "taken") {
     return (
       <OptionRow name={course.name} detail={detail} muted>

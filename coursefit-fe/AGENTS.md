@@ -46,6 +46,7 @@ coursefit-fe/src
 ├─ features/seniors/        선배 로드맵 화면 (SeniorsScreen, SeniorDetailScreen, CareersScreen, PublishScreen, components/, api.ts)
 ├─ features/community/      커뮤니티 화면 (CommunityScreen, PostScreen, WriteScreen, EditScreen, MineScreen, components/, api.ts, shrink.ts: 사진 줄이기)
 ├─ features/my/             MY 화면 (MyScreen, ConsentScreen, components/, api.ts)
+├─ stories/                스토리북 공통: 화면 틀(page.tsx), 가짜 API(mockApi.ts), 화면 데이터 예시(fixtures/api.json)
 ├─ hooks/                   훅 (useFlowState, useStepData, useSubmitStep, useOnboardingHeader, useStudentId, useRequireStudent, usePrograms, useNotices, useMe, useSheet, useDebounced, useLeaveGuard, useVisit)
 ├─ stores/                  zustand 스토어 (온보딩 헤더의 뒤로 가기와 테스트 문항 표시, 토스트, 보고 있는 로드맵, 선배 로드맵의 탭)
 ├─ lib/                     바깥 것을 감싼 코드: fetch(api.ts), localStorage(session.ts), 캐시 키(queryKeys.ts)
@@ -78,6 +79,15 @@ coursefit-fe/src
 - 바깥 이미지는 `next/image`로 보여준다. 파일을 우리 쪽에 저장하지 않고 Next.js가 크기만 줄인다. 허용할 주소는 `next.config.ts`의 `images.remotePatterns`에 더한다.
 - 주소의 값(`[id]`)을 읽는 화면은 `page.tsx`에서 `Suspense`로 감싼다. 감싸지 않으면 빌드가 실패한다.
 - 고친 뒤에는 `npm run check`(lint + typecheck + prettier)를 돌린다. `layout.tsx`를 더하거나 옮겼으면 `npx next typegen`을 먼저 돌린다.
+
+## 스토리북
+
+`npm run storybook`으로 띄운다 (http://localhost:6006).
+
+- **페이지 스토리**는 화면 컴포넌트 옆에 `<화면>.stories.tsx`로 두고, 제목은 `페이지/<탭>/<화면>`이다 (예: `페이지/로드맵/로드맵`). 앱의 페이지(`app/**/page.tsx`)마다 하나씩 있다.
+- 페이지 스토리는 `stories/page.tsx`의 `pageMeta`와 `route("/주소", { student, query, params, api })`를 쓴다. 앱과 같은 화면 틀·네브바로 감싸고, `/api` 요청은 `stories/mockApi.ts`가 `fixtures/api.json`의 응답으로 대신 답한다.
+- `fixtures/api.json`은 가상 학생으로 백엔드 응답을 받아 적은 것이다. 응답 모양이 바뀌면 `cd ../coursefit-be && uv run pytest tests/dump_story_fixtures.py`로 다시 만든다. 손으로 고치지 않는다.
+- 화면 조각의 스토리는 `컴포넌트/<기능>/<이름>`으로 둔다.
 
 ## React 모범 사례
 
