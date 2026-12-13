@@ -99,17 +99,7 @@ def step_view(step: str, student: Student, ob: Onboarding, catalog: Catalog) -> 
             for c in student.courses
             if c.category in MAJOR_CATEGORIES
         ] + [{"name": a.name, "tag": a.kind, "value": a.note} for a in student.activities if a.related_units]
-        options = catalog.first_track_options(student.admission_unit_id, student.day_night)
-        has_condition = any(catalog.units[u]["restriction"] == "cs_condition" for u in options)
-        return {
-            "counts": _counts(student),
-            "evidence": evidence,
-            "admission_unit": au["name"],
-            "condition_note": "컴퓨터공학부 트랙은 트랙기초 과목에서 일정 수준 이상 성취해야 고를 수 있어요 "
-            "(2023학년도 신입생부터). 구체적인 기준은 학부 공지를 확인하세요."
-            if has_condition
-            else None,
-        }
+        return {"counts": _counts(student), "evidence": evidence, "admission_unit": au["name"]}
     if step == "rules":
         own = au["unit_ids"][0] if au["kind"] in ("department", "major") else None
         return {
