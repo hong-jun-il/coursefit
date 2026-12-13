@@ -3,6 +3,7 @@ import type { StepId } from "@/types/onboarding";
 /** TanStack Query 캐시 키. 한곳에 모아 두어 키가 어긋나지 않게 한다. */
 export const queryKeys = {
   me: ["me"] as const,
+  demoAvailable: ["auth", "demo"] as const,
   home: ["home"] as const,
   roadmap: ["roadmap"] as const,
   /** id가 null이면 대표 로드맵 */
