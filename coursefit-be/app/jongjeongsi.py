@@ -444,6 +444,10 @@ def _login(client: httpx.Client, student_no: str, password: str, trace: list[str
             raise LoginFailed("아이디 또는 비밀번호가 맞지 않아요")  # 실패하면 첫 화면으로 돌려보낸다
         if target.hostname != HOST:
             break
+        # 종정시는 로그인 뒤 다음 주소를 http://로 알려 준다 (http로 가도 https로 다시 보낸다).
+        # 로그인 쿠키가 암호화 없이 나가지 않게 처음부터 https로 간다. 운영 서버는 밖으로 443번만 연다.
+        if target.scheme == "http":
+            target = target._replace(scheme="https")
         response = client.get(target.geturl())
         note("GET", response)
 
