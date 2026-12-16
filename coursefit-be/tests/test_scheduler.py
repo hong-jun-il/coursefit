@@ -6,13 +6,15 @@ from pathlib import Path
 import bs4
 import pytest
 
-from app import collect, programs_crawl, scheduler
+from app import collect, lectures_crawl, programs_crawl, scheduler
+from app.lectures import LecturesRejected
 from app.scheduler import KST, latest_slot, parse_schedule, run_due
 from app.store import store
 from tests.students import load
 
 FIXTURES = Path(__file__).parent / "fixtures"
 TIMES = [time(5, 0), time(12, 0)]
+EARLY = [time(4, 30), time(5, 30), time(6, 30)]
 
 
 @pytest.fixture(autouse=True)
@@ -134,5 +136,104 @@ def test_아무것도_수집되지_않으면_DB를_건드리지_않는다(monkey
 @pytest.mark.parametrize(("result", "code"), [("ok", 0), (None, 0), ("failed", 1)])
 def test_한_번만_수집하는_명령은_실패를_종료_코드로_알린다(monkeypatch, result, code):
     monkeypatch.setattr(collect.monitoring, "start", lambda: None)
-    monkeypatch.setattr(scheduler, "run_due", lambda now, times: result)
-    assert collect.main() == code
+    asked = []
+    monkeypatch.setattr(scheduler, "run_due", lambda now, times, job: asked.append((job.name, times)) or result)
+    assert collect.main() == code and collect.main("lectures") == code
+    assert asked == [("programs", TIMES), ("lectures", EARLY)]
+
+
+# ---------- 개설 강의 ----------
+def lectures(count, classroom="공학관101  월1~2"):
+    row = {"kwamokname": "가상 과목", "isugubun": "전선", "hakjum": "3", "juya": "주", "bunban": "A", "haknean": "3"}
+    row |= {"haknean_limit": "", "prof": "김가상", "plan": "", "bigo": "", "kwamok_gubun": "대면수업"}
+    return [{**row, "kwamokcode": f"T{i:03}", "classroom": classroom} for i in range(count)]
+
+
+def school(monkeypatch, courses):
+    """학교 대신 courses를 돌려준다. 물어본 학기를 모은다."""
+    asked = []
+
+    def crawl(fetcher, term):
+        asked.append(term)
+        return {"semester": term, "majors": [{"code": "V021", "name": "모바일소프트웨어트랙", "courses": courses}]}
+
+    monkeypatch.setattr(lectures_crawl, "crawl", crawl)
+    return asked
+
+
+def test_강의는_1월부터_1학기_7월부터_2학기를_받는다():
+    days = {(2027, 1, 1): "2027-1", (2027, 6, 30): "2027-1", (2027, 7, 1): "2027-2", (2026, 12, 31): "2026-2"}
+    for day, term in days.items():
+        assert scheduler.current_term(datetime(*day, 4, 30, tzinfo=KST)) == term
+
+
+def test_강의를_받아_DB에_넣는다(monkeypatch):
+    asked = school(monkeypatch, lectures(3))
+    summary = "2026-2: 분반 3개 반영, 목록에서 빠진 0개, 읽지 못한 0개"
+    assert scheduler.update_lectures(at(16, 4, 30)) == summary
+    assert asked == ["2026-2"] and store.has_lectures("2026-2")
+
+
+def test_아직_안_나온_학기는_실패가_아니고_나왔던_강의가_사라지면_실패다(monkeypatch):
+    school(monkeypatch, [])
+    assert "아직" in scheduler.update_lectures(at(16, 4, 30))
+    school(monkeypatch, lectures(3))
+    scheduler.update_lectures(at(16, 4, 30))
+    school(monkeypatch, [])
+    with pytest.raises(LecturesRejected):
+        scheduler.update_lectures(at(17, 4, 30))
+
+
+def test_읽지_못한_분반이_있으면_넣고_나서_알린다(monkeypatch):
+    sent = []
+    monkeypatch.setattr(scheduler.sentry_sdk, "capture_exception", sent.append)
+    school(monkeypatch, lectures(150))
+    scheduler.update_lectures(at(15, 4, 30))
+    assert len(sent) == 1 and str(sent.pop()) == (
+        "[확인] 강의 수집: 새 학기 첫 저장\n2026-2 · 12월 15일 04:30\n\n"
+        "전공 1개(강의 없는 전공 0개), 분반 150개\n시간 없는 분반 0개, 교수 없는 분반 0개"
+    )
+    school(monkeypatch, [*lectures(150)[1:], *lectures(1, classroom="공학관101 월0")])
+    assert "읽지 못한 1개" in scheduler.update_lectures(at(16, 4, 30))
+    assert len(sent) == 1 and "저장함, 확인 필요\n2026-2 · 12월 16일 04:30" in str(sent[0])
+    assert "- T000 A분반: 모르는 교시: 0" in str(sent[0])
+
+
+def attempts(monkeypatch, *results):
+    """04:30, 05:30, 06:30에 차례로 돌린다. 돌려주는 값: 회차마다의 결과, 실제로 돈 횟수, 보낸 알림."""
+    sent, left = [], list(results)
+    monkeypatch.setattr(scheduler.sentry_sdk, "capture_exception", lambda e: sent.append(str(e)))
+
+    def job():
+        result = left.pop(0)
+        if isinstance(result, Exception):
+            raise result
+        return result
+
+    done = [run_due(at(16, hour, 30), EARLY, job, scheduler.LECTURES) for hour in (4, 5, 6)]
+    return done, len(results) - len(left), sent
+
+
+def test_강의는_실패하면_다시_하고_성공하면_그날은_그만한다(monkeypatch):
+    failed = lectures_crawl.CrawlFailed("받지 못했습니다.")
+    assert attempts(monkeypatch, failed, "넣음", "남음") == (["failed", "ok", None], 2, [])
+    assert [r["status"] for r in store.job_runs("lectures")] == ["ok", "failed"]
+    assert run_due(at(17, 4, 30), EARLY, lambda: "다음 날", scheduler.LECTURES) == "ok"
+
+
+def test_강의는_세_번_모두_실패했을_때_한_번만_알린다(monkeypatch):
+    done, ran, sent = attempts(monkeypatch, *[LecturesRejected("강의가 있던 전공이 비었습니다.")] * 3)
+    assert (done, ran, len(sent)) == (["failed"] * 3, 3, 1)
+    assert "12월 16일 06:30 회차\n\n강의가 있던 전공이 비었습니다." in sent[0] and "마지막 시도" in sent[0]
+
+
+def test_학교가_막으면_바로_알리고_그날은_다시_하지_않는다(monkeypatch):
+    done, ran, sent = attempts(monkeypatch, lectures_crawl.CrawlBlocked("학교가 요청을 막았습니다."), "남음")
+    assert (done, ran, len(sent)) == (["failed", None, None], 1, 1)
+    assert store.job_runs("lectures")[0]["status"] == "blocked" and "다시 시도하지 않습니다" in sent[0]
+
+
+def test_강의와_비교과의_회차는_따로_센다():
+    assert run_due(at(4, 5), TIMES, lambda: "비교과") == "ok"
+    assert run_due(at(4, 5), TIMES, lambda: "강의", scheduler.LECTURES) == "ok"
+    assert store.job_runs("lectures")[0]["detail"] == "강의"

@@ -16,6 +16,7 @@
 | `45-traefik.yaml`         | Traefik 설정: https로 돌리기, 인증서 자동 발급 (k3s 전용) |
 | `50-ingress.yaml`         | 바깥 요청을 백엔드로. `/api`만 연다 (k3s Traefik) |
 | `60-collect.yaml`         | 비교과 수집 CronJob (매일 05:00, 12:00)       |
+| `62-collect-lectures.yaml` | 개설 강의 수집 CronJob (매일 04:30. 실패하면 05:30, 06:30에 다시) |
 | `65-clean-photos.yaml`    | 쓰지 않는 커뮤니티 사진 정리 CronJob (매일 04:30) |
 | `70-network-policy.yaml`  | 파드마다 통신할 수 있는 곳 (NetworkPolicy)    |
 

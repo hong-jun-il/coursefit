@@ -10,12 +10,14 @@ coursefit-be
 ├─ app/api/          FastAPI 라우트와 화면용 데이터 조립 (routes, deps, views: 온보딩 단계, home: 홈)
 ├─ app/catalog.py    기준 데이터 읽기
 ├─ app/notices.py    학교 홈페이지 공지 게시판 읽기 (10분 캐시)
+├─ app/lectures_crawl.py  종정시의 공개 강의시간표 받기 (로그인 없이, 2초 간격. 막히면 멈춘다)
+├─ app/lectures.py   강의시간표에서 받은 값을 분반과 시간으로 바꾸고, 빠진 것이 없는지 전공마다 개수를 세어 DB에 넣어도 되는지 검사 (파일로 넣기: scripts/import_lectures.py)
 ├─ app/programs_crawl.py  스마트자기관리시스템의 비교과 프로그램 읽기
 ├─ app/jongjeongsi.py  종합정보시스템에 학생 계정으로 로그인해 학적·이수내역 읽기 (로그인할 때 쓴다. `scripts/check_jongjeongsi.py`로 따로 확인할 수 있다)
 ├─ app/demo.py      데모 로그인: 종정시 계정 없이 가상 학생(data/demo/students.json)으로 둘러보기. DEMO_LOGIN=on일 때만 열린다
 ├─ app/sessions.py   종정시로 로그인한 학생의 데이터를 로그인해 있는 동안만 Redis에 둔다 (설정이 없으면 메모리)
-├─ app/scheduler.py  켜져 있는 동안 정해진 시각에 비교과를 수집해 DB에 넣는다
-├─ app/monitoring.py 에러와 비교과 수집 실패를 Sentry로 알리기 (SENTRY_DSN이 있을 때만, 학생 정보는 가린다)
+├─ app/scheduler.py  정해진 시각에 비교과와 개설 강의를 수집해 DB에 넣는다 (강의는 운영의 CronJob만 돌린다. 실패하면 하루 세 번까지 시도)
+├─ app/monitoring.py 에러와 수집 실패를 Sentry로 알리기 (SENTRY_DSN이 있을 때만. 에러 메시지는 가리고, 직접 쓴 알림 `alert`만 내용을 보낸다)
 ├─ app/community.py  커뮤니티의 글·댓글·사진·신고를 DB에서 읽고 쓰기 (화면용 API는 app/api/community.py)
 ├─ app/nicknames.py  처음 로그인한 학생에게 줄 커뮤니티 닉네임 ("근엄한 날치"처럼 형용사 + 동물·생선)
 ├─ app/images.py     올린 사진을 작은 WebP로 바꾸기 (위치 정보 삭제)

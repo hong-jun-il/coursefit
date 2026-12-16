@@ -12,6 +12,7 @@ from sqlalchemy import (
     Boolean,
     Column,
     DateTime,
+    Float,
     ForeignKey,
     Index,
     Integer,
@@ -270,8 +271,50 @@ job_run = Table(
     Column("slot", String(32), primary_key=True),  # 돌기로 한 시각 (한국 시간 ISO)
     Column("started_at", DateTime(timezone=True), nullable=False),
     Column("finished_at", DateTime(timezone=True)),
-    Column("status", String(20), nullable=False),  # running | ok | failed
+    Column("status", String(20), nullable=False),  # running | ok | failed | blocked(학교가 막음)
     Column("detail", Text),
+)
+
+
+# --- 개설 강의 ---
+# 한 학기의 분반 하나가 한 행이다 (app/lectures.py). 학기는 "2026-2"처럼 쓴다.
+# 학교 목록에서 빠진 분반(폐강 등)은 지우지 않고 closed_at을 적는다. 학생의 시간표에서 말없이 사라지면 안 되기 때문이다.
+lecture = Table(
+    "lecture",
+    metadata,
+    Column("id", Integer, primary_key=True, autoincrement=True),
+    Column("term", String(6), nullable=False),
+    Column("code", String(20), nullable=False),  # 과목코드
+    Column("section", String(4), nullable=False),  # 분반
+    Column("name", String(200), nullable=False),
+    Column("day_night", String(2), nullable=False),  # 주 | 야 | 합
+    Column("method", String(10), nullable=False),  # 대면수업 | BL | 온라인100%
+    Column("professor", String(200), nullable=False),
+    Column("online_hours", Float, nullable=False),
+    # [{"day": 0(월)~6(일), "start": 분, "end": 분, "place"}]
+    # 비어 있는데 온라인100%가 아니면 시간이 정해지지 않은 분반이다
+    Column("times", Json, nullable=False),
+    Column("grade_limit", Integer),
+    Column("plan_code", String(40)),  # 강의계획서
+    Column("remark", String(200)),
+    Column("summer", Boolean, nullable=False),  # 상상더학기(여름방학) 분반
+    Column("raw", Json, nullable=False),  # 학교에서 받은 그대로. 규칙을 고쳤을 때 다시 받지 않고 바꾸려고 둔다
+    Column("synced_at", DateTime(timezone=True), nullable=False),
+    Column("closed_at", DateTime(timezone=True)),
+    UniqueConstraint("term", "code", "section"),
+)
+
+# 그 분반이 열린 트랙(학과). 같은 분반도 트랙에 따라 이수구분, 학년, 학점이 다르다.
+lecture_unit = Table(
+    "lecture_unit",
+    metadata,
+    Column("lecture_id", Integer, ForeignKey("lecture.id", ondelete="CASCADE"), primary_key=True),
+    Column("major_code", String(10), primary_key=True),  # 종정시의 전공 코드
+    Column("major_name", String(80), nullable=False),
+    Column("unit_id", String(40), index=True),  # data/catalog/units.json의 units. 이름이 맞는 것이 없으면 비어 있다
+    Column("category", String(10), nullable=False),  # 전필 | 전선 | 전기 | 교필 | …
+    Column("grade", Integer, nullable=False),  # 0은 전학년
+    Column("credits", Float, nullable=False),
 )
 
 

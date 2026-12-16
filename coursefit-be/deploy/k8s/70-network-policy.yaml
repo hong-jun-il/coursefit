@@ -11,7 +11,7 @@ spec:
   podSelector: {}
   policyTypes: [Ingress, Egress]
 ---
-# DB는 백엔드와 비교과 수집, 사진 정리만 들어올 수 있다. 밖으로는 나갈 수 없다.
+# DB는 백엔드와 비교과·강의 수집, 사진 정리만 들어올 수 있다. 밖으로는 나갈 수 없다.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -28,7 +28,7 @@ spec:
             matchExpressions:
               - key: app
                 operator: In
-                values: [backend, program-collect, photo-clean]
+                values: [backend, program-collect, lecture-collect, photo-clean]
       ports:
         - port: 5432
 ---
@@ -80,7 +80,7 @@ spec:
       ports:
         - port: 6379
 ---
-# 백엔드와 비교과 수집, 사진 정리가 나갈 수 있는 곳.
+# 백엔드와 비교과·강의 수집, 사진 정리가 나갈 수 있는 곳.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -91,7 +91,7 @@ spec:
     matchExpressions:
       - key: app
         operator: In
-        values: [backend, program-collect, photo-clean]
+        values: [backend, program-collect, lecture-collect, photo-clean]
   policyTypes: [Egress]
   egress:
     # 이름(postgres, hansung.ac.kr 등)을 주소로 바꾸는 DNS
