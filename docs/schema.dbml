@@ -18,6 +18,28 @@ Table job_run {
   Note: '정해진 시각에 도는 작업의 실행 기록. 한 회차가 한 번만 돌게 한다'
 }
 
+Table lecture {
+  id integer [pk, increment]
+  term varchar(6) [not null, note: '학기. 예: 2026-2']
+  code varchar(20) [not null]
+  section varchar(4) [not null, note: '분반']
+  name varchar(200) [not null]
+  day_night varchar(2) [not null, note: '주 | 야 | 합 (종정시 표기)']
+  method varchar(10) [not null, note: '대면수업 | BL | 온라인100%']
+  professor varchar(200) [not null]
+  online_hours float [not null]
+  times jsonb [not null, note: '[{day: 0(월)~6(일), start, end, place}]. start와 end는 0시부터 센 분']
+  grade_limit integer
+  plan_code varchar(40)
+  remark varchar(200)
+  summer boolean [not null, note: '상상더학기(여름방학) 분반']
+  raw jsonb [not null, note: '학교에서 받은 그대로']
+  synced_at timestamptz [not null]
+  closed_at timestamptz [note: '학교 목록에서 빠진 때. 비어 있으면 열려 있다']
+
+  Note: '개설 강의. 한 학기의 분반 하나가 한 행이다. 학교 목록에서 빠지면 지우지 않고 closed_at을 적는다'
+}
+
 Table program {
   id integer [pk, note: '스마트자기관리시스템의 프로그램 번호']
   title varchar(300) [not null]
@@ -113,6 +135,23 @@ Table community_report {
   created_at timestamptz [not null]
 
   Note: '신고. 신고한 때의 내용을 함께 남긴다'
+}
+
+Table lecture_unit {
+  lecture_id integer
+  major_code varchar(10)
+  major_name varchar(80) [not null]
+  unit_id varchar(40) [note: 'data/catalog/units.json의 units. 이름이 맞는 것이 없으면 비어 있다']
+  category varchar(10) [not null]
+  grade integer [not null, note: '학년. 0은 전학년']
+  credits float [not null]
+
+  indexes {
+    (lecture_id, major_code) [pk]
+    unit_id
+  }
+
+  Note: '그 분반이 열린 트랙. 트랙에 따라 이수구분, 학년, 학점이 다르다'
 }
 
 Table onboarding {
@@ -242,6 +281,7 @@ Table community_comment_like {
 Ref: community_post.student_id > student.id [delete: cascade]
 Ref: community_profile.student_id - student.id [delete: cascade]
 Ref: community_report.student_id > student.id [delete: cascade]
+Ref: lecture_unit.lecture_id > lecture.id [delete: cascade]
 Ref: onboarding.student_id - student.id [delete: cascade]
 Ref: roadmap.student_id > student.id [delete: cascade]
 Ref: saved_program.student_id > student.id [delete: cascade]

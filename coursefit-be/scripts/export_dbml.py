@@ -28,6 +28,8 @@ TABLE_NOTES = {
     "community_comment_like": "댓글 좋아요",
     "community_report": "신고. 신고한 때의 내용을 함께 남긴다",
     "job_run": "정해진 시각에 도는 작업의 실행 기록. 한 회차가 한 번만 돌게 한다",
+    "lecture": "개설 강의. 한 학기의 분반 하나가 한 행이다. 학교 목록에서 빠지면 지우지 않고 closed_at을 적는다",
+    "lecture_unit": "그 분반이 열린 트랙. 트랙에 따라 이수구분, 학년, 학점이 다르다",
     "program": "비교과 프로그램. 백엔드의 예약 수집이 스마트자기관리시스템에서 읽어 넣는다",
     "shared_roadmap": "학생이 공개한 선배 로드맵. 학생당 1행. 공개를 끄면 data를 비운다. "
     "이수 과목을 담는 유일한 표이고, 이름과 학번은 담지 않는다",
@@ -35,6 +37,16 @@ TABLE_NOTES = {
 }
 NOTES = {
     "student.id": "학번",
+    "lecture.term": "학기. 예: 2026-2",
+    "lecture.section": "분반",
+    "lecture.day_night": "주 | 야 | 합 (종정시 표기)",
+    "lecture.method": "대면수업 | BL | 온라인100%",
+    "lecture.times": "[{day: 0(월)~6(일), start, end, place}]. start와 end는 0시부터 센 분",
+    "lecture.summer": "상상더학기(여름방학) 분반",
+    "lecture.raw": "학교에서 받은 그대로",
+    "lecture.closed_at": "학교 목록에서 빠진 때. 비어 있으면 열려 있다",
+    "lecture_unit.unit_id": "data/catalog/units.json의 units. 이름이 맞는 것이 없으면 비어 있다",
+    "lecture_unit.grade": "학년. 0은 전학년",
     "student.cohort": "입학 연도",
     "student.admission_unit_id": "소속(입학 모집단위). data/catalog/units.json의 admission_units",
     "student.year": "마지막으로 로그인했을 때의 학년",

@@ -6,12 +6,14 @@
 from datetime import UTC, datetime, timedelta, timezone
 from typing import Any
 
-from sqlalchemy import delete, func, insert, select, update
+from sqlalchemy import delete, func, insert, select, tuple_, update
+from sqlalchemy.dialects.postgresql import insert as upsert
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import IntegrityError
 
 from app import db
 from app.catalog import get_catalog
+from app.lectures import Lectures, check, verify
 from app.models import Onboarding, PastActivity, Program, Student
 from app.rules.flow import decide_branch
 
@@ -271,6 +273,69 @@ class Store:
                 {**row, "started_at": _from_time(row["started_at"]), "finished_at": _from_time(row["finished_at"])}
                 for row in rows
             ]
+
+    # --- 개설 강의 ---
+    def has_lectures(self, term: str) -> bool:
+        """그 학기의 강의가 하나라도 DB에 있는지."""
+        with self.engine.connect() as conn:
+            return conn.execute(select(db.lecture.c.id).where(db.lecture.c.term == term)).first() is not None
+
+    def sync_lectures(self, new: Lectures, confirmed: bool = False) -> dict[str, Any]:
+        """한 학기의 강의를 새로 받은 것으로 바꾼다. 한 번에 모두 바뀌거나, 하나도 바뀌지 않는다.
+
+        받은 목록에 없는 분반은 closed_at을 적고, 다시 나타나면 비운다. 읽지 못한 분반은 이전 값을 그대로 둔다.
+        넣으면 안 되는 데이터면 LecturesRejected가 나고 이전 데이터가 남는다 (app/lectures.py의 check, verify).
+        강의가 있던 전공이 정말 없어진 것을 사람이 확인했으면 confirmed로 넣는다.
+        """
+        now = datetime.now(UTC)
+        lec, unit = db.lecture, db.lecture_unit
+        with self.engine.begin() as conn:
+            open_now = (lec.c.term == new.term) & lec.c.closed_at.is_(None)
+            old = conn.execute(select(lec).where(open_now)).mappings().all()
+            per_major = (
+                select(unit.c.major_code, func.max(unit.c.major_name), func.count())
+                .join(lec, lec.c.id == unit.c.lecture_id)
+                .group_by(unit.c.major_code)
+            )
+            majors = {code: (name, count) for code, name, count in conn.execute(per_major.where(open_now))}
+            shrunk = check(new, old, majors, confirmed)
+            values = [
+                {
+                    **{k: v for k, v in row.items() if k != "units"},
+                    "term": new.term,
+                    "synced_at": now,
+                    "closed_at": None,
+                }
+                for row in new.rows
+            ]
+            keys = ("term", "code", "section")
+            statement = upsert(lec)
+            changed = {c: statement.excluded[c] for c in values[0] if c not in keys}
+            conn.execute(statement.on_conflict_do_update(index_elements=keys, set_=changed), values)
+            ids = {
+                (code, section): id_
+                for id_, code, section in conn.execute(
+                    select(lec.c.id, lec.c.code, lec.c.section).where(lec.c.term == new.term)
+                )
+            }
+            mine = {ids[row["code"], row["section"]]: row["units"] for row in new.rows}
+            conn.execute(delete(unit).where(unit.c.lecture_id.in_(mine)))
+            conn.execute(insert(unit), [{**u, "lecture_id": id_} for id_, units in mine.items() for u in units])
+            just_now = (lec.c.term == new.term) & (lec.c.synced_at == now)
+            saved = {code: count for code, _, count in conn.execute(per_major.where(just_now))}
+            # 안 맞으면 여기까지 넣은 것도 모두 되돌린다
+            verify(new, saved, conn.execute(select(lec).where(just_now)).mappings().all())
+            gone = open_now & (lec.c.synced_at < now)
+            if new.problems:
+                gone &= tuple_(lec.c.code, lec.c.section).not_in(list(new.problems))
+            closed = conn.execute(update(lec).where(gone).values(closed_at=now)).rowcount
+        return {
+            "before": len(old),
+            "saved": len(new.rows),
+            "closed": closed,
+            "problems": len(new.problems),
+            "shrunk": shrunk,
+        }
 
     # --- 담아 둔 비교과 ---
     def saved_programs(self, student_id: str) -> set[int]:

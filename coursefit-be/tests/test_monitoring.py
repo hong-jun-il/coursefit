@@ -10,7 +10,8 @@ from fastapi.testclient import TestClient
 from sentry_sdk.transport import Transport
 
 from app import monitoring
-from app.scheduler import KST, run_due
+from app.lectures import LecturesRejected
+from app.scheduler import KST, LECTURES, run_due
 from app.store import store
 
 SECRET = "hidden-value-20269999"
@@ -74,6 +75,40 @@ def test_수집이_실패하면_알린다(recorder):
     assert checks[0]["monitor_config"]["schedule"]["value"] == "0 5,12 * * *"
     assert "event" in [kind for kind, _ in recorder.items]
     assert SECRET not in "".join(recorder.sent)
+
+
+def test_강의_수집_알림은_내용을_보내되_모르는_에러는_가린다(recorder):
+    times = [time(4, 30), time(5, 30), time(6, 30)]
+
+    def last_try(error):
+        store.reset()
+        recorder.sent.clear()
+        recorder.items.clear()
+
+        def job():
+            raise error
+
+        assert run_due(datetime(2026, 12, 4, 6, 30, tzinfo=KST), times, job, LECTURES) == "failed"
+        sentry_sdk.flush()
+        return [p for kind, p in recorder.items if kind == "event"]
+
+    (event,) = last_try(LecturesRejected("- 웹공학트랙: 83개 → 0개"))
+    assert event["exception"]["values"][-1]["value"].startswith("[오류] 강의 수집: 저장하지 않음\n12월 4일 06:30 회차")
+    assert "83개 → 0개" in event["exception"]["values"][-1]["value"]
+    assert event["fingerprint"] == ["lectures-failed 2026-12-04"]
+    last_try(RuntimeError(SECRET))
+    assert SECRET not in "".join(recorder.sent) and "RuntimeError" in "".join(recorder.sent)
+
+
+def test_건너뛴_회차도_예약_감시에는_돌았다고_알린다(recorder):
+    store.reset()
+    times = [time(4, 30), time(5, 30), time(6, 30)]
+    for hour in (4, 5):
+        run_due(datetime(2026, 12, 4, hour, 30, tzinfo=KST), times, lambda: "넣음", LECTURES)
+    sentry_sdk.flush()
+    checks = [p for kind, p in recorder.items if kind == "check_in"]
+    assert [c["status"] for c in checks] == ["in_progress", "ok"] * 2
+    assert checks[0]["monitor_config"]["schedule"]["value"] == "30 4,5,6 * * *"
 
 
 def test_분이_다른_시각들은_감시하지_않는다():
