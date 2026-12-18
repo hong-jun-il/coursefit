@@ -1,11 +1,13 @@
 "use client";
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { motion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { ReactNode } from "react";
 import { SubHeader } from "@/components/layout/SubHeader";
-import { FilterChips, Notice, Spinner } from "@/components/ui";
+import { FilterChips, Spinner } from "@/components/ui";
+import { BackIcon } from "@/components/ui/icons";
+import { LoadError } from "@/components/ui/LoadError";
 import { useRequireStudent } from "@/hooks/useRequireStudent";
 import { errorMessage } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
@@ -16,10 +18,10 @@ import type { RankingItem, RankingScope, RankingView, SavedView } from "@/types/
 import { cn } from "@/utils/cn";
 import { dotDate } from "@/utils/date";
 import { seniorsApi } from "./api";
-import { BookmarkIcon, CareerChips, comboOf } from "./components/parts";
 import { EmptyState, emptyAction } from "./components/EmptyState";
-import { useQuickSave } from "./useQuickSave";
+import { BookmarkIcon, headOf, SeniorCardView } from "./components/parts";
 import { ThisTermTab } from "./components/ThisTermTab";
+import { useQuickSave } from "./useQuickSave";
 
 const TABS: { id: SeniorsTab; label: string }[] = [
   { id: "now", label: "이번 학기" },
@@ -29,8 +31,12 @@ const TABS: { id: SeniorsTab; label: string }[] = [
 const SCOPES: { id: RankingScope; label: string }[] = [
   { id: "all", label: "학교 전체" },
   { id: "division", label: "내 학부" },
-  { id: "combo", label: "내 조합" },
+  { id: "combo", label: "내 트랙 조합" },
 ];
+
+/** 카드 목록: 휴대폰은 한 줄로 쌓고, 데스크톱은 세 칸으로 놓는다 (시안 8d) */
+const cardGrid =
+  "flex flex-col gap-2.5 px-4 pt-2.5 pb-4 lg:grid lg:grid-cols-3 lg:items-stretch lg:gap-4 lg:p-0 [&>[role=status]]:lg:col-span-3";
 
 /** 4a 이번 학기 · 4b 랭킹 · 4e 저장함: 선배 로드맵 탭. */
 export function SeniorsScreen() {
@@ -59,24 +65,37 @@ export function SeniorsScreen() {
     enabled: Boolean(studentId),
   });
 
+  const back = () => {
+    setImporting(null);
+    router.push("/roadmap");
+  };
   return (
-    <div className="bg-surface flex flex-1 flex-col">
+    // 데스크톱에서는 본문 전체에 카드를 세 칸으로 놓는다 (시안 8d)
+    <div
+      data-wide
+      className="bg-surface flex flex-1 flex-col lg:gap-[18px] lg:bg-transparent lg:px-7 lg:pt-6 lg:pb-7"
+    >
       {/* 스크롤하면 뒤로 가기 줄과 탭만 위에 남고, 그 사이의 제목 줄은 올라간다 */}
-      <SubHeader
-        title="내 로드맵"
-        onBack={() => {
-          setImporting(null);
-          router.push("/roadmap");
-        }}
-      />
-      <div className="bg-white px-6 pt-1 pb-2.5">
+      <div className="contents lg:hidden">
+        <SubHeader title="내 로드맵" onBack={back} />
+      </div>
+      <button
+        type="button"
+        onClick={back}
+        className="-mb-1 hidden items-center gap-1.5 self-start text-sm font-bold transition-opacity duration-150 hover:opacity-70 lg:flex"
+      >
+        <BackIcon size={18} />내 로드맵
+      </button>
+      <div className="bg-white px-6 pt-1 pb-2.5 lg:bg-transparent lg:p-0">
         <div className="flex min-h-10 items-center justify-between gap-2.5">
-          <h1 className="text-[23px] font-extrabold tracking-[-0.03em]">선배 로드맵</h1>
+          <h1 className="text-[23px] font-extrabold tracking-[-0.03em] lg:text-[26px]">
+            선배 로드맵
+          </h1>
           <PublishButton isPublic={settings.data?.public} pending={settings.isPending} />
         </div>
       </div>
-      <div className="border-surface-2 sticky top-11 z-10 flex-none border-b bg-white px-6">
-        <div role="tablist" aria-label="선배 로드맵 보기" className="flex gap-[22px]">
+      <div className="border-surface-2 lg:border-line sticky top-11 z-10 flex-none border-b bg-white px-6 lg:static lg:bg-transparent lg:px-0">
+        <div role="tablist" aria-label="선배 로드맵 보기" className="flex gap-[22px] lg:gap-6">
           {TABS.map((t) => (
             <button
               key={t.id}
@@ -85,17 +104,26 @@ export function SeniorsScreen() {
               aria-selected={t.id === tab}
               onClick={() => setTab(t.id)}
               className={cn(
-                "box-border flex h-11 items-center border-b-[2.5px] text-[15px] font-bold transition-colors duration-200",
-                t.id === tab ? "border-ink text-ink" : "text-muted border-transparent",
+                "relative box-border flex h-11 items-center text-[15px] font-bold transition-colors duration-200",
+                t.id === tab ? "text-ink" : "text-muted",
               )}
             >
               {t.label}
+              {/* 고른 탭의 밑줄이 옆 탭으로 미끄러진다 */}
+              {t.id === tab && (
+                <motion.span
+                  layoutId="seniors-tab"
+                  aria-hidden="true"
+                  transition={{ duration: 0.22, ease: "easeOut" }}
+                  className="bg-ink absolute inset-x-0 bottom-0 h-[2.5px]"
+                />
+              )}
             </button>
           ))}
         </div>
       </div>
       {importing !== null && (
-        <div className="bg-primary-soft flex min-h-12 items-center gap-2.5 pr-2 pl-5">
+        <div className="bg-primary-soft flex min-h-12 items-center gap-2.5 pr-2 pl-5 lg:rounded-xl">
           <p className="text-primary-deep min-w-0 flex-1 py-2 text-[13.5px] leading-[1.4] font-semibold">
             {importing}에 가져올 선배 로드맵을 골라 주세요
           </p>
@@ -132,10 +160,6 @@ function RankingTab({
   scope: RankingScope;
   onScope: (scope: RankingScope) => void;
 }) {
-  // 순위가 없으면(4b-3) 모두 카드로 보여준다
-  const split = data?.ranked ? 3 : undefined;
-  const top = data?.items.slice(0, split) ?? [];
-  const rest = split ? (data?.items.slice(split) ?? []) : [];
   const empty = data?.items.length === 0;
   const save = useQuickSave();
   return (
@@ -145,32 +169,25 @@ function RankingTab({
         options={SCOPES}
         value={scope}
         onChange={onScope}
-        className="px-4 pt-3"
+        className="px-4 pt-3 lg:gap-2 lg:p-0 lg:[&>button]:h-[38px] lg:[&>button]:px-3.5 lg:[&>button]:text-sm lg:[&>button[aria-pressed=false]]:bg-white"
       />
       {data && empty && <RankingEmpty scope={data.scope} onWiden={() => onScope("all")} />}
       {!empty && (
-        <div className="flex flex-col gap-2.5 px-4 pt-2.5 pb-4">
-          {error && !data && <Notice tone="danger">{errorMessage(error)}</Notice>}
+        <div className={cardGrid}>
+          {error && !data && <LoadError error={error} />}
           {!data && !error && <Spinner />}
-          {top.map((item) => (
-            <TopCard
+          {data?.items.map((item) => (
+            <SeniorCardView
               key={item.id}
-              item={item}
-              ranked={data?.ranked ?? true}
-              onSave={(on) => save.mutate({ id: item.id, on })}
+              card={item}
+              href={`/roadmap/seniors/${item.id}`}
+              // 아무도 저장하지 않아 순위를 매길 수 없으면(4b-3) 숫자 없이 공개한 날을 적는다
+              rank={data.ranked ? item.rank : undefined}
+              note={item.own ? "내 로드맵" : item.mine ? "내 트랙 조합" : undefined}
+              aside={<Saves item={item} onSave={(on) => save.mutate({ id: item.id, on })} />}
+              footer={data.ranked ? undefined : `${dotDate(item.published_at)} 공개`}
             />
           ))}
-          {rest.length > 0 && (
-            <ol className="flex flex-col rounded-[20px] bg-white px-[18px] py-1">
-              {rest.map((item) => (
-                <RestRow
-                  key={item.id}
-                  item={item}
-                  onSave={(on) => save.mutate({ id: item.id, on })}
-                />
-              ))}
-            </ol>
-          )}
         </div>
       )}
     </>
@@ -187,7 +204,6 @@ function RankingEmpty({ scope, onWiden }: { scope: RankingScope; onWiden: () => 
             ? "이 조합으로 공개된 로드맵이 없어요"
             : "내 학부에 공개된 로드맵이 없어요"
         }
-        sub="학교 전체로 넓히면 더 많은 선배 로드맵을 볼 수 있어요"
       >
         <button type="button" onClick={onWiden} className={emptyAction}>
           학교 전체로 넓혀 보기
@@ -196,7 +212,7 @@ function RankingEmpty({ scope, onWiden }: { scope: RankingScope; onWiden: () => 
     );
   }
   return (
-    <EmptyState title="아직 공개된 로드맵이 없어요" sub="내 로드맵을 처음으로 공개해 보세요">
+    <EmptyState title="아직 공개된 로드맵이 없어요">
       <Link href="/roadmap/publish?publish=1" className={emptyAction}>
         내 로드맵 공개하기
       </Link>
@@ -206,111 +222,34 @@ function RankingEmpty({ scope, onWiden }: { scope: RankingScope; onWiden: () => 
 
 /** 저장 수. 책갈피를 누르면 로드맵을 열지 않고 바로 저장하거나 취소한다. */
 function Saves({ item, onSave }: { item: RankingItem; onSave: (on: boolean) => void }) {
+  const look =
+    "-mt-2 -mr-2 flex h-11 flex-none items-center gap-[5px] px-2 text-[14.5px] font-bold tabular-nums";
   if (item.own) {
     // 내 로드맵은 저장할 수 없어서 저장된 수만 보여준다
     return (
-      <span className="text-muted flex min-h-10 flex-none items-center gap-[5px] px-[11px] text-[13.5px] font-bold tabular-nums">
-        <BookmarkIcon filled={false} className="size-[15px] flex-none stroke-[2.2]" />
+      <span className={cn(look, "text-muted")}>
+        <BookmarkIcon filled={false} className="size-[19px] flex-none" />
         <span className="sr-only">저장된 수</span>
         {item.saves}
       </span>
     );
   }
+  const { title } = headOf(item);
   return (
     <button
       type="button"
       aria-pressed={item.saved}
-      aria-label={`${comboOf(item.tracks)} ${item.cohort} 로드맵 저장, 지금 ${item.saves}번 저장됨`}
+      aria-label={`${title} ${item.cohort} 로드맵 저장, 지금 ${item.saves}번 저장됨`}
       onClick={() => onSave(!item.saved)}
-      className={cn(
-        // 카드 전체를 덮는 링크보다 위에 있어야 눌린다. 보이는 크기는 시안대로 두고 눌리는 곳만 넓힌다
-        "relative z-[1] flex min-h-10 flex-none items-center gap-[5px] rounded-xl border-[1.5px] px-[11px] text-[13.5px] font-bold tabular-nums transition-[color,background-color,border-color,scale] duration-200 after:absolute after:-inset-1.5 active:scale-[0.96]",
-        item.saved ? "border-primary bg-primary-soft text-primary-strong" : "border-line bg-white",
-      )}
+      // 카드 전체를 덮는 링크보다 위에 있어야 눌린다
+      className={cn(look, "press relative z-[1]", item.saved && "text-primary-strong")}
     >
       <BookmarkIcon
         filled={item.saved}
-        className={cn(
-          "size-[15px] flex-none stroke-[2.2]",
-          item.saved ? "text-primary" : "text-muted",
-        )}
+        className={cn("size-[19px] flex-none", item.saved && "text-primary")}
       />
       {item.saves}
     </button>
-  );
-}
-
-type RankProps = { item: RankingItem; onSave: (on: boolean) => void };
-
-/** 카드 전체를 덮어 어디를 눌러도 로드맵이 열리게 하는 링크. 카드는 relative여야 한다. */
-const cardLink = "after:absolute after:inset-0";
-
-/** 주요 활동 한 줄: "정보처리기사 · 교내 해커톤 · 앱 개발 동아리 외 4" */
-function activityLine({ items, more }: RankingItem["activities"]): string {
-  return items.map((a) => a.name).join(" · ") + (more > 0 ? ` 외 ${more}` : "");
-}
-
-/** 1~3위 카드: 조합, 누구인지, 주요 활동. 순위가 없으면(4b-3) 숫자를 빼고 공개한 날을 적는다. */
-function TopCard({ item, ranked, onSave }: RankProps & { ranked: boolean }) {
-  const line = ranked ? activityLine(item.activities) : `${dotDate(item.published_at)} 공개`;
-  return (
-    <div className="relative flex items-start gap-3 rounded-[20px] bg-white px-[18px] py-4 transition-opacity duration-150 has-[a:active]:opacity-70">
-      {ranked && (
-        <span className="text-primary w-[22px] flex-none pt-px text-center text-xl font-extrabold">
-          {item.rank}
-        </span>
-      )}
-      <span className="flex min-w-0 flex-1 flex-col gap-2">
-        <span className="flex min-w-0 items-center gap-1.5">
-          <Link
-            href={`/roadmap/seniors/${item.id}`}
-            className={cn(cardLink, cardTitle, "after:rounded-[20px]")}
-          >
-            {comboOf(item.tracks)}
-          </Link>
-          {item.own ? <Tag>내 로드맵</Tag> : ranked && item.mine && <Tag>내 조합</Tag>}
-        </span>
-        <CareerChips card={item} />
-        {line && <span className="text-muted truncate text-[12.5px]">{line}</span>}
-      </span>
-      <Saves item={item} onSave={onSave} />
-    </div>
-  );
-}
-
-/** 조합 이름 옆의 작은 표시: 내 로드맵, 내 조합. */
-function Tag({ children }: { children: ReactNode }) {
-  return (
-    <span className="bg-primary-soft text-primary-strong flex-none rounded-md px-1.5 py-0.5 text-[11.5px] font-bold">
-      {children}
-    </span>
-  );
-}
-
-const cardTitle = "min-w-0 text-base leading-[1.35] font-extrabold tracking-[-0.02em] break-keep";
-
-/** 4위부터의 줄. */
-function RestRow({ item, onSave }: RankProps) {
-  const sub = [item.cohort, item.result, item.job, item.place].filter(Boolean).join(" · ");
-  return (
-    <li className="border-surface-2 relative flex min-h-[62px] items-center gap-3 border-t py-2 transition-opacity duration-150 first:border-t-0 has-[a:active]:opacity-70">
-      <span className="text-muted w-[22px] flex-none text-center text-lg font-extrabold">
-        {item.rank}
-      </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="flex min-w-0 items-center gap-1.5">
-          <Link
-            href={`/roadmap/seniors/${item.id}`}
-            className={cn(cardLink, "text-[15px] leading-[1.35] font-bold break-keep")}
-          >
-            {comboOf(item.tracks)}
-          </Link>
-          {item.own && <Tag>내 로드맵</Tag>}
-        </span>
-        <span className="text-muted truncate text-[12.5px]">{sub}</span>
-      </span>
-      <Saves item={item} onSave={onSave} />
-    </li>
   );
 }
 
@@ -351,7 +290,7 @@ function SavedTab({
 
   if (data?.items.length === 0) {
     return (
-      <EmptyState title="저장한 로드맵이 없어요" sub="랭킹에서 마음에 드는 로드맵을 저장해봐요">
+      <EmptyState title="저장한 로드맵이 없어요" sub="랭킹에서 참고할 로드맵을 저장해 보세요">
         <button type="button" onClick={onShowRanking} className={emptyAction}>
           랭킹 보기
         </button>
@@ -360,34 +299,31 @@ function SavedTab({
   }
 
   return (
-    <div className="flex flex-col gap-2.5 px-4 pt-3 pb-4">
-      {error && !data && <Notice tone="danger">{errorMessage(error)}</Notice>}
+    <div className={cardGrid}>
+      {error && !data && <LoadError error={error} />}
       {!data && !error && <Spinner />}
       {data?.items.map((item) => (
-        <div
+        <SeniorCardView
           key={item.id}
-          className="flex items-start gap-2 rounded-[20px] bg-white py-4 pr-2 pl-[18px]"
-        >
-          <Link
-            href={`/roadmap/seniors/${item.id}`}
-            className="flex min-w-0 flex-1 flex-col gap-2 transition-opacity duration-150 active:opacity-70"
-          >
-            <span className={cardTitle}>{comboOf(item.tracks)}</span>
-            <CareerChips card={item} />
-            <span className="text-muted text-[12.5px]">
+          card={item}
+          href={`/roadmap/seniors/${item.id}`}
+          aside={
+            <button
+              type="button"
+              onClick={() => unsave.mutate(item.id)}
+              aria-label={`${headOf(item).title} ${item.cohort} 저장 취소`}
+              className="text-primary relative z-[1] -mt-2 -mr-2 flex size-11 flex-none items-center justify-center"
+            >
+              <BookmarkIcon filled className="size-[19px]" />
+            </button>
+          }
+          footer={
+            <>
               <b className="text-primary-strong">담을 거리 {item.takeable}개</b> ·{" "}
               {dotDate(item.saved_at)} 저장
-            </span>
-          </Link>
-          <button
-            type="button"
-            onClick={() => unsave.mutate(item.id)}
-            aria-label={`${comboOf(item.tracks)} ${item.cohort} 저장 취소`}
-            className="text-primary flex size-11 flex-none items-center justify-center"
-          >
-            <BookmarkIcon filled />
-          </button>
-        </div>
+            </>
+          }
+        />
       ))}
     </div>
   );
@@ -401,7 +337,7 @@ function PublishButton({ isPublic, pending }: { isPublic?: boolean; pending: boo
     return (
       <Link
         href="/roadmap/publish"
-        className="bg-success-soft text-success-deep flex h-10 flex-none items-center gap-[5px] rounded-xl pr-2 pl-3 text-[13.5px] font-bold transition-opacity duration-150 active:opacity-70"
+        className="bg-success-soft text-success-deep press flex h-10 flex-none items-center gap-[5px] rounded-xl pr-2 pl-3 text-[13.5px] font-bold lg:h-11 lg:pr-3 lg:pl-4 lg:text-[14.5px]"
       >
         <svg
           width="15"
@@ -426,7 +362,7 @@ function PublishButton({ isPublic, pending }: { isPublic?: boolean; pending: boo
   return (
     <Link
       href="/roadmap/publish?publish=1"
-      className="bg-primary flex h-10 flex-none items-center gap-1.5 rounded-xl px-3 text-[13.5px] font-bold text-white transition-opacity duration-150 active:opacity-80"
+      className="bg-primary press flex h-10 flex-none items-center gap-1.5 rounded-xl px-3 text-[13.5px] font-bold text-white lg:h-11 lg:px-[18px] lg:text-[14.5px]"
     >
       <svg
         width="17"

@@ -25,12 +25,12 @@ coursefit-fe/src
 │  ├─ (main)/home/          홈: 졸업요건 진행 현황과 로드맵 달성률
 │  ├─ (main)/roadmap/       로드맵: 확정 로드맵 또는 탐색 로드맵, 학기 상세는 이 화면 위에 겹쳐 연다
 │  ├─ (main)/my/            MY: 내 정보, 동의 내역으로 가는 줄, 로그아웃, 버전
-│  ├─ (main)/timetable/     아직 자리만 있는 페이지
+│  ├─ (main)/timetable/     시간표: 내 시간표, 강의 찾기와 분반 고르기는 이 화면 위에 시트로 연다
 │  ├─ (main)/community/     커뮤니티: 내 트랙의 글 목록
 │  ├─ (sub)/                탭에서 한 단계 들어간 화면들. 위쪽에 뒤로 가기가 있고 네브바도 그대로 있다
 │  ├─ (sub)/home/programs/  비교과 전체
 │  ├─ (sub)/home/programs/[id]/  비교과 상세 (포스터 전체 보기는 이 화면 위에 겹쳐 연다)
-│  ├─ (sub)/home/notices/   학사공지 전체
+│  ├─ (sub)/home/notices/   공지사항 전체
 │  ├─ (sub)/my/consent/     수집·이용 동의 내역
 │  ├─ (sub)/roadmap/track-change/  트랙 바꿔보기 (고르기 → 계산 중 → 결과)
 │  ├─ (sub)/roadmap/publish/  내 로드맵 공개
@@ -38,19 +38,20 @@ coursefit-fe/src
 │  ├─ (sub)/community/      글쓰기(new), 내 글(mine), 글 상세([id])와 수정([id]/edit)
 │  └─ providers.tsx         TanStack Query, Motion 설정
 ├─ components/
-│  ├─ ui/                   공용 컴포넌트 (Button, OptionCard, PickCard, Notice, Chip, FilterChips, Meter, Tabs, Card, TextField, Spinner, BottomSheet, ConfirmDialog, PopMenu, motion)
-│  └─ layout/               PhoneFrame, OnboardingHeader, BottomNav, BottomBar, SubHeader, StepLayout, PagePlaceholder
+│  ├─ ui/                   공용 컴포넌트 (Button, OptionCard, icons, Notice, Chip, FilterChips, LoadError, Meter, Tabs, Card, TextField, Spinner, BottomSheet, ConfirmDialog, PopMenu, Logo, motion)
+│  └─ layout/               PhoneFrame, SideNav(데스크톱의 왼쪽 메뉴), OnboardingHeader, BottomNav, BottomBar, SubHeader, StepLayout, PagePlaceholder
 ├─ features/onboarding/     온보딩 화면 (steps/, components/, api.ts, LoginScreen, OnboardingFlow)
-├─ features/home/           홈 화면과 그 아래 화면 (HomeScreen, ProgramsScreen, NoticesScreen, components/, api.ts)
-├─ features/roadmap/        로드맵 화면 (RoadmapScreen, TrackChangeScreen, components/, api.ts). 학기 시트의 내용은 components/TermDetail(상세)과 components/AddPanel·add/(담기), 로드맵 바꾸기·만들기 시트는 components/RoadmapSheets
+├─ features/home/           홈 화면과 그 아래 화면 (HomeScreen, ProgramsScreen, NoticesScreen, components/, api.ts). 데스크톱의 길과 졸업요건은 components/RoadHero·RequirementBoard
+├─ features/roadmap/        로드맵 화면 (RoadmapScreen, TrackChangeScreen, components/, api.ts). 학기 시트의 내용은 components/TermDetail(상세)과 components/AddPanel·add/(담기), 로드맵 바꾸기·만들기 시트는 components/RoadmapSheets, 데스크톱의 학년별 칸은 components/YearBoard
 ├─ features/seniors/        선배 로드맵 화면 (SeniorsScreen, SeniorDetailScreen, CareersScreen, PublishScreen, components/, api.ts)
+├─ features/timetable/      시간표 화면 (TimetableScreen, components/WeekGrid·FindPanel(강의 찾기의 내용)·FindSheet(휴대폰에서 그것을 담는 시트)·PickSheet·SectionRows, api.ts)
 ├─ features/community/      커뮤니티 화면 (CommunityScreen, PostScreen, WriteScreen, EditScreen, MineScreen, components/, api.ts, shrink.ts: 사진 줄이기)
 ├─ features/my/             MY 화면 (MyScreen, ConsentScreen, components/, api.ts)
 ├─ stories/                스토리북 공통: 화면 틀(page.tsx), 가짜 API(mockApi.ts), 화면 데이터 예시(fixtures/api.json)
-├─ hooks/                   훅 (useFlowState, useStepData, useSubmitStep, useOnboardingHeader, useStudentId, useRequireStudent, usePrograms, useNotices, useMe, useSheet, useDebounced, useLeaveGuard, useVisit)
+├─ hooks/                   훅 (useFlowState, useStepData, useSubmitStep, useOnboardingHeader, useStudentId, useRequireStudent, usePrograms, useNotices, useMe, useSheet, useDebounced, useLeaveGuard, useVisit, useIsDesktop, useSideFolded)
 ├─ stores/                  zustand 스토어 (온보딩 헤더의 뒤로 가기와 테스트 문항 표시, 토스트, 보고 있는 로드맵, 선배 로드맵의 탭)
 ├─ lib/                     바깥 것을 감싼 코드: fetch(api.ts), localStorage(session.ts), 캐시 키(queryKeys.ts)
-├─ utils/                   입력만으로 결과가 정해지는 작은 함수 (cn, format, korean, date)
+├─ utils/                   입력만으로 결과가 정해지는 작은 함수 (cn, format, korean, hangulKeys, date)
 └─ types/                   백엔드 응답 타입
 ```
 
@@ -64,7 +65,10 @@ coursefit-fe/src
 - zustand는 화면끼리 주고받는 상태에만 쓴다. 온보딩 헤더, 토스트, 보고 있는 로드맵, 선배 로드맵의 탭이다. 학생마다 다른 것은 로그아웃할 때 함께 비운다.
 - 시트에서 다음 단계로 넘어갈 때 시트를 하나 더 띄우지 않는다. `BottomSheet`의 `view`만 바꿔 같은 시트 안에서 내용을 바꾸고, 왼쪽 위에 뒤로 가기를 둔다.
 - 잠깐 알리고 사라질 안내는 토스트로 띄운다 (`stores/toastStore.ts`의 `toast`). 토스트는 `components/ui/Toaster.tsx`가 앱 전체에 한 번만 그린다.
-- 시안에는 있지만 아직 만들지 않은 버튼은 모양을 시안대로 두고, 누르면 `toastSoon()`으로 준비 중이라고 알린다. 화면 안에 안내 문구를 끼워 넣지 않는다.
+- 시안에는 있지만 아직 만들지 않은 기능의 버튼은 넣지 않는다 (2026-12-16 결정). 무엇을 뺐는지는 문서에 적는다.
+- 화면의 데이터를 받지 못했을 때는 `components/ui/LoadError`를 쓴다. 다시 시도 버튼이 함께 나온다. 화면에 보일 문구가 있는 오류는 `ApiError`로 던진다.
+- 새 화면의 `page.tsx`에는 `metadata.title`을 적는다. 입력칸의 글자는 16px 이상으로 둔다 (더 작으면 아이폰이 화면을 확대한다).
+- 화면 위에 뜨는 시트와 창은 `hooks/useSheet`를 쓴다. 뒤 화면을 막고, 닫히면 누른 버튼으로 초점을 되돌린다.
 - 여러 화면에 걸쳐 그대로 있어야 하는 것은 `layout.tsx`에 둔다. 하단 네브바는 최상위 `app/layout.tsx`에 있어 모든 화면에 항상 나온다. 로그인 전인 온보딩에서만 숨는다 (`BottomNav`가 주소를 보고 숨긴다). 온보딩 헤더는 `onboarding/layout.tsx`에 있다.
 - 네브바가 항상 있으므로, 화면 맨 아래에 붙는 버튼은 네브바 위에 온다. 화면의 큰 버튼은 `components/layout/BottomBar`에 넣어 스크롤해도 같은 자리에 고정한다. 맨 아래 여백을 크게 잡지 않는다.
 - **줄 간격은 1.2배로 고정한다.** `normal`로 두면 글꼴이 늦게 바뀔 때 화면이 밀린다. `globals.css`에서 Tailwind의 기본 줄 간격(1.5배)을 껐다. 시안에 `line-height`가 적힌 글에만 `leading-[1.4]`처럼 직접 준다. 이것이 어긋나면 화면 전체가 세로로 늘어난다.
@@ -72,12 +76,23 @@ coursefit-fe/src
 - 색과 글꼴은 `app/globals.css`의 `@theme` 토큰을 쓴다 (`bg-primary`, `text-muted`). 색 값을 직접 쓰지 않고, 시안에 새 색이 있으면 토큰을 더한다.
 - 큰 버튼은 높이 56px·모서리 16px(`h-14 rounded-2xl`), 시트·모달의 덮개는 `bg-ink/45`, 위험·경고는 `danger` 색 하나, 날짜는 `2026.12.02`, 드롭다운 화살표는 `components/ui/Chevron`, 빈 화면의 제목은 19px·800으로 통일한다 (시안 2026-12-11).
 - 움직임은 Motion으로 넣는다. 누름·선택 같은 상태 전환은 0.15~0.25초로 짧게 하고, 입력칸과 버튼의 포커스·선택 전환은 200ms로 맞춘다.
+- 바탕이나 테두리가 있는 버튼에는 `press`를 붙인다 (`globals.css`). 누르면 150ms 동안 0.96배로 작아지고, 색은 200ms로 바뀐다. 목록의 줄이나 글자만 있는 링크는 `active:opacity-60`을 쓴다.
+- 시트와 창은 닫힐 때 150ms로 열릴 때보다 짧게 한다. 안에서 스크롤되는 곳에는 `overscroll-contain`을 붙인다.
+- 닫기·뒤로·더보기는 글자(✕ ‹ ⋯)로 쓰지 않고 `components/ui/icons`의 아이콘을 쓴다.
 - 화면이 처음 나타날 때의 효과(카드 등장, 숫자 세기, 막대 차오르기)는 0.35~0.6초까지 쓴다. 통통 튀는 효과는 쓰지 않는다.
 - 등장 효과는 데이터를 기다렸다가 그릴 때만 튼다. 받아 둔 데이터로 바로 그리거나 다른 탭에 다녀왔을 때는 틀지 않는다 (`components/ui/motion.tsx`의 `Intro`, `Rise`, `CountUp`, `Track`, `Fill`을 쓴다).
+- 고른 것을 나타내는 바탕이나 밑줄(탭, 왼쪽 메뉴)은 Motion의 `layoutId`로 옆 칸까지 미끄러지게 한다. 작은 메뉴와 창은 닫힐 때도 `AnimatePresence`로 사라지게 한다.
+- 마우스를 올렸을 때 목록의 줄은 옅은 바탕(`lg:hover:bg-surface/70`)으로 알린다. 줄이나 버튼을 흐리게 하거나(`opacity`) 어둡게 하지(`filter`) 않는다. 꺼진 것처럼 보이고 연한 색 버튼이 탁해진다 (2026-12-18).
 - 막대처럼 값에 따라 크기가 바뀌는 것은 CSS 전환으로 움직인다. 숨겨졌던 라우트가 다시 나타날 때 Motion의 `initial`은 다시 재생되기 때문이다.
 - 백엔드는 숫자를 주고 프런트가 문구를 만든다. 문구는 시안과 같게 쓴다.
 - 바깥 이미지는 `next/image`로 보여준다. 파일을 우리 쪽에 저장하지 않고 Next.js가 크기만 줄인다. 허용할 주소는 `next.config.ts`의 `images.remotePatterns`에 더한다.
 - 주소의 값(`[id]`)을 읽는 화면은 `page.tsx`에서 `Suspense`로 감싼다. 감싸지 않으면 빌드가 실패한다.
+- **데스크톱은 화면 너비로 나눈다 (1024px, `lg`).** 기본은 가운데의 좁은 흰 기둥에 휴대폰 화면이 그대로 나온다. 넓게 쓸 화면은 뿌리에 `data-wide`를 달고 `lg:` 클래스로 배치를 바꾼다. 그리는 구조가 달라질 때만 `useIsDesktop`을 쓴다. 화면 위에 뜨는 시트와 창에는 `pl-[var(--side,0px)]`를 줘서 왼쪽 메뉴를 뺀 본문 가운데에 맞춘다.
+- `globals.css`의 `@theme`에 색 토큰을 더한 뒤에는 개발 서버를 다시 띄운다. 다시 띄우기 전에는 새 클래스가 화면에 나오지 않는다.
+- 시트나 창을 띄우기 전에 그 안에 보일 데이터를 먼저 받아 둔다 (`ensureQueryData`). 뜬 뒤에 받으면 올라오는 도중에 높이가 바뀐다.
+- 왼쪽 메뉴를 접어도 로고와 아이콘은 제자리에 있어야 한다. 접은 뒤에는 로고 자리가 펼치기 단추가 된다 (`SideNav`).
+- 눌러서 여닫는 단추는 열렸을 때도 너비가 같아야 한다. 배지를 감추면 옆의 단추들이 밀린다.
+- 색 토큰은 클래스 이름을 그대로 적어야 만들어진다 (`bg-tt1`). `var(--color-tt${n})`처럼 이어 붙이면 Tailwind가 변수를 내보내지 않는다.
 - 고친 뒤에는 `npm run check`(lint + typecheck + prettier)를 돌린다. `layout.tsx`를 더하거나 옮겼으면 `npx next typegen`을 먼저 돌린다.
 
 ## 스토리북

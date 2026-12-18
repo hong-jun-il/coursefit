@@ -16,7 +16,7 @@ import { StepStatus } from "../components/StepStatus";
 type Phase = "intro" | "resume" | "question" | "choose";
 
 /**
- * 간이 흥미 탐색 (5a-2a 시작, 5a-2 문항, 5a-2d 이어서 하기, 5a-3b 동점).
+ * 간단한 적성 진단 (5a-2a 시작, 5a-2 문항, 5a-2d 이어서 하기, 5a-3b 동점).
  * 문항 화면은 틀 하나이고 문구만 바뀐다. 답을 누르면 바로 다음 문항으로 넘어가고,
  * 마지막 문항에서만 "결과 보기"를 눌러 끝낸다.
  */
@@ -74,8 +74,8 @@ export function TestStep({ onDone }: StepProps) {
   if (current === "intro") {
     return (
       <StepLayout
-        title={"간이 흥미 탐색으로\n시작할게요"}
-        description="흥미 유형 6가지 중 나와 가까운 두 가지를 알려드려요. 표준 검사는 아니에요."
+        title={"간단한 적성 진단으로\n시작할게요"}
+        description="흥미 유형 6가지 중 나와 가까운 두 가지를 알려드려요."
         footer={<Button onClick={() => setPhase("question")}>시작하기</Button>}
       >
         <Card>
@@ -83,10 +83,6 @@ export function TestStep({ onDone }: StepProps) {
           <Row label="걸리는 시간" value="약 1분" />
           <Row label="답하는 방법" value="끌려요 · 보통 · 안 끌려요" />
         </Card>
-        <Notice>
-          언제든 닫기로 그만둘 수 있고, 다시 오면 이어서 할 수 있어요. 결과가 마음에 안 들면 다시
-          해도 돼요.
-        </Notice>
       </StepLayout>
     );
   }
@@ -95,7 +91,6 @@ export function TestStep({ onDone }: StepProps) {
     return (
       <StepLayout
         title={`${answered + 1}번부터\n이어서 할까요?`}
-        description={`지난번에 ${answered}번까지 답했어요. 답한 내용은 그대로 남아 있어요.`}
         footer={
           <>
             {alert}
@@ -158,7 +153,7 @@ export function TestStep({ onDone }: StepProps) {
     return (
       <StepLayout
         title={`가까운 유형이\n${countWord(candidates.length)} 가지예요`}
-        description={`점수가 같아요. 더 가까운 ${countWord(count)} 가지를 골라주세요.${
+        description={`점수가 같아요. 더 가까운 ${countWord(count)} 가지를 골라 주세요.${
           fixed.length > 0 ? ` ${fixed.map((t) => t.label).join(", ")}은 이미 정해졌어요.` : ""
         }`}
         footer={
@@ -201,7 +196,7 @@ export function TestStep({ onDone }: StepProps) {
   return (
     <StepLayout
       title={"이런 활동은\n얼마나 끌리나요?"}
-      description="정답은 없어요. 느낌대로 골라주세요."
+      description="정답은 없어요. 느낌대로 골라 주세요."
       footer={
         <>
           {alert}

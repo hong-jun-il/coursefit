@@ -1,8 +1,9 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Chevron } from "@/components/ui/Chevron";
+import { CloseIcon } from "@/components/ui/icons";
 import type { DockGroup, DockRow } from "@/types/roadmap";
 import { cn } from "@/utils/cn";
 import { shortUnitName } from "@/utils/korean";
@@ -74,6 +75,73 @@ function Row({ row }: { row: DockRow }) {
   );
 }
 
+/** 묶음마다의 요건 줄과 "이수·계획" 범례. 휴대폰의 펼친 카드와 데스크톱의 오른쪽 칸이 함께 쓴다. */
+function Groups({ groups }: { groups: DockGroup[] }) {
+  return (
+    <>
+      {groups.map((group, i) => (
+        <div key={group.title ?? i} className="flex flex-col gap-[7px]">
+          {group.title && (
+            <span className="text-muted text-[12.5px] font-bold">{shortUnitName(group.title)}</span>
+          )}
+          <ul className="flex flex-col gap-[7px]">
+            {group.rows.map((row) => (
+              <Row key={row.label} row={row} />
+            ))}
+          </ul>
+        </div>
+      ))}
+      <div className="text-muted flex gap-3 text-xs">
+        <span className="flex items-center gap-1">
+          <span className="bg-primary size-2 rounded-[2px]" />
+          이수
+        </span>
+        <span className="flex items-center gap-1">
+          <span className="bg-primary-light size-2 rounded-[2px]" />
+          계획
+        </span>
+      </div>
+    </>
+  );
+}
+
+/** 계획으로도 못 채우는 요건의 수 */
+export function missingCount(groups: DockGroup[]): number {
+  return groups.flatMap((g) => g.rows).filter(short).length;
+}
+
+/** 데스크톱의 내 로드맵에서 "졸업요건" 단추 아래에 띄우는 카드. 단추로 열고 닫는다. */
+export function RequirementPanel({
+  groups,
+  roadmapName,
+  onClose,
+}: {
+  groups: DockGroup[];
+  roadmapName: string;
+  onClose: () => void;
+}) {
+  return (
+    <section
+      aria-label="졸업요건"
+      className="relative flex flex-col gap-3.5 rounded-[22px] bg-white px-4 pt-3.5 pb-4"
+    >
+      <div className="flex min-h-11 items-center gap-2 pr-9">
+        <h2 className="text-base font-extrabold">졸업요건</h2>
+        <span className="text-muted min-w-0 truncate text-[12.5px]">{roadmapName}</span>
+      </div>
+      <button
+        type="button"
+        aria-label="졸업요건 닫기"
+        onClick={onClose}
+        className="text-muted hover:bg-surface absolute top-3 right-2.5 flex size-11 items-center justify-center rounded-full transition-colors duration-200"
+      >
+        <CloseIcon size={20} />
+      </button>
+      <Groups groups={groups} />
+    </section>
+  );
+}
+
 /**
  * 로드맵 오른쪽 아래(네브바 위)에 고정된 학사모 버튼. 누르면 그 자리에서 졸업요건 카드로 펼쳐진다.
  * 숫자는 계획으로도 못 채우는 요건 수다. 부모는 position: relative(앱에서는 네브바 위 영역)여야 한다.
@@ -88,13 +156,23 @@ export function RequirementDock({
 }) {
   const [open, setOpen] = useState(false);
   const cardId = useId();
-  const missing = groups.flatMap((g) => g.rows).filter(short).length;
+  const missing = missingCount(groups);
 
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  // 펼치고 접을 때 누르던 버튼이 사라지므로 초점을 남는 버튼으로 옮긴다
+  const header = useRef<HTMLButtonElement>(null);
+  const cap = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(open);
+  useEffect(() => {
+    if (wasOpen.current === open) return;
+    wasOpen.current = open;
+    (open ? header : cap).current?.focus({ preventScroll: true });
   }, [open]);
 
   return (
@@ -105,15 +183,16 @@ export function RequirementDock({
             key="card"
             id={cardId}
             aria-label="졸업요건"
-            className="pointer-events-auto absolute right-3 bottom-3 left-3 flex max-h-[calc(100%-24px)] flex-col gap-3.5 overflow-y-auto rounded-[22px] bg-white px-4 pt-3.5 pb-4 shadow-[0_0_0_1px_var(--color-surface-2),0_16px_40px_rgba(23,25,28,.18)]"
+            className="pointer-events-auto absolute right-3 bottom-3 left-3 flex max-h-[calc(100%-24px)] flex-col gap-3.5 overflow-y-auto overscroll-contain rounded-[22px] bg-white px-4 pt-3.5 pb-4 shadow-[0_0_0_1px_var(--color-surface-2),0_16px_40px_rgba(23,25,28,.18)]"
             // 버튼이 있는 오른쪽 아래 모서리에서 자라난다
             style={{ transformOrigin: "right bottom" }}
             initial={{ opacity: 0, scale: 0.4 }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.4 }}
+            exit={{ opacity: 0, scale: 0.4, transition: { duration: 0.15, ease: "easeOut" } }}
             transition={{ duration: 0.22, ease: "easeOut" }}
           >
             <button
+              ref={header}
               type="button"
               onClick={() => setOpen(false)}
               aria-controls={cardId}
@@ -124,36 +203,16 @@ export function RequirementDock({
               <span className="text-muted min-w-0 truncate text-[12.5px]">{roadmapName}</span>
               <Chevron size={18} className="text-hint ml-auto" />
             </button>
-            {groups.map((group, i) => (
-              <div key={group.title ?? i} className="flex flex-col gap-[7px]">
-                {group.title && (
-                  <span className="text-muted text-[12.5px] font-bold">
-                    {shortUnitName(group.title)}
-                  </span>
-                )}
-                <ul className="flex flex-col gap-[7px]">
-                  {group.rows.map((row) => (
-                    <Row key={row.label} row={row} />
-                  ))}
-                </ul>
-              </div>
-            ))}
-            <div className="text-muted flex gap-3 text-xs">
-              <span className="flex items-center gap-1">
-                <span className="bg-primary size-2 rounded-[2px]" />
-                이수
-              </span>
-              <span className="flex items-center gap-1">
-                <span className="bg-primary-light size-2 rounded-[2px]" />
-                계획
-              </span>
-            </div>
+            <Groups groups={groups} />
           </motion.section>
         )}
       </AnimatePresence>
       <motion.button
+        ref={cap}
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        // 펼친 동안에는 보이지 않으므로 눌리지도 않게 한다
+        inert={open}
+        onClick={() => setOpen(true)}
         aria-label={missing > 0 ? `졸업요건, ${missing}개 남음` : "졸업요건, 모두 채움"}
         aria-expanded={open}
         aria-controls={cardId}

@@ -92,10 +92,15 @@ export function Fold({
   );
 }
 
-export type Lane = "교과" | "비교과" | "자격증" | "교외";
+export type Lane = "학점인정" | "교과" | "비교과" | "자격증" | "교외";
 
-/** 종류마다의 이름과 색. 교과는 파랑, 비교과는 하늘, 자격증은 초록, 교외 활동은 회색이다. */
+/** 종류마다의 이름과 색. 학점 인정은 갈색, 교과는 파랑, 비교과는 하늘, 자격증은 초록, 교외 활동은 회색이다. */
 export const LANES: Record<Lane, { label: string; dot: string; text: string }> = {
+  학점인정: {
+    label: "학점 인정",
+    dot: "bg-warn",
+    text: "text-warn",
+  },
   교과: {
     label: "교과",
     dot: "bg-primary-strong",

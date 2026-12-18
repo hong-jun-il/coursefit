@@ -47,9 +47,10 @@ export function Intro({
 }
 
 /** Intro 안에서 차례로 나타나는 한 덩어리. */
-export function Rise({ children }: { children: ReactNode }) {
+export function Rise({ className, children }: { className?: string; children: ReactNode }) {
   return (
     <motion.div
+      className={className}
       variants={{
         hidden: { opacity: 0, y: 12 },
         show: { opacity: 1, y: 0, transition: { duration: 0.35, ease: EASE } },

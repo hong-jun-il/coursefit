@@ -53,7 +53,7 @@ export function DemoLogin({ disabled }: { disabled?: boolean }) {
             <motion.button
               key={p.id}
               type="button"
-              whileTap={{ scale: 0.98 }}
+              whileTap={{ scale: 0.96 }}
               transition={{ duration: 0.15 }}
               disabled={disabled || start.isPending}
               onClick={() => start.mutate(p.id)}

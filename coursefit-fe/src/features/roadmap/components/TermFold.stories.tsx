@@ -63,7 +63,7 @@ const planned: RoadmapTerm = {
 const meta = {
   title: "컴포넌트/로드맵/학기 한 줄",
   component: TermFold,
-  args: { open: true, onToggle: fn(), onAdd: fn(), onDetail: fn(), term: planned },
+  args: { open: true, onToggle: fn(), onAdd: fn(), onDetail: fn(), onRetry: fn(), term: planned },
   decorators: [
     (Story) => (
       <div className="mx-auto max-w-[390px] p-4">
@@ -81,3 +81,26 @@ export const 계획학기: Story = { name: "계획 학기" };
 
 /** 지난 학기: 들은 과목도 같은 태그를 쓴다. 교양은 태그가 없다. */
 export const 지난학기: Story = { name: "지난 학기", args: { term: done } };
+
+const missed = (name: string, extra: Partial<RoadmapItem>): RoadmapItem => ({
+  ...course(name, "1트랙", "전선"),
+  missed: true,
+  again: null,
+  ...extra,
+});
+
+/** 지난 학기에 담았지만 못 들은 과목: 다시 담기 전, 다시 담은 뒤, 과목을 정하지 않은 자리 */
+export const 못들은과목: Story = {
+  name: "못 들은 과목",
+  args: {
+    term: {
+      ...done,
+      items: [
+        ...done.items,
+        missed("컴퓨터그래픽스", { retry: true }),
+        missed("소프트웨어공학", { again: { year: 4, term: 1 } }),
+        missed("선택필수교양", { tag: "교양", major: null }),
+      ],
+    },
+  },
+};

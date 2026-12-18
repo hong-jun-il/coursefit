@@ -2,20 +2,24 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence } from "motion/react";
+import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
 import { SubHeader } from "@/components/layout/SubHeader";
-import { Avatar, Notice, Spinner } from "@/components/ui";
+import { Avatar, Spinner } from "@/components/ui";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { BackIcon, CloseIcon } from "@/components/ui/icons";
+import { LoadError } from "@/components/ui/LoadError";
 import { PopMenu, type PopItem } from "@/components/ui/PopMenu";
 import { useRequireStudent } from "@/hooks/useRequireStudent";
 import { errorMessage } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
-import { toast, toastSoon } from "@/stores/toastStore";
+import { toast } from "@/stores/toastStore";
 import type { PostDetail, Reply, ReportTarget } from "@/types/community";
 import { cn } from "@/utils/cn";
 import { agoLabel, dateTimeLabel } from "@/utils/date";
 import { communityApi } from "./api";
+import { CommunityAside } from "./components/CommunityAside";
 import { CommentIcon, HeartIcon, PopularBadge, TrackBadge, writerName } from "./components/parts";
 import { Photos } from "./components/Photos";
 import { ReportSheet } from "./components/ReportSheet";
@@ -36,7 +40,7 @@ export function PostScreen() {
       <div className="flex flex-1 flex-col">
         <SubHeader title="커뮤니티" backHref={back} />
         <div className="px-5 pt-6">
-          <Notice tone="danger">{errorMessage(error)}</Notice>
+          <LoadError error={error} />
         </div>
       </div>
     );
@@ -56,6 +60,13 @@ type Dialog =
 
 function Post({ post, back }: { post: PostDetail; back: string }) {
   const router = useRouter();
+  // 데스크톱의 오른쪽 칸에 쓰는 인기글과 내 트랙. 목록 화면이 받아 둔 것을 같이 쓴다
+  const feed = useQuery({
+    queryKey: [...queryKeys.communityFeed(null), "first"],
+    queryFn: () => communityApi.feed(null, null),
+    staleTime: 60_000,
+  });
+  const tracks = useQuery({ queryKey: queryKeys.communityTracks, queryFn: communityApi.tracks });
   const client = useQueryClient();
   const input = useRef<HTMLInputElement>(null);
   const [mode, setMode] = useState<Mode>(null);
@@ -157,7 +168,6 @@ function Post({ post, back }: { post: PostDetail; back: string }) {
               ]
             : [
                 replyItem,
-                { label: "채팅하기", onClick: toastSoon },
                 {
                   label: "신고하기",
                   danger: true,
@@ -170,176 +180,195 @@ function Post({ post, back }: { post: PostDetail; back: string }) {
     );
   };
 
+  const actions = post.mine ? (
+    <PopMenu
+      label="글 메뉴"
+      items={[
+        { label: "수정", onClick: () => router.push(`/community/${post.id}/edit`) },
+        {
+          label: "삭제",
+          danger: true,
+          onClick: () => setDialog({ kind: "remove-post" }),
+        },
+      ]}
+    />
+  ) : (
+    <button
+      type="button"
+      onClick={() => setDialog({ kind: "report", target: { kind: "post", id: post.id } })}
+      className="text-muted flex size-11 items-center justify-center text-[13.5px] font-semibold"
+    >
+      신고
+    </button>
+  );
   return (
-    <div className="flex flex-1 flex-col">
-      <SubHeader
-        title={post.track.name}
-        backHref={back}
-        trailing={
-          post.mine ? (
-            <PopMenu
-              label="글 메뉴"
-              items={[
-                { label: "수정", onClick: () => router.push(`/community/${post.id}/edit`) },
-                {
-                  label: "삭제",
-                  danger: true,
-                  onClick: () => setDialog({ kind: "remove-post" }),
-                },
-              ]}
-            />
-          ) : (
-            <button
-              type="button"
-              onClick={() => setDialog({ kind: "report", target: { kind: "post", id: post.id } })}
-              className="text-muted flex size-11 items-center justify-center text-[13.5px] font-semibold"
-            >
-              신고
-            </button>
-          )
-        }
-      />
-      <article className="flex flex-col pt-2">
-        <div className="flex flex-col gap-2.5 px-6">
-          {/* 맨 위 글쓴이 줄: 썸네일, 닉네임과 학번, 쓴 날짜 (시안 6b) */}
-          <div className="flex items-center gap-2.5">
-            <Avatar size={40} src={post.avatar_url} />
-            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <div className="flex min-w-0 items-baseline gap-1.5">
-                <span className="truncate text-[14.5px] font-bold">
-                  {writerName(post.nickname)}
-                </span>
-                <span className="text-muted flex-none text-[12.5px]">{post.author}</span>
-              </div>
-              <span className="text-muted text-[12.5px]">{dateTimeLabel(post.created_at)}</span>
-            </div>
-          </div>
-          <div className="flex items-center gap-1.5 pt-1">
-            <TrackBadge track={post.track} />
-            {post.popular && <PopularBadge />}
-          </div>
-          <h2 className="text-[21px] leading-[1.35] font-extrabold tracking-[-0.02em] break-words">
-            {post.title}
-          </h2>
-          <p className="text-[15px] leading-[1.65] break-words whitespace-pre-wrap">{post.body}</p>
-        </div>
-        {post.photos.length > 0 && <Photos photos={post.photos} />}
-        <div className="flex px-6 pt-3.5 pb-3.5">
-          <button
-            type="button"
-            aria-pressed={post.liked}
-            aria-label={`좋아요 ${post.likes}`}
-            disabled={like.isPending}
-            onClick={() =>
-              post.mine && !post.liked
-                ? toast("내 글에는 좋아요를 누를 수 없어요.")
-                : like.mutate(!post.liked)
-            }
-            className={cn(
-              "border-line flex min-h-10 items-center gap-[5px] rounded-full border px-3.5 text-[13.5px] font-bold transition-colors duration-200",
-              post.liked && "border-danger-line bg-danger-soft text-danger",
-            )}
-          >
-            <HeartIcon size={16} filled={post.liked} />
-            {post.likes}
-          </button>
-        </div>
-      </article>
-
-      <section aria-label="댓글" className="border-surface flex flex-col border-t-8 pt-4 pb-1">
-        <h3 className="flex items-center gap-1.5 px-6 pb-1.5 text-[15px] font-extrabold">
-          <CommentIcon size={16} />
-          댓글 {post.comments}
-        </h3>
-        {post.thread.map((c, i) => (
-          <div
-            key={c.id}
-            className={cn(
-              "flex flex-col gap-3 px-6 py-3 transition-colors duration-200",
-              i > 0 && "border-surface-2 border-t",
-              mode?.kind === "reply" && mode.id === c.id && "bg-primary-faint",
-            )}
-          >
-            {c.deleted ? (
-              <div className="flex items-center gap-2.5">
-                <span
-                  aria-hidden="true"
-                  className="border-line-strong size-8 flex-none rounded-full border-[1.5px] border-dashed"
-                />
-                <span className="text-hint text-sm">삭제된 댓글이에요</span>
-              </div>
-            ) : (
-              row(c, null)
-            )}
-            {c.replies.length > 0 && (
-              <div className="border-line-thread ml-[15px] flex flex-col gap-3 border-l-2 pl-4">
-                {c.replies.map((r) => (
-                  <div key={r.id}>{row(r, c.id)}</div>
-                ))}
-              </div>
-            )}
-          </div>
-        ))}
-      </section>
-
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (canSend) send.mutate(text.trim());
-        }}
-        className="border-surface-2 sticky bottom-[84px] z-[5] mt-auto flex flex-col border-t bg-white"
+    // 데스크톱에서는 왼쪽에 글과 댓글 카드, 오른쪽에 내 정보와 인기글을 둔다 (시안 8g-2)
+    <div data-wide className="flex flex-1 flex-col lg:gap-[18px] lg:px-7 lg:pt-6 lg:pb-7">
+      <div className="contents lg:hidden">
+        <SubHeader title={post.track.name} backHref={back} trailing={actions} />
+      </div>
+      <Link
+        href={back}
+        className="hidden h-10 items-center gap-1.5 self-start text-base font-bold transition-opacity duration-150 hover:opacity-70 lg:flex"
       >
-        {mode && (
-          <div className="bg-primary-faint flex min-h-9 items-center pr-3 pl-5 text-[13px]">
-            <span className="text-muted">
-              {mode.kind === "reply" ? (
-                <>
-                  <b className="text-primary-strong">{mode.author}</b> 님에게 답글 남기는 중
-                </>
-              ) : (
-                <b className="text-primary-strong">댓글 수정 중</b>
-              )}
-            </span>
-            <button
-              type="button"
-              onClick={() => start(null)}
-              aria-label="그만두기"
-              className="text-muted ml-auto flex size-8 items-center justify-center text-[15px]"
-            >
-              ✕
-            </button>
-          </div>
-        )}
-        <div className="flex items-center gap-2 px-4 py-2.5">
-          {mode?.kind !== "edit" && (
-            <AnonymousCheck
-              on={anonymous || anonymousOnly}
-              onClick={() =>
-                anonymousOnly
-                  ? toast("내 익명 글에는 익명으로만 댓글을 달 수 있어요.")
-                  : setAnonymous((on) => !on)
-              }
-            />
-          )}
-          <input
-            ref={input}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            maxLength={1000}
+        <BackIcon size={20} />
+        {back === "/community/mine" ? "내 글" : "커뮤니티"}
+      </Link>
+      <div className="contents lg:grid lg:grid-cols-[minmax(0,1fr)_328px] lg:items-start lg:gap-4">
+        <div className="contents lg:flex lg:min-w-0 lg:flex-col">
+          <article className="flex flex-col pt-2 lg:rounded-[20px] lg:bg-white lg:px-8 lg:pt-5 lg:pb-3">
+            <div className="flex flex-col gap-2.5 px-6 lg:px-0">
+              {/* 맨 위 글쓴이 줄: 썸네일, 닉네임과 학번, 쓴 날짜 (시안 6b) */}
+              <div className="flex items-center gap-2.5 lg:order-3 lg:pb-1.5">
+                <Avatar size={40} src={post.avatar_url} />
+                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <div className="flex min-w-0 items-baseline gap-1.5">
+                    <span className="truncate text-[14.5px] font-bold">
+                      {writerName(post.nickname)}
+                    </span>
+                    <span className="text-muted flex-none text-[12.5px]">{post.author}</span>
+                  </div>
+                  <span className="text-muted text-[12.5px]">{dateTimeLabel(post.created_at)}</span>
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5 pt-1 lg:order-1 lg:pt-0">
+                <TrackBadge track={post.track} />
+                {post.popular && <PopularBadge />}
+                <span className="-mr-3 ml-auto hidden lg:flex">{actions}</span>
+              </div>
+              <h2 className="text-[21px] leading-[1.35] font-extrabold tracking-[-0.02em] break-words lg:order-2 lg:pb-1 lg:text-[28px] lg:tracking-[-0.03em]">
+                {post.title}
+              </h2>
+              <p className="text-[15px] leading-[1.65] break-words whitespace-pre-wrap lg:order-4 lg:text-[17px] lg:leading-[1.8] lg:font-medium">
+                {post.body}
+              </p>
+            </div>
+            {post.photos.length > 0 && <Photos photos={post.photos} />}
+            <div className="flex px-6 pt-3.5 pb-3.5 lg:px-0">
+              <button
+                type="button"
+                aria-pressed={post.liked}
+                aria-label={`좋아요 ${post.likes}`}
+                disabled={like.isPending}
+                onClick={() =>
+                  post.mine && !post.liked
+                    ? toast("내 글에는 좋아요를 누를 수 없어요.")
+                    : like.mutate(!post.liked)
+                }
+                className={cn(
+                  "border-line flex min-h-10 items-center gap-[5px] rounded-full border px-3.5 text-[13.5px] font-bold transition-colors duration-200",
+                  post.liked && "border-danger-line bg-danger-soft text-danger",
+                )}
+              >
+                <HeartIcon size={16} filled={post.liked} />
+                {post.likes}
+              </button>
+            </div>
+          </article>
+
+          <section
             aria-label="댓글"
-            placeholder={mode?.kind === "reply" ? "답글을 남겨보세요" : "댓글을 남겨보세요"}
-            // 16px보다 작으면 아이폰이 화면을 확대하지만, 시안의 크기를 따른다
-            className="bg-surface placeholder:text-muted h-12 min-w-0 flex-1 rounded-full px-4 text-[14.5px] outline-none"
-          />
-          <button
-            type="submit"
-            disabled={!canSend}
-            className="bg-primary disabled:bg-line-strong h-12 flex-none rounded-full px-[18px] text-[14.5px] font-bold text-white transition-colors duration-200"
+            className="border-surface flex flex-col border-t-8 pt-4 pb-1 lg:mt-4 lg:rounded-t-[20px] lg:border-0 lg:bg-white lg:px-8 lg:pt-6 lg:pb-2"
           >
-            {mode?.kind === "edit" ? "수정" : "등록"}
-          </button>
+            <h3 className="flex items-center gap-1.5 px-6 pb-1.5 text-[15px] font-extrabold lg:px-0 lg:text-[17px]">
+              <CommentIcon size={16} />
+              댓글 {post.comments}
+            </h3>
+            {post.thread.map((c, i) => (
+              <div
+                key={c.id}
+                className={cn(
+                  "flex flex-col gap-3 px-6 py-3 transition-colors duration-200 lg:-mx-3 lg:rounded-xl lg:px-3",
+                  i > 0 && "border-surface-2 border-t",
+                  mode?.kind === "reply" && mode.id === c.id && "bg-primary-faint",
+                )}
+              >
+                {c.deleted ? (
+                  <div className="flex items-center gap-2.5">
+                    <span
+                      aria-hidden="true"
+                      className="border-line-strong size-8 flex-none rounded-full border-[1.5px] border-dashed"
+                    />
+                    <span className="text-hint text-sm">삭제된 댓글이에요</span>
+                  </div>
+                ) : (
+                  row(c, null)
+                )}
+                {c.replies.length > 0 && (
+                  <div className="border-line-thread ml-[15px] flex flex-col gap-3 border-l-2 pl-4">
+                    {c.replies.map((r) => (
+                      <div key={r.id}>{row(r, c.id)}</div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+          </section>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (canSend) send.mutate(text.trim());
+            }}
+            className="border-surface-2 sticky bottom-[84px] z-[5] mt-auto flex flex-col border-t bg-white lg:static lg:mt-0 lg:overflow-hidden lg:rounded-b-[20px] lg:border-t-0 lg:px-4 lg:pb-3"
+          >
+            {mode && (
+              <div className="bg-primary-faint flex min-h-9 items-center pr-3 pl-5 text-[13px]">
+                <span className="text-muted">
+                  {mode.kind === "reply" ? (
+                    <>
+                      <b className="text-primary-strong">{mode.author}</b> 님에게 답글 남기는 중
+                    </>
+                  ) : (
+                    <b className="text-primary-strong">댓글 수정 중</b>
+                  )}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => start(null)}
+                  aria-label="그만두기"
+                  className="text-muted ml-auto flex size-8 items-center justify-center"
+                >
+                  <CloseIcon size={16} />
+                </button>
+              </div>
+            )}
+            <div className="flex items-center gap-2 px-4 py-2.5">
+              {mode?.kind !== "edit" && (
+                <AnonymousCheck
+                  on={anonymous || anonymousOnly}
+                  onClick={() =>
+                    anonymousOnly
+                      ? toast("내 익명 글에는 익명으로만 댓글을 달 수 있어요.")
+                      : setAnonymous((on) => !on)
+                  }
+                />
+              )}
+              <input
+                ref={input}
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                maxLength={1000}
+                aria-label="댓글"
+                placeholder={mode?.kind === "reply" ? "답글을 남겨보세요" : "댓글을 남겨보세요"}
+                // 16px보다 작으면 아이폰이 화면을 확대하지만, 시안의 크기를 따른다
+                className="bg-surface placeholder:text-muted h-12 min-w-0 flex-1 rounded-full px-4 text-base outline-none lg:h-[46px] lg:rounded-xl"
+              />
+              <button
+                type="submit"
+                disabled={!canSend}
+                className="press bg-primary disabled:bg-line-strong h-12 flex-none rounded-full px-[18px] text-[14.5px] font-bold text-white lg:h-[46px] lg:rounded-xl"
+              >
+                {mode?.kind === "edit" ? "수정" : "등록"}
+              </button>
+            </div>
+          </form>
         </div>
-      </form>
+        <CommunityAside
+          popular={feed.data?.popular ?? []}
+          onWrite={() => router.push(tracks.data?.mine.length ? "/community/new" : "/community")}
+        />
+      </div>
 
       <AnimatePresence>
         {dialog?.kind === "report" && (

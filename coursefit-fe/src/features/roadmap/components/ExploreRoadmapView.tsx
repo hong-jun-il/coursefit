@@ -7,7 +7,6 @@ import { Intro, Rise } from "@/components/ui";
 import type { ExploreRoadmap } from "@/types/roadmap";
 import { cn } from "@/utils/cn";
 import { shortUnitName } from "@/utils/korean";
-import { Pending } from "./Pending";
 
 /** 3b-1 탐색 로드맵: 담아 둔 조합을 바꿔 가며 학년별로 무엇을 듣는지 본다. */
 export function ExploreRoadmapView({
@@ -105,7 +104,7 @@ export function ExploreRoadmapView({
               >
                 <div className="flex items-center justify-between">
                   <h2 className="text-base font-bold">{section.title}</h2>
-                  <span className="bg-primary-soft text-primary rounded-md px-[7px] py-[3px] text-[12.5px] font-bold">
+                  <span className="bg-primary-soft text-primary-strong rounded-md px-[7px] py-[3px] text-[12.5px] font-bold">
                     조합 {combo.letter}일 때
                   </span>
                 </div>
@@ -114,7 +113,7 @@ export function ExploreRoadmapView({
                     {section.items.map((name) => (
                       <li
                         key={name}
-                        className="bg-primary-soft text-primary rounded-[10px] px-2.5 py-1.5 text-[13.5px] font-semibold"
+                        className="bg-primary-soft text-primary-strong rounded-[10px] px-2.5 py-1.5 text-[13.5px] font-semibold"
                       >
                         {name}
                       </li>
@@ -130,15 +129,10 @@ export function ExploreRoadmapView({
         </div>
       </Rise>
       <BottomBar>
-        <div className="w-28 flex-none">
-          <Pending className="bg-surface text-ink flex h-14 w-full items-center justify-center rounded-2xl text-base font-bold">
-            비교
-          </Pending>
-        </div>
         <div className="min-w-0 flex-1">
           <Link
             href="/roadmap/seniors"
-            className="bg-primary flex h-14 w-full items-center justify-center rounded-2xl text-base font-bold text-white transition-opacity duration-150 active:opacity-80"
+            className="bg-primary press flex h-14 w-full items-center justify-center rounded-2xl text-base font-bold text-white"
           >
             선배 로드맵 보기
           </Link>

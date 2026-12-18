@@ -4,14 +4,15 @@ import { useQueryClient } from "@tanstack/react-query";
 import { motion } from "motion/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect } from "react";
-import { Notice, Spinner } from "@/components/ui";
-import { ApiError, errorMessage } from "@/lib/api";
-import { useStudentId } from "@/hooks/useStudentId";
+import { Spinner } from "@/components/ui";
+import { LoadError } from "@/components/ui/LoadError";
 import { useFlowState } from "@/hooks/useFlowState";
 import { useOnboardingHeader } from "@/hooks/useOnboardingHeader";
+import { useStudentId } from "@/hooks/useStudentId";
+import { ApiError } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
-import { STEP_SCREENS } from "./steps";
 import type { FlowState, StepId } from "@/types/onboarding";
+import { STEP_SCREENS } from "./steps";
 
 /**
  * 온보딩 진행기. 어떤 단계가 있고 어디까지 했는지는 서버가 정하고(GET /onboarding/state),
@@ -57,7 +58,7 @@ export function OnboardingFlow() {
   if (error && !unauthorized) {
     return (
       <div className="px-6 pt-16">
-        <Notice tone="danger">{errorMessage(error)}</Notice>
+        <LoadError error={error} />
       </div>
     );
   }

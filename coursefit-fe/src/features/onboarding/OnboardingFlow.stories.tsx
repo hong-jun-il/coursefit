@@ -53,6 +53,26 @@ export const 새내기_track2: Story = {
   parameters: at("freshman", "track2"),
 };
 
+export const 새내기_career: Story = {
+  name: "새내기 · 직군 고르기",
+  parameters: at("freshman_career", "career"),
+};
+
+export const 새내기_job: Story = {
+  name: "새내기 · 하는 일 고르기",
+  parameters: at("freshman_career", "job"),
+};
+
+export const 새내기_career_track1: Story = {
+  name: "새내기 · 하고 싶은 일로 찾은 1트랙",
+  parameters: at("freshman_career", "track1"),
+};
+
+export const 새내기_career_track2: Story = {
+  name: "새내기 · 하고 싶은 일로 찾은 2트랙",
+  parameters: at("freshman_career", "track2"),
+};
+
 export const 일학년수료_analysis: Story = {
   name: "1학년 수료 · 이수내역 분석",
   parameters: at("first_year_done", "analysis"),
@@ -76,11 +96,6 @@ export const 일학년수료_draft: Story = {
 export const 트랙확정_summary: Story = {
   name: "트랙 확정 · 불러오기 완료",
   parameters: at("onboarding_confirmed", "summary"),
-};
-
-export const 트랙확정_interest: Story = {
-  name: "트랙 확정 · 희망 진로",
-  parameters: at("onboarding_confirmed", "interest"),
 };
 
 export const 트랙확정_draft: Story = {

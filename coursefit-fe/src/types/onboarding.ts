@@ -5,9 +5,10 @@ export type DemoPersona = "first" | "third";
 
 export type StepId =
   | "summary"
-  | "interest"
   | "test"
   | "rules"
+  | "career"
+  | "job"
   | "analysis"
   | "track1"
   | "direction"
@@ -115,14 +116,22 @@ export type RulesView = {
   admission_unit: { name: string; kind: "track_division" | "undeclared" | "department" | "major" };
   first_track_count: number;
   own_unit: Unit | null;
-  way: "test" | "browse" | null;
+  way: "career" | "test" | "browse" | null;
   single: boolean | null;
 };
 
-export type InterestView = {
+/** 하고 싶은 일의 직군 */
+export type CareerView = {
   fields: { id: string; label: string; sub: string }[];
-  selected: string[];
+  selected: string | null;
   unknown: boolean;
+};
+
+/** 고른 직군에서 하는 일 */
+export type JobView = {
+  field: string;
+  jobs: { id: string; label: string; sub: string }[];
+  selected: string | null;
 };
 
 export type InterestType = { code: string; label: string; desc: string; score: number };
@@ -146,11 +155,16 @@ export type TestView = {
 export type TrackCard = Unit & { score: number; reasons: string[]; careers: string[] };
 
 export type Track1View = {
-  mode: "test" | "grades";
+  /** career: 하고 싶은 일로 찾은 트랙 (1f-3) */
+  mode: "test" | "grades" | "career";
   types: InterestType[];
+  /** career일 때 고른 일의 이름 */
+  job?: string;
   scope: string;
   candidates: TrackCard[];
   rest: TrackCard[];
+  /** career일 때 2트랙으로만 들을 수 있는 트랙 */
+  others?: TrackCard[];
   selected: string | null;
   day_night_note: string | null;
   interest_note: string;
@@ -171,6 +185,8 @@ export type Track2View = {
   groups: Record<LinkKind, LinkedUnit[]>;
   verified: boolean;
   all: Unit[];
+  /** 하고 싶은 일로 찾은 학생의 후보. 다른 학생은 null */
+  career: LinkedUnit[] | null;
   /** list: 고른 방향의 후보를 담는 목록(5a-5). tabs: 방향을 탭으로 바꿔 보며 하나를 고른다(5b-3). */
   mode: "list" | "tabs";
   direction: LinkKind | null;
@@ -221,7 +237,6 @@ export type DraftView = {
     warnings: string[];
     assumption: string;
   };
-  basis: string[];
   check: GraduationCheck;
   /** 학년별 요약 (1학년 수료 갈래에서만) */
   yearly:
@@ -237,10 +252,11 @@ export type DraftView = {
 };
 
 export type StepBody = {
-  way?: "test" | "browse";
+  way?: "career" | "test" | "browse";
   single?: boolean;
-  fields?: string[];
+  field?: string;
   unknown?: boolean;
+  job?: string;
   unit_id?: string;
   unit_ids?: string[];
   direction?: LinkKind;

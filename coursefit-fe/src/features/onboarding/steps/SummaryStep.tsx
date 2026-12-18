@@ -40,11 +40,8 @@ export function SummaryStep({ onDone }: StepProps) {
       footer={
         <>
           {submitError && <Notice tone="danger">{submitError}</Notice>}
-          <p className="text-muted text-center text-[13px] leading-normal">
-            정보가 다르면 종정시에서 확인한 뒤 다시 불러와 주세요.
-          </p>
           <Button disabled={pending} onClick={() => submit()}>
-            맞아요
+            계속하기
           </Button>
         </>
       }

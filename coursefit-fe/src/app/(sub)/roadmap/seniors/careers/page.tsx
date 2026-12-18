@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Spinner } from "@/components/ui";
 import { CareersScreen } from "@/features/seniors/CareersScreen";
+
+export const metadata: Metadata = { title: "취업현황" };
 
 export default function CareersPage() {
   return (

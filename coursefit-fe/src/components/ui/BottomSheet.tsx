@@ -3,9 +3,11 @@
 import { motion } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useSheet } from "@/hooks/useSheet";
+import { cn } from "@/utils/cn";
+import { BackIcon } from "./icons";
 
 /**
- * 아래에서 올라오는 시트. AnimatePresence 안에 두면 닫힐 때 내려간다.
+ * 아래에서 올라오는 시트. AnimatePresence 안에 두면 닫힐 때 내려간다. 데스크톱에서는 화면 가운데에서 멈춘다.
  * 한 시트 안에서 다음 단계로 넘어갈 때는 시트를 새로 띄우지 않고 view만 바꾼다. 내용이 바뀌고 높이가 따라 움직인다.
  */
 export function BottomSheet({
@@ -13,6 +15,7 @@ export function BottomSheet({
   view = "only",
   onClose,
   className = "flex flex-col gap-2.5 px-5 pt-2.5 pb-[30px]",
+  wide = false,
   children,
 }: {
   /** 화면 낭독기가 읽을 이름 */
@@ -22,6 +25,8 @@ export function BottomSheet({
   onClose: () => void;
   /** 내용의 여백과 높이 */
   className?: string;
+  /** 데스크톱에서 520px까지 넓게 띄운다 (고를 것이 많은 창, 시안 8d-3) */
+  wide?: boolean;
   children: ReactNode;
 }) {
   const sheet = useSheet(onClose);
@@ -45,7 +50,7 @@ export function BottomSheet({
   }, []);
 
   return (
-    <div className="fixed inset-0 z-30 flex items-end justify-center">
+    <div className="fixed inset-0 z-30 flex items-end justify-center pl-[var(--side,0px)] lg:items-center">
       <motion.button
         type="button"
         aria-label="닫기"
@@ -53,7 +58,7 @@ export function BottomSheet({
         className="bg-ink/45 absolute inset-0"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
+        exit={{ opacity: 0, transition: { duration: 0.15, ease: "easeOut" } }}
         transition={{ duration: 0.2 }}
       />
       <motion.div
@@ -62,16 +67,20 @@ export function BottomSheet({
         aria-modal="true"
         aria-label={label}
         tabIndex={-1}
-        className="relative w-full max-w-[430px] rounded-t-[20px] bg-white outline-none"
+        className={cn(
+          "relative w-full max-w-[430px] rounded-t-[20px] bg-white outline-none lg:rounded-[20px]",
+          wide && "lg:max-w-[520px]",
+        )}
         initial={{ y: "100%" }}
         animate={{ y: 0, height }}
-        exit={{ y: "100%" }}
+        exit={{ y: "100%", transition: { duration: 0.15, ease: "easeOut" } }}
         transition={{ duration: 0.25, ease: "easeOut" }}
       >
         <div ref={content} className="flex flex-col">
           <span
             aria-hidden="true"
-            className="bg-line-strong mt-2.5 h-[5px] w-10 flex-none self-center rounded-full"
+            // 끌어서 닫는 손잡이 모양은 휴대폰에서만 보인다. 데스크톱에서는 자리만 남긴다
+            className="bg-line-strong mt-2.5 h-[5px] w-10 flex-none self-center rounded-full lg:invisible"
           />
           <motion.div
             key={view}
@@ -98,9 +107,9 @@ export function SheetTitle({ children, onBack }: { children: ReactNode; onBack?:
           onClick={onBack}
           aria-label="뒤로"
           // 제목 줄이 높아지지 않게 위아래로 넘치게 둔다
-          className="-my-2.5 -ml-3.5 flex size-11 flex-none items-center justify-center text-[22px] font-medium"
+          className="-my-2.5 -ml-3.5 flex size-11 flex-none items-center justify-center"
         >
-          ‹
+          <BackIcon size={22} />
         </button>
       )}
       <h2 className="text-xl font-extrabold tracking-[-0.02em]">{children}</h2>

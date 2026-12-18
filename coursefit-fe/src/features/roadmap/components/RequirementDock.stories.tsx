@@ -109,6 +109,7 @@ const meta = {
               onToggle={fn()}
               onAdd={fn()}
               onDetail={fn()}
+              onRetry={fn()}
             />
           ))}
         </div>

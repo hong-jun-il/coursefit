@@ -5,9 +5,9 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { BottomBar } from "@/components/layout/BottomBar";
 import { SubHeader } from "@/components/layout/SubHeader";
-import { FilterChips, Notice, Spinner } from "@/components/ui";
+import { FilterChips, Spinner } from "@/components/ui";
+import { LoadError } from "@/components/ui/LoadError";
 import { useRequireStudent } from "@/hooks/useRequireStudent";
-import { errorMessage } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
 import { useSeniorsTabStore } from "@/stores/seniorsTabStore";
 import type { CareersGroup, CareersView } from "@/types/seniors";
@@ -44,7 +44,7 @@ export function CareersScreen() {
         />
       ) : error ? (
         <div className="px-5 pt-6">
-          <Notice tone="danger">{errorMessage(error)}</Notice>
+          <LoadError error={error} />
         </div>
       ) : (
         <Spinner />
@@ -60,7 +60,7 @@ function Body({ data, onGroup }: { data: CareersView; onGroup: (group: CareersGr
   const title =
     data.group === "combo" ? comboOf(data.tracks) : (tracks[data.group === "track1" ? 0 : 1] ?? "");
   const groups: { id: CareersGroup; label: string }[] = [
-    { id: "combo", label: "내 조합" },
+    { id: "combo", label: "내 트랙 조합" },
     ...tracks.map((name, i) => ({
       id: i === 0 ? ("track1" as const) : ("track2" as const),
       label: `${name} 전체`,
@@ -125,7 +125,7 @@ function Body({ data, onGroup }: { data: CareersView; onGroup: (group: CareersGr
           </dl>
           {data.jobs.length > 0 && (
             <section className="flex flex-col gap-2.5 rounded-[20px] bg-white px-5 py-4">
-              <h3 className="font-bold">어떤 직무로 갔나요</h3>
+              <h3 className="font-bold">어떤 직무로 일하나요</h3>
               <ul className="flex flex-col gap-2.5">
                 {data.jobs.map((job) => (
                   <li key={job.label} className="flex flex-col gap-1">

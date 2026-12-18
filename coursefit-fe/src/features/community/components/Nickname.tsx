@@ -15,7 +15,7 @@ import { communityApi } from "../api";
 export const NICKNAME_MAX = 10;
 
 const PROBLEM: Record<NicknameProblem, string> = {
-  short: "2자 이상 써주세요",
+  short: "2자 이상 써 주세요",
   long: "10자까지 쓸 수 있어요",
   chars: "한글, 영문, 숫자만 쓸 수 있어요",
   reserved: "이 닉네임은 쓸 수 없어요",
@@ -146,7 +146,7 @@ export function NicknameField({
           autoComplete="off"
           aria-invalid={check.kind === "bad"}
           aria-describedby={messageId}
-          className="min-w-0 flex-1 bg-transparent text-[15.5px] font-semibold outline-none"
+          className="min-w-0 flex-1 bg-transparent text-base font-semibold outline-none"
         />
         <span className="text-muted flex-none text-[12.5px]">
           {value.length}/{NICKNAME_MAX}
@@ -227,13 +227,13 @@ export function NicknameSheet({ me, onClose }: { me: CommunityMe; onClose: () =>
         check={check}
       />
       <p className="text-muted text-[13px] leading-normal">
-        이미 쓴 글과 댓글에도 새 닉네임이 보여요.
+        닉네임을 바꾸면 기존 글과 댓글에도 적용돼요.
       </p>
       <div className="flex gap-2">
         <button
           type="button"
           onClick={onClose}
-          className="bg-surface h-14 flex-1 rounded-2xl text-base font-bold"
+          className="press bg-surface h-14 flex-1 rounded-2xl text-base font-bold"
         >
           취소
         </button>
@@ -241,7 +241,7 @@ export function NicknameSheet({ me, onClose }: { me: CommunityMe; onClose: () =>
           type="button"
           disabled={check.kind !== "ok" || save.isPending}
           onClick={submit}
-          className="bg-primary disabled:bg-line-strong h-14 flex-1 rounded-2xl text-base font-bold text-white transition-colors duration-200"
+          className="press bg-primary disabled:bg-line-strong h-14 flex-1 rounded-2xl text-base font-bold text-white"
         >
           바꾸기
         </button>

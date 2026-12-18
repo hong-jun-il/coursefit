@@ -4,6 +4,7 @@ import type { GraduationCheck, StudentBrief, Unit } from "./onboarding";
 export type RoadmapItem = {
   kind: "course" | "plan" | "program" | "record";
   name: string;
+  code?: string | null;
   /** 1트랙, 2트랙, 전공(트랙이 하나일 때), 교양, 비교과 등 */
   tag: string;
   /** 전공 과목의 구분. 과목 이름 옆에 색 태그로 보인다. 전공이 아니면 null */
@@ -20,6 +21,16 @@ export type RoadmapItem = {
   program_id?: number;
   /** 지난 활동 목록에서의 순번 (record) */
   record_index?: number;
+  /** 학점 인정 과정·K-MOOC. 이때 tag는 과정 이름(산학협력, K-MOOC 등)이다 */
+  lane?: "학점인정";
+  /** 고른 MD 과정의 과목이다 */
+  md?: boolean;
+  /** 담았지만 그 학기에 듣지 못한 과목 */
+  missed?: boolean;
+  /** 못 들은 과목을 다시 담아 둔 학기. 아직 담지 않았으면 null */
+  again?: TermAt | null;
+  /** 못 들은 과목을 다시 담을 수 있다 ("선택필수교양"처럼 과목을 정하지 않은 자리는 아니다) */
+  retry?: boolean;
 };
 
 /** 담기 시트의 과목 한 줄. state: 담을 수 있음, 이 학기에 담음, 이미 들음, 다른 학기에 담음 */
@@ -34,7 +45,28 @@ export type CourseOption = {
   unit_id: string;
   state: "open" | "added" | "taken" | "elsewhere";
   plan_index?: number;
-  planned_term?: { year: number; term: number };
+  planned_term?: TermAt;
+  /** 지난 학기에 담았지만 듣지 못했으면 그 학기 */
+  missed_term?: TermAt;
+};
+
+export type TermAt = { year: number; term: number };
+
+/** 못 들은 과목을 다시 담을 수 있는 학기. new는 새로 추가해야 하는 학기, room은 학점이 남았는지 */
+export type RetryTerm = TermAt & {
+  credits: number;
+  max_credits: number;
+  room: boolean;
+  new: boolean;
+};
+
+export type RetryOptions = {
+  code: string | null;
+  name: string;
+  unit_id: string;
+  /** 한 학기에만 열리는 과목이면 그 학기(1, 2) */
+  semester: number | null;
+  terms: RetryTerm[];
 };
 
 export type CourseOptions = {
@@ -68,6 +100,83 @@ export type AddItemBody = {
   activity?: string;
   program_id?: number;
   roadmap_id?: number;
+};
+
+/** 학점 인정 탭의 프로그램 한 줄. others는 이 항목 말고 재학 중에 그 과정으로 담은 학점, max는 이 학기에 고를 수 있는 가장 큰 학점 */
+export type RecognitionProgram = {
+  id: string;
+  name: string;
+  dept: string;
+  state: "open" | "added";
+  credits: number | null;
+  plan_index: number | null;
+  others: number;
+  max: number;
+};
+
+export type RecognitionGroup = {
+  id: string;
+  name: string;
+  term_min: number;
+  term_max: number;
+  total_max: number;
+  programs: RecognitionProgram[];
+};
+
+/** K-MOOC. 한도는 두 줄이다: 전체에 주는 학점과, 한성대 강좌에 더 주는 학점 */
+export type OnlineGroup = {
+  id: string;
+  name: string;
+  limits: { name: string; used: number; max: number }[];
+};
+
+/** K-MOOC 강좌 한 줄. 학점은 강좌의 시간으로 정해진다 */
+export type KmoocCourse = {
+  id: string;
+  name: string;
+  org: string;
+  credits: number;
+  state: "open" | "added" | "elsewhere";
+  plan_index?: number;
+  planned_term?: TermAt;
+};
+
+export type RecognitionOptions = {
+  groups: RecognitionGroup[];
+  /** 서버에 K-MOOC 인증키가 없으면 비어 있다 */
+  online: OnlineGroup[];
+};
+
+export type RecognitionBody = {
+  roadmap_id: number;
+  year: number;
+  term: number;
+  group: string;
+  credits: number;
+  program: string;
+  index?: number;
+};
+
+/** MD 고르기 목록의 한 줄 */
+export type MdOption = { id: string; name: string; type: number; kind: string };
+
+/** 고른 MD 과정의 과목. 학점은 편성표에서 찾지 못하면 null이고, 그 과목은 담지 못한다 */
+export type MdCourse = {
+  name: string;
+  credits: number | null;
+  code: string | null;
+  unit_id: string | null;
+  state: "taken" | "planned" | "open";
+  grade: string | null;
+  term: TermAt | null;
+};
+
+/** 고른 MD의 진행. taken은 들은 학점, planned는 담은 학점이다 */
+export type MdProgress = MdOption & {
+  required: number;
+  taken: number;
+  planned: number;
+  courses: MdCourse[];
 };
 
 export type RoadmapTerm = {
@@ -120,6 +229,8 @@ export type MainRoadmap = {
   years: { year: number; terms: RoadmapTerm[] }[];
   /** 학사모 버튼: 이 로드맵의 계획대로면 졸업요건이 얼마나 채워지는지 */
   requirements: DockGroup[];
+  /** 고른 MD 과정. 고르지 않았으면 null */
+  md: MdProgress | null;
 };
 
 /** 졸업요건 막대 한 줄. done은 들은 것, planned는 계획 몫이다. plain이면 이름표 없이 글자로 쓴다 */

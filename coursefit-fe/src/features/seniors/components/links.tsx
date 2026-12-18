@@ -58,7 +58,7 @@ export function LinkIcon({ kind, size = 18 }: { kind: Kind; size?: number }) {
 export function ProfileLinks({ links }: { links: string[] }) {
   if (links.length === 0) return null;
   return (
-    <ul className="mt-0.5 flex gap-2">
+    <ul className="flex flex-none gap-1.5">
       {links.map((url) => {
         const kind = linkKind(url);
         return (
@@ -68,9 +68,9 @@ export function ProfileLinks({ links }: { links: string[] }) {
               target="_blank"
               rel="noopener noreferrer nofollow"
               aria-label={`${kind === "link" ? new URL(url).hostname : LINK_NAME[kind]} (새 창)`}
-              className="bg-surface relative flex size-8 items-center justify-center rounded-full transition-opacity duration-150 after:absolute after:-inset-x-1 after:-inset-y-1.5 active:opacity-60"
+              className="border-line press relative flex size-10 items-center justify-center rounded-[10px] border bg-white after:absolute after:-inset-0.5"
             >
-              <LinkIcon kind={kind} size={15} />
+              <LinkIcon kind={kind} size={20} />
             </a>
           </li>
         );

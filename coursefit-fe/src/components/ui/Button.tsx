@@ -21,7 +21,8 @@ export function Button({ variant = "primary", block = true, className, type, ...
     <button
       type={type ?? "button"}
       className={cn(
-        "inline-flex items-center justify-center transition-opacity active:opacity-80",
+        "inline-flex items-center justify-center",
+        variant === "text" ? "transition-opacity duration-150 active:opacity-60" : "press",
         styles[variant],
         block && variant !== "text" && "w-full",
         className,

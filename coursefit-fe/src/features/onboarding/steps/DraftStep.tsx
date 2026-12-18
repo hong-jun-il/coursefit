@@ -7,7 +7,7 @@ import { useSubmitStep } from "@/hooks/useSubmitStep";
 import type { DraftView, StepProps } from "@/types/onboarding";
 import { credits } from "@/utils/format";
 import { shortUnitName } from "@/utils/korean";
-import { toastSoon } from "@/stores/toastStore";
+import { DraftLoading } from "../components/DraftLoading";
 import { StepStatus } from "../components/StepStatus";
 
 /**
@@ -18,8 +18,8 @@ import { StepStatus } from "../components/StepStatus";
 export function DraftStep({ onDone }: StepProps) {
   const { data, error } = useStepData<DraftView>("draft");
   const { submit, pending, error: submitError } = useSubmitStep("draft", onDone);
-  if (!data) return <StepStatus error={error} />;
-  const { plan, basis, yearly } = data;
+  if (!data) return error ? <StepStatus error={error} /> : <DraftLoading />;
+  const { plan, yearly } = data;
   const { graduation } = plan;
   const tracks = [plan.program.track1, plan.program.track2]
     .filter((t) => t !== null)
@@ -29,19 +29,9 @@ export function DraftStep({ onDone }: StepProps) {
   const footer = (
     <>
       {submitError && <Notice tone="danger">{submitError}</Notice>}
-      <div className="flex gap-2">
-        <Button
-          variant="secondary"
-          block={false}
-          className="w-[120px] flex-none"
-          onClick={toastSoon}
-        >
-          조정할래요
-        </Button>
-        <Button className="flex-1" disabled={pending} onClick={() => submit()}>
-          이대로 시작하기
-        </Button>
-      </div>
+      <Button disabled={pending} onClick={() => submit()}>
+        이대로 시작하기
+      </Button>
     </>
   );
 
@@ -49,7 +39,6 @@ export function DraftStep({ onDone }: StepProps) {
     return (
       <StepLayout
         title={`${tracks}로\n${yearly[0].year}~${yearly[yearly.length - 1].year}학년을 채워봤어요`}
-        description="트랙마다 39학점씩, 교과 130학점과 비교과 800포인트를 기준으로 했어요."
         footer={footer}
       >
         {yearly.map((y) => (
@@ -91,17 +80,13 @@ export function DraftStep({ onDone }: StepProps) {
   return (
     <StepLayout
       title={"졸업요건에 맞춰\n남은 학기를 채워봤어요"}
-      description={
-        basis.length > 0
-          ? `${basis.join(", ")} ${basis.every((b) => b.endsWith("형")) ? "흥미" : "진로"} 기준이에요. 언제든 바꿀 수 있어요.`
-          : `${tracks} 기준이에요. 언제든 바꿀 수 있어요.`
-      }
+      description={`${tracks} 기준이에요. 언제든 바꿀 수 있어요.`}
       footer={footer}
     >
       <Notice tone={graduation.delayed ? "warn" : "success"}>
         <b>
           {graduation.unplaced_credits > 0
-            ? `4학년 2학기까지 담지 못한 학점이 ${credits(graduation.unplaced_credits)}학점 있어요. 로드맵에서 학기를 추가해 담을 수 있어요`
+            ? `남은 ${credits(graduation.unplaced_credits)}학점은 시작 후 로드맵에서 학기를 추가해 담아 주세요.`
             : graduation.delayed
               ? `남은 요건을 채우려면 초과학기가 필요해요. ${graduation.year}년 ${graduation.month}월 졸업 예상이에요`
               : `이대로면 ${graduation.year}년 ${graduation.month}월에 졸업할 수 있어요`}
@@ -140,7 +125,9 @@ export function DraftStep({ onDone }: StepProps) {
           {w}
         </Notice>
       ))}
-      <p className="text-hint text-center text-xs leading-normal">{plan.assumption}</p>
+      <p className="text-hint text-center text-xs leading-normal">
+        개설 학기는 수강신청 때 다시 확인해 주세요.
+      </p>
     </StepLayout>
   );
 }

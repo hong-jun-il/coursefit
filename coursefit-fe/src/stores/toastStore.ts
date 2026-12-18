@@ -30,8 +30,3 @@ export const useToastStore = create<ToastState>((set) => ({
 export function toast(message: string, action?: ToastAction): void {
   useToastStore.getState().show(message, action);
 }
-
-/** 시안에는 있지만 아직 만들지 않은 기능을 눌렀을 때의 안내. */
-export function toastSoon(): void {
-  toast("이 기능은 준비 중이에요.");
-}

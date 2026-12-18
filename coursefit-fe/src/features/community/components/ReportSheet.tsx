@@ -52,7 +52,7 @@ export function ReportSheet({ target, onClose }: { target: ReportTarget; onClose
             onChange={(e) => setDetail(e.target.value)}
             maxLength={200}
             aria-label="신고하는 까닭"
-            className="bg-surface focus:border-primary h-[52px] rounded-[14px] border-2 border-transparent px-4 text-[15px] outline-none focus:bg-white"
+            className="bg-surface focus:border-primary h-[52px] rounded-[14px] border-2 border-transparent px-4 text-base outline-none focus:bg-white"
           />
         )}
       </div>

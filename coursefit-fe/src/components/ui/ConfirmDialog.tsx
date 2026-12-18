@@ -24,7 +24,7 @@ export function ConfirmDialog({
   const titleId = useId();
   const bodyId = useId();
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center px-7">
+    <div className="fixed inset-0 z-40 flex items-center justify-center px-7 pl-[calc(var(--side,0px)+28px)]">
       <motion.button
         type="button"
         aria-label="닫기"
@@ -32,7 +32,7 @@ export function ConfirmDialog({
         className="bg-ink/45 absolute inset-0"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
+        exit={{ opacity: 0, transition: { duration: 0.15, ease: "easeOut" } }}
         transition={{ duration: 0.2 }}
       />
       <motion.div
@@ -45,7 +45,7 @@ export function ConfirmDialog({
         className="relative flex w-full max-w-[374px] flex-col gap-2.5 rounded-[20px] bg-white px-5 pt-6 pb-4 outline-none"
         initial={{ opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
-        exit={{ opacity: 0, scale: 0.96 }}
+        exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.15, ease: "easeOut" } }}
         transition={{ duration: 0.2, ease: "easeOut" }}
       >
         <h2 id={titleId} className="text-[19px] leading-[1.4] font-extrabold tracking-[-0.02em]">
@@ -58,7 +58,7 @@ export function ConfirmDialog({
           <button
             type="button"
             onClick={onClose}
-            className="bg-surface flex h-14 flex-1 items-center justify-center rounded-2xl text-[15.5px] font-bold transition-[scale] duration-200 active:scale-[0.98]"
+            className="bg-surface press flex h-14 flex-1 items-center justify-center rounded-2xl text-[15.5px] font-bold"
           >
             취소
           </button>
@@ -66,7 +66,7 @@ export function ConfirmDialog({
             type="button"
             onClick={onConfirm}
             disabled={pending}
-            className="bg-danger flex h-14 flex-1 items-center justify-center rounded-2xl text-[15.5px] font-bold text-white transition-[scale,opacity] duration-200 active:scale-[0.98] disabled:opacity-60"
+            className="bg-danger press flex h-14 flex-1 items-center justify-center rounded-2xl text-[15.5px] font-bold text-white disabled:opacity-60"
           >
             {confirmLabel}
           </button>

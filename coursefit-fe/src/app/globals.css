@@ -21,7 +21,8 @@
   --color-ink: #17191c;
   --color-body: #3b4350;
   --color-muted: #5b6370;
-  --color-hint: #8b939e;
+  /* 흐린 글자. primary-soft 위에서도 대비 4.5를 넘는다 */
+  --color-hint: #656d79;
   --color-line: #e5e8ec;
   --color-line-strong: #cfd5dc;
   --color-line-dash: #b5bcc5;
@@ -30,6 +31,8 @@
   --color-surface: #f3f5f8;
   --color-surface-2: #eef1f4;
   --color-track: #e2e6eb;
+  /* 학점 인정·MD 막대의 바탕 (시안 3f-2, 3g-3, 3i-1) */
+  --color-track-soft: #e9ecf0;
   --color-icon: #a3abb5;
   /* 꺼진 스위치. 흰 바탕에서도 잘 보이게 진하게 둔다 (커뮤니티 익명으로 쓰기) */
   --color-switch-off: #7a828d;
@@ -41,23 +44,64 @@
   --color-primary-light: #9dbcec;
   --color-primary-line: #cfe0f7;
   --color-primary-faint: #f6f9fe;
+  /* 시간표의 강의 칸: 바탕과 글자 다섯 쌍, 요일 기둥의 바탕 */
+  --color-tt1: #e3ecfa;
+  --color-tt1-ink: #2a5bab;
+  --color-tt2: #e1f3fa;
+  --color-tt2-ink: #0a6f99;
+  --color-tt3: #ebe9fb;
+  --color-tt3-ink: #5246b8;
+  --color-tt4: #fdeee3;
+  --color-tt4-ink: #a35314;
+  --color-tt5: #e3f5ec;
+  --color-tt5-ink: #167a4c;
+  --color-tt-col: #f6f7f9;
+  /* 선배의 한마디 말풍선 */
+  --color-bubble: #eef4fd;
+  --color-bubble-ink: #12306e;
   --color-plan: #a9c3e6;
   --color-progress: #049ed8;
   --color-progress-deep: #03507a;
   --color-progress-soft: #d9f0fa;
 
   /* 로드맵에서 종류를 가르는 색: 비교과, 교외 활동. 교과는 primary-strong, 자격증은 success-deep을 쓴다. */
-  --color-lane-program: #0784b5;
+  --color-lane-program: #0670a0;
   --color-lane-outside: #4a4d50;
 
-  --color-success: #0a8a5a;
+  /* 홈의 길 그림 (시안 2a): 하늘, 먼 언덕, 가까운 언덕, 그 위의 글자, 졸업 깃발, 덜 채운 학기의 개수 */
+  /* 데스크톱 홈의 졸업요건 동그라미 (시안 8a): 1트랙, 2트랙, 교양, 자유선택. soft는 이번 학기에 듣는 몫 */
+  --color-req1: #3a74d0;
+  --color-req1-soft: #a9c6f0;
+  --color-req2: #0f9bb8;
+  --color-req2-soft: #a3dbe7;
+  --color-req3: #7b5bd6;
+  --color-req3-soft: #cabcf2;
+  --color-req4: #f0962e;
+  --color-req4-soft: #fbd6a8;
+  /* 로고에서 길 끝의 동그라미 */
+  --color-logo-path: #a9c8f0;
+  --color-donut: #e6eaef;
+  /* 데스크톱 로드맵에서 이번 학기의 바탕 (시안 8b) */
+  --color-term-now: #eef4fd;
+  --color-legend: #5b6674;
+  --color-legend-soft: #c3cad3;
+  --color-road-sky: #e4eefc;
+  --color-road-far: #d6e5fa;
+  --color-road-near: #c8dbf6;
+  --color-road-text: #3d5577;
+  --color-road-flag: #ffb84d;
+  --color-road-short: #a83212;
+
+  --color-success: #087a50;
   --color-success-deep: #0a6b46;
   --color-success-soft: #e7f6ef;
+  /* MD 진행 막대의 담은 몫 (시안 3g-3) */
+  --color-success-light: #9fd8bf;
   --color-warn: #8a4b00;
   --color-warn-soft: #fff4e5;
   --color-grad: #7a3fb0;
   --color-grad-soft: #f2eafb;
-  --color-danger: #d6451f;
+  --color-danger: #c23b18;
   --color-danger-soft: #fdece7;
   /* 커뮤니티 인기글 카드의 테두리와 구분선 */
   --color-danger-line: #f6cfc2;
@@ -70,6 +114,22 @@
 /* Tailwind의 기본값(1.5배) 대신 시안과 같은 줄 간격(1.2배)을 쓴다. */
 html {
   line-height: 1.2;
+  /* Tab으로 옮겨 간 버튼이 위의 헤더나 아래의 네브바(84px), 버튼 줄(81px) 뒤에 가리지 않게 한다 */
+  scroll-padding-block: 56px 100px;
+}
+
+/* 데스크톱에서 왼쪽 메뉴가 있으면, 화면 위에 뜨는 시트와 창을 본문 가운데에 맞춘다 */
+@media (min-width: 1024px) {
+  html:has([data-side-nav]) {
+    --side: 208px;
+  }
+  html:has([data-side-nav][data-folded]) {
+    --side: 72px;
+  }
+}
+
+html:has([data-bottom-bar]) {
+  scroll-padding-bottom: 180px;
 }
 
 body {
@@ -85,4 +145,26 @@ button {
 
 button:disabled {
   cursor: not-allowed;
+}
+
+/*
+ * 바탕이나 테두리가 있는 버튼의 누름 반응. 누르면 살짝 작아진다. 움직임을 줄인 기기에서는 대신 흐려진다.
+ * 목록의 줄이나 글자만 있는 링크는 크기가 변하면 어색해서 active:opacity-60을 쓴다.
+ */
+@utility press {
+  transition:
+    scale 150ms ease-out,
+    opacity 150ms ease-out,
+    color 200ms,
+    background-color 200ms,
+    border-color 200ms;
+
+  &:not(:disabled):active {
+    @media (prefers-reduced-motion: no-preference) {
+      scale: 0.96;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      opacity: 0.8;
+    }
+  }
 }

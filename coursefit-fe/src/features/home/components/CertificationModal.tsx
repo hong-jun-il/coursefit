@@ -2,6 +2,7 @@
 
 import { motion } from "motion/react";
 import { useId } from "react";
+import { CloseIcon } from "@/components/ui/icons";
 import { useSheet } from "@/hooks/useSheet";
 import type { CertMatch, CertTrack, HomeView } from "@/types/home";
 import { cn } from "@/utils/cn";
@@ -81,7 +82,7 @@ export function CertificationModal({ certs, onClose }: { certs: Certs; onClose: 
   const titleId = useId();
   const { submit_term: when } = certs;
   return (
-    <div className="fixed inset-0 z-30 flex items-center justify-center px-4">
+    <div className="fixed inset-0 z-30 flex items-center justify-center px-4 pl-[calc(var(--side,0px)+16px)]">
       <motion.button
         type="button"
         aria-label="닫기"
@@ -89,7 +90,7 @@ export function CertificationModal({ certs, onClose }: { certs: Certs; onClose: 
         className="bg-ink/45 absolute inset-0"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
+        exit={{ opacity: 0, transition: { duration: 0.15, ease: "easeOut" } }}
         transition={{ duration: 0.2 }}
       />
       <motion.div
@@ -98,27 +99,19 @@ export function CertificationModal({ certs, onClose }: { certs: Certs; onClose: 
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="relative flex max-h-[86dvh] w-full max-w-[398px] flex-col gap-3 overflow-y-auto rounded-[20px] bg-white px-[18px] pt-[22px] pb-[18px] outline-none"
+        className="relative flex max-h-[86dvh] w-full max-w-[398px] flex-col gap-3 overflow-y-auto overscroll-contain rounded-[20px] bg-white px-[18px] pt-[22px] pb-[18px] outline-none"
         initial={{ opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
-        exit={{ opacity: 0, scale: 0.96 }}
+        exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.15, ease: "easeOut" } }}
         transition={{ duration: 0.2, ease: "easeOut" }}
       >
         <button
           type="button"
           onClick={onClose}
           aria-label="닫기"
-          className="absolute top-2.5 right-2 flex size-11 items-center justify-center"
+          className="text-muted absolute top-2.5 right-2 flex size-11 items-center justify-center"
         >
-          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-            <path
-              d="M4 4l10 10M14 4L4 14"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              className="text-muted"
-            />
-          </svg>
+          <CloseIcon size={20} />
         </button>
         <div className="flex flex-col gap-1 pr-10">
           <h2 id={titleId} className="text-xl font-extrabold tracking-[-0.02em]">

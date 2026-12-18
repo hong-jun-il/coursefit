@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { fn } from "storybook/test";
+import type { CertTrack, HomeView } from "@/types/home";
 import certification from "../../../../../coursefit-be/data/catalog/track_certification.json";
 import catalog from "../../../../../coursefit-be/data/catalog/units.json";
-import type { CertTrack, HomeView } from "@/types/home";
 import { CertificationModal } from "./CertificationModal";
 
 // 백엔드가 쓰는 카탈로그를 그대로 읽는다. 가이드북 기준이 바뀌어 JSON을 다시 만들면 스토리도 따라 바뀐다.

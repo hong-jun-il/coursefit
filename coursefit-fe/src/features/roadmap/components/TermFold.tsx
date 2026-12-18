@@ -2,14 +2,15 @@ import { Fold, LaneBox, laneRow, type Lane } from "@/components/ui/Fold";
 import type { RoadmapItem, RoadmapTerm } from "@/types/roadmap";
 import { cn } from "@/utils/cn";
 import { credits } from "@/utils/format";
-import { RecordTag } from "./parts";
+import { MdBadge, RecordTag, termName } from "./parts";
 import { MajorBadge } from "./MajorBadge";
 import { RetakeBadge } from "./RetakeBadge";
 
-const ORDER: Lane[] = ["교과", "비교과", "자격증", "교외"];
+const ORDER: Lane[] = ["학점인정", "교과", "비교과", "자격증", "교외"];
 
-/** 항목의 종류. 학점이 있으면 교과, 아니면 비교과·자격증·교외 중 하나다. */
+/** 항목의 종류. 학점 인정이 아니고 학점이 있으면 교과, 아니면 비교과·자격증·교외 중 하나다. */
 function laneOf(item: RoadmapItem): Lane {
+  if (item.lane === "학점인정") return "학점인정";
   if (item.credits !== null) return "교과";
   return item.tag === "비교과" || item.tag === "자격증" ? item.tag : "교외";
 }
@@ -22,9 +23,11 @@ function lanes(items: RoadmapItem[]): { lane: Lane; items: RoadmapItem[] }[] {
   })).filter((group) => group.items.length > 0);
 }
 
-function laneCount(lane: Lane, items: RoadmapItem[]): string {
-  if (lane !== "교과") return `${items.length}개`;
+function laneCount(lane: Lane, all: RoadmapItem[]): string {
+  const items = all.filter((item) => !item.missed); // 못 들은 과목은 세지 않는다
   const total = items.reduce((sum, item) => sum + (item.credits ?? 0), 0);
+  if (lane === "학점인정") return `${items.length}개 · ${credits(total)}학점`;
+  if (lane !== "교과") return `${items.length}개`;
   return `${items.length}과목 · ${credits(total)}학점`;
 }
 
@@ -33,6 +36,7 @@ function meta(term: RoadmapTerm, open: boolean): string {
   const total = `${credits(term.credits)}학점`;
   if (term.state === "done") return total;
   if (term.state === "current") return open ? total : `수강 중 · ${total}`;
+  if (term.credits === 0) return open ? "" : "계획";
   return open ? `${total} 담음` : `계획 · ${total} 담음`;
 }
 
@@ -49,6 +53,7 @@ function ItemLine({ item, past }: { item: RoadmapItem; past: boolean }) {
       <span className="flex min-w-0 flex-1 items-center gap-1.5">
         <span className="min-w-0 text-[14.5px] font-semibold">{item.name}</span>
         <MajorBadge major={item.major} />
+        {item.md && <MdBadge />}
       </span>
       {item.retake && <RetakeBadge />}
       <span className="text-muted flex-none text-[12.5px]">
@@ -67,6 +72,34 @@ function ItemLine({ item, past }: { item: RoadmapItem; past: boolean }) {
   );
 }
 
+/** 3a-2c 담았지만 그 학기에 듣지 못한 과목. 앞으로의 학기에 다시 담을 수 있고, 담고 나면 담은 학기를 적는다. */
+function MissedRow({ item, onRetry }: { item: RoadmapItem; onRetry: () => void }) {
+  return (
+    <div className="border-line-dash flex min-h-11 items-center gap-2 rounded-[10px] border border-dashed pr-1.5 pl-[11px]">
+      <span className="flex min-w-0 flex-1 items-center gap-1.5 py-1.5">
+        <span className="text-muted min-w-0 text-[14.5px] font-semibold">{item.name}</span>
+        <span className="text-danger flex-none text-[12.5px] font-bold">못 들음</span>
+      </span>
+      {item.again && (
+        <span className="text-muted flex-none pr-1.5 text-[12.5px] font-semibold">
+          {termName(item.again)}에 담음
+        </span>
+      )}
+      {item.retry && (
+        <button
+          type="button"
+          aria-label={`${item.name} 다시 담기`}
+          aria-haspopup="dialog"
+          onClick={onRetry}
+          className="bg-primary-soft text-primary-strong press relative flex h-8 flex-none items-center rounded-[9px] px-[11px] text-[13px] font-bold after:absolute after:-inset-x-1 after:-inset-y-1.5"
+        >
+          다시 담기
+        </button>
+      )}
+    </div>
+  );
+}
+
 /**
  * 3a-2 · 3a-2b 내 로드맵의 학기 한 줄. 누르면 접히거나 펼쳐지고, 펼치면 담긴 것이 종류별 상자로 나온다.
  * 담긴 줄을 누르면 그 학기의 상세가 열린다. 이번 학기와 남은 학기에는 "+ 담기"가, 지난 학기에는 상세를 여는 "수정"이 있다.
@@ -77,6 +110,7 @@ export function TermFold({
   onToggle,
   onAdd,
   onDetail,
+  onRetry,
   fresh = false,
   onDelete,
 }: {
@@ -87,14 +121,17 @@ export function TermFold({
   onAdd: () => void;
   /** 학기 상세를 연다 (담은 것을 빼고, 지난 활동을 적는 곳) */
   onDetail: () => void;
+  /** 못 들은 과목을 다시 담을 학기를 고르는 시트를 연다 */
+  onRetry: (item: RoadmapItem) => void;
   /** 방금 추가한 학기다. 눈에 띄게 파란 테두리를 두른다 */
   fresh?: boolean;
   /** 추가한 학기를 지울지 묻는다. 지울 수 있는 학기(term.deletable)에만 버튼이 나온다 */
   onDelete?: () => void;
 }) {
   const past = term.state === "done";
-  const name = `${term.year}학년 ${term.term}학기`;
+  const name = termName(term);
   const groups = lanes(term.items);
+  const badge = term.state !== "done" ? BADGE[term.state] : null;
 
   return (
     <Fold
@@ -112,14 +149,14 @@ export function TermFold({
         <>
           {/* 펼치면 이름 옆에 상태와 학점을 붙여 쓰고, 접으면 오른쪽 끝에 적는다 */}
           <span className={cn("text-[15px] font-bold", !open && "flex-1")}>{name}</span>
-          {open && term.state !== "done" && (
+          {open && badge && (
             <span
               className={cn(
                 "flex-none rounded-md px-1.5 py-0.5 text-[11.5px] font-bold",
-                BADGE[term.state].className,
+                badge.className,
               )}
             >
-              {BADGE[term.state].text}
+              {badge.text}
             </span>
           )}
           <span
@@ -142,7 +179,7 @@ export function TermFold({
             onClick={past ? onDetail : onAdd}
             aria-label={past ? `${name} 수정` : `${name}에 담기`}
             className={cn(
-              "bg-primary-soft text-primary-strong flex h-8 flex-none items-center rounded-[10px] text-[13.5px] font-bold transition-[scale] duration-200 active:scale-[0.96]",
+              "bg-primary-soft text-primary-strong press flex h-8 flex-none items-center rounded-[10px] text-[13.5px] font-bold",
               past ? "gap-1 px-2.5" : "px-3",
             )}
           >
@@ -175,13 +212,17 @@ export function TermFold({
         >
           {group.items.map((item, i) => (
             <li key={`${item.kind}-${item.name}-${i}`}>
-              <button
-                type="button"
-                onClick={onDetail}
-                className={cn(laneRow, "transition-opacity duration-150 active:opacity-60")}
-              >
-                <ItemLine item={item} past={past} />
-              </button>
+              {item.missed ? (
+                <MissedRow item={item} onRetry={() => onRetry(item)} />
+              ) : (
+                <button
+                  type="button"
+                  onClick={onDetail}
+                  className={cn(laneRow, "transition-opacity duration-150 active:opacity-60")}
+                >
+                  <ItemLine item={item} past={past} />
+                </button>
+              )}
             </li>
           ))}
         </LaneBox>

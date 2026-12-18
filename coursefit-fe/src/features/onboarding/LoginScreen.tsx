@@ -9,9 +9,11 @@ import { useOnboardingHeader } from "@/hooks/useOnboardingHeader";
 import { ApiError } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
 import { clearStudentId, setStudentId } from "@/lib/session";
+import { hangulToKeys } from "@/utils/hangulKeys";
 import { onboardingApi } from "./api";
 import { DemoLogin } from "./components/DemoLogin";
 import { ImportProgress } from "./components/ImportProgress";
+import { PasswordField } from "./components/PasswordField";
 
 type Phase = "login" | "consent" | "loading" | "failed";
 
@@ -27,7 +29,6 @@ export function LoginScreen() {
   const [phase, setPhase] = useState<Phase>("login");
   const [studentNo, setStudentNo] = useState("");
   const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [inputError, setInputError] = useState<string | null>(null);
   const [agreed, setAgreed] = useState(false);
   const [stage, setStage] = useState(1);
@@ -36,13 +37,13 @@ export function LoginScreen() {
   const importPending = useRef(false);
 
   /** 동의를 남기고 이수내역과 졸업요건 판정을 불러온 뒤 다음 화면으로 간다. */
-  const startImport = async () => {
+  const startImport = async (secret = password) => {
     cancelled.current = false;
     setPhase("loading");
     setStage(1);
     try {
       if (importPending.current) {
-        const { session } = await onboardingApi.login(studentNo.trim(), password, true);
+        const { session } = await onboardingApi.login(studentNo.trim(), secret, true);
         if (!session) throw new Error("no session");
         if (cancelled.current) return;
         setStudentId(session);
@@ -71,11 +72,11 @@ export function LoginScreen() {
   };
 
   const loginMutation = useMutation({
-    mutationFn: () => onboardingApi.login(studentNo.trim(), password),
-    onSuccess: ({ consented, session }) => {
+    mutationFn: (secret: string) => onboardingApi.login(studentNo.trim(), secret),
+    onSuccess: ({ consented, session }, secret) => {
       importPending.current = session === null;
       if (session) setStudentId(session);
-      if (consented) void startImport();
+      if (consented) void startImport(secret);
       else setPhase("consent");
     },
     onError: () => setPassword(""),
@@ -102,20 +103,22 @@ export function LoginScreen() {
     event?.preventDefault();
     if (!studentNo.trim() || !password) return setInputError("아이디와 비밀번호를 입력해 주세요.");
     setInputError(null);
-    loginMutation.mutate();
+    // 한글을 조합하던 중에 엔터를 누르면 한글이 남아 있을 수 있다
+    const secret = hangulToKeys(password);
+    setPassword(secret);
+    loginMutation.mutate(secret);
   };
 
   if (phase === "consent") {
     return (
       <StepLayout
         title={"이수내역을 불러오려면\n동의가 필요해요"}
-        description="종정시에서 아래 정보를 가져와서 졸업요건 계산과 로드맵 추천에만 써요."
         footer={
           <>
             <p className="text-muted text-center text-[13px]">
               동의하지 않으면 서비스를 쓸 수 없어요.
             </p>
-            <Button disabled={!agreed} onClick={startImport}>
+            <Button disabled={!agreed} onClick={() => startImport()}>
               동의하고 계속하기
             </Button>
           </>
@@ -163,7 +166,7 @@ export function LoginScreen() {
       <StepLayout
         title={"이수내역을\n불러오지 못했어요"}
         description="종정시가 응답하지 않아요. 잠시 뒤에 다시 시도해 주세요."
-        footer={<Button onClick={startImport}>다시 시도</Button>}
+        footer={<Button onClick={() => startImport()}>다시 시도</Button>}
       >
         <Card title="계속 안 되면">
           <ul className="flex flex-col gap-2.5">
@@ -184,7 +187,7 @@ export function LoginScreen() {
   return (
     <StepLayout
       title={"안녕하세요 :)\n종정시 계정으로 시작해요"}
-      description="지금까지 들은 과목과 학점을 불러와서 졸업요건에 맞는 로드맵을 먼저 만들어 드릴게요."
+      description="이수 과목을 불러와서 졸업요건에 맞는 로드맵을 먼저 만들어드릴게요."
       footer={
         <Button disabled={loginMutation.isPending} onClick={() => login()}>
           이수내역 불러오기
@@ -202,27 +205,14 @@ export function LoginScreen() {
             setInputError(null);
           }}
         />
-        <TextField
-          label="비밀번호"
-          type={showPassword ? "text" : "password"}
-          autoComplete="current-password"
+        <PasswordField
           value={password}
-          onChange={(e) => {
-            setPassword(e.target.value);
+          onChange={(value) => {
+            setPassword(value);
             setInputError(null);
             loginMutation.reset();
           }}
           error={loginError}
-          trailing={
-            <button
-              type="button"
-              onClick={() => setShowPassword(!showPassword)}
-              aria-pressed={showPassword}
-              className="text-hint flex-none px-1 text-[13px] font-semibold"
-            >
-              {showPassword ? "숨기기" : "보기"}
-            </button>
-          }
         />
         {/* 엔터로도 제출되도록 숨은 제출 버튼을 둔다. */}
         <button type="submit" className="sr-only" tabIndex={-1}>

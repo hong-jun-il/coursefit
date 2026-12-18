@@ -2,6 +2,7 @@
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { AddButton } from "@/components/ui";
 import { useDebounced } from "@/hooks/useDebounced";
 import { queryKeys } from "@/lib/queryKeys";
 import type { CourseOption, RoadmapTerm } from "@/types/roadmap";
@@ -9,7 +10,6 @@ import { credits } from "@/utils/format";
 import { roadmapApi } from "../../api";
 import { MajorText } from "../MajorBadge";
 import { SeniorsTermLink } from "../SeniorsTermLink";
-import { AddButton } from "@/components/ui";
 import { OptionRow, SearchBox, SectionTitle, StateText } from "./parts";
 import type { AddActions } from "./useAddItem";
 
@@ -20,6 +20,9 @@ function CourseRow({ course, actions }: { course: CourseOption; actions: AddActi
     <>
       {major ? course.tag.slice(0, -major.length) : course.tag}
       <MajorText major={major} /> · {credits(course.credits)}학점
+      {course.missed_term &&
+        course.state === "open" &&
+        ` · ${course.missed_term.year}학년 ${course.missed_term.term}학기에 못 들음`}
     </>
   );
   if (course.state === "taken") {
@@ -116,7 +119,7 @@ export function CourseTab({
                     </span>
                   }
                 >
-                  졸업요건에 부족한 과목
+                  남은 졸업요건 과목
                 </SectionTitle>
                 <CourseList courses={data.lacking.items} actions={actions} />
               </>

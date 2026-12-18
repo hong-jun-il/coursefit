@@ -1,8 +1,11 @@
 "use client";
 
+import { AnimatePresence } from "motion/react";
 import { useState } from "react";
 import { StepLayout } from "@/components/layout/StepLayout";
-import { Button, Notice, PickCard } from "@/components/ui";
+import { Button, Notice, OptionCard } from "@/components/ui";
+import { DetailLink } from "@/features/tracks/DetailLink";
+import { TrackDetailView } from "@/features/tracks/TrackDetailView";
 import { useStepData } from "@/hooks/useStepData";
 import { useSubmitStep } from "@/hooks/useSubmitStep";
 import type { BrowseView, StepProps } from "@/types/onboarding";
@@ -16,6 +19,7 @@ export function BrowseStep({ onDone }: StepProps) {
   const { submit, pending, error: submitError } = useSubmitStep("browse", onDone);
   const [picked, setPicked] = useState<string[] | null>(null);
   const [filter, setFilter] = useState<string | null>(null);
+  const [detail, setDetail] = useState<string | null>(null);
   if (!data) return <StepStatus error={error} />;
 
   const selected = picked ?? data.selected;
@@ -65,27 +69,43 @@ export function BrowseStep({ onDone }: StepProps) {
         </div>
       )}
       {data.day_night_note && <Notice tone="warn">{data.day_night_note}</Notice>}
-      <div className="flex flex-col gap-2">
+      <div role="group" aria-label="1트랙 후보" className="flex flex-col gap-2.5">
         {shown.map((c) => {
           const on = selected.includes(c.id);
           return (
-            <PickCard
+            <OptionCard
               key={c.id}
-              title={c.name}
-              subtitle={
-                [data.whole_school ? c.division : null, c.careers.join(", ")]
-                  .filter(Boolean)
-                  .join(" · ") || undefined
-              }
+              role="checkbox"
               selected={on}
               disabled={!on && selected.length >= data.max}
-              onToggle={() => toggle(c.id)}
-            >
-              <UnitBadges unit={c} />
-            </PickCard>
+              onSelect={() => toggle(c.id)}
+              title={c.name}
+              description={[data.whole_school ? c.division : null, c.careers.join(", ")]
+                .filter(Boolean)
+                .join(" · ")}
+              footer={<UnitBadges unit={c} />}
+              aside={<DetailLink name={c.name} onClick={() => setDetail(c.id)} />}
+            />
           );
         })}
       </div>
+      <AnimatePresence>
+        {detail && (
+          <TrackDetailView
+            key={detail}
+            unitId={detail}
+            action={{
+              label: selected.includes(detail) ? "빼기" : "1트랙 후보로 담기",
+              disabled: !selected.includes(detail) && selected.length >= data.max,
+              onClick: () => {
+                toggle(detail);
+                setDetail(null);
+              },
+            }}
+            onClose={() => setDetail(null)}
+          />
+        )}
+      </AnimatePresence>
     </StepLayout>
   );
 }

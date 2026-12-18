@@ -10,7 +10,6 @@ import { cn } from "@/utils/cn";
 import { credits } from "@/utils/format";
 import { shortUnitName, withRo } from "@/utils/korean";
 import { CATEGORY_LABEL, CategoryChip } from "./CategoryChip";
-import { Pending } from "./Pending";
 
 const GRID = "grid grid-cols-[minmax(0,1fr)_62px_76px_70px] items-center gap-x-2 whitespace-nowrap";
 const got = (line: Line) => line.earned + line.in_progress;
@@ -277,15 +276,10 @@ export function TrackChangeResult({
         <button
           type="button"
           onClick={() => router.push("/roadmap")}
-          className="bg-surface h-14 w-24 flex-none rounded-2xl text-[15px] font-bold"
+          className="bg-surface press h-14 flex-1 rounded-2xl text-[15px] font-bold"
         >
           닫기
         </button>
-        <div className="min-w-0 flex-1">
-          <Pending className="bg-primary flex h-14 w-full items-center justify-center rounded-2xl text-[15.5px] font-bold text-white">
-            비교용 로드맵으로 저장
-          </Pending>
-        </div>
       </BottomBar>
     </div>
   );

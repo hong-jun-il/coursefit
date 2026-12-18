@@ -15,6 +15,10 @@ export type SeniorCard = {
   links: string[];
   /** 1트랙, 2트랙 이름 */
   tracks: string[];
+  /** 후배에게 한마디: 조언 한 줄. 한마디를 적기 전에 공개한 선배는 없다 */
+  word: string | null;
+  /** 추천 과목·활동의 이름 (3개까지) */
+  picks: string[];
 };
 
 export type SeniorResult = "취업" | "대학원" | "재학 중" | "기타";
@@ -145,6 +149,9 @@ export type TakeResult = { year: number; term: number; undo: TakeUndo };
 
 export type Outcome = "재학 중" | "취업" | "진학" | "기타";
 
+/** 추천으로 고른 과목·활동. 선배가 그것을 한 학기와 함께 둔다 */
+export type Recommend = { lane: Lane; name: string; year: number; term: number };
+
 export type Career = {
   company: string | null;
   role: string | null;
@@ -152,6 +159,9 @@ export type Career = {
   school: string | null;
   major: string | null;
   note: string | null;
+  /** 후배에게 한마디: 조언 한 줄과 추천 과목·활동 */
+  word: string | null;
+  picks: Recommend[];
 };
 
 export type ShareSettings = {
@@ -170,4 +180,6 @@ export type ShareSettingsView = ShareSettings & {
   year: number;
   term: number;
   tracks: string[];
+  /** 추천으로 고를 수 있는 것: 지금 학기까지 한 과목과 활동, 최근 학기부터 */
+  candidates: Recommend[];
 };

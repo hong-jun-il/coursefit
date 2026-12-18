@@ -6,10 +6,10 @@ import { useParams } from "next/navigation";
 import { useCallback, useState, type ReactNode } from "react";
 import { BottomBar } from "@/components/layout/BottomBar";
 import { SubHeader } from "@/components/layout/SubHeader";
-import { Button, Notice, Spinner } from "@/components/ui";
+import { Button, Spinner } from "@/components/ui";
+import { LoadError } from "@/components/ui/LoadError";
 import { useProgram, useSaveProgram } from "@/hooks/usePrograms";
 import { useRequireStudent } from "@/hooks/useRequireStudent";
-import { errorMessage } from "@/lib/api";
 import { dayLabel, periodLabel } from "@/utils/date";
 import { DeadlineBadge } from "./components/DeadlineBadge";
 import { PosterViewer } from "./components/PosterViewer";
@@ -38,7 +38,7 @@ export function ProgramDetailScreen() {
       <div className="flex flex-1 flex-col">
         <SubHeader title="비교과 프로그램" backHref="/home/programs" />
         <div className="px-5 pt-6">
-          <Notice tone="danger">{errorMessage(error)}</Notice>
+          <LoadError error={error} />
         </div>
       </div>
     );
@@ -118,27 +118,26 @@ export function ProgramDetailScreen() {
         <p className="bg-primary-soft text-primary-deep mx-5 mt-3.5 rounded-[14px] px-4 py-3 text-[13.5px] leading-normal">
           {place && (
             <>
-              {program.saved ? "내 로드맵의" : "담으면 내 로드맵의"}{" "}
               <b>
                 {place.year}학년 {place.term}학기
-              </b>
-              에 {program.saved ? "들어 있어요." : "들어가요."}{" "}
+              </b>{" "}
+              로드맵에 {program.saved ? "들어 있어요." : "들어가요."}{" "}
             </>
           )}
           {showPoints && (
             <>
-              비교과 포인트는{" "}
+              목표까지 남은 포인트가{" "}
               <b>
-                {points.short}P → {after}P
-              </b>{" "}
-              남게 돼요.
+                {points.short}P에서 {after}P
+              </b>
+              로 줄어요.
             </>
           )}
         </p>
       )}
       <div className="px-5 pt-4 pb-4">
         <p className="bg-warn-soft text-warn rounded-[10px] px-3 py-2 text-[12.5px] leading-normal">
-          담기는 계획이에요. 실제 신청은 스마트자기관리시스템에서 따로 해야 해요.
+          신청은 스마트자기관리시스템에서 따로 해야 해요.
         </p>
       </div>
       <BottomBar>
@@ -146,7 +145,7 @@ export function ProgramDetailScreen() {
           href={program.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="bg-surface flex h-14 flex-1 items-center justify-center rounded-2xl text-[15.5px] font-bold"
+          className="press bg-surface flex h-14 flex-1 items-center justify-center rounded-2xl text-[15.5px] font-bold"
         >
           신청하러 가기 ↗
         </a>
@@ -157,7 +156,7 @@ export function ProgramDetailScreen() {
           onClick={() => save.mutate({ id: program.id, saved: !program.saved })}
           className="flex-1 text-[15.5px]"
         >
-          {program.saved ? "담음 ✓" : "로드맵에 담기"}
+          {program.saved ? "담김 ✓" : "로드맵에 담기"}
         </Button>
       </BottomBar>
       <AnimatePresence>

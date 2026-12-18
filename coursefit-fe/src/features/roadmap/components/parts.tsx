@@ -1,11 +1,23 @@
-import type { RoadmapBrief } from "@/types/roadmap";
+import type { RoadmapBrief, TermAt } from "@/types/roadmap";
 import { shortUnitName } from "@/utils/korean";
+
+/** "4학년 2학기" */
+export const termName = (at: TermAt) => `${at.year}학년 ${at.term}학기`;
 
 /** 대표 로드맵 표시. */
 export function MainTag() {
   return (
     <span className="bg-primary flex-none rounded-md px-1.5 py-0.5 text-[11.5px] font-bold text-white">
       대표
+    </span>
+  );
+}
+
+/** 고른 MD 과정의 과목이라는 표시 (시안 3g-1). 전공 구분 태그 옆에 붙는다. */
+export function MdBadge() {
+  return (
+    <span className="bg-success-soft text-success-deep flex-none rounded-full px-2 py-[3px] text-[11.5px] leading-none font-extrabold">
+      MD
     </span>
   );
 }

@@ -1,11 +1,14 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { AnimatePresence } from "motion/react";
 import { useState } from "react";
 import { BottomBar } from "@/components/layout/BottomBar";
 import { SubHeader } from "@/components/layout/SubHeader";
-import { Button, FilterChips, Notice, Spinner } from "@/components/ui";
-import { errorMessage } from "@/lib/api";
+import { Button, FilterChips, Spinner } from "@/components/ui";
+import { LoadError } from "@/components/ui/LoadError";
+import { DetailLink } from "@/features/tracks/DetailLink";
+import { TrackDetailView } from "@/features/tracks/TrackDetailView";
 import { queryKeys } from "@/lib/queryKeys";
 import type { OtherTrack } from "@/types/roadmap";
 import { cn } from "@/utils/cn";
@@ -33,13 +36,14 @@ export function TrackFinder({
   const [query, setQuery] = useState("");
   const [division, setDivision] = useState(ALL);
   const [picked, setPicked] = useState<OtherTrack | null>(null);
+  const [detail, setDetail] = useState<OtherTrack | null>(null);
 
   if (error && !data) {
     return (
       <div className="flex flex-1 flex-col">
         <SubHeader title="트랙 찾기" onBack={onBack} />
         <div className="px-5 pt-6">
-          <Notice tone="danger">{errorMessage(error)}</Notice>
+          <LoadError error={error} />
         </div>
       </div>
     );
@@ -70,7 +74,7 @@ export function TrackFinder({
         <h2 className="text-[26px] leading-[1.35] font-extrabold tracking-[-0.03em]">
           2트랙으로 바꿔볼
           <br />
-          트랙을 골라주세요
+          트랙을 골라 주세요
         </h2>
         <p className="text-muted text-[14.5px]">2트랙은 학교 전체 트랙 중에서 고를 수 있어요.</p>
       </div>
@@ -80,7 +84,7 @@ export function TrackFinder({
         placeholder="트랙 이름 검색"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
-        className="bg-surface placeholder:text-muted focus:border-primary mx-5 mt-3 h-12 flex-none rounded-xl border-2 border-transparent px-3.5 text-[15px] transition-colors duration-200 outline-none focus:bg-white"
+        className="bg-surface placeholder:text-muted focus:border-primary mx-5 mt-3 h-12 flex-none rounded-xl border-2 border-transparent px-3.5 text-base transition-colors duration-200 outline-none focus:bg-white"
       />
       <FilterChips
         label="학부"
@@ -98,14 +102,23 @@ export function TrackFinder({
               {group.units.map((unit) => {
                 const selected = unit.id === chosenId;
                 return (
-                  <li key={unit.id} className="border-surface-2 border-t">
+                  <li key={unit.id} className="border-surface-2 flex items-center gap-3 border-t">
                     <button
                       type="button"
                       role="radio"
                       aria-checked={selected}
                       onClick={() => setPicked(unit)}
-                      className="flex min-h-[60px] w-full items-center gap-3 py-2 text-left transition-opacity duration-150 active:opacity-60"
+                      className="flex min-h-[60px] min-w-0 flex-1 items-center gap-3 py-2 text-left transition-opacity duration-150 active:opacity-60"
                     >
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          "flex size-6 flex-none items-center justify-center rounded-full border-[1.5px] text-[13px] font-extrabold text-white",
+                          selected ? "border-primary bg-primary" : "border-line-strong bg-white",
+                        )}
+                      >
+                        {selected && "✓"}
+                      </span>
                       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                         <span className="flex items-center gap-1.5">
                           <span className="text-[15.5px] font-bold">{unit.name}</span>
@@ -119,16 +132,8 @@ export function TrackFinder({
                           <span className="text-muted truncate text-[12.5px]">{unit.summary}</span>
                         )}
                       </span>
-                      <span
-                        aria-hidden="true"
-                        className={cn(
-                          "flex size-6 flex-none items-center justify-center rounded-full border-[1.5px] text-[13px] font-extrabold text-white",
-                          selected ? "border-primary bg-primary" : "border-line-strong bg-white",
-                        )}
-                      >
-                        {selected && "✓"}
-                      </span>
                     </button>
+                    <DetailLink name={unit.name} onClick={() => setDetail(unit)} />
                   </li>
                 );
               })}
@@ -147,6 +152,22 @@ export function TrackFinder({
           {picked ? `${withRo(picked.name)} 바꿔보기` : "트랙을 골라 주세요"}
         </Button>
       </BottomBar>
+      <AnimatePresence>
+        {detail && (
+          <TrackDetailView
+            key={detail.id}
+            unitId={detail.id}
+            action={{
+              label: "2트랙으로 선택",
+              onClick: () => {
+                setPicked(detail);
+                setDetail(null);
+              },
+            }}
+            onClose={() => setDetail(null)}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }
