@@ -214,7 +214,7 @@ def test_다른_조합의_로드맵을_공개하면_그_조합으로_보인다(c
     [item] = client.get("/api/seniors/ranking?scope=all", headers=junior).json()["items"]
     made = make(client, junior, "선배처럼", "senior", shared_id=item["id"])
     client.put(f"/api/roadmaps/{made['id']}/main", headers=junior)
-    body = {**JOB, "outcome": "재학 중", "career": {}}
+    body = {**JOB, "outcome": "재학 중", "career": {"word": "해커톤은 꼭 나가 보세요"}}
     assert client.put("/api/seniors/me", headers=junior, json=body).status_code == 200
     items = client.get("/api/seniors/ranking?scope=combo", headers=senior).json()["items"]
     assert {i["own"] for i in items} == {True, False}  # 이제 같은 조합이다

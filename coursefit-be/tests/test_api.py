@@ -58,21 +58,68 @@ def test_동의_없이는_불러오지_않는다(client):
 def test_트랙_확정_갈래(client):
     h, state = login(client, "2471002")
     assert state["branch"] == "confirmed" and state["current"] == "summary"
-    step(client, h, "summary")
-    state = step(client, h, "interest", {"fields": ["it"]})
-    assert [s["id"] for s in state["steps"]] == ["summary", "interest", "draft"]
+    state = step(client, h, "summary")
+    # 트랙이 정해져 있으면 하고 싶은 일을 묻지 않는다. 답이 로드맵을 바꾸지 않기 때문이다
+    assert [s["id"] for s in state["steps"]] == ["summary", "draft"]
     view = client.get("/api/onboarding/steps/draft", headers=h).json()
-    assert view["basis"] == ["IT·개발"] and view["plan"]["graduation"]["year"] == 2028
+    assert view["plan"]["graduation"]["year"] == 2028
     assert step(client, h, "draft")["completed"]
 
 
-def test_아직_모르겠어요를_고르면_테스트가_끼어든다(client):
-    h, _ = login(client, "2171001")
-    step(client, h, "summary")
-    state = step(client, h, "interest", {"unknown": True})
+def test_새내기가_하고_싶은_일로_트랙을_찾는다(client):
+    h, _ = login(client, "2771003")  # 사회과학부
+    assert step(client, h, "rules", {"way": "career"})["current"] == "career"
+    assert client.post("/api/onboarding/steps/career", headers=h, json={"field": "없음"}).status_code == 422
+    step(client, h, "career", {"field": "business"})
+    jobs = client.get("/api/onboarding/steps/job", headers=h).json()
+    assert jobs["field"] == "경영·마케팅" and "marketing" in [j["id"] for j in jobs["jobs"]]
+    assert client.post("/api/onboarding/steps/job", headers=h, json={"job": "semicon"}).status_code == 422  # 다른 직군
+    step(client, h, "job", {"job": "marketing"})
+
+    view = client.get("/api/onboarding/steps/track1", headers=h).json()
+    assert (view["mode"], view["job"]) == ("career", "마케팅·홍보")
+    # 내 학부의 트랙은 1트랙으로, 다른 학부의 트랙은 2트랙으로 나눈다
+    assert {c["division"] for c in view["candidates"]} == {"사회과학부"}
+    assert view["candidates"][0]["name"] == "기업경영트랙" and "마케팅 관리자" in view["candidates"][0]["careers"]
+    assert "패션마케팅트랙" in [c["name"] for c in view["others"]]
+    assert len(view["candidates"]) + len(view["rest"]) == 11  # 1트랙으로 고를 수 있는 트랙 전부
+    state = step(client, h, "track1", {"unit_id": "sclscn-5330"})
+    assert [s["id"] for s in state["steps"]] == ["rules", "career", "job", "track1", "track2"]  # 방향은 묻지 않는다
+
+    seconds = client.get("/api/onboarding/steps/track2", headers=h).json()["career"]
+    ids = [u["id"] for u in seconds]
+    assert "sclscn-5330" not in ids and len(ids) == len(set(ids))
+    assert ids.index("design-5105") < ids.index("sclscn-5315")  # 마케팅으로 이어지는 트랙이 추천 트랙보다 먼저다
+    assert step(client, h, "track2", {"unit_ids": ids[:2]})["completed"]
+
+
+def test_하고_싶은_일을_바꾸면_뒤의_답을_다시_고르고_모르면_테스트로_간다(client):
+    h, _ = login(client, "2771003")
+    step(client, h, "rules", {"way": "career"})
+    step(client, h, "career", {"field": "business"})
+    step(client, h, "job", {"job": "marketing"})
+    step(client, h, "track1", {"unit_id": "sclscn-5330"})
+    assert step(client, h, "career", {"field": "business"})["current"] == "track2"  # 같은 답이면 그대로다
+    assert step(client, h, "career", {"field": "public"})["current"] == "job"
+    state = step(client, h, "career", {"unknown": True})
+    assert [s["id"] for s in state["steps"]] == ["rules", "career", "test", "track1", "direction", "track2"]
     assert state["current"] == "test"
-    take_test(client, h, {1: 2, 7: 2, 2: 2, 8: 1})
-    assert client.get("/api/onboarding/state", headers=h).json()["current"] == "draft"
+    take_test(client, h, {5: 2, 11: 2, 2: 2, 8: 1})
+    assert client.get("/api/onboarding/steps/track1", headers=h).json()["mode"] == "test"
+
+
+def test_트랙_상세를_고르기_전에_본다(client):
+    h, _ = login(client, "2771003")
+    d = client.get("/api/tracks/sclscn-5330", headers=h).json()
+    assert d["goals"] == ["기업경영 실무형 인재 양성"] and "마케팅 관리자" in d["careers"]
+    assert [y["year"] for y in d["years"]] == [1, 2, 3, 4]
+    first = d["years"][2]["terms"][0]  # 3학년 1학기: 전공필수가 먼저다
+    assert [c["category"] for c in first][:2] == ["required", "required"]
+    assert d["certification"]["min"] == 1 and len(d["pairs"]) == 3
+    assert client.get("/api/tracks/crecon-2762", headers=h).status_code == 404  # 고를 수 없는 단위
+    assert client.get("/api/tracks/없음", headers=h).status_code == 404
+    mobile = client.get("/api/tracks/eng-4889", headers=h).json()
+    assert not [c for y in mobile["years"] for t in y["terms"] for c in t if "(IPP)" in c["name"]]
 
 
 def test_새내기_갈래(client):
@@ -170,7 +217,6 @@ def test_학과_전공_소속이_하나_더_고르면_방향부터(client):
 def finish_confirmed(client, no):
     h, _ = login(client, no)
     step(client, h, "summary")
-    step(client, h, "interest", {"fields": ["it"]})
     step(client, h, "draft")
     return h
 
@@ -235,9 +281,9 @@ def test_홈은_계획으로도_못_채우는_묶음을_알린다(client):
     track2 = home["breakdown"][1]
     assert not track2["covered"] and all(r["covered"] for r in home["breakdown"] if r is not track2)
     assert home["alert"] == {
-        "title": "2트랙 3학점이 계획에 없어요",
-        "body": "4학년에 빅데이터 과목 1개를 담아보세요.",
-        "action": {"label": "담기", "href": "/roadmap"},
+        "title": "2트랙 3학점이 로드맵에 없어요",
+        "body": "4학년 로드맵에 빅데이터 과목 1개를 채워야 해요.",
+        "action": {"label": "과목 고르기", "href": "/roadmap"},
     }
 
 
@@ -431,3 +477,106 @@ def test_트랙_바꿔보기는_다른_학부의_트랙을_학부별로_보여�
     result = client.post("/api/graduation/simulate", headers=h, json={**body, "track1": track1})
     assert result.status_code == 200 and result.json()["changed_slots"] == [2]
     assert client.get("/api/roadmap/track-change/units").status_code == 401
+
+
+# ---------- 학점 인정 · MD (시안 3f, 3g, 3i) ----------
+def _year_terms(client, h, year):
+    view = client.get("/api/roadmap", headers=h).json()
+    return next(y for y in view["years"] if y["year"] == year)["terms"]
+
+
+def test_학점_인정을_담고_고친다(client):
+    h = finish_confirmed(client, "2471002")
+    params = {"year": 4, "term": 1, "tab": "recognition"}
+    tab = client.get("/api/roadmap/add-options", headers=h, params=params).json()
+    assert [g["name"] for g in tab["groups"]] == ["산학협력", "글로벌리더", "창업실습", "진로탐색"]
+    assert tab["online"] == []  # 인증키가 없으면 K-MOOC를 보여주지 않는다
+    body = {"year": 4, "term": 1, "group": "industry", "program": "ipp-long", "credits": 15}
+    r = client.post("/api/roadmap/recognition", headers=h, json=body)
+    assert r.status_code == 200, r.text
+    assert client.post("/api/roadmap/recognition", headers=h, json=body).status_code == 409  # 같은 학기에 두 번
+    term = _year_terms(client, h, 4)[0]
+    item = next(i for i in term["items"] if i.get("lane") == "학점인정")
+    assert (item["name"], item["tag"], item["credits"]) == ("IPP장기현장실습", "산학협력", 15)
+    fixed = {**body, "credits": 12, "index": item["plan_index"]}
+    assert client.post("/api/roadmap/recognition", headers=h, json=fixed).status_code == 200
+    tab = client.get("/api/roadmap/add-options", headers=h, params=params).json()
+    ipp = next(p for p in tab["groups"][0]["programs"] if p["id"] == "ipp-long")
+    assert (ipp["state"], ipp["credits"]) == ("added", 12)
+    # 빼기는 다른 계획 항목과 같다
+    remove = {"year": 4, "term": 1, "index": item["plan_index"], "name": item["name"]}
+    assert client.post("/api/roadmap/items/remove", headers=h, json=remove).status_code == 200
+    # 홈의 달성률과 졸업요건은 그대로 열린다
+    assert client.get("/api/home", headers=h).status_code == 200
+
+
+def test_K_MOOC_강좌를_찾아_담는다(client, monkeypatch):
+    from app.kmooc import KmoocError, kmooc
+
+    def course(id, name, org, org_name, hours=15):
+        base = {"id": id, "name": name, "org": org, "org_name": org_name, "start": 0, "end": 0}
+        return {**base, "playtime": hours * 3600, "video": hours * 1500, "certificate": True}
+
+    courses = [
+        course("1", "경제학 입문", "SNU", "서울대학교"),
+        course("2", "AI 입문", "HansungK", "한성대학교"),
+        course("3", "AI 짧은 강의", "EBS", "EBS", hours=1),
+    ]
+    monkeypatch.setenv("KMOOC_API_KEY", "test")
+    monkeypatch.setattr(kmooc, "courses", lambda: courses)
+    monkeypatch.setattr(kmooc, "detail", lambda c: c)
+    h = finish_confirmed(client, "2471002")
+    at = {"year": 4, "term": 1}
+
+    def listed(**params):
+        r = client.get("/api/roadmap/kmooc", headers=h, params={**at, **params})
+        return [(c["id"], c["credits"], c["state"]) for c in r.json()["courses"]]
+
+    assert listed() == [("2", 1, "open")]  # 찾는 말이 없으면 한성대 강좌
+    assert listed(q="입문") == [("2", 1, "open"), ("1", 1, "open")]  # 한성대 강좌가 먼저
+    assert listed(q="짧은") == []  # 학점이 나오지 않는 강좌
+    r = client.post("/api/roadmap/kmooc", headers=h, json={**at, "course": "2"})
+    assert r.status_code == 200, r.text
+    assert client.post("/api/roadmap/kmooc", headers=h, json={**at, "course": "2"}).status_code == 409
+    assert client.post("/api/roadmap/kmooc", headers=h, json={**at, "course": "9"}).status_code == 404
+    assert listed() == [("2", 1, "added")] and listed(term=2) == [("2", 1, "elsewhere")]
+    tab = client.get("/api/roadmap/add-options", headers=h, params={**at, "tab": "recognition"}).json()
+    assert [(x["name"], x["used"], x["max"]) for x in tab["online"][0]["limits"]] == [
+        ("K-MOOC", 0, 3),
+        ("한성대 강좌", 1, 3),
+    ]
+
+    def fail():
+        raise KmoocError("x")
+
+    monkeypatch.setattr(kmooc, "courses", fail)
+    assert client.get("/api/roadmap/kmooc", headers=h, params=at).status_code == 502
+
+
+def test_MD를_고르고_과목을_담고_뺀다(client):
+    h = finish_confirmed(client, "2471002")
+    assert client.get("/api/roadmap", headers=h).json()["md"] is None
+    options = client.get("/api/roadmap/md-options", headers=h).json()["options"]
+    md = next(o for o in options if o["name"] == "안전·신뢰 AI 전문가 과정")
+    assert (md["type"], md["kind"]) == (1, "융합형")
+    assert client.put("/api/roadmap/md", headers=h, json={"md_id": "nope"}).status_code == 404
+    assert client.put("/api/roadmap/md", headers=h, json={"md_id": md["id"]}).status_code == 200
+    view = client.get("/api/roadmap", headers=h).json()["md"]
+    assert view["name"] == md["name"] and view["required"] == 9 and len(view["courses"]) == 4
+    # 초안이 학기를 꽉 채워 두어 담을 학기가 없다. 4학년 과목을 비운다
+    assert client.post("/api/roadmap/md/items", headers=h, json={"name": "인공지능 보안"}).status_code == 409
+    for term in _year_terms(client, h, 4):
+        for item in reversed(term["items"]):
+            if item["removable"] and item["kind"] == "plan":
+                body = {"year": 4, "term": term["term"], "index": item["plan_index"], "name": item["name"]}
+                assert client.post("/api/roadmap/items/remove", headers=h, json=body).status_code == 200
+    r = client.post("/api/roadmap/md/items", headers=h, json={"name": "인공지능 보안"})
+    assert r.status_code == 200, r.text
+    view = client.get("/api/roadmap", headers=h).json()
+    row = next(c for c in view["md"]["courses"] if c["name"] == "인공지능 보안")
+    assert row["state"] == "planned" and view["md"]["planned"] == 3
+    tagged = [i for y in view["years"] for t in y["terms"] for i in t["items"] if i["md"]]
+    assert [i["name"] for i in tagged] == ["인공지능 보안"]
+    assert client.post("/api/roadmap/md/items", headers=h, json={"name": "없는 과목"}).status_code == 409
+    assert client.put("/api/roadmap/md", headers=h, json={"md_id": None}).status_code == 200
+    assert client.get("/api/roadmap", headers=h).json()["md"] is None

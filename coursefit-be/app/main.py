@@ -7,8 +7,9 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
 
 from app import monitoring
-from app.api import community, seniors
+from app.api import community, seniors, timetable
 from app.api.routes import router
+from app.kmooc import kmooc
 from app.photos import PhotosUnavailable
 from app.scheduler import scheduler
 from app.sessions import SessionsUnavailable, sessions
@@ -23,6 +24,8 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     # 켜질 때 가장 최근 회차가 아직 안 돌았으면 바로 수집하므로, 새 DB도 1~2분 안에 채워진다.
     # 운영에서는 꺼 두고 쿠버네티스 CronJob이 대신 수집한다 (app/collect.py).
     scheduler.start()
+    # K-MOOC 강좌 목록을 미리 받아 둔다 (KMOOC_API_KEY가 있을 때만).
+    kmooc.warm()
     yield
     scheduler.stop()
 
@@ -40,6 +43,7 @@ app.add_middleware(
 app.include_router(router)
 app.include_router(seniors.router)
 app.include_router(community.router)
+app.include_router(timetable.router)
 
 
 @app.exception_handler(PhotosUnavailable)

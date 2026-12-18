@@ -18,6 +18,7 @@ from sqlalchemy import delete, insert, select  # noqa: E402
 
 from app import db  # noqa: E402
 from app.catalog import get_catalog  # noqa: E402
+from app.rules import seniors  # noqa: E402
 from app.rules.progress import term_index  # noqa: E402
 from app.store import store  # noqa: E402
 
@@ -97,6 +98,19 @@ ACTIVITIES: dict[str, Acts] = {
     },
 }
 ACTIVITIES["crecon"] = ACTIVITIES["eng"]
+# 후배에게 한마디: 조언 한 줄 (40자까지). 선배마다 돌아가며 쓴다
+WORDS = [
+    "공부한 내용을 블로그에 남기면 취업할 때 다 쓰여요",
+    "앱을 직접 출시해 보세요. 면접에서 제일 많이 물어봤어요",
+    "동아리에서 서비스를 오래 운영해 보세요",
+    "가고 싶은 연구실은 3학년 때 미리 찾아가 보세요",
+    "자격증은 3학년 겨울방학에 몰아서 따는 게 편했어요",
+    "해커톤은 한 번만 나가 봐도 배우는 게 많아요",
+    "포트폴리오는 학기마다 하나씩 쌓아 두세요",
+    "인턴은 방학 때 하고, 학기 중에는 학점을 챙기세요",
+    "전공 수업 과제를 그대로 포트폴리오로 만들었어요",
+    "2학년 때 진로를 한 번 정해 보면 과목 고르기가 쉬워져요",
+]
 
 
 def courses_of(track1: str, track2: str | None) -> dict[int, list[dict[str, Any]]]:
@@ -159,6 +173,11 @@ def add() -> int:
             if sid in existing:
                 continue
             admission, cohort, track1, track2, year, term, outcome, career, saves = person
+            data = roadmap(random.Random(100 + n), track1, track2, term_index(year, term))
+            # 추천은 이미 한 것 가운데 0~3개. 활동을 먼저 고른다
+            done = seniors.pick_candidates(data, year, term)
+            done.sort(key=lambda c: c["lane"] == "교과")
+            word = {"word": WORDS[n % len(WORDS)], "picks": done[: n % 4]}
             conn.execute(
                 insert(db.student).values(
                     id=sid,
@@ -178,9 +197,9 @@ def add() -> int:
                     student_id=sid,
                     public=True,
                     outcome=outcome,
-                    career=career,
+                    career={**career, **word},
                     show={"grades": False},
-                    data=roadmap(random.Random(100 + n), track1, track2, term_index(year, term)),
+                    data=data,
                     year=year,
                     term=term,
                     published_at=now - timedelta(days=28 - n % 14),

@@ -63,6 +63,8 @@ def _card(row: dict[str, Any], catalog: Catalog) -> dict[str, Any]:
         "created_at": row["created_at"].isoformat(),
         "comments": row["comments"],
         "likes": row["likes"],
+        "photo_url": _photo_url(row["photo_id"]) if row["photo_id"] else None,
+        "photo_count": row["photo_count"],
     }
 
 
@@ -144,7 +146,7 @@ NICKNAME_MIN, NICKNAME_MAX = 2, 10
 RESERVED = ("운영", "관리자", "공식", "공지", "코스핏", "coursefit", "admin", "익명", "글쓴이", "탈퇴")
 NicknameProblem = Literal["short", "long", "chars", "reserved", "taken"]
 NICKNAME_MESSAGE: dict[str, str] = {
-    "short": "2자 이상 써주세요",
+    "short": "2자 이상 써 주세요",
     "long": "10자까지 쓸 수 있어요",
     "chars": "한글, 영문, 숫자만 쓸 수 있어요",
     "reserved": "이 닉네임은 쓸 수 없어요",

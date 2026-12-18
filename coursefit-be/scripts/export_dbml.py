@@ -30,6 +30,8 @@ TABLE_NOTES = {
     "job_run": "정해진 시각에 도는 작업의 실행 기록. 한 회차가 한 번만 돌게 한다",
     "lecture": "개설 강의. 한 학기의 분반 하나가 한 행이다. 학교 목록에서 빠지면 지우지 않고 closed_at을 적는다",
     "lecture_unit": "그 분반이 열린 트랙. 트랙에 따라 이수구분, 학년, 학점이 다르다",
+    "timetable": "학생의 학기별 시간표",
+    "timetable_lecture": "시간표에 담은 분반",
     "program": "비교과 프로그램. 백엔드의 예약 수집이 스마트자기관리시스템에서 읽어 넣는다",
     "shared_roadmap": "학생이 공개한 선배 로드맵. 학생당 1행. 공개를 끄면 data를 비운다. "
     "이수 과목을 담는 유일한 표이고, 이름과 학번은 담지 않는다",
@@ -58,7 +60,7 @@ NOTES = {
     "onboarding.branch": "갈래: confirmed | freshman | first_year_done | undeclared | dept_major",
     "onboarding.consent": "성적·이수내역 수집·이용 동의",
     "onboarding.completed_at": "온보딩을 마친 시각. 비어 있으면 진행 중",
-    "onboarding.answers": "단계에서 답한 내용 {passed, way, single, interest_fields, interest_unknown, "
+    "onboarding.answers": "단계에서 답한 내용 {passed, way, single, career, career_unknown, job, "
     "track1, direction, track2_ids, browse_ids, test}",
     "roadmap.kind": "explore(탐색) | main(대표) | spare(대표가 아닌 확정 로드맵) | past(지난 활동 기록)",
     "roadmap.data": "로드맵 내용. explore: {track1, track2, outline}, main과 spare: {name, plan, program?}, "

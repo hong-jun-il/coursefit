@@ -82,10 +82,11 @@ class Onboarding(BaseModel):
     branch: Branch
     consent: bool = False
     passed: list[str] = Field(default_factory=list)  # 데이터를 만들지 않는 확인형 단계
-    way: Literal["test", "browse"] | None = None
+    way: Literal["career", "test", "browse"] | None = None
     single: bool | None = None  # 학과·전공 소속: 제1전공만 할지
-    interest_fields: list[str] = Field(default_factory=list)
-    interest_unknown: bool = False
+    career: str | None = None  # 하고 싶은 일의 직군 (career_fields.json)
+    career_unknown: bool = False  # "아직 모르겠어요". 테스트로 넘어간다
+    job: str | None = None  # 하는 일 (career_jobs.json)
     track1: str | None = None
     direction: Literal["deepen", "widen", "mix"] | None = None  # 2트랙을 고르는 방향
     track2_ids: list[str] = Field(default_factory=list)

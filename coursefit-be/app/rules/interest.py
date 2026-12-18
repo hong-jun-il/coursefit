@@ -35,16 +35,9 @@ def test_result(test: InterestTest, catalog: Catalog) -> dict:
     }
 
 
-def _clean_careers(titles: list[str]) -> list[str]:
-    """가이드북 진로 칸은 줄바꿈이 섞여 있다. 직업 이름으로 읽히는 짧은 줄만 쓰고, 부족하면 보여주지 않는다."""
-    stripped = [t.lstrip("•·- ").strip() for t in titles]
-    clean = [t for t in stripped if 4 <= len(t) <= 16 and not any(ch in t for ch in ",()[]·/•")]
-    return clean[:3] if len(clean) >= 2 else []
-
-
 def _card(catalog: Catalog, unit_id: str, score: float, reasons: list[str]) -> dict:
-    titles = catalog.careers.get(unit_id, {}).get("titles", [])
-    return {**catalog.unit_brief(unit_id), "score": score, "reasons": reasons, "careers": _clean_careers(titles)}
+    careers = catalog.job_titles(unit_id)[:3]
+    return {**catalog.unit_brief(unit_id), "score": score, "reasons": reasons, "careers": careers}
 
 
 def by_test(student: Student, ob: Onboarding, catalog: Catalog) -> list[dict]:

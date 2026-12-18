@@ -276,8 +276,8 @@ job_run = Table(
 )
 
 
-# --- 개설 강의 ---
-# 한 학기의 분반 하나가 한 행이다 (app/lectures.py). 학기는 "2026-2"처럼 쓴다.
+# --- 시간표 ---
+# 개설 강의. 한 학기의 분반 하나가 한 행이다 (app/lectures.py). 학기는 "2026-2"처럼 쓴다.
 # 학교 목록에서 빠진 분반(폐강 등)은 지우지 않고 closed_at을 적는다. 학생의 시간표에서 말없이 사라지면 안 되기 때문이다.
 lecture = Table(
     "lecture",
@@ -315,6 +315,24 @@ lecture_unit = Table(
     Column("category", String(10), nullable=False),  # 전필 | 전선 | 전기 | 교필 | …
     Column("grade", Integer, nullable=False),  # 0은 전학년
     Column("credits", Float, nullable=False),
+)
+
+# 학생의 학기별 시간표와, 학생이 직접 담은 분반. 종정시에서 읽은 수강 과목을 여기에 저절로 옮겨 넣지 않는다.
+timetable = Table(
+    "timetable",
+    metadata,
+    Column("id", Integer, primary_key=True, autoincrement=True),
+    Column("student_id", String(20), ForeignKey("student.id", ondelete="CASCADE"), nullable=False),
+    Column("term", String(6), nullable=False),
+    Column("updated_at", DateTime(timezone=True), nullable=False),
+    UniqueConstraint("student_id", "term"),
+)
+
+timetable_lecture = Table(
+    "timetable_lecture",
+    metadata,
+    Column("timetable_id", Integer, ForeignKey("timetable.id", ondelete="CASCADE"), primary_key=True),
+    Column("lecture_id", Integer, ForeignKey("lecture.id", ondelete="CASCADE"), primary_key=True),
 )
 
 

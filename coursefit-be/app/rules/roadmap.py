@@ -2,12 +2,12 @@
 
 from typing import Any
 
-from app.catalog import Catalog
+from app.catalog import Catalog, norm
 from app.models import MAJOR_CATEGORIES, Program, Student
 from app.rules.credit_cap import term_cap
 from app.rules.graduation import assign_slots, gpa
-from app.rules.interest import _clean_careers
 from app.rules.progress import program_term_index, taken_term_index, term_index
+from app.rules.settle import is_seat, statuses
 
 CATEGORY_LABEL = {
     "전기": "전공기초",
@@ -21,11 +21,17 @@ CATEGORY_LABEL = {
 # 로드맵 과목 이름 옆 태그. 편성표의 구분(basic 등)과 종정시의 이수 구분(전기 등)을 같은 줄임말로 맞춘다.
 MAJOR_SHORT = {"basic": "전기", "required": "전필", "elective": "전선"}
 COMBO_LABELS = "ABCDEFGH"
+RECOGNITION = "학점인정"  # 학점 인정 과정, K-MOOC (rules/recognition.py)
 REGULAR_TERMS = 8  # 4학년 2학기까지의 학기 수
 
 
 def plan_tag(item: dict[str, Any]) -> str:
-    """계획 항목이 무엇을 채우는지 짧게: 1트랙, 2트랙, 전공, 교양, 자유선택, 비교과, 자격증, 교외."""
+    """계획 항목이 무엇을 채우는지 짧게: 1트랙, 2트랙, 전공, 교양, 자유선택, 비교과, 자격증, 교외.
+
+    학점 인정 항목은 과정 이름(산학협력, K-MOOC 등)이다.
+    """
+    if item["lane"] == RECOGNITION:
+        return item["group_name"]
     if item["lane"] != "교과":
         return item["lane"]  # 비교과, 자격증, 교외
     reason = item.get("reason") or ""
@@ -72,14 +78,20 @@ def main_view(
     result: dict[str, Any],
     saved_programs: list[dict[str, Any]],
     catalog: Catalog,
+    md_names: set[str] | None = None,
 ) -> dict[str, Any]:
-    """확정 로드맵: 지난 학기는 들은 과목과 학생이 적은 활동, 앞으로의 학기는 계획."""
+    """확정 로드맵: 지난 학기는 들은 과목과 학생이 적은 활동, 앞으로의 학기는 계획.
+
+    담았지만 듣지 못한 과목은 missed로 표시하고, 이미 다시 담았으면 그 학기(again)를 함께 준다.
+    md_names는 고른 MD 과정의 과목 이름(norm)이다. 그 과목에는 MD 표시를 붙인다.
+    """
     current = term_index(student.year, student.term)
     index_of = taken_term_index(student)
     terms: dict[int, dict[str, Any]] = {}
+    md_names = md_names or set()
 
     def term(i: int) -> dict[str, Any]:
-        return terms.setdefault(i, {"courses": [], "items": [], "plan_credits": 0.0})
+        return terms.setdefault(i, {"courses": [], "items": [], "plan_credits": 0.0, "other_credits": 0.0})
 
     for c in assign_slots(student.courses, student.program, catalog):
         t = term(index_of[(c.taken_year, c.taken_term)])
@@ -96,31 +108,53 @@ def main_view(
                 "grade": c.grade if c.state == "done" else None,
                 "retake": c.retake,
                 "removable": False,
+                "md": norm(c.name) in md_names,
             }
         )
+    settled = statuses(student, plan)
+    again = {
+        key: {"year": p["year"], "term": p["term"]}
+        for p in plan.get("terms", [])
+        for n, i in enumerate(p["items"])
+        if i["lane"] == "교과" and not is_seat(i) and (p["year"], p["term"], n) not in settled
+        for key in (i.get("code"), norm(i["name"]))
+        if key
+    }
     for planned in plan.get("terms", []):
         t = term(term_index(planned["year"], planned["term"]))
         for position, item in enumerate(planned["items"]):
+            status = settled.get((planned["year"], planned["term"], position))
+            if status == "met":
+                continue  # 들은 과목으로 이미 보인다
             course = item["lane"] == "교과"
-            if course:
+            recognized = item["lane"] == RECOGNITION
+            if course and status is None:
                 t["plan_credits"] += item["credits"]
+            elif recognized:
+                t["other_credits"] += item["credits"]
             assigned = bool(item.get("assigned"))
-            t["items"].append(
-                {
-                    "kind": "plan",
-                    "name": item["name"],
-                    "code": item.get("code"),
-                    "activity": item.get("activity"),
-                    "tag": plan_tag(item),
-                    "major": plan_major(item, student.program, catalog),
-                    "credits": item["credits"] if course else None,
-                    "points": item.get("points"),
-                    "grade": None,
-                    "assigned": assigned,
-                    "removable": not assigned,
-                    "plan_index": position,
-                }
-            )
+            row = {
+                "kind": "plan",
+                "name": item["name"],
+                "code": item.get("code"),
+                "activity": item.get("activity"),
+                "tag": plan_tag(item),
+                "major": plan_major(item, student.program, catalog),
+                "credits": item["credits"] if course or recognized else None,
+                "points": item.get("points"),
+                "grade": None,
+                "assigned": assigned,
+                "removable": not assigned,
+                "plan_index": position,
+                "md": course and norm(item["name"]) in md_names,
+            }
+            if recognized:
+                row["lane"] = RECOGNITION
+            if status == "missed":
+                row["missed"] = True
+                row["again"] = again.get(item.get("code")) or again.get(norm(item["name"]))
+                row["retry"] = not is_seat(item) and row["again"] is None
+            t["items"].append(row)
     for position, past in enumerate(student.past_activities):
         term(term_index(past.year, past.term))["items"].append(
             {
@@ -156,7 +190,7 @@ def main_view(
     count = max(REGULAR_TERMS, current + 1, max(terms, default=0) + 1)
     out_terms = []
     for i in range(count):
-        t = terms.get(i, {"courses": [], "items": [], "plan_credits": 0.0})
+        t = terms.get(i, {"courses": [], "items": [], "plan_credits": 0.0, "other_credits": 0.0})
         studying = any(c.state == "in_progress" for c in t["courses"])
         state = "current" if studying else "done" if i < current else "planned"
         taken_credits = sum(c.credits for c in t["courses"])
@@ -167,7 +201,7 @@ def main_view(
                 "year": i // 2 + 1,
                 "term": i % 2 + 1,
                 "state": state,
-                "credits": t["plan_credits"] if state == "planned" else taken_credits,
+                "credits": t["plan_credits"] + t["other_credits"] if state == "planned" else taken_credits,
                 "gpa": gpa(t["courses"], f_credits) if state == "done" else None,
                 "max_credits": term_cap(student, catalog, i),
                 "items": t["items"],
@@ -205,7 +239,7 @@ def explore_view(roadmaps: list[dict[str, Any]], catalog: Catalog) -> dict[str, 
         by_year = {y["year"]: [i["name"] for i in y["items"]] for y in r["outline"]}
         careers = []
         for unit in (r["track1"], r["track2"]):
-            titles = _clean_careers(catalog.careers.get(unit, {}).get("titles", [])) if unit else []
+            titles = catalog.job_titles(unit) if unit else []
             if titles:
                 careers.append(titles[0])
         later = [name for year in sorted(by_year) if year >= 3 for name in by_year[year]]

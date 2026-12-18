@@ -35,6 +35,7 @@ except OperationalError:
 os.environ["DATABASE_URL"] = url
 
 os.environ["REDIS_URL"] = os.environ["REDIS_PASSWORD"] = ""
+os.environ["KMOOC_API_KEY"] = ""  # 테스트에서는 K-MOOC 서버에 가지 않는다
 os.environ["SENTRY_DSN"] = ""  # 테스트에서 난 에러를 Sentry로 보내지 않는다
 
 # 커뮤니티 사진은 임시 폴더에 둔다. 버킷 설정이 있어도 쓰지 않는다

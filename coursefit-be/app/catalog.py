@@ -14,6 +14,14 @@ def norm(name: str) -> str:
     return re.sub(r"[\sㆍ·・]", "", name)
 
 
+def ipp_only(course: dict[str, Any]) -> bool:
+    """IPP(장기현장실습)에 참여할 때 듣는 과목인지. 이름 끝에 (IPP)가 붙는다.
+
+    편성표에는 전공필수로 올라 있어도 IPP에 참여하는 학생에게만 그렇게 인정된다. 그래서 먼저 권하지 않는다.
+    """
+    return "(IPP)" in course["name"]
+
+
 def _load(name: str) -> dict[str, Any]:
     return json.loads((DATA / "catalog" / name).read_text())
 
@@ -43,6 +51,9 @@ class Catalog:
         self.rules: dict[str, Any] = _load("graduation_rules.json")
         self.test: dict[str, Any] = _load("test_questions.json")
         self.career_fields: list[dict] = _load("career_fields.json")["fields"]
+        # 하는 일 묶음과 그 일로 이어지는 트랙, 트랙의 교육목표 (시안 1f)
+        self.career_jobs: list[dict] = _load("career_jobs.json")["jobs"]
+        self.track_goals: dict[str, list[str]] = _load("track_goals.json")["goals"]
         self.certificates: list[dict] = _certificates()
         # 트랙(전공) 역량 인증기준. scripts/build_track_certification.py가 만든다. 없으면 빈 것으로 둔다.
         certification = (
@@ -57,6 +68,9 @@ class Catalog:
         day_night = _load("day_night.json")
         self.day_only: set[str] = {by_name[norm(n)] for n in day_night["day_only"]}
         self.night_only: set[str] = {by_name[norm(n)] for n in day_night["night_only"]}
+        # 학점 인정 과정·K-MOOC, Micro Degree. 학교 학사제도 안내에서 옮겼다
+        self.recognition: dict[str, Any] = _load("credit_recognition.json")
+        self.micro_degrees: dict[str, Any] = _load("micro_degrees.json")
         self._index: dict[str, dict[str, dict]] = {}
         for uid, rows in self.curriculum.items():
             idx: dict[str, dict] = {}
@@ -65,6 +79,19 @@ class Catalog:
                     if key and key not in idx:
                         idx[key] = r
             self._index[uid] = idx
+
+    def job_titles(self, unit_id: str) -> list[str]:
+        """트랙의 졸업 후 직업. 그 일의 트랙 목록에서 앞에 있을수록 관련이 크므로, 그런 일의 직업부터 돌려준다.
+
+        가이드북에서 골라 둔 이름이라 줄바꿈이나 설명이 섞여 있지 않다.
+        """
+        found = [
+            (place, row["titles"])
+            for job in self.career_jobs
+            for place, row in enumerate(job["units"])
+            if row["unit_id"] == unit_id
+        ]
+        return list(dict.fromkeys(title for _, titles in sorted(found, key=lambda f: f[0]) for title in titles))
 
     # --- 단위 ---
     def unit_name(self, unit_id: str | None) -> str | None:
@@ -127,6 +154,15 @@ class Catalog:
                 seen.add(key)
                 out.append(r)
         return out
+
+    def find_course(self, name: str, prefer: list[str]) -> tuple[str, dict] | None:
+        """이름이 같은 과목을 편성표 전체에서 찾는다. prefer의 단위를 먼저 본다. 없으면 None."""
+        key = norm(name)
+        for unit_id in [*prefer, *(u for u in self.curriculum if u not in prefer)]:
+            hit = self._index.get(unit_id, {}).get(key)
+            if hit:
+                return unit_id, hit
+        return None
 
     # --- 찾기 ---
     def search_courses(self, query: str, prefer: list[str], limit: int) -> list[tuple[str, dict]]:

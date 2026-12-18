@@ -7,10 +7,11 @@
 import copy
 from typing import Any
 
-from app.catalog import Catalog, norm
+from app.catalog import Catalog, ipp_only, norm
 from app.models import PastActivity, Student
 from app.rules.credit_cap import term_cap
 from app.rules.progress import term_index
+from app.rules.settle import closed_before, statuses
 
 LANES = ("교과", "비교과", "자격증", "교외")
 ACTIVITIES = ("인턴십", "동아리", "공모전", "대외활동", "어학", "기타")
@@ -39,15 +40,69 @@ def _taken(student: Student) -> set[str]:
     return {k for c in student.courses for k in _keys(c.code, c.name)}
 
 
-def _planned_courses(plan: dict[str, Any]) -> dict[str, tuple[int, int, int]]:
-    """계획에 담긴 과목 → (학년, 학기, 그 학기 안의 순번)."""
+def _planned_courses(student: Student, plan: dict[str, Any]) -> dict[str, tuple[int, int, int]]:
+    """앞으로 들을 계획에 담긴 과목 → (학년, 학기, 그 학기 안의 순번).
+
+    지난 학기에 못 들은 과목은 다시 담을 수 있으므로 뺀다.
+    """
     out: dict[str, tuple[int, int, int]] = {}
+    settled = statuses(student, plan)
     for t in plan.get("terms", []):
         for index, item in enumerate(t["items"]):
-            if item["lane"] == "교과" and item.get("name"):
+            if item["lane"] == "교과" and item.get("name") and (t["year"], t["term"], index) not in settled:
                 for key in _keys(item.get("code"), item["name"]):
                     out.setdefault(key, (t["year"], t["term"], index))
     return out
+
+
+def missed_courses(student: Student, plan: dict[str, Any]) -> dict[str, dict[str, int]]:
+    """지난 학기에 담았지만 듣지 못한 과목 → 담았던 학기. 여러 번이면 마지막 학기다."""
+    settled = statuses(student, plan)
+    return {
+        key: {"year": t["year"], "term": t["term"]}
+        for t in plan.get("terms", [])
+        for index, item in enumerate(t["items"])
+        if settled.get((t["year"], t["term"], index)) == "missed"
+        for key in _keys(item.get("code"), item["name"])
+    }
+
+
+def retry_options(
+    student: Student, plan: dict[str, Any], catalog: Catalog, result: dict[str, Any], code: str | None, name: str
+) -> dict[str, Any]:
+    """못 들은 과목을 다시 담을 수 있는 학기: 그 과목이 열리는 학기 가운데 앞으로의 학기.
+
+    정규 학기가 모자랄 수 있으므로, 그 과목이 열리는 추가 학기 하나(new)를 함께 준다. 편성표에 없으면 ValueError.
+    """
+    keys = _keys(code, name)
+    mine = [tr["unit_id"] for tr, _ in _tracks(result)]
+    found = _find_course(catalog, mine, code, name) or catalog.find_course(name, mine)
+    if not found:
+        raise ValueError("그 과목을 편성표에서 찾지 못했어요.")
+    unit_id, course = found
+    rows = [r for r in catalog.curriculum.get(unit_id, []) if _keys(r["code"], r["name"]) & keys]
+    semesters = {r["semester"] for r in rows if r["semester"]} or {1, 2}
+    credits = {(t["year"], t["term"]): t["credits"] for t in plan.get("terms", [])}
+    last = max([REGULAR_YEARS * 2 - 1, *(term_index(y, t) for y, t in credits)])
+    terms: list[dict[str, Any]] = []
+    for index in range(closed_before(student), MAX_YEAR * 2):
+        year, term = index // 2 + 1, index % 2 + 1
+        if _calendar(student, year, term)[1] not in semesters:
+            continue
+        used, cap = credits.get((year, term), 0.0), term_cap(student, catalog, index)
+        room = used + course["credits"] <= cap
+        terms.append(
+            {"year": year, "term": term, "credits": used, "max_credits": cap, "room": room, "new": index > last}
+        )
+        if index > last:
+            break
+    return {
+        "code": course["code"],
+        "name": course["name"],
+        "unit_id": unit_id,
+        "semester": next(iter(semesters)) if len(semesters) == 1 else None,
+        "terms": terms,
+    }
 
 
 def _tag(where: str, category: str) -> str:
@@ -72,7 +127,8 @@ def course_options(
     student: Student, plan: dict[str, Any], catalog: Catalog, result: dict[str, Any], year: int, term: int, query: str
 ) -> dict[str, Any]:
     """교과 탭: 졸업요건에 부족한 과목, 이 학기에 열리는 과목, 검색 결과."""
-    taken, planned = _taken(student), _planned_courses(plan)
+    taken, planned = _taken(student), _planned_courses(student, plan)
+    missed = missed_courses(student, plan)
     semester = _calendar(student, year, term)[1]
 
     def row(r: dict[str, Any], tag: str, unit_id: str) -> dict[str, Any]:
@@ -87,6 +143,9 @@ def course_options(
             "state": "open",
         }
         hit = next((planned[k] for k in keys if k in planned), None)
+        last = next((missed[k] for k in keys if k in missed), None)
+        if last:
+            out["missed_term"] = last
         if keys & taken:
             out["state"] = "taken"
         elif hit and hit[:2] == (year, term):
@@ -114,6 +173,8 @@ def course_options(
                 continue
             short[category] = short.get(category, 0) + need
             for r in catalog.curriculum.get(tr["unit_id"], []):
+                if ipp_only(r):
+                    continue  # IPP에 참여하지 않으면 전공필수가 아니다. 이 학기에 열리는 과목에서 고를 수 있다
                 keys = _keys(r["code"], r["name"])
                 if r["category"] == category and r["semester"] == semester and not keys & taken and not keys & shown:
                     shown |= keys
@@ -126,11 +187,12 @@ def course_options(
     for tr, prefix in _tracks(result):
         for r in catalog.curriculum.get(tr["unit_id"], []):
             keys = _keys(r["code"], r["name"])
-            if r["year"] == grade and r["semester"] == semester and not keys & shown:
+            # 지난 학기에 못 들은 과목은 낮은 학년의 것이라도 이 학기에 열리면 함께 보인다
+            if (r["year"] == grade or keys & missed.keys()) and r["semester"] == semester and not keys & shown:
                 shown |= keys
                 offered.append(row(r, _tag(prefix, r["category"]), tr["unit_id"]))
     # 담을 수 있는 과목을 먼저 보여준다
-    offered.sort(key=lambda o: (o["state"] == "taken", o["name"]))
+    offered.sort(key=lambda o: (o["state"] == "taken", "missed_term" not in o, o["name"]))
 
     results = None
     if query.strip():
@@ -295,8 +357,11 @@ def add_item(
         keys = _keys(course["code"], course["name"])
         if keys & _taken(student):
             raise ValueError("이미 들은 과목이에요.")
-        if keys & set(_planned_courses(plan)):
+        if keys & set(_planned_courses(student, plan)):
             raise ValueError("이미 담은 과목이에요.")
+        # 5학년 2학기에 담으면 5학년 1학기도 함께 생긴다 (학기는 이어서 다닌다)
+        for index in range(REGULAR_YEARS * 2, term_index(year, term)):
+            _plan_term(plan, student, index // 2 + 1, index % 2 + 1)
         target = _plan_term(plan, student, year, term)
         cap = term_cap(student, catalog, term_index(year, term))
         if target["credits"] + course["credits"] > cap:

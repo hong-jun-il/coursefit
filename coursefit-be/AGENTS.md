@@ -6,10 +6,11 @@ FastAPI 백엔드. 저장소 공통 규칙은 [../AGENTS.md](../AGENTS.md)에 �
 
 ```
 coursefit-be
-├─ app/rules/        규칙 엔진 (순수 함수): graduation, flow, interest, draft, progress, programs, roadmap, plan_edit(학기에 담기, 학기 추가·삭제), credit_cap(학기 최대 학점), certification(트랙 졸업 인증)
-├─ app/api/          FastAPI 라우트와 화면용 데이터 조립 (routes, deps, views: 온보딩 단계, home: 홈)
+├─ app/rules/        규칙 엔진 (순수 함수): graduation, flow, interest, draft, progress, settle(지난 계획 정리: 들은 과목과 못 들은 과목), programs, roadmap, plan_edit(학기에 담기, 학기 추가·삭제), credit_cap(학기 최대 학점), timetable(시간표: 겹침, 야간 잠금, 불러올 분반 고르기), certification(트랙 졸업 인증), recognition(학점 인정 과정·K-MOOC), micro_degree(MD)
+├─ app/api/          FastAPI 라우트와 화면용 데이터 조립 (routes, deps, views: 온보딩 단계, home: 홈, timetable: 시간표와 강의 찾기)
 ├─ app/catalog.py    기준 데이터 읽기
 ├─ app/notices.py    학교 홈페이지 공지 게시판 읽기 (10분 캐시)
+├─ app/kmooc.py      K-MOOC 강좌정보 API 읽기 (하루 캐시, KMOOC_API_KEY가 있을 때만)
 ├─ app/lectures_crawl.py  종정시의 공개 강의시간표 받기 (로그인 없이, 2초 간격. 막히면 멈춘다)
 ├─ app/lectures.py   강의시간표에서 받은 값을 분반과 시간으로 바꾸고, 빠진 것이 없는지 전공마다 개수를 세어 DB에 넣어도 되는지 검사 (파일로 넣기: scripts/import_lectures.py)
 ├─ app/programs_crawl.py  스마트자기관리시스템의 비교과 프로그램 읽기
@@ -21,6 +22,7 @@ coursefit-be
 ├─ app/community.py  커뮤니티의 글·댓글·사진·신고를 DB에서 읽고 쓰기 (화면용 API는 app/api/community.py)
 ├─ app/nicknames.py  처음 로그인한 학생에게 줄 커뮤니티 닉네임 ("근엄한 날치"처럼 형용사 + 동물·생선)
 ├─ app/images.py     올린 사진을 작은 WebP로 바꾸기 (위치 정보 삭제)
+├─ app/withdraw.py   탈퇴: 학생의 데이터를 모두 지우기 (DB, 사진 파일, 세션)
 ├─ app/photos.py     사진 파일을 두는 곳 (로컬 폴더 또는 OCI Object Storage)
 ├─ app/clean_photos.py  쓰지 않는 사진 지우기
 ├─ app/models.py     학생 쪽 데이터 모델 (pydantic)
@@ -35,7 +37,7 @@ coursefit-be
 
 - **규칙은 순수 함수로 둔다.** `app/rules`의 함수는 학생과 기준 데이터를 받아 결과를 돌려주기만 한다. DB나 요청을 직접 만지지 않는다.
 - **판정 결과는 저장하지 않는다.** 졸업요건, 단계 완료 여부, 추천은 요청마다 다시 계산한다. 저장하는 것은 학생이 답한 내용과 만든 로드맵뿐이다.
-- **화면 하나가 API 하나만 부르게 한다.** 화면에 필요한 데이터는 `app/api/views.py`(온보딩 단계)와 `app/api/home.py`(홈)에서 묶어서 준다. 숫자는 서버가 주고, 문구는 프런트가 만든다. 예외는 두 가지다: 바깥 사이트에 기대는 데이터(학사공지)는 그쪽이 안 될 때 화면 전체가 막히지 않도록 따로 두고, 여러 화면이 함께 쓰는 목록(비교과)도 따로 둔다.
+- **화면 하나가 API 하나만 부르게 한다.** 화면에 필요한 데이터는 `app/api/views.py`(온보딩 단계)와 `app/api/home.py`(홈)에서 묶어서 준다. 숫자는 서버가 주고, 문구는 프런트가 만든다. 예외는 두 가지다: 바깥 사이트에 기대는 데이터(공지사항)는 그쪽이 안 될 때 화면 전체가 막히지 않도록 따로 두고, 여러 화면이 함께 쓰는 목록(비교과)도 따로 둔다.
 - **바깥 사이트를 읽을 때는 조심한다.** robots.txt가 허용하는 주소만 읽고, 결과를 캐시해 같은 요청을 반복하지 않는다. 테스트에서는 네트워크를 쓰지 않고 저장해 둔 HTML로 파싱만 확인한다.
 - **라우트는 읽고, 고치고, 저장한다.** 요청마다 `store`에서 학생과 온보딩 상태를 읽고, 고친 뒤 `store.save`나 `store.complete`로 되돌려 쓴다. 백엔드가 메모리에 들고 있는 상태는 없다. 종정시에서 읽은 이수내역은 성적을 DB에 넣지 않으려고 Redis에 둔다 (`app/sessions.py`). Redis는 디스크에 쓰지 않게 띄운다. Redis 설정이 없을 때만(테스트 포함) 백엔드 메모리에 둔다.
 - **기준 데이터는 파일에 있다.** `data/catalog`의 JSON을 `Catalog`가 읽는다. `units`, `curriculum`, `careers`, `linked`는 `scripts/build_catalog.py`가 만들고, 나머지는 손으로 관리한다. 학교 자료에서 온 값에는 출처를 같이 적는다.

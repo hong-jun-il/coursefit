@@ -347,3 +347,170 @@ def test_트랙_인증기준_번호와_표를_선택지로_나눈다(catalog):
     assert economics["min"] == 2 and economics["options"][0]["text"] == "전공 39학점 이수 (필수)"
     # 사회과학대학 선택지는 한 줄 길이로 줄였다 (원문은 300자가 넘는 것도 있었다)
     assert all(len(o["text"]) <= 90 for u, r in certs.items() if u.startswith("sclscn") for o in r["options"])
+
+
+# ---------- 학점 인정 · MD ----------
+def test_학점_인정_과정은_학기_범위와_재학_중_최대를_지킨다(catalog, students):
+    from app.rules import recognition, roadmap
+
+    student = students["2471002"]
+    plan = {"terms": []}
+    plan, index = recognition.put(student, plan, catalog, 4, 1, "industry", 15, program="ipp-long")
+    assert index == 0
+    item = plan["terms"][0]["items"][0]
+    expected = ("학점인정", "IPP장기현장실습", "산학협력", 15)
+    assert (item["lane"], item["name"], item["group_name"], item["credits"]) == expected
+    # 한 학기 3~15학점: 같은 학기에 같은 과정을 더 담으면 범위를 넘는다
+    with pytest.raises(ValueError, match="3~15학점"):
+        recognition.put(student, plan, catalog, 4, 1, "industry", 3, program="field")
+    with pytest.raises(ValueError, match="3~15학점"):
+        recognition.put(student, plan, catalog, 4, 2, "industry", 2, program="field")
+    # 재학 중 24학점: 다음 학기에는 9학점까지만
+    with pytest.raises(ValueError, match="24학점"):
+        recognition.put(student, plan, catalog, 4, 2, "industry", 10, program="field")
+    plan, _ = recognition.put(student, plan, catalog, 4, 2, "industry", 9, program="field")
+    view = recognition.options(catalog, plan, 4, 1)
+    ipp = next(p for g in view["groups"] for p in g["programs"] if p["id"] == "ipp-long")
+    assert (ipp["state"], ipp["credits"], ipp["others"], ipp["max"]) == ("added", 15, 9, 15)
+    # 담아 둔 학점을 고친다
+    plan, _ = recognition.put(student, plan, catalog, 4, 1, "industry", 12, program="ipp-long", index=0)
+    assert plan["terms"][0]["items"][0]["credits"] == 12
+    # 학기 줄에는 과정 이름과 학점으로 보이고, 학기의 담은 학점에 더해진다
+    view = roadmap.main_view(student, plan, check(student, catalog), [], catalog)
+    term = next(t for y in view["years"] for t in y["terms"] if (t["year"], t["term"]) == (4, 1))
+    assert term["credits"] == 12 and term["items"][0]["tag"] == "산학협력" and term["items"][0]["lane"] == "학점인정"
+    # 지난 학기와 수강 중인 학기에는 담지 못한다
+    with pytest.raises(ValueError):
+        recognition.put(student, plan, catalog, 3, 2, "industry", 3, program="field")
+
+
+def _mooc(id, org="SNU", hours=15, minutes=375, certificate=True):
+    return {
+        "id": id,
+        "name": f"강좌 {id}",
+        "org": org,
+        "org_name": "한성대학교" if org == "HansungK" else "서울대학교",
+        "playtime": hours * 3600,
+        "video": minutes * 60,
+        "certificate": certificate,
+    }
+
+
+def test_K_MOOC_학점은_학습시간과_영상시간으로_정해진다(catalog):
+    from app.rules.recognition import kmooc_credits
+
+    assert kmooc_credits(catalog, _mooc("a", hours=15, minutes=375)) == 1
+    assert kmooc_credits(catalog, _mooc("a", hours=30, minutes=750)) == 2
+    assert kmooc_credits(catalog, _mooc("a", hours=45, minutes=1125)) == 3
+    assert kmooc_credits(catalog, _mooc("a", hours=45, minutes=400)) == 1  # 둘 다 채워야 한다
+    assert kmooc_credits(catalog, _mooc("a", hours=14, minutes=1125)) == 0
+    assert kmooc_credits(catalog, _mooc("a", certificate=False)) == 0
+
+
+def test_K_MOOC는_3학점까지이고_한성대_강좌는_3학점을_더_담는다(catalog, students):
+    from app.rules import recognition
+
+    student = students["2471002"]
+    full = {"hours": 45, "minutes": 1125}
+
+    def put(plan, course):
+        return recognition.put_kmooc(student, plan, catalog, 4, 1, course)[0]
+
+    def used(plan):
+        rows = recognition.options(catalog, plan, 4, 1)["online"][0]["limits"]
+        return [(r["used"], r["max"]) for r in rows]
+
+    plan = put({"terms": []}, _mooc("a", **full))
+    with pytest.raises(ValueError, match="3학점"):
+        put(plan, _mooc("b"))
+    with pytest.raises(ValueError, match="이미"):
+        put(plan, _mooc("a", **full))
+    plan = put(plan, _mooc("h1", "HansungK", **full))
+    assert used(plan) == [(3, 3), (3, 3)]
+    with pytest.raises(ValueError, match="6학점"):
+        put(plan, _mooc("h2", "HansungK"))
+    # 한성대 강좌만으로도 6학점까지다. 그러면 다른 강좌는 담지 못한다
+    plan = put(put({"terms": []}, _mooc("h1", "HansungK", **full)), _mooc("h2", "HansungK", **full))
+    assert used(plan) == [(3, 3), (3, 3)]
+    with pytest.raises(ValueError, match="3학점"):
+        put(plan, _mooc("b"))
+
+
+def test_K_MOOC_목록은_같은_강좌의_최근_것만_남긴다():
+    from app.kmooc import latest, match
+
+    def row(id, name, start, end, org="SNU"):
+        times = {"enrollment_start": str(start), "enrollment_end": str(end)}
+        return {"id": id, "name": name, "org": org, "org_name": "서울대학교", "public_yn": "Y", **times}
+
+    now, day = 1_797_000_000, 86400
+    rows = [
+        row("1", "인공지능 입문", now - 400 * day, now - 380 * day),
+        row("2", "인공지능 입문", now - 30 * day, now + 30 * day),
+        row("3", "오래된 강좌", now - 900 * day, now - 800 * day),
+        row("4", "인공지능 입문", now - 60 * day, now - 10 * day, org="KU"),
+    ]
+    courses = latest(rows, now)
+    assert [c["id"] for c in courses] == ["2", "4"]
+    assert [c["id"] for c in match(courses, "서울 인공")] == ["2", "4"] and match(courses, "경제") == []
+
+
+def test_MD는_들은_과목과_담은_과목을_따로_센다(catalog, students):
+    from app.rules import micro_degree, roadmap
+
+    student = students["2471002"]
+    md = next(m for m in catalog.micro_degrees["courses"] if m["name"] == "안전·신뢰 AI 전문가 과정")
+    assert md["type"] == 1 and md["kind"] == "융합형" and len(md["subjects"]) == 4
+    empty = micro_degree.view(student, {"terms": []}, catalog, md["id"])
+    assert (empty["taken"], empty["planned"], empty["required"]) == (0, 0, 9)
+    # 편성표에 있는 과목은 학점과 함께, 없으면 학점 없이 나온다
+    assert all(c["state"] == "open" for c in empty["courses"])
+    result = check(student, catalog)
+    plan, (year, term) = micro_degree.add_course(student, {"terms": []}, catalog, result, "머신러닝")
+    assert (year, term) > (3, 2)
+    after = micro_degree.view(student, plan, catalog, md["id"])
+    row = next(c for c in after["courses"] if c["name"] == "머신러닝")
+    assert row["state"] == "planned" and row["term"] == {"year": year, "term": term}
+    assert after["planned"] == row["credits"] == 3
+    # 로드맵의 그 과목에는 MD 표시가 붙는다
+    view = roadmap.main_view(student, plan, result, [], catalog, micro_degree.names(catalog, md["id"]))
+    items = [i for y in view["years"] for t in y["terms"] for i in t["items"] if i["name"] == "머신러닝"]
+    assert items and all(i["md"] for i in items)
+    assert micro_degree.view(student, plan, catalog, None) is None
+
+
+def test_MD_과목_학점은_편성표에서만_찾는다(catalog):
+    from app.rules import micro_degree
+
+    for md in catalog.micro_degrees["courses"]:
+        for subject in md["subjects"]:
+            found = catalog.find_course(subject, [])
+            assert found is None or found[1]["credits"] > 0
+    assert catalog.find_course("AI와 SW 기초", []) is None  # 교양 과목은 편성표 자료에 없다
+    assert len(micro_degree.options(catalog)) == len(catalog.micro_degrees["courses"])
+
+
+def test_하는_일의_직업_이름은_모두_가이드북에_있고_빠진_트랙이_없다(catalog):
+    import re
+
+    squeeze = lambda text: re.sub(r"[\s•]", "", text)  # noqa: E731
+    fields = {f["id"] for f in catalog.career_fields}
+    reached = set()
+    for job in catalog.career_jobs:
+        assert job["field"] in fields and job["units"], job["id"]
+        shown = [t for row in job["units"] for t in row["titles"]]
+        assert all(any(squeeze(s) in squeeze(t) for t in shown) for s in job["sub"].split(", ")), job["sub"]
+        for row in job["units"]:
+            guide = squeeze("".join(catalog.careers[row["unit_id"]]["titles"]))
+            assert all(squeeze(t) in guide for t in row["titles"]), (job["id"], row)
+            reached.add(row["unit_id"])
+    assert reached == set(catalog.selectable_units())
+
+
+def test_모든_트랙의_상세를_만들_수_있다(catalog):
+    from app.rules.careers import detail
+
+    for unit_id in catalog.selectable_units():
+        d = detail(unit_id, catalog)
+        assert d["goals"] and d["careers"], d["name"]
+        assert all(len(y["terms"]) == 2 for y in d["years"])

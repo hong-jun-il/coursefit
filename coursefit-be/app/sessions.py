@@ -10,6 +10,7 @@
 - 메모리: 둘 다 없을 때. 백엔드가 다시 뜨면 모두 사라지고, 백엔드 프로세스가 하나일 때만 맞는다. 테스트가 이쪽을 쓴다.
 """
 
+import json
 import os
 import secrets
 import threading
@@ -33,6 +34,7 @@ class SessionStore(Protocol):
     def create(self, student: Student) -> str: ...
     def get(self, token: str) -> Student | None: ...
     def drop(self, token: str) -> None: ...
+    def drop_student(self, student_id: str) -> None: ...
     def ping(self) -> None: ...
 
 
@@ -75,6 +77,12 @@ class Sessions:
         with self._lock:
             self._items.pop(token, None)
 
+    def drop_student(self, student_id: str) -> None:
+        """그 학생의 세션을 모두 지운다 (탈퇴할 때). 다른 기기의 로그인도 풀린다."""
+        with self._lock:
+            for token in [key for key, (student, _) in self._items.items() if student.id == student_id]:
+                del self._items[token]
+
     def ping(self) -> None:
         return None
 
@@ -115,6 +123,19 @@ class RedisSessions:
     def drop(self, token: str) -> None:
         try:
             self._client.delete(self.PREFIX + token)
+        except redis.RedisError as error:
+            raise SessionsUnavailable from error
+
+    def drop_student(self, student_id: str) -> None:
+        """그 학생의 세션을 모두 지운다 (탈퇴할 때). 다른 기기의 로그인도 풀린다.
+
+        학번으로 찾는 목록을 따로 두지 않아 세션을 모두 훑는다. 탈퇴는 드물고 세션은 로그인한 학생 수만큼뿐이다.
+        """
+        try:
+            for key in self._client.scan_iter(match=self.PREFIX + "*", count=500):
+                raw = self._client.get(key)
+                if raw and json.loads(raw).get("id") == student_id:  # type: ignore[arg-type]
+                    self._client.delete(key)
         except redis.RedisError as error:
             raise SessionsUnavailable from error
 

@@ -275,6 +275,60 @@ class Store:
             ]
 
     # --- 개설 강의 ---
+    def lecture_terms(self) -> list[str]:
+        """강의가 있는 학기, 최근 학기부터."""
+        with self.engine.connect() as conn:
+            terms = conn.execute(select(db.lecture.c.term).distinct()).scalars().all()
+        return sorted(terms, reverse=True)
+
+    def lectures(self, term: str, ids: list[int] | None = None) -> list[dict[str, Any]]:
+        """한 학기의 열린 분반과 그 분반이 열린 트랙들. 상상더학기(여름) 분반은 뺀다.
+
+        ids를 주면 그 분반만 준다 (닫힌 분반도).
+        """
+        lec, unit = db.lecture, db.lecture_unit
+        cols = [lec.c[k] for k in ("id", "code", "section", "name", "day_night", "method", "professor", "online_hours")]
+        cols += [lec.c.times, lec.c.grade_limit, lec.c.remark, lec.c.closed_at]
+        query = select(*cols).where(lec.c.term == term)
+        query = (
+            query.where(lec.c.id.in_(ids)) if ids is not None else query.where(lec.c.closed_at.is_(None), ~lec.c.summer)
+        )
+        with self.engine.connect() as conn:
+            rows = [dict(r) for r in conn.execute(query.order_by(lec.c.name, lec.c.code, lec.c.section)).mappings()]
+            found = [r["id"] for r in rows]
+            units: dict[int, list[dict[str, Any]]] = {}
+            for u in conn.execute(
+                select(unit).where(unit.c.lecture_id.in_(found)).order_by(unit.c.major_code)
+            ).mappings():
+                units.setdefault(u["lecture_id"], []).append(
+                    {k: u[k] for k in ("unit_id", "major_name", "category", "grade", "credits")}
+                )
+        for r in rows:
+            r["units"] = units.get(r["id"], [])
+            r["closed"] = r.pop("closed_at") is not None
+        return rows
+
+    def timetable_ids(self, student_id: str, term: str) -> list[int]:
+        """그 학기 시간표에 담은 분반."""
+        tt, tl = db.timetable, db.timetable_lecture
+        with self.engine.connect() as conn:
+            query = select(tl.c.lecture_id).join(tt, tt.c.id == tl.c.timetable_id)
+            return list(conn.execute(query.where(tt.c.student_id == student_id, tt.c.term == term)).scalars())
+
+    def set_timetable(self, student_id: str, term: str, lecture_ids: list[int]) -> None:
+        """그 학기 시간표의 분반을 통째로 바꾼다."""
+        tt, tl = db.timetable, db.timetable_lecture
+        now = datetime.now(UTC)
+        with self.engine.begin() as conn:
+            statement = upsert(tt).values(student_id=student_id, term=term, updated_at=now)
+            conn.execute(
+                statement.on_conflict_do_update(index_elements=["student_id", "term"], set_={"updated_at": now})
+            )
+            tid = conn.execute(select(tt.c.id).where(tt.c.student_id == student_id, tt.c.term == term)).scalar_one()
+            conn.execute(delete(tl).where(tl.c.timetable_id == tid))
+            if lecture_ids:
+                conn.execute(insert(tl), [{"timetable_id": tid, "lecture_id": i} for i in dict.fromkeys(lecture_ids)])
+
     def has_lectures(self, term: str) -> bool:
         """그 학기의 강의가 하나라도 DB에 있는지."""
         with self.engine.connect() as conn:

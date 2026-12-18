@@ -14,11 +14,25 @@ from app.api.home import home_view
 from app.api.sharing import planned, refresh_shared, roadmap_list, roadmap_row, saved_program_rows, view_of
 from app.api.views import _track2_max, planned_program, step_view, student_brief
 from app.catalog import Catalog, get_catalog
+from app.kmooc import KmoocError, kmooc
+from app.kmooc import match as match_courses
 from app.models import Program, ProgramType, Student
-from app.rules import draft, flow, plan_edit, plan_requirements, programs, roadmap, roadmaps
+from app.rules import (
+    careers,
+    draft,
+    flow,
+    micro_degree,
+    plan_edit,
+    plan_requirements,
+    programs,
+    recognition,
+    roadmap,
+    roadmaps,
+)
 from app.rules.graduation import check, simulate
 from app.sessions import sessions
 from app.store import store
+from app.withdraw import withdraw
 
 router = APIRouter(prefix="/api")
 
@@ -142,6 +156,13 @@ def me(student: StudentDep, catalog: CatalogDep) -> dict[str, Any]:
     }
 
 
+@router.post("/me/remove")
+def withdraw_me(student: StudentDep) -> dict[str, bool]:
+    """탈퇴한다. 학생의 데이터를 모두 지우고 되돌릴 수 없다."""
+    withdraw(student.id)
+    return {"ok": True}
+
+
 @router.get("/home")
 def home(student: PlannedDep, catalog: CatalogDep) -> dict[str, Any]:
     """홈 화면: 졸업요건 진행 현황과 로드맵 달성률. 온보딩을 마친 뒤에만 볼 수 있다."""
@@ -199,6 +220,8 @@ def roadmap_view(
         "next_name": roadmaps.default_name({r["name"] for r in listed}),
         # 학사모 버튼: 이 로드맵의 계획대로면 졸업요건이 얼마나 채워지는지
         "requirements": plan_requirements.requirements(mine, row["plan"], catalog, points),
+        # 고른 MD 과정의 진행 (시안 3g). 고르지 않았으면 None
+        "md": micro_degree.view(mine, row["plan"], catalog, row.get("md")),
         **view_of(mine, catalog, row),
     }
 
@@ -358,8 +381,7 @@ def roadmap_add_term(student: StudentDep, catalog: CatalogDep, body: RoadmapIn |
     """로드맵 끝에 빈 학기 하나를 더한다 (4학년 2학기 뒤에 더 다닐 학기). 더한 학기를 돌려준다."""
     row = _roadmap(student, body.roadmap_id if body else None)
     mine = planned(student, catalog, row)
-    # 지금 보이는 마지막 학기의 다음
-    index = sum(len(y["terms"]) for y in view_of(mine, catalog, row)["years"])
+    index = sum(1 for y in view_of(mine, catalog, row)["years"] for t in y["terms"])
     try:
         plan = plan_edit.add_term(mine, row["plan"], index)
     except ValueError as error:
@@ -398,18 +420,38 @@ def roadmap_add_options(
     catalog: CatalogDep,
     year: int = Query(ge=1, le=8),
     term: int = Query(ge=1, le=2),
-    tab: Literal["course", "program", "certificate"] = "course",
+    tab: Literal["course", "program", "certificate", "recognition"] = "course",
     q: str = Query("", max_length=40),
     roadmap_id: int | None = None,
 ) -> dict[str, Any]:
-    """학기에 담을 수 있는 것. tab: course(교과), program(비교과), certificate(자격증)."""
+    """학기에 담을 수 있는 것. tab: course(교과), program(비교과), certificate(자격증), recognition(학점 인정)."""
     row = _roadmap(student, roadmap_id)
     plan, mine = row["plan"], planned(student, catalog, row)
     if tab == "course":
         return plan_edit.course_options(mine, plan, catalog, check(mine, catalog), year, term, q)
+    if tab == "recognition":
+        out = recognition.options(catalog, plan, year, term)
+        return out if kmooc.available else {**out, "online": []}
     if tab == "certificate":
         return plan_edit.certificate_options(plan, catalog, q, mine.past_activities)
     return plan_edit.program_options(store.programs(), plan, store.saved_programs(student.id), q)
+
+
+@router.get("/roadmap/retry")
+def roadmap_retry(
+    student: StudentDep,
+    catalog: CatalogDep,
+    name: str = Query(min_length=1, max_length=60),
+    code: str | None = Query(default=None, max_length=20),
+    roadmap_id: int | None = None,
+) -> dict[str, Any]:
+    """지난 학기에 못 들은 과목을 다시 담을 수 있는 학기."""
+    row = _roadmap(student, roadmap_id)
+    mine = planned(student, catalog, row)
+    try:
+        return plan_edit.retry_options(mine, row["plan"], catalog, check(mine, catalog), code, name)
+    except ValueError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
 
 
 class AddItemIn(BaseModel):
@@ -469,6 +511,139 @@ def add_to_roadmap(student: Student, catalog: Catalog, body: AddItemIn) -> dict[
     return {"year": body.year, "term": body.term, "index": len(target["items"]) - 1, "name": added["name"]}
 
 
+# ---------- 학점 인정 (시안 3f, 3i) ----------
+class RecognitionIn(RoadmapIn):
+    year: int = Field(ge=1, le=8)
+    term: int = Field(ge=1, le=2)
+    group: str = Field(max_length=20)
+    credits: int = Field(ge=1, le=36)
+    program: str = Field(max_length=30)
+    index: int | None = Field(default=None, ge=0)  # 담아 둔 항목의 학점을 고칠 때 그 학기 안의 순번
+
+
+@router.post("/roadmap/recognition")
+def roadmap_put_recognition(body: RecognitionIn, student: StudentDep, catalog: CatalogDep) -> dict[str, Any]:
+    """학기에 학점 인정 과정을 담는다. index를 주면 담아 둔 항목의 학점을 고친다."""
+    row = _roadmap(student, body.roadmap_id)
+    try:
+        plan, index = recognition.put(
+            planned(student, catalog, row),
+            row["plan"],
+            catalog,
+            body.year,
+            body.term,
+            body.group,
+            body.credits,
+            body.program,
+            body.index,
+        )
+    except ValueError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    _save_plan(student, catalog, row, plan)
+    return {"year": body.year, "term": body.term, "index": index}
+
+
+# ---------- K-MOOC (시안 3i) ----------
+KMOOC_FAILED = "강좌를 불러오지 못했어요. 잠시 뒤에 다시 시도해 주세요."
+KMOOC_LIMIT = 20
+KMOOC_READ = 40  # 한 번에 상세를 읽는 강좌 수. 학점이 나오지 않는 강좌가 많아, 보여줄 만큼 찾을 때까지 읽는다
+KMOOC_READ_MAX = 240
+
+
+class KmoocIn(RoadmapIn):
+    year: int = Field(ge=1, le=8)
+    term: int = Field(ge=1, le=2)
+    course: str = Field(max_length=20)
+
+
+@router.get("/roadmap/kmooc")
+def roadmap_kmooc(
+    student: StudentDep,
+    catalog: CatalogDep,
+    year: int = Query(ge=1, le=8),
+    term: int = Query(ge=1, le=2),
+    q: str = Query("", max_length=40),
+    roadmap_id: int | None = None,
+) -> dict[str, Any]:
+    """담을 수 있는 K-MOOC 강좌. 찾는 말이 없으면 한성대 강좌를 보여준다."""
+    plan = _roadmap(student, roadmap_id)["plan"]
+    try:
+        courses = kmooc.courses()
+    except KmoocError as error:
+        raise HTTPException(status_code=502, detail=KMOOC_FAILED) from error
+    own = [c for c in courses if recognition.is_own(catalog, c)]
+    if q.strip():
+        hits = match_courses(courses, q)
+        mine = {c["id"] for c in own}
+        hits.sort(key=lambda c: c["id"] not in mine)  # 한성대 강좌를 먼저
+    else:
+        hits = own
+    rows: list[dict[str, Any]] = []
+    for start in range(0, min(len(hits), KMOOC_READ_MAX), KMOOC_READ):
+        read = kmooc.details(hits[start : start + KMOOC_READ])
+        rows += recognition.kmooc_options(catalog, plan, year, term, read)
+        if len(rows) >= KMOOC_LIMIT:
+            break
+    return {"courses": rows[:KMOOC_LIMIT]}
+
+
+@router.post("/roadmap/kmooc")
+def roadmap_add_kmooc(body: KmoocIn, student: StudentDep, catalog: CatalogDep) -> dict[str, Any]:
+    """학기에 K-MOOC 강좌를 담는다. 학점은 강좌의 시간으로 정해진다."""
+    row = _roadmap(student, body.roadmap_id)
+    try:
+        course = kmooc.find(body.course)
+    except KmoocError as error:
+        raise HTTPException(status_code=502, detail=KMOOC_FAILED) from error
+    if course is None:
+        raise HTTPException(status_code=404, detail="없는 강좌예요.")
+    try:
+        mine = planned(student, catalog, row)
+        plan, index = recognition.put_kmooc(mine, row["plan"], catalog, body.year, body.term, course)
+    except ValueError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    _save_plan(student, catalog, row, plan)
+    return {"year": body.year, "term": body.term, "index": index}
+
+
+# ---------- MD (시안 3g) ----------
+class MdIn(RoadmapIn):
+    md_id: str | None = Field(default=None, max_length=20)  # 안 주면 고른 MD를 뺀다
+
+
+class MdItemIn(RoadmapIn):
+    name: str = Field(min_length=1, max_length=60)
+
+
+@router.get("/roadmap/md-options")
+def roadmap_md_options(_: StudentDep, catalog: CatalogDep) -> dict[str, Any]:
+    """MD 고르기의 목록 (2026학년도 운영 과정)."""
+    return {"options": micro_degree.options(catalog)}
+
+
+@router.put("/roadmap/md")
+def roadmap_set_md(body: MdIn, student: StudentDep, catalog: CatalogDep) -> dict[str, Any]:
+    """로드맵의 MD를 고르거나 뺀다."""
+    row = _roadmap(student, body.roadmap_id)
+    if body.md_id is not None and micro_degree.find(catalog, body.md_id) is None:
+        raise HTTPException(status_code=404, detail="없는 과정이에요.")
+    store.update_roadmap(student.id, {**row, "md": body.md_id})
+    return {"md_id": body.md_id}
+
+
+@router.post("/roadmap/md/items")
+def roadmap_add_md_item(body: MdItemIn, student: StudentDep, catalog: CatalogDep) -> dict[str, Any]:
+    """MD 과목을 담을 수 있는 가장 가까운 앞으로의 학기에 담는다. 담은 학기를 돌려준다."""
+    row = _roadmap(student, body.roadmap_id)
+    mine = planned(student, catalog, row)
+    try:
+        plan, (year, term) = micro_degree.add_course(mine, row["plan"], catalog, check(mine, catalog), body.name)
+    except ValueError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    _save_plan(student, catalog, row, plan)
+    return {"year": year, "term": term}
+
+
 @router.get("/roadmap/track-change")
 def roadmap_track_change(student: PlannedDep, catalog: CatalogDep) -> dict[str, Any]:
     """트랙 바꿔보기의 후보. 실제로 바꾸지는 않는다."""
@@ -522,7 +697,7 @@ def save_program(program_id: int, body: SavedIn, student: StudentDep, catalog: C
     return {"id": program_id, "saved": body.saved}
 
 
-# ---------- 학사공지 ----------
+# ---------- 공지사항 ----------
 @router.get("/notices")
 def notice_list(_: StudentDep, category: str = "all", q: str = Query("", max_length=50)) -> dict[str, Any]:
     """학교 홈페이지 공지 게시판의 최근 글. 제목을 누르면 학교 홈페이지의 원문으로 간다."""
@@ -532,7 +707,7 @@ def notice_list(_: StudentDep, category: str = "all", q: str = Query("", max_len
         items = notice_board.board.items(category, q)
     except notice_board.NoticeError as error:
         raise HTTPException(
-            status_code=502, detail="학사공지를 불러오지 못했어요. 잠시 뒤에 다시 시도해 주세요."
+            status_code=502, detail="공지사항을 불러오지 못했어요. 잠시 뒤에 다시 시도해 주세요."
         ) from error
     return {
         "categories": [{"id": key, "label": label} for key, (label, _) in notice_board.CATEGORIES.items()],
@@ -561,8 +736,9 @@ class ComboIn(BaseModel):
 class StepIn(BaseModel):
     way: str | None = None
     single: bool | None = None
-    fields: list[str] = Field(default_factory=list)
+    field: str | None = None
     unknown: bool = False
+    job: str | None = None
     unit_id: str | None = None
     unit_ids: list[str] = Field(default_factory=list)
     direction: str | None = None
@@ -584,15 +760,21 @@ def submit_step(step: str, body: StepIn, student: StudentDep, ob: OnboardingDep,
             if body.single:
                 ob.track2_ids = []
         else:
-            if body.way not in ("test", "browse"):
+            if body.way not in ("career", "test", "browse"):
                 raise HTTPException(status_code=422, detail="찾아볼 방법을 골라 주세요.")
             ob.way = body.way  # type: ignore[assignment]
-    elif step == "interest":
-        valid = {f["id"] for f in catalog.career_fields}
-        ob.interest_fields = [f for f in body.fields if f in valid]
-        ob.interest_unknown = body.unknown
-        if not ob.interest_fields and not ob.interest_unknown:
-            raise HTTPException(status_code=422, detail="하나 이상 골라 주세요.")
+    elif step == "career":
+        if not body.unknown and body.field not in {f["id"] for f in catalog.career_fields}:
+            raise HTTPException(status_code=422, detail="하나를 골라 주세요.")
+        field = None if body.unknown else body.field
+        if (ob.career, ob.career_unknown) != (field, body.unknown):
+            ob.career, ob.career_unknown = field, body.unknown
+            ob.job, ob.track1, ob.track2_ids = None, None, []  # 앞의 답이 바뀌면 뒤의 답은 다시 고른다
+    elif step == "job":
+        if body.job not in {j["id"] for j in catalog.career_jobs if j["field"] == ob.career}:
+            raise HTTPException(status_code=422, detail="하나를 골라 주세요.")
+        if ob.job != body.job:
+            ob.job, ob.track1, ob.track2_ids = body.job, None, []
     elif step == "track1":
         if body.unit_id not in catalog.first_track_options(student.admission_unit_id, student.day_night):
             raise HTTPException(status_code=422, detail="1트랙으로 고를 수 없는 트랙이에요.")
@@ -656,6 +838,15 @@ def planned_first(student: StudentDep, ob: OnboardingDep) -> str:
     if not ob.track1:
         raise HTTPException(status_code=409, detail="1트랙을 먼저 골라 주세요.")
     return ob.track1
+
+
+# ---------- 트랙 상세 (시안 1f-4) ----------
+@router.get("/tracks/{unit_id}")
+def track_detail(unit_id: str, _: StudentDep, catalog: CatalogDep) -> dict[str, Any]:
+    """트랙을 고르기 전에 보는 내용: 교육목표, 졸업 후 진로, 학기별 과목, 졸업 인증, 잘 맞는 2트랙."""
+    if unit_id not in catalog.units or not catalog.units[unit_id]["selectable"]:
+        raise HTTPException(status_code=404, detail="없는 트랙이에요.")
+    return careers.detail(unit_id, catalog)
 
 
 # ---------- 흥미 탐색 ----------

@@ -4,7 +4,7 @@ from typing import Any
 
 from app.catalog import Catalog
 from app.models import Student
-from app.rules import roadmap, roadmaps, seniors
+from app.rules import micro_degree, roadmap, roadmaps, seniors
 from app.rules.graduation import check
 from app.store import store
 
@@ -30,7 +30,10 @@ def planned(student: Student, catalog: Catalog, row: dict[str, Any] | None = Non
 
 def view_of(student: Student, catalog: Catalog, row: dict[str, Any]) -> dict[str, Any]:
     """로드맵 하나의 보기 (rules.roadmap.main_view). student는 planned로 그 로드맵에 맞춘 학생이다."""
-    return roadmap.main_view(student, row["plan"], check(student, catalog), saved_program_rows(student.id), catalog)
+    md_names = micro_degree.names(catalog, row.get("md"))
+    return roadmap.main_view(
+        student, row["plan"], check(student, catalog), saved_program_rows(student.id), catalog, md_names
+    )
 
 
 def my_view(student: Student, catalog: Catalog) -> dict[str, Any] | None:
