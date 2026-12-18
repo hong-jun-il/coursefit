@@ -96,8 +96,9 @@ def test_dump(monkeypatch) -> None:
     view = get("/roadmap")
     rid = view["id"]
     out["confirmed"][f"GET /roadmap?id={rid}"] = view
-    for tab in ("course", "program", "certificate"):
+    for tab in ("course", "program", "certificate", "recognition"):
         get(f"/roadmap/add-options?roadmap_id={rid}&year=4&term=1&tab={tab}&q=")
+    get("/roadmap/md-options")
     get("/roadmap/track-change")
     get("/roadmap/track-change/units")
     get("/graduation/simulate", "POST", {"type": "conv1", "track1": "eng-4889", "track2": "eng-4910"})
@@ -175,13 +176,33 @@ def test_dump(monkeypatch) -> None:
     get("/roadmap")
     get("/onboarding/state")
 
-    # ---------- 트랙 확정 갈래의 온보딩 단계 (요약 → 희망 진로 → 초안) ----------
+    # ---------- 새내기가 하고 싶은 일로 트랙을 찾을 때 (직군 → 하는 일 → 1트랙 → 2트랙) ----------
+    hc = sign_in("2771003")
+    client.post("/api/onboarding/consent", headers=hc)
+    get = recorder("freshman_career", hc)
+    book = out["freshman_career"]
+    get("/me")
+    steps: tuple[tuple[str, dict[str, Any]], ...] = (
+        ("rules", {"way": "career"}),
+        ("career", {"field": "business"}),
+        ("job", {"job": "marketing"}),
+        ("track1", {"unit_id": "sclscn-5330"}),
+        ("track2", {}),
+    )
+    for name, answer in steps:
+        book[f"{name}: GET /onboarding/state"] = client.get("/api/onboarding/state", headers=hc).json()
+        get(f"/onboarding/steps/{name}")
+        if answer:
+            step(client, hc, name, answer)
+    get("/tracks/sclscn-5330")
+
+    # ---------- 트랙 확정 갈래의 온보딩 단계 (요약 → 초안) ----------
     h2 = sign_in("2171001")
     client.post("/api/onboarding/consent", headers=h2)
     get = recorder("onboarding_confirmed", h2)
     book = out["onboarding_confirmed"]
     get("/me")
-    for name, body in (("summary", None), ("interest", {"fields": ["it"]}), ("draft", None)):
+    for name, body in (("summary", None), ("draft", None)):
         book[f"{name}: GET /onboarding/state"] = client.get("/api/onboarding/state", headers=h2).json()
         get(f"/onboarding/steps/{name}")
         if name != "draft":

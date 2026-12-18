@@ -1,9 +1,9 @@
 "use client";
 
 import { SubHeader } from "@/components/layout/SubHeader";
-import { Notice, Spinner } from "@/components/ui";
+import { Spinner } from "@/components/ui";
+import { LoadError } from "@/components/ui/LoadError";
 import { useMe } from "@/hooks/useMe";
-import { errorMessage } from "@/lib/api";
 import { cn } from "@/utils/cn";
 
 /** 동의서의 요약. 온보딩의 동의 화면과 같은 내용이다. */
@@ -21,7 +21,7 @@ export function ConsentScreen() {
       <SubHeader title="수집·이용 동의 내역" backHref="/my" />
       {error && !data ? (
         <div className="px-6 pt-10">
-          <Notice tone="danger">{errorMessage(error)}</Notice>
+          <LoadError error={error} />
         </div>
       ) : !data ? (
         <Spinner />

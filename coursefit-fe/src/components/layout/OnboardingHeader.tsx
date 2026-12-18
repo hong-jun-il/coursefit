@@ -1,5 +1,6 @@
 "use client";
 
+import { BackIcon } from "@/components/ui/icons";
 import { useOnboardingHeaderStore } from "@/stores/onboardingHeaderStore";
 import { backButton, backHeader } from "./SubHeader";
 
@@ -13,7 +14,7 @@ export function OnboardingHeader() {
     <header className={backHeader}>
       {showBack && (
         <button type="button" onClick={onBack} aria-label="이전 단계로" className={backButton}>
-          ‹
+          <BackIcon size={22} />
         </button>
       )}
       <span className="flex-1" />

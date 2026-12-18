@@ -6,7 +6,7 @@ from fastapi import HTTPException
 
 from app.catalog import Catalog
 from app.models import MAJOR_CATEGORIES, Onboarding, Program, Student
-from app.rules import draft, interest
+from app.rules import careers, draft, interest
 from app.rules.graduation import check
 
 
@@ -73,6 +73,11 @@ def _counts(student: Student) -> dict[str, Any]:
     }
 
 
+def _by_career(ob: Onboarding) -> bool:
+    """하고 싶은 일로 트랙을 찾는 새내기인지."""
+    return ob.branch in ("freshman", "undeclared") and ob.way == "career" and not ob.career_unknown and bool(ob.job)
+
+
 def _track2_max(ob: Onboarding) -> int:
     return 3 if ob.branch in ("freshman", "undeclared") else 1
 
@@ -109,11 +114,20 @@ def step_view(step: str, student: Student, ob: Onboarding, catalog: Catalog) -> 
             "way": ob.way,
             "single": ob.single,
         }
-    if step == "interest":
+    if step == "career":
+        return {"fields": catalog.career_fields, "selected": ob.career, "unknown": ob.career_unknown}
+    if step == "job":
+        field = next((f for f in catalog.career_fields if f["id"] == ob.career), None)
+        if field is None:
+            raise HTTPException(status_code=409, detail="하고 싶은 일을 먼저 골라 주세요.")
         return {
-            "fields": catalog.career_fields,
-            "selected": ob.interest_fields,
-            "unknown": ob.interest_unknown,
+            "field": field["label"],
+            "jobs": [
+                {"id": j["id"], "label": j["label"], "sub": j["sub"]}
+                for j in catalog.career_jobs
+                if j["field"] == field["id"]
+            ],
+            "selected": ob.job,
         }
     if step == "test":
         return {
@@ -122,6 +136,24 @@ def step_view(step: str, student: Student, ob: Onboarding, catalog: Catalog) -> 
             "answers": ob.test.answers,
             "result": interest.test_result(ob.test, catalog),
             "note": catalog.test["meta"]["note"],
+        }
+    if step == "track1" and _by_career(ob):
+        assert ob.job
+        found = careers.job(catalog, ob.job)
+        assert found
+        tracks = careers.tracks_for(student, ob.job, catalog)
+        listed = {c["id"] for c in tracks["mine"]}
+        return {
+            "mode": "career",
+            "types": [],
+            "job": found["label"],
+            "scope": "학교 전체 학부" if au["kind"] == "undeclared" else au["name"],
+            "candidates": tracks["mine"],
+            "rest": [c for c in interest.browse(student, catalog) if c["id"] not in listed],
+            "others": tracks["others"],
+            "selected": ob.track1,
+            "day_night_note": day_night_note(student, catalog),
+            "interest_note": "",
         }
     if step == "track1":
         if ob.branch == "first_year_done":
@@ -149,9 +181,9 @@ def step_view(step: str, student: Student, ob: Onboarding, catalog: Catalog) -> 
         first = _first_track(student, ob, catalog)
         linked = interest.second_track_groups(first, catalog)
         directions = [
-            ("deepen", "깊게", "전공 심화", "같은 학부에서 비슷한 분야를 하나 더 해요"),
-            ("widen", "넓게", "전공 확대", "같은 단과대에서 다른 분야를 더해요"),
-            ("mix", "섞기", "전공 융합", "다른 단과대 트랙과 합쳐요"),
+            ("deepen", "깊게", "전공 심화", "같은 단과대 · 비슷한 분야"),
+            ("widen", "넓게", "전공 확대", "같은 단과대 · 다른 분야"),
+            ("mix", "섞기", "전공 융합", "다른 단과대 트랙과 함께"),
         ]
         first_name = catalog.units[first]["name"]
         return {
@@ -173,9 +205,12 @@ def step_view(step: str, student: Student, ob: Onboarding, catalog: Catalog) -> 
         first = _first_track(student, ob, catalog)
         linked = interest.second_track_groups(first, catalog)
         everything = [catalog.unit_brief(u) for u in catalog.selectable_units() if u != first]
+        by_career = careers.second_tracks(first, ob.job, catalog) if _by_career(ob) and ob.job else None
         return {
             "track1": catalog.unit_brief(first),
             **linked,
+            # 하고 싶은 일로 찾은 학생의 후보. 방향을 고르지 않으므로 한 목록으로 준다
+            "career": by_career,
             "all": everything,
             # 방향을 먼저 고른 갈래는 그 방향의 후보를 목록으로, 1학년 수료 갈래는 탭으로 보여준다.
             "mode": "tabs" if ob.branch == "first_year_done" else "list",
@@ -213,14 +248,9 @@ def step_view(step: str, student: Student, ob: Onboarding, catalog: Catalog) -> 
         return {"combos": combos, "all": everything}
     if step == "draft":
         program = planned_program(student, ob, catalog)
-        labels = {f["id"]: f["label"] for f in catalog.career_fields}
-        basis = [labels[f] for f in ob.interest_fields if f in labels]
-        if not basis and ob.test.answers:
-            basis = [t["label"] for t in interest.test_result(ob.test, catalog)["top"]]
         result = draft.plan(student, catalog, program)
         return {
             "plan": result,
-            "basis": basis,
             "check": check(student, catalog, program),
             # 1학년 수료 갈래는 남은 학년이 길어서 학년별로 줄여 보여준다 (5b-4).
             "yearly": draft.yearly(result) if ob.branch == "first_year_done" else None,

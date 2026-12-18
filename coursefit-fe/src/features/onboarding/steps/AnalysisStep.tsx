@@ -2,11 +2,11 @@
 
 import { StepLayout } from "@/components/layout/StepLayout";
 import { Button, Card, Chip, Notice } from "@/components/ui";
-import { credits } from "@/utils/format";
-import { StepStatus } from "../components/StepStatus";
 import { useStepData } from "@/hooks/useStepData";
 import { useSubmitStep } from "@/hooks/useSubmitStep";
 import type { AnalysisView, StepProps } from "@/types/onboarding";
+import { credits } from "@/utils/format";
+import { StepStatus } from "../components/StepStatus";
 
 /** 5b-1 이수내역 분석: 1학년 기록 중 트랙 추천에 쓴 것을 보여준다. */
 export function AnalysisStep({ onDone }: StepProps) {

@@ -4,7 +4,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { SubHeader } from "@/components/layout/SubHeader";
-import { Notice, Spinner } from "@/components/ui";
+import { Spinner } from "@/components/ui";
+import { LoadError } from "@/components/ui/LoadError";
 import { useRequireStudent } from "@/hooks/useRequireStudent";
 import { useVisit } from "@/hooks/useVisit";
 import { errorMessage } from "@/lib/api";
@@ -50,7 +51,7 @@ export function EditScreen() {
       <div className="flex flex-1 flex-col">
         <SubHeader title="글 수정" backHref="/community" />
         <div className="px-5 pt-6">
-          <Notice tone="danger">{errorMessage(error)}</Notice>
+          <LoadError error={error} />
         </div>
       </div>
     );

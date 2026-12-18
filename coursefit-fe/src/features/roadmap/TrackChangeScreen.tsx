@@ -7,14 +7,15 @@ import { useRef, useState } from "react";
 import { BottomBar } from "@/components/layout/BottomBar";
 import { SubHeader } from "@/components/layout/SubHeader";
 import { Button, Notice, Spinner } from "@/components/ui";
+import { LoadError } from "@/components/ui/LoadError";
 import { useRequireStudent } from "@/hooks/useRequireStudent";
 import { errorMessage } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
 import type { Unit } from "@/types/onboarding";
 import type { SimulateResult } from "@/types/roadmap";
 import { roadmapApi } from "./api";
-import { TrackFinder } from "./components/TrackFinder";
 import { TrackChangeResult } from "./components/TrackChangeResult";
+import { TrackFinder } from "./components/TrackFinder";
 import { TrackSelect, type SelectOption } from "./components/TrackSelect";
 
 type Slot = 1 | 2;
@@ -58,7 +59,7 @@ export function TrackChangeScreen() {
       <div className="flex flex-1 flex-col">
         <SubHeader title="트랙 바꿔보기" backHref="/roadmap" />
         <div className="px-5 pt-6">
-          <Notice tone="danger">{errorMessage(error)}</Notice>
+          <LoadError error={error} />
         </div>
       </div>
     );
@@ -88,9 +89,6 @@ export function TrackChangeScreen() {
             <br />
             계산하고 있어요
           </h1>
-          <p className="text-muted text-[14.5px] leading-normal">
-            들은 과목의 구분을 다시 맞춰보는 중이에요.
-          </p>
         </div>
         <div className="flex justify-center px-6 pb-4">
           <button
@@ -185,7 +183,7 @@ export function TrackChangeScreen() {
           <br />
           어떻게 될까요?
         </h2>
-        <p className="text-muted text-[14.5px]">실제로 바뀌지 않아요. 미리 계산만 해봐요.</p>
+        <p className="text-muted text-[14.5px]">실제 트랙에는 반영되지 않아요.</p>
       </div>
       <div className="flex flex-col gap-[18px] px-6 pt-[22px]">
         {slots.map((slot) => {

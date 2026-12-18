@@ -24,6 +24,11 @@ export function withRo(word: string): string {
   return word + roOf(word);
 }
 
+/** 받침에 따라 "과" 또는 "와"를 붙인다 (알고리즘과, 자료구조와). */
+export function withGwa(word: string): string {
+  return word + (finalOf(word) ? "과" : "와");
+}
+
 /** 받침에 따라 "을" 또는 "를"을 붙인다 (로드맵 1을, 로드맵 2를). */
 export function withEul(word: string): string {
   return word + (finalOf(word) ? "을" : "를");

@@ -159,7 +159,7 @@ Table onboarding {
   branch varchar(30) [not null, note: '갈래: confirmed | freshman | first_year_done | undeclared | dept_major']
   consent boolean [not null, note: '성적·이수내역 수집·이용 동의']
   completed_at timestamptz [note: '온보딩을 마친 시각. 비어 있으면 진행 중']
-  answers jsonb [not null, note: '단계에서 답한 내용 {passed, way, single, interest_fields, interest_unknown, track1, direction, track2_ids, browse_ids, test}']
+  answers jsonb [not null, note: '단계에서 답한 내용 {passed, way, single, career, career_unknown, job, track1, direction, track2_ids, browse_ids, test}']
 
   Note: '온보딩 상태. 학생당 1행'
 }
@@ -203,6 +203,15 @@ Table shared_roadmap {
   updated_at timestamptz [not null]
 
   Note: '학생이 공개한 선배 로드맵. 학생당 1행. 공개를 끄면 data를 비운다. 이수 과목을 담는 유일한 표이고, 이름과 학번은 담지 않는다'
+}
+
+Table timetable {
+  id integer [pk, increment]
+  student_id varchar(20) [not null]
+  term varchar(6) [not null]
+  updated_at timestamptz [not null]
+
+  Note: '학생의 학기별 시간표'
 }
 
 Table community_comment {
@@ -266,6 +275,17 @@ Table roadmap_save {
   Note: '선배 로드맵 저장함. 선배가 공개를 끄면 지운다'
 }
 
+Table timetable_lecture {
+  timetable_id integer
+  lecture_id integer
+
+  indexes {
+    (timetable_id, lecture_id) [pk]
+  }
+
+  Note: '시간표에 담은 분반'
+}
+
 Table community_comment_like {
   student_id varchar(20)
   comment_id integer
@@ -287,6 +307,7 @@ Ref: roadmap.student_id > student.id [delete: cascade]
 Ref: saved_program.student_id > student.id [delete: cascade]
 Ref: saved_program.program_id > program.id [delete: cascade]
 Ref: shared_roadmap.student_id > student.id [delete: cascade]
+Ref: timetable.student_id > student.id [delete: cascade]
 Ref: community_comment.post_id > community_post.id [delete: cascade]
 Ref: community_comment.parent_id > community_comment.id [delete: cascade]
 Ref: community_comment.student_id > student.id [delete: cascade]
@@ -296,5 +317,7 @@ Ref: community_post_like.student_id > student.id [delete: cascade]
 Ref: community_post_like.post_id > community_post.id [delete: cascade]
 Ref: roadmap_save.student_id > student.id [delete: cascade]
 Ref: roadmap_save.shared_id > shared_roadmap.id [delete: cascade]
+Ref: timetable_lecture.timetable_id > timetable.id [delete: cascade]
+Ref: timetable_lecture.lecture_id > lecture.id [delete: cascade]
 Ref: community_comment_like.student_id > student.id [delete: cascade]
 Ref: community_comment_like.comment_id > community_comment.id [delete: cascade]

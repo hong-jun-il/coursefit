@@ -19,8 +19,7 @@ export function DirectionStep({ onDone }: StepProps) {
 
   return (
     <StepLayout
-      title={`${second}은 어떤 방향으로\n고르고 싶나요?`}
-      description="방향을 정하면 학교 전체 트랙 중 후보를 줄여드려요."
+      title={`${second} 방향을 골라요`}
       footer={
         <>
           {submitError && <Notice tone="danger">{submitError}</Notice>}
@@ -36,10 +35,11 @@ export function DirectionStep({ onDone }: StepProps) {
       <div
         role="radiogroup"
         aria-label={`${second}을 고르는 방향`}
-        className="flex flex-col gap-2.5"
+        className="flex flex-col gap-2.5 lg:grid lg:grid-cols-3 lg:gap-4"
       >
         {data.options.map((o) => (
           <OptionCard
+            big
             key={o.id}
             selected={selected === o.id}
             onSelect={() => setPicked(o.id)}
@@ -60,7 +60,6 @@ export function DirectionStep({ onDone }: StepProps) {
           />
         ))}
       </div>
-      {data.source && <p className="text-hint text-center text-xs leading-normal">{data.source}</p>}
     </StepLayout>
   );
 }

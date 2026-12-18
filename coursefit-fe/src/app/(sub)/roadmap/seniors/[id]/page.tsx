@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Spinner } from "@/components/ui";
 import { SeniorDetailScreen } from "@/features/seniors/SeniorDetailScreen";
+
+export const metadata: Metadata = { title: "선배 로드맵" };
 
 export default function SeniorDetailPage() {
   return (

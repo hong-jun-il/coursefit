@@ -7,18 +7,18 @@
 - 초안이 자리만 잡아 둔 "교양필수", "선택필수교양"은 그 교양으로, 교양필수로 담은 과목도 교필로 센다.
 - 그 밖의 과목(자유선택 자리, 내 트랙이 아닌 단위의 과목)은 일반선택으로 세어 졸업학점에만 들어간다.
 - 선필교의 분야: 들은 분야 수에, 초안이 "새 분야에서 듣기"로 잡아 둔 자리마다 한 분야를 더한다.
-- 지난 학기와 지금 학기에 담아 둔 것은 이미 들은 것(또는 듣지 않은 것)이라 계획 몫에 넣지 않는다.
+- 지난 학기와 수강 중인 학기에 담아 둔 것은 이미 들은 것(또는 듣지 못한 것)이라 계획 몫에 넣지 않는다 (rules/settle.py).
 - 비교과는 담아 둔 프로그램을 마치면 받을 포인트를 계획 몫으로 쓴다.
 - 자유선택 말고는 기준에서 끊는다. 기준을 넘긴 학점은 자유선택 줄에 들어가 있어 두 번 보이지 않게 한다.
 """
 
 from typing import Any, Literal
 
-from app.catalog import Catalog, norm
+from app.catalog import Catalog
 from app.models import Category, Student, TakenCourse
 from app.rules.graduation import check
-from app.rules.progress import term_index
 from app.rules.roadmap import plan_tag
+from app.rules.settle import ahead
 
 LiberalGroup = Literal["basic", "selective", "free"]
 # 편성표의 구분을 이수구분으로 (CATEGORY_KO와 같은 표를 타입이 맞게 둔다)
@@ -108,15 +108,14 @@ def _groups(result: dict[str, Any], catalog: Catalog) -> list[dict[str, Any]]:
     return groups
 
 
-def _areas(areas: dict[str, Any], plan: dict[str, Any], now: int) -> dict[str, Any]:
+def _areas(areas: dict[str, Any], plan: dict[str, Any]) -> dict[str, Any]:
     """선필교 분야: 들은 분야 수와, 초안이 "새 분야에서 듣기"로 잡아 둔 선필교 자리 수.
 
     자리마다 아직 안 들은 분야 하나를 채운다고 본다. 과목을 직접 담은 선필교는 분야를 몰라 세지 않는다.
     """
     seats = sum(
         1
-        for t in plan.get("terms", [])
-        if term_index(t["year"], t["term"]) > now
+        for t in plan["terms"]
         for item in t["items"]
         if item["name"] == "선택필수교양" and item.get("reason") == "새 분야에서 듣기"
     )
@@ -139,16 +138,12 @@ def requirements(
 
     student는 이 로드맵의 트랙에 맞춘 학생이다. points는 비교과의 earned, required, saved다.
     """
-    now = term_index(student.year, student.term)
-    taken = {k for c in student.courses for k in (c.code, norm(c.name)) if k}
+    plan = ahead(student, plan)  # 이미 들은 과목과 지난 학기에 못 들은 과목은 뺀다
     planned = [
         course
-        for t in plan.get("terms", [])
-        if term_index(t["year"], t["term"]) > now
+        for t in plan["terms"]
         for item in t["items"]
         if (course := _planned_course(item, student, catalog)) is not None
-        # 이미 들은 과목을 다시 담아 두었더라도 두 번 세지 않는다
-        and not {k for k in (course.code, norm(course.name)) if k} & taken
     ]
     result = check(student, catalog)
     base = _groups(result, catalog)
@@ -171,7 +166,7 @@ def requirements(
                 }
             )
         if before_group["title"] == "교양" and result["liberal"]:
-            rows.insert(2, _areas(result["liberal"]["areas"], plan, now))
+            rows.insert(2, _areas(result["liberal"]["areas"], plan))
         out.append({"title": before_group["title"], "rows": rows})
     out_points = {
         "label": "비교과",

@@ -20,6 +20,9 @@ export type PostCard = {
   created_at: string;
   comments: number;
   likes: number;
+  /** 첫 사진. 사진이 없는 글은 비어 있다 */
+  photo_url: string | null;
+  photo_count: number;
 };
 
 export type FeedView = { popular: PostCard[]; items: PostCard[]; next: number | null };

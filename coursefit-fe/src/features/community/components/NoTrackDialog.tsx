@@ -13,7 +13,7 @@ export function NoTrackDialog({
 }) {
   const dialog = useSheet(onClose);
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center px-6">
+    <div className="fixed inset-0 z-40 flex items-center justify-center px-6 pl-[calc(var(--side,0px)+24px)]">
       <motion.button
         type="button"
         aria-label="닫기"
@@ -21,7 +21,7 @@ export function NoTrackDialog({
         className="bg-ink/45 absolute inset-0"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
+        exit={{ opacity: 0, transition: { duration: 0.15, ease: "easeOut" } }}
         transition={{ duration: 0.2 }}
       />
       <motion.div
@@ -33,7 +33,7 @@ export function NoTrackDialog({
         className="relative flex w-full max-w-[382px] flex-col gap-2 rounded-[20px] bg-white px-5 pt-6 pb-[18px] outline-none"
         initial={{ opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
-        exit={{ opacity: 0, scale: 0.96 }}
+        exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.15, ease: "easeOut" } }}
         transition={{ duration: 0.2, ease: "easeOut" }}
       >
         <h2 id="no-track-title" className="text-[19px] font-extrabold tracking-[-0.02em]">
@@ -48,14 +48,14 @@ export function NoTrackDialog({
           <button
             type="button"
             onClick={onClose}
-            className="bg-surface h-14 flex-1 rounded-2xl text-[15px] font-bold"
+            className="bg-surface press h-14 flex-1 rounded-2xl text-[15px] font-bold"
           >
             확인
           </button>
           <button
             type="button"
             onClick={onBrowse}
-            className="bg-primary h-14 flex-1 rounded-2xl text-[15px] font-bold text-white"
+            className="bg-primary press h-14 flex-1 rounded-2xl text-[15px] font-bold text-white"
           >
             트랙 둘러보기
           </button>

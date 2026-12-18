@@ -1,7 +1,9 @@
 "use client";
 
+import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { cn } from "@/utils/cn";
+import { MoreIcon } from "./icons";
 
 export type PopItem = {
   label: string;
@@ -40,52 +42,57 @@ export function PopMenu({
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
         className={cn(
-          "flex size-10 items-center justify-center rounded-[10px] text-lg font-extrabold transition-colors duration-150",
+          "flex size-10 items-center justify-center rounded-[10px] transition-colors duration-150",
           open ? "bg-surface-2 text-ink" : "text-muted",
         )}
       >
-        <span aria-hidden="true">⋯</span>
+        <MoreIcon />
       </button>
-      {open && (
-        <>
-          {/* 바깥을 누르면 닫힌다 */}
-          <button
-            type="button"
-            tabIndex={-1}
-            aria-hidden="true"
-            onClick={() => setOpen(false)}
-            className="fixed inset-0 z-10 cursor-default"
-          />
-          <div
-            role="menu"
-            aria-label={label}
-            className={cn(
-              "absolute right-0 z-20 flex w-[232px] flex-col rounded-[14px] bg-white py-1 shadow-[0_0_0_1px_rgba(3,46,110,0.06),0_12px_32px_rgba(3,46,110,0.22)]",
-              up ? "bottom-full mb-1" : "top-full mt-1",
-            )}
-          >
-            {items.map((item) => (
-              <button
-                key={item.label}
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  setOpen(false);
-                  item.onClick();
-                }}
-                className={cn(
-                  "border-surface-2 flex flex-col justify-center gap-0.5 border-t px-3.5 text-left transition-opacity duration-150 first:border-t-0 active:opacity-60",
-                  item.sub ? "min-h-14 py-2" : "min-h-[46px]",
-                  item.danger && "text-danger",
-                )}
-              >
-                <span className="text-[15px] font-semibold">{item.label}</span>
-                {item.sub && <span className="text-muted text-xs">{item.sub}</span>}
-              </button>
-            ))}
-          </div>
-        </>
-      )}
+      <AnimatePresence>
+        {open && (
+          <motion.div key="menu" exit={{ opacity: 0, transition: { duration: 0.1 } }}>
+            {/* 바깥을 누르면 닫힌다 */}
+            <button
+              type="button"
+              tabIndex={-1}
+              aria-hidden="true"
+              onClick={() => setOpen(false)}
+              className="fixed inset-0 z-10 cursor-default"
+            />
+            <motion.div
+              role="menu"
+              aria-label={label}
+              initial={{ opacity: 0, scale: 0.96, y: up ? 4 : -4 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ duration: 0.15, ease: "easeOut" }}
+              className={cn(
+                "absolute right-0 z-20 flex w-[232px] flex-col rounded-[14px] bg-white py-1 shadow-[0_0_0_1px_rgba(3,46,110,0.06),0_12px_32px_rgba(3,46,110,0.22)]",
+                up ? "bottom-full mb-1 origin-bottom-right" : "top-full mt-1 origin-top-right",
+              )}
+            >
+              {items.map((item) => (
+                <button
+                  key={item.label}
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setOpen(false);
+                    item.onClick();
+                  }}
+                  className={cn(
+                    "border-surface-2 flex flex-col justify-center gap-0.5 border-t px-3.5 text-left transition-opacity duration-150 first:border-t-0 active:opacity-60",
+                    item.sub ? "min-h-14 py-2" : "min-h-[46px]",
+                    item.danger && "text-danger",
+                  )}
+                >
+                  <span className="text-[15px] font-semibold">{item.label}</span>
+                  {item.sub && <span className="text-muted text-xs">{item.sub}</span>}
+                </button>
+              ))}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

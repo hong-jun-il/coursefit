@@ -1,9 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { BackIcon } from "@/components/ui/icons";
 
 /** 뒤로 가기 버튼의 모양. 온보딩 헤더도 같은 것을 쓴다. */
-export const backButton =
-  "flex size-11 flex-none items-center justify-center text-[22px] font-medium";
+export const backButton = "flex size-11 flex-none items-center justify-center";
 /** 뒤로 가기 헤더의 모양. 모든 화면에서 높이 44px로 위에 고정된다. */
 export const backHeader =
   "sticky top-0 z-10 flex h-11 flex-none items-center gap-1 bg-white px-2 sm:rounded-t-[20px]";
@@ -28,11 +28,11 @@ export function SubHeader({
     <header className={backHeader}>
       {onBack ? (
         <button type="button" onClick={onBack} aria-label="뒤로" className={backButton}>
-          ‹
+          <BackIcon size={22} />
         </button>
       ) : (
         <Link href={backHref ?? "/home"} aria-label="뒤로" className={backButton}>
-          ‹
+          <BackIcon size={22} />
         </Link>
       )}
       <h1 className="truncate text-[15px] font-bold">{title}</h1>

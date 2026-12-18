@@ -40,11 +40,15 @@ def taken_term_index(student: Student) -> dict[tuple[int, int], int]:
 
 
 def timeline(
-    student: Student, plan: dict[str, Any] | None, saved_programs: list[dict[str, Any]] | None = None
+    student: Student,
+    plan: dict[str, Any] | None,
+    saved_programs: list[dict[str, Any]] | None = None,
+    met: set[tuple[int, int, int]] | None = None,
 ) -> dict[str, Any]:
     """학기마다 계획한 과목 수와 마친 과목 수, 그리고 지금까지 교과·비교과·교외에서 계획한 것과 마친 것의 수.
 
     들은 학기는 달력 연도가 아니라 순서로 붙인다. 휴학을 하면 달력과 학년이 어긋나기 때문이다.
+    met는 계획에 담은 과목 가운데 들은 것의 자리다 (rules/settle.py). 들은 과목으로 이미 세므로 계획에서는 세지 않는다.
     비교과와 교외는 종정시에서 온 활동 기록과, 학생이 지난 학기에 했다고 적은 것만 마친 것으로 센다.
     교외에는 자격증을 함께 센다.
     """
@@ -62,11 +66,15 @@ def timeline(
     extra = {"비교과": 0, "교외": 0}
     for t in (plan or {}).get("terms", []):
         i = term_index(t["year"], t["term"])
-        courses = sum(1 for item in t["items"] if item["lane"] == "교과")
+        courses = sum(
+            1
+            for n, item in enumerate(t["items"])
+            if item["lane"] == "교과" and (t["year"], t["term"], n) not in (met or set())
+        )
         total[i] = total.get(i, 0) + courses
         if i <= current:
             for item in t["items"]:
-                if item["lane"] != "교과":
+                if item["lane"] in ("비교과", "자격증", "교외"):  # 학점 인정 항목은 활동으로 세지 않는다
                     extra["비교과" if item["lane"] == "비교과" else "교외"] += 1
     for program in saved_programs or []:
         placed = program_term_index(student, program)

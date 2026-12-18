@@ -104,6 +104,19 @@ def test_부족한_과목은_그_학기에_열리는_것만_보여준다(client)
             assert term in {r["semester"] for r in rows}, item["name"]
 
 
+def test_IPP_과목은_먼저_권하지_않고_직접_담을_수만_있다(client):
+    """편성표에는 전공필수지만 IPP에 참여하는 학생에게만 그렇게 인정된다."""
+    h = finish_confirmed(client, "2471002")
+    drafted = [i["name"] for t in terms(client, h).values() for i in t["items"]]
+    assert not [n for n in drafted if "(IPP)" in n]
+    clear_courses(client, h)
+    tab = options(client, h, term=1)
+    assert not [i for i in tab["lacking"]["items"] if "(IPP)" in i["name"]]
+    assert "SW설계 및 테스트(IPP)" in [i["name"] for i in tab["offered"]]
+    item = {"year": 4, "term": 1, "lane": "교과", "name": "SW설계 및 테스트(IPP)"}
+    assert client.post("/api/roadmap/items", headers=h, json=item).status_code == 200
+
+
 def test_과목을_담고_두_번은_담지_못한다(client):
     h = finish_confirmed(client, "2471002")
     later = {"year": 4, "term": 2}  # 초안이 15학점을 넣어 둔 학기
@@ -287,7 +300,6 @@ def test_직전_학기_평점이_4점을_넘으면_21학점까지_담는다(clie
     h = {"X-Student-Id": students.deps.sessions.create(student)}
     assert client.post("/api/onboarding/consent", headers=h).status_code == 200
     step(client, h, "summary")
-    step(client, h, "interest", {"fields": ["it"]})
     step(client, h, "draft")
     view = terms(client, h)
     # 성적이 나온 마지막 학기의 바로 다음 학기(지금 학기)만 21학점이고, 그 뒤는 직전 성적이 아직 없다

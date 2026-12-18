@@ -1,22 +1,20 @@
 "use client";
 
-import { useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Intro, Notice, Rise } from "@/components/ui";
+import { Intro, Rise } from "@/components/ui";
+import { LoadError } from "@/components/ui/LoadError";
 import { NicknameSheet, useCommunityMe } from "@/features/community/components/Nickname";
 import { AvatarButton, ProfilePhotoSheet } from "@/features/community/components/ProfilePhoto";
+import { MineList } from "@/features/community/components/MineList";
+import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { useMe } from "@/hooks/useMe";
-import { errorMessage } from "@/lib/api";
-import { clearStudentId } from "@/lib/session";
-import { toastSoon } from "@/stores/toastStore";
-import { useRoadmapStore } from "@/stores/roadmapStore";
-import { useSeniorsTabStore } from "@/stores/seniorsTabStore";
 import type { StudentBrief } from "@/types/onboarding";
 import { shortUnitName } from "@/utils/korean";
 import { myApi } from "./api";
-import { ActionRow, LinkRow, SettingsCard, SoonRow, ValueRow } from "./components/SettingsCard";
+import { ActionRow, LinkRow, SettingsCard, ValueRow } from "./components/SettingsCard";
+import { useSignOut } from "./useSignOut";
 
 /** 맨 위: 프로필 사진, 이름, 소속·학기·주야, 트랙. 사진을 누르면 바꿀 수 있다. */
 function Profile({
@@ -57,40 +55,89 @@ function Profile({
           ))}
         </ul>
       )}
-      <Reload />
     </header>
   );
 }
 
-/** 학사 정보를 다시 불러오는 줄. 종정시 연동이 아직 없어서 누르면 준비 중이라는 토스트를 띄운다. */
-function Reload() {
+/** 데스크톱의 내 정보 카드 (시안 8h): 길 그림 위에 사진을 걸치고, 이름과 소속, 트랙을 줄마다 적는다. */
+function ProfileCard({
+  student,
+  avatar,
+  onAvatar,
+}: {
+  student: StudentBrief;
+  avatar: string | null;
+  onAvatar: () => void;
+}) {
+  const { track1, track2 } = student.program;
+  const tracks = [track1, track2].filter((t) => t !== null);
   return (
-    <div className="border-surface-2 flex flex-col border-t">
-      <button
-        type="button"
-        onClick={toastSoon}
-        className="flex min-h-[52px] items-center gap-2.5 text-left transition-opacity duration-150 active:opacity-60"
-      >
-        <span className="flex-1 text-[15px] font-semibold">학사 정보 다시 불러오기</span>
+    <header className="overflow-hidden rounded-[20px] bg-white">
+      <div className="bg-road-sky relative h-28">
         <svg
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
+          viewBox="0 0 336 112"
           fill="none"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
           aria-hidden="true"
-          className="stroke-primary-strong"
+          preserveAspectRatio="xMidYMax slice"
+          className="absolute inset-0 size-full"
         >
-          <path d="M20 12a8 8 0 1 1-2.6-5.9" />
-          <path d="M20 4v5h-5" />
+          <path d="M0 112V66C60 88 110 78 168 56S280 26 336 44V112Z" className="fill-road-far" />
+          <path d="M0 112V92C70 70 130 106 196 86S290 64 336 74V112Z" className="fill-road-near" />
+          <path
+            d="M96 124C150 122 168 92 214 84S262 60 296 34"
+            strokeWidth="17"
+            strokeLinecap="round"
+            className="stroke-white"
+          />
+          <path
+            d="M96 124C150 122 168 92 214 84S236 72 250 66"
+            strokeWidth="17"
+            strokeLinecap="round"
+            className="stroke-primary"
+          />
+          <path
+            d="M96 124C150 122 168 92 214 84S262 60 296 34"
+            strokeWidth="2"
+            strokeDasharray="6 8"
+            className="stroke-white/70"
+          />
+          <path
+            d="M296 32V12"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+            className="stroke-primary-strong"
+          />
+          <path d="M296 11l19 7.5-19 8z" className="fill-road-flag" />
         </svg>
-      </button>
-      <p className="text-muted pb-3 text-[12.5px] leading-normal">
-        정보가 다르면 종정시에서 확인한 뒤 다시 불러와 주세요.
-      </p>
-    </div>
+      </div>
+      <div className="relative -mt-[46px] flex flex-col px-[22px] pb-[22px]">
+        <span className="self-start rounded-full border-[5px] border-white bg-white">
+          <AvatarButton size={86} src={avatar} onClick={onAvatar} />
+        </span>
+        <div className="flex flex-col gap-[3px] pt-2 pb-4">
+          <h1 className="text-[25px] font-extrabold tracking-[-0.03em]">{student.name}님</h1>
+          <p className="text-muted text-[14.5px] font-medium">
+            {student.admission_unit.name} · {student.year}학년 {student.term}학기 ·{" "}
+            {student.day_night}
+          </p>
+        </div>
+        {tracks.length > 0 && (
+          <ul className="flex flex-col">
+            {tracks.map((track, i) => (
+              <li
+                key={track.id}
+                className="border-surface-2 flex items-center gap-3 border-t py-[11px]"
+              >
+                <span className="text-muted w-10 flex-none text-[13.5px] font-bold">
+                  {tracks.length > 1 ? `${i + 1}트랙` : "트랙"}
+                </span>
+                <span className="min-w-0 text-[15px] font-bold break-keep">{track.name}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </header>
   );
 }
 
@@ -122,7 +169,6 @@ function MySkeleton() {
 /** 7a MY: 내 정보와 계정 설정. */
 export function MyScreen() {
   const router = useRouter();
-  const client = useQueryClient();
   const { data, error } = useMe();
   const community = useCommunityMe();
   const [renaming, setRenaming] = useState(false);
@@ -130,77 +176,107 @@ export function MyScreen() {
   // 데이터를 기다렸다가 그릴 때만 등장 효과를 튼다
   const [intro] = useState(!data);
 
+  const desktop = useIsDesktop();
+  const signOut = useSignOut();
   const logout = () => {
     // 세션 값을 지우기 전에 보내야 서버가 누구인지 안다. 실패해도 기한이 지나면 지워진다.
     void myApi.logout().catch(() => {});
-    clearStudentId();
-    // 캐시 키에 학번이 없어서, 비우지 않으면 다음에 로그인한 학생에게 앞사람의 화면이 잠깐 보인다
-    client.clear();
-    useRoadmapStore.getState().reset();
-    useSeniorsTabStore.getState().reset();
-    router.replace("/onboarding");
+    signOut();
   };
 
   if (error && !data) {
     return (
       <div className="px-6 pt-16">
-        <Notice tone="danger">{errorMessage(error)}</Notice>
+        <LoadError error={error} />
       </div>
     );
   }
   if (!data) return <MySkeleton />;
 
-  return (
-    <div className="bg-surface flex flex-1 flex-col sm:rounded-t-[20px]">
-      <Profile
-        student={data.student}
-        avatar={community.data?.avatar_url ?? null}
-        onAvatar={() => community.data && setPicking(true)}
+  const account = (
+    <SettingsCard title="계정">
+      <LinkRow href="/my/consent" label="수집·이용 동의 내역" />
+      <ActionRow label="로그아웃" onClick={logout} />
+      <ActionRow
+        label="탈퇴하기"
+        aside="데이터를 바로 삭제해요"
+        danger
+        onClick={() => router.push("/my/leave")}
       />
-      <Intro play={intro} className="flex flex-col gap-2.5 px-4 pt-3 pb-4">
-        <Rise>
-          <SettingsCard title="알림">
-            <SoonRow
-              label="알림 받기"
-              detail="수강신청 기간, 마감 임박 같은 주요 소식"
-              trailing="switch"
-            />
-            <SoonRow label="야간에는 받지 않기" detail="21:00 ~ 08:00" trailing="switch" />
-          </SettingsCard>
-        </Rise>
-        <Rise>
-          {/* 닉네임은 실명과 섞이지 않게 맨 위 프로필이 아닌 이 칸에 따로 둔다 */}
-          <SettingsCard title="커뮤니티">
-            <ActionRow
-              label="닉네임"
-              value={community.data?.nickname ?? ""}
-              onClick={() => community.data && setRenaming(true)}
-            />
-            <LinkRow href="/community/mine" label="내 글" />
-          </SettingsCard>
-        </Rise>
-        <Rise>
-          <SettingsCard title="친구">
-            <SoonRow label="친구 목록" trailing="chevron" />
-            <SoonRow label="받은 친구 요청" trailing="chevron" />
-          </SettingsCard>
-        </Rise>
-        <Rise>
-          <SettingsCard title="계정">
-            <LinkRow href="/my/consent" label="수집·이용 동의 내역" />
-            <ActionRow label="로그아웃" onClick={logout} />
-            <SoonRow label="탈퇴하기" aside="데이터를 바로 삭제해요" danger />
-          </SettingsCard>
-        </Rise>
-        <Rise>
-          <SettingsCard title="앱 정보">
-            <SoonRow label="공지 · 문의" trailing="chevron" />
-            <SoonRow label="이용약관" trailing="chevron" />
-            <SoonRow label="개인정보 처리방침" trailing="chevron" />
-            <ValueRow label="버전" value={process.env.NEXT_PUBLIC_APP_VERSION ?? ""} />
-          </SettingsCard>
-        </Rise>
-      </Intro>
+    </SettingsCard>
+  );
+  const about = (
+    <SettingsCard title="앱 정보">
+      <ValueRow label="버전" value={process.env.NEXT_PUBLIC_APP_VERSION ?? ""} />
+    </SettingsCard>
+  );
+  const avatar = community.data?.avatar_url ?? null;
+  const onAvatar = () => community.data && setPicking(true);
+  return (
+    <div
+      data-wide
+      className="bg-surface flex flex-1 flex-col sm:rounded-t-[20px] lg:bg-transparent lg:px-7 lg:pt-6 lg:pb-7"
+    >
+      {desktop ? (
+        // 데스크톱에서는 왼쪽에 내 정보와 계정, 오른쪽에 커뮤니티의 내 글과 앱 정보를 둔다 (시안 8h)
+        <Intro play={intro} className="grid grid-cols-[336px_minmax(0,1fr)] items-start gap-4">
+          <div className="flex flex-col gap-4">
+            <Rise>
+              <ProfileCard student={data.student} avatar={avatar} onAvatar={onAvatar} />
+            </Rise>
+            <Rise>{account}</Rise>
+          </div>
+          <div className="flex min-w-0 flex-col gap-4">
+            <Rise>
+              <section
+                aria-label="커뮤니티"
+                className="flex min-h-[360px] flex-col rounded-[20px] bg-white px-[26px] pt-[22px] pb-2"
+              >
+                <div className="flex min-h-10 items-center gap-3">
+                  {community.data && (
+                    <span className="flex min-w-0 items-baseline gap-[9px]">
+                      <span className="truncate text-[21px] font-extrabold tracking-[-0.02em]">
+                        {community.data.nickname}
+                      </span>
+                      <span className="text-muted flex-none text-sm font-medium">
+                        {community.data.author}
+                      </span>
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => community.data && setRenaming(true)}
+                    className="press bg-surface ml-auto flex h-10 flex-none items-center rounded-xl px-4 text-sm font-bold"
+                  >
+                    닉네임 바꾸기
+                  </button>
+                </div>
+                <MineList wide />
+              </section>
+            </Rise>
+            <Rise>{about}</Rise>
+          </div>
+        </Intro>
+      ) : (
+        <>
+          <Profile student={data.student} avatar={avatar} onAvatar={onAvatar} />
+          <Intro play={intro} className="flex flex-col gap-2.5 px-4 pt-3 pb-4">
+            <Rise>
+              {/* 닉네임은 실명과 섞이지 않게 맨 위 프로필이 아닌 이 칸에 따로 둔다 */}
+              <SettingsCard title="커뮤니티">
+                <ActionRow
+                  label="닉네임"
+                  value={community.data?.nickname ?? ""}
+                  onClick={() => community.data && setRenaming(true)}
+                />
+                <LinkRow href="/community/mine" label="내 글" />
+              </SettingsCard>
+            </Rise>
+            <Rise>{account}</Rise>
+            <Rise>{about}</Rise>
+          </Intro>
+        </>
+      )}
       <AnimatePresence>
         {renaming && community.data && (
           <NicknameSheet key="nickname" me={community.data} onClose={() => setRenaming(false)} />

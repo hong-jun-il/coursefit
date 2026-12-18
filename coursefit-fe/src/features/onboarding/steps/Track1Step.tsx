@@ -1,8 +1,11 @@
 "use client";
 
+import { AnimatePresence } from "motion/react";
 import { useState } from "react";
 import { StepLayout } from "@/components/layout/StepLayout";
 import { Button, Chip, Notice, OptionCard } from "@/components/ui";
+import { DetailLink } from "@/features/tracks/DetailLink";
+import { TrackDetailView } from "@/features/tracks/TrackDetailView";
 import { useStepData } from "@/hooks/useStepData";
 import { useSubmitStep } from "@/hooks/useSubmitStep";
 import type { StepProps, Track1View, TrackCard } from "@/types/onboarding";
@@ -10,30 +13,44 @@ import { withRo } from "@/utils/korean";
 import { StepStatus } from "../components/StepStatus";
 import { UnitBadges } from "../components/UnitBadges";
 
-const TITLES: Record<Track1View["mode"], string> = {
-  test: "관심 분야에 맞는\n1트랙 후보예요",
-  grades: "들은 과목으로 보면\n이 순서로 잘 맞아요",
-};
+/** 화면 제목. 하고 싶은 일로 찾았는데 1트랙으로 고를 수 있는 것이 없으면 소속 트랙에서 고르게 한다 */
+function titleOf(data: Track1View): string {
+  if (data.mode === "test") return "관심 분야에 맞는\n1트랙 후보예요";
+  if (data.mode === "grades") return "아래 우선순위로\n전공트랙을 추천해요";
+  return data.candidates.length > 0
+    ? `${withRo(data.job ?? "")}\n이어지는 트랙이에요`
+    : `1트랙은 ${data.scope}에서\n골라 주세요`;
+}
 
-/** 5a-3, 5b-2, 5c-2 1트랙 후보: 테스트 결과나 이수 과목으로 줄 세운 후보에서 하나를 고른다. */
+/**
+ * 1b-4, 1c-2, 1f-3 1트랙 후보: 테스트 결과나 이수 과목, 하고 싶은 일로 찾은 후보에서 하나를 고른다.
+ * 하고 싶은 일로 찾으면(career) 1트랙으로 고를 수 없는 다른 학부의 트랙도 2트랙으로 함께 보여준다.
+ */
 export function Track1Step({ onDone }: StepProps) {
   const { data, error } = useStepData<Track1View>("track1");
   const { submit, pending, error: submitError } = useSubmitStep("track1", onDone);
   const [picked, setPicked] = useState<string | null>(null);
   const [showRest, setShowRest] = useState(false);
+  const [detail, setDetail] = useState<string | null>(null);
   if (!data) return <StepStatus error={error} />;
 
   const selected = picked ?? data.selected;
   const chosen = [...data.candidates, ...data.rest].find((c) => c.id === selected);
   const wholeSchool = data.scope === "학교 전체 학부";
+  const byCareer = data.mode === "career";
+  // 그 일로 이어지는 트랙이 소속 학부에 없으면 나머지를 바로 펼친다
+  const restOpen = showRest || (byCareer && data.candidates.length === 0);
+  const canPick = [...data.candidates, ...data.rest].some((c) => c.id === detail);
   const description = {
-    test: wholeSchool ? "학부 구분 없이 학교 전체에서 골랐어요." : `${data.scope} 중에서 골랐어요.`,
+    career: undefined,
+    test: wholeSchool ? undefined : `${data.scope} 중에서 골랐어요.`,
     grades: `1트랙은 ${data.scope.replace(" 트랙", "")} 중에서 골라요.`,
   }[data.mode];
 
   /** 후보 카드의 설명 줄. 시안 문장에 맞춘다: "진취형과 잘 맞아요. 마케팅 관리자, …로 이어져요." */
   const explain = (c: TrackCard) => {
     if (data.mode === "grades") return c.reasons.join(" · ");
+    if (byCareer) return c.careers.join(", ");
     const careers = c.careers.length
       ? `${[...c.careers.slice(0, -1), withRo(c.careers[c.careers.length - 1])].join(", ")} 이어져요.`
       : "";
@@ -58,12 +75,33 @@ export function Track1Step({ onDone }: StepProps) {
       title={c.name}
       description={explain(c) || undefined}
       footer={<UnitBadges unit={c} />}
+      aside={<DetailLink name={c.name} onClick={() => setDetail(c.id)} />}
     />
+  );
+
+  const others = data.others && data.others.length > 0 && (
+    <section className="flex flex-col gap-2 pt-2">
+      <h2 className="text-muted text-sm font-bold">2트랙으로 함께 들을 수 있어요</h2>
+      <ul className="flex flex-col gap-2">
+        {data.others.map((c) => (
+          <li
+            key={c.id}
+            className="bg-surface flex min-h-[60px] items-center gap-3 rounded-2xl px-[18px] py-2"
+          >
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="text-[15px] font-bold">{c.name}</span>
+              <span className="text-muted text-[13px] break-keep">{c.careers.join(", ")}</span>
+            </span>
+            <DetailLink name={c.name} onClick={() => setDetail(c.id)} />
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 
   return (
     <StepLayout
-      title={TITLES[data.mode]}
+      title={titleOf(data)}
       description={description}
       footer={
         <>
@@ -90,11 +128,18 @@ export function Track1Step({ onDone }: StepProps) {
         </ul>
       )}
       {data.day_night_note && <Notice tone="warn">{data.day_night_note}</Notice>}
+      {/* 그 일로 이어지는 트랙이 소속 학부에 없으면 2트랙으로 들을 수 있는 것부터 보여준다 */}
+      {data.candidates.length === 0 && others}
+      {byCareer && (
+        <h2 className="text-muted -mb-1 text-sm font-bold">
+          {wholeSchool ? "1트랙" : `1트랙 · ${data.scope}`}
+        </h2>
+      )}
       <div role="radiogroup" aria-label="1트랙 후보" className="flex flex-col gap-2.5">
-        {data.candidates.map((c, i) => card(c, i + 1))}
-        {showRest && data.rest.map((c) => card(c))}
+        {data.candidates.map((c, i) => card(c, byCareer ? undefined : i + 1))}
+        {restOpen && data.rest.map((c) => card(c))}
       </div>
-      {data.rest.length > 0 && (
+      {data.rest.length > 0 && !(byCareer && data.candidates.length === 0) && (
         <Button variant="text" onClick={() => setShowRest(!showRest)}>
           {showRest
             ? "접기"
@@ -103,13 +148,27 @@ export function Track1Step({ onDone }: StepProps) {
               : `나머지 ${data.rest.length}개 트랙 보기 ›`}
         </Button>
       )}
-      {data.mode === "test" && (
-        <p className="text-hint text-center text-xs leading-normal">
-          {wholeSchool && chosen?.division
-            ? `고르면 ${chosen.division} 소속이 돼요 · 간이 테스트 결과예요`
-            : `간이 테스트 결과예요. ${data.interest_note}`}
-        </p>
-      )}
+      {data.candidates.length > 0 && others}
+      <AnimatePresence>
+        {detail && (
+          <TrackDetailView
+            key={detail}
+            unitId={detail}
+            action={
+              canPick
+                ? {
+                    label: "1트랙으로 선택",
+                    onClick: () => {
+                      setPicked(detail);
+                      setDetail(null);
+                    },
+                  }
+                : undefined
+            }
+            onClose={() => setDetail(null)}
+          />
+        )}
+      </AnimatePresence>
     </StepLayout>
   );
 }

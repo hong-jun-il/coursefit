@@ -33,9 +33,10 @@ export function Toaster() {
 
   return (
     <div
+      data-toaster
       aria-live="polite"
       className={cn(
-        "pointer-events-none fixed inset-x-0 z-50 grid justify-items-center px-5",
+        "pointer-events-none fixed inset-x-0 z-50 grid justify-items-center px-5 pl-[calc(var(--side,0px)+20px)]",
         raised
           ? "bottom-[calc(172px+env(safe-area-inset-bottom))]"
           : "bottom-[calc(96px+env(safe-area-inset-bottom))]",
@@ -51,7 +52,7 @@ export function Toaster() {
             className="bg-ink col-start-1 row-start-1 flex max-w-[390px] items-center gap-2.5 rounded-[14px] text-[14px] font-semibold text-white shadow-[0_8px_24px_rgba(23,25,28,0.24)]"
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 12 }}
+            exit={{ opacity: 0, y: 12, transition: { duration: 0.15, ease: "easeOut" } }}
             transition={{ duration: 0.22, ease: "easeOut" }}
           >
             {action ? (

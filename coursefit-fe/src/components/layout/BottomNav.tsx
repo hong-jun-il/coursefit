@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { cn } from "@/utils/cn";
 
-const TABS: { href: string; label: string; icon: ReactNode }[] = [
+/** 주요 메뉴. 데스크톱의 왼쪽 메뉴(SideNav)도 같은 것을 쓴다 */
+export const TABS: { href: string; label: string; icon: ReactNode }[] = [
   {
     href: "/home",
     label: "홈",
@@ -64,7 +65,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="주요 메뉴"
-      className="border-surface-2 sticky bottom-0 z-10 flex min-h-[84px] flex-none border-t bg-white px-2 pt-2 pb-[max(26px,env(safe-area-inset-bottom))] sm:rounded-b-[20px]"
+      className="border-surface-2 sticky bottom-0 z-10 flex min-h-[84px] flex-none border-t bg-white px-2 pt-2 pb-[max(26px,env(safe-area-inset-bottom))] sm:rounded-b-[20px] lg:hidden"
     >
       {TABS.map((tab) => {
         const active = pathname === tab.href || pathname.startsWith(`${tab.href}/`);

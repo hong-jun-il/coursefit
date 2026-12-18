@@ -1,29 +1,59 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { AnimatePresence } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Chevron, Intro, Rise } from "@/components/ui";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { errorMessage } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
 import { useRoadmapStore } from "@/stores/roadmapStore";
 import { toast } from "@/stores/toastStore";
-import type { MainRoadmap, RoadmapBrief, RoadmapTerm } from "@/types/roadmap";
+import type { MainRoadmap, RoadmapBrief, RoadmapItem, RoadmapTerm, TermAt } from "@/types/roadmap";
 import { cn } from "@/utils/cn";
 import { credits } from "@/utils/format";
 import { shortUnitName, withEul } from "@/utils/korean";
 import { roadmapApi } from "../api";
-import { AddPanel, addPanelSheet, addTitle } from "./AddPanel";
-import { MainTag } from "./parts";
-import { RequirementDock } from "./RequirementDock";
+import { AddPanel, addPanelSheet, addTitle, type TabId } from "./AddPanel";
+import { KmoocAdd } from "./add/KmoocAdd";
+import { creditSheet, RecognitionEdit, type CreditTarget } from "./add/RecognitionTab";
+import { MdChip, MdDetail, MdPick, mdSheet } from "./MdSheets";
+import { MainTag, termName } from "./parts";
+import { missingCount, RequirementDock, RequirementPanel } from "./RequirementDock";
+import { RetrySheet } from "./RetrySheet";
 import { CreateRoadmap, RenameRoadmap, RoadmapList } from "./RoadmapSheets";
 import { TermDetail, termDetailSheet } from "./TermDetail";
 import { TermFold } from "./TermFold";
+import { YearBoard } from "./YearBoard";
 
-const keyOf = (term: { year: number; term: number }) => `${term.year}-${term.term}`;
+/** 데스크톱의 위쪽 단추 줄 (시안 8b) */
+const toolShape =
+  "press flex h-10 flex-none items-center rounded-xl border px-3.5 text-sm font-bold whitespace-nowrap";
+const toolButton = `${toolShape} border-primary-line text-primary-strong bg-white`;
+
+function CapIcon() {
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M22 9 12 5 2 9l10 4 10-4v6" />
+      <path d="M6 10.6V16a6 3 0 0 0 12 0v-5.4" />
+    </svg>
+  );
+}
+
+const keyOf = (term: TermAt) => `${term.year}-${term.term}`;
 
 /** 문서 맨 위에서 이 요소까지의 거리. 스크롤해도 달라지지 않는다. */
 const topOf = (element: Element) => element.getBoundingClientRect().top + window.scrollY;
@@ -35,14 +65,31 @@ function initialOpen(terms: RoadmapTerm[]): ReadonlySet<string> {
   return new Set([current, next].filter((term) => term !== undefined).map(keyOf));
 }
 
-/** 로드맵을 바꾸거나 관리하는 시트 */
+/** 로드맵을 바꾸거나 관리하는 시트. MD를 고르거나(md-pick) 고른 MD를 보는(md-detail) 시트도 여기서 연다 */
 type Panel =
-  { view: "list" | "create" } | { view: "rename" | "delete"; roadmap: RoadmapBrief } | null;
+  | { view: "list" | "create" | "md-pick" | "md-detail" }
+  | { view: "rename" | "delete"; roadmap: RoadmapBrief }
+  | null;
 
-const PANEL_LABEL = { list: "내 로드맵", create: "새 로드맵", rename: "이름 변경" };
+const PANEL_LABEL = {
+  list: "내 로드맵",
+  create: "새 로드맵",
+  rename: "이름 변경",
+  "md-pick": "MD 고르기",
+  "md-detail": "MD",
+};
 
-/** 학기의 시트. 담기는 학기 줄에서 바로 열거나(list), 열려 있는 학기 상세에서 넘어간다(detail). */
-type Sheet = { key: string; view: "detail" | "add"; from: "list" | "detail" };
+/**
+ * 학기의 시트. 담기는 학기 줄에서 바로 열거나(list), 열려 있는 학기 상세에서 넘어간다(detail).
+ * 담기의 학점 인정 탭에서 과정을 고르면 같은 시트에서 학점 고르기(credit)로 넘어간다. tab은 담기로 돌아올 때 열 탭이다.
+ */
+type Sheet = {
+  key: string;
+  view: "detail" | "add" | "credit";
+  from: "list" | "detail";
+  tab?: TabId;
+  credit?: CreditTarget;
+};
 
 /** 3a-2 내 로드맵: 학기를 접고 펴는 목록. 펼친 학기는 교과, 비교과, 자격증, 교외 활동 상자로 나뉜다. */
 export function RoadmapListView({
@@ -57,6 +104,10 @@ export function RoadmapListView({
   const tracks = [student.program.track1, student.program.track2].filter((t) => t !== null);
   const terms = data.years.flatMap((y) => y.terms);
   const [open, setOpen] = useState(() => initialOpen(terms));
+  // 데스크톱에서는 여덟 학기를 학년별 네 칸에 모두 펼쳐 둔다 (시안 8b)
+  const desktop = useIsDesktop();
+  // 데스크톱에서 "졸업요건" 단추 아래에 띄우는 카드
+  const [reqOpen, setReqOpen] = useState(false);
   const [sheet, setSheet] = useState<Sheet | null>(null);
   // 방금 추가한 학기. 다시 받은 목록에 나타나면 펼쳐서 파란 테두리로 보여준다
   const [fresh, setFresh] = useState<string | null>(null);
@@ -89,10 +140,9 @@ export function RoadmapListView({
     window.scrollBy({ top: pushed, behavior: "instant" });
   }, [terms.length]);
   // 지울지 묻고 있는 학기
-  const [deleting, setDeleting] = useState<{ year: number; term: number } | null>(null);
+  const [deleting, setDeleting] = useState<TermAt | null>(null);
   const removeTerm = useMutation({
-    mutationFn: (at: { year: number; term: number }) =>
-      roadmapApi.removeTerm({ ...at, roadmap_id: data.id }),
+    mutationFn: (at: TermAt) => roadmapApi.removeTerm({ ...at, roadmap_id: data.id }),
     onSuccess: () => {
       setFresh(null);
       setDeleting(null);
@@ -105,6 +155,8 @@ export function RoadmapListView({
       toast(errorMessage(error));
     },
   });
+  // 다시 담을 학기를 고르고 있는, 지난 학기에 못 들은 과목
+  const [retrying, setRetrying] = useState<RoadmapItem | null>(null);
   const [panel, setPanel] = useState<Panel>(null);
   const closePanel = () => setPanel(null);
   const select = useRoadmapStore((state) => state.select);
@@ -158,49 +210,138 @@ export function RoadmapListView({
     });
   }, [intro]);
 
+  const missing = missingCount(data.requirements);
+  const trackChips = (
+    <ul className="flex flex-wrap gap-1.5">
+      {tracks.map((track, i) => (
+        <li
+          key={track.id}
+          className="bg-primary-soft text-primary-strong rounded-lg px-[9px] py-[5px] text-[12.5px] font-bold whitespace-nowrap"
+        >
+          {/* 트랙이 하나뿐이면(심화전공) 순서를 붙이지 않는다 */}
+          {tracks.length > 1 && `${i + 1}트랙 `}
+          {shortUnitName(track.name)}
+        </li>
+      ))}
+      <li className="flex">
+        <MdChip md={data.md} onOpen={() => setPanel({ view: data.md ? "md-detail" : "md-pick" })} />
+      </li>
+    </ul>
+  );
   const groups = [
     { title: "지난 학기", terms: terms.filter((term) => term.state === "done") },
     { title: "이번 학기와 남은 학기", terms: terms.filter((term) => term.state !== "done") },
   ].filter((group) => group.terms.length > 0);
 
   return (
-    <div className="flex flex-1 flex-col">
+    <div data-wide className="flex flex-1 flex-col">
       <Intro play={intro} className="flex flex-1 flex-col">
-        <div className="flex items-center gap-2 px-5 pt-3">
+        <div className="flex items-center gap-2 px-5 pt-3 lg:gap-2.5 lg:px-7 lg:pt-6">
           <h1 className="min-w-0 text-2xl font-extrabold tracking-[-0.03em]">
             <button
               type="button"
               aria-haspopup="dialog"
               aria-label={`${data.name}, 다른 로드맵 보기`}
               onClick={() => setPanel({ view: "list" })}
-              className="flex min-h-11 max-w-full items-center gap-1 transition-opacity duration-150 active:opacity-60"
+              className="flex min-h-11 max-w-full items-center gap-1 transition-opacity duration-150 active:opacity-60 lg:min-h-10"
             >
               <span className="truncate">{data.name}</span>
               <Chevron size={20} className="flex-none" />
             </button>
           </h1>
           {data.main && <MainTag />}
-          <Link
-            href="/roadmap/seniors"
-            className="border-primary-line text-primary-strong ml-auto flex min-h-11 flex-none items-center gap-1 rounded-xl border px-3 text-[13.5px] font-bold transition-opacity duration-150 active:opacity-60"
-          >
-            선배 로드맵 ›
-          </Link>
+          {/* 데스크톱에서는 트랙이 이름 옆에 오고, 오른쪽에 단추가 모인다 (시안 8b) */}
+          {desktop ? (
+            <>
+              <div className="ml-1.5 min-w-0">{trackChips}</div>
+              <div className="ml-auto flex flex-none gap-2">
+                <div className="relative flex">
+                  <button
+                    type="button"
+                    aria-haspopup="dialog"
+                    aria-expanded={reqOpen}
+                    onClick={() => setReqOpen((prev) => !prev)}
+                    className={cn(
+                      toolShape,
+                      "gap-1.5",
+                      reqOpen
+                        ? "border-primary bg-primary text-white"
+                        : "border-primary-line text-primary-strong bg-white",
+                    )}
+                  >
+                    <CapIcon />
+                    졸업요건
+                    {/* 열어도 단추의 너비가 그대로여야 옆의 단추들이 밀리지 않는다 */}
+                    {missing > 0 && (
+                      <span
+                        className={cn(
+                          "flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-[5px] text-[11px] font-extrabold transition-colors duration-200",
+                          reqOpen ? "text-primary bg-white" : "bg-danger text-white",
+                        )}
+                      >
+                        {missing}
+                      </span>
+                    )}
+                  </button>
+                  {/* 옆 칸으로 열면 학년 칸이 좁아져서, 단추 바로 아래에 카드로 띄운다 (2026-12-18) */}
+                  <AnimatePresence>
+                    {reqOpen && (
+                      <motion.div
+                        key="requirements"
+                        exit={{ opacity: 0, transition: { duration: 0.1 } }}
+                      >
+                        <button
+                          type="button"
+                          tabIndex={-1}
+                          aria-hidden="true"
+                          onClick={() => setReqOpen(false)}
+                          className="fixed inset-0 z-10 cursor-default"
+                        />
+                        <motion.div
+                          initial={{ opacity: 0, scale: 0.96, y: -6 }}
+                          animate={{ opacity: 1, scale: 1, y: 0 }}
+                          transition={{ duration: 0.18, ease: "easeOut" }}
+                          onKeyDown={(event) => event.key === "Escape" && setReqOpen(false)}
+                          className="absolute top-full left-0 z-20 mt-2 w-[360px] origin-top-left rounded-[22px] shadow-[0_0_0_1px_var(--color-surface-2),0_16px_40px_rgba(23,25,28,.18)]"
+                        >
+                          <RequirementPanel
+                            groups={data.requirements}
+                            roadmapName={data.name}
+                            onClose={() => setReqOpen(false)}
+                          />
+                        </motion.div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+                <Link href="/roadmap/track-change" className={toolButton}>
+                  트랙 바꿔보기
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => addTerm.mutate()}
+                  disabled={addTerm.isPending}
+                  className={cn(toolButton, "disabled:opacity-50")}
+                >
+                  + 학기 추가
+                </button>
+                <Link href="/roadmap/seniors" className={toolButton}>
+                  선배 로드맵 ›
+                </Link>
+              </div>
+            </>
+          ) : (
+            <Link
+              href="/roadmap/seniors"
+              className="border-primary-line text-primary-strong press ml-auto flex min-h-11 flex-none items-center gap-1 rounded-xl border px-3 text-[13.5px] font-bold"
+            >
+              선배 로드맵 ›
+            </Link>
+          )}
         </div>
-        <div className="text-muted flex flex-col gap-2 px-5 pt-1.5 text-sm">
-          <ul className="flex flex-wrap gap-1.5">
-            {tracks.map((track, i) => (
-              <li
-                key={track.id}
-                className="bg-primary-soft text-primary-strong rounded-lg px-[9px] py-[5px] text-[12.5px] font-bold"
-              >
-                {/* 트랙이 하나뿐이면(심화전공) 순서를 붙이지 않는다 */}
-                {tracks.length > 1 && `${i + 1}트랙 `}
-                {shortUnitName(track.name)}
-              </li>
-            ))}
-          </ul>
-          <div className="flex items-center gap-x-2.5 whitespace-nowrap">
+        <div className="text-muted flex flex-col gap-2 px-5 pt-1.5 text-sm lg:px-7 lg:pt-1">
+          {!desktop && trackChips}
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 whitespace-nowrap">
             <span>
               평점{" "}
               <b className="text-ink text-base">
@@ -215,40 +356,57 @@ export function RoadmapListView({
               / {summary.required}학점
             </span>
             {/* 공개는 늘 대표 로드맵 하나만 된다 */}
-            {data.main && <ShareBadge shared={data.shared} />}
+            {data.main && (
+              <span className="lg:ml-auto">
+                <ShareBadge shared={data.shared} />
+              </span>
+            )}
           </div>
         </div>
-        <div className="flex flex-col gap-2 px-4 pt-4 pb-2">
-          {groups.map((group, i) => (
-            <Rise key={group.title}>
-              <section ref={i > 0 ? nowRef : undefined} className="flex flex-col gap-2">
-                <h2
-                  className={cn(
-                    "text-muted px-1.5 text-[13.5px] font-bold",
-                    i > 0 && "pt-3.5 pb-0.5",
-                  )}
-                >
-                  {group.title}
-                </h2>
-                {group.terms.map((term) => {
-                  const key = keyOf(term);
-                  return (
-                    <TermFold
-                      key={key}
-                      term={term}
-                      open={open.has(key)}
-                      onToggle={() => toggle(key)}
-                      onAdd={() => setSheet({ key, view: "add", from: "list" })}
-                      onDetail={() => setSheet({ key, view: "detail", from: "detail" })}
-                      fresh={fresh === key}
-                      onDelete={() => setDeleting({ year: term.year, term: term.term })}
-                    />
-                  );
-                })}
-              </section>
-            </Rise>
-          ))}
-          {/* 4학년 2학기 뒤에 더 다닐 학기는 학생이 직접 추가한다 */}
+        <div className="flex flex-col gap-2 px-4 pt-4 pb-2 lg:px-7 lg:pt-[18px] lg:pb-7">
+          {desktop ? (
+            <YearBoard
+              years={data.years}
+              fresh={fresh}
+              keyOf={keyOf}
+              onAdd={(term) => setSheet({ key: keyOf(term), view: "add", from: "list" })}
+              onDetail={(term) => setSheet({ key: keyOf(term), view: "detail", from: "detail" })}
+              onRetry={setRetrying}
+              onDelete={(term) => setDeleting({ year: term.year, term: term.term })}
+            />
+          ) : (
+            groups.map((group, i) => (
+              <Rise key={group.title}>
+                <section ref={i > 0 ? nowRef : undefined} className="flex flex-col gap-2">
+                  <h2
+                    className={cn(
+                      "text-muted px-1.5 text-[13.5px] font-bold",
+                      i > 0 && "pt-3.5 pb-0.5",
+                    )}
+                  >
+                    {group.title}
+                  </h2>
+                  {group.terms.map((term) => {
+                    const key = keyOf(term);
+                    return (
+                      <TermFold
+                        key={key}
+                        term={term}
+                        open={open.has(key)}
+                        onToggle={() => toggle(key)}
+                        onAdd={() => setSheet({ key, view: "add", from: "list" })}
+                        onDetail={() => setSheet({ key, view: "detail", from: "detail" })}
+                        onRetry={setRetrying}
+                        fresh={fresh === key}
+                        onDelete={() => setDeleting({ year: term.year, term: term.term })}
+                      />
+                    );
+                  })}
+                </section>
+              </Rise>
+            ))
+          )}
+          {/* 4학년 2학기 뒤에 더 다닐 학기는 학생이 직접 추가한다. 데스크톱에서는 위쪽 단추 줄에 있다 */}
           <button
             ref={addButton}
             type="button"
@@ -257,7 +415,7 @@ export function RoadmapListView({
               addTerm.mutate();
             }}
             disabled={addTerm.isPending}
-            className="border-line-dash text-primary-strong flex min-h-[52px] items-center justify-center gap-1.5 rounded-[14px] border-[1.5px] border-dashed text-[14.5px] font-bold transition-opacity duration-150 active:opacity-60 disabled:opacity-50"
+            className="border-line-dash text-primary-strong press flex min-h-[52px] items-center justify-center gap-1.5 rounded-[14px] border-[1.5px] border-dashed text-[14.5px] font-bold disabled:opacity-50 lg:hidden"
           >
             <span aria-hidden="true" className="text-lg leading-none">
               +
@@ -265,7 +423,7 @@ export function RoadmapListView({
             학기 추가
           </button>
         </div>
-        <div className="mx-5 mt-auto pt-3.5 pb-2">
+        <div className="mx-5 mt-auto pt-3.5 pb-2 lg:hidden">
           <Link
             href="/roadmap/track-change"
             className="border-line text-primary-strong flex min-h-[52px] items-center gap-2.5 border-t transition-opacity duration-150 active:opacity-60"
@@ -285,7 +443,7 @@ export function RoadmapListView({
         끝까지 내려 네브바가 화면 틀의 아래 여백만큼 올라와도 가려지지 않는다. 시트(z-30)보다 아래에 둔다.
         네브바 높이는 58px에 아래 여백(26px 또는 기기의 안전 영역)을 더한 값이다 (BottomNav).
       */}
-      <div className="pointer-events-none sticky bottom-[calc(58px+max(26px,env(safe-area-inset-bottom)))] z-[6] h-0">
+      <div className="pointer-events-none sticky bottom-[calc(58px+max(26px,env(safe-area-inset-bottom)))] z-[6] h-0 lg:hidden">
         {/* 버튼과 펼친 카드가 놓이는 자리: 네브바 위로 화면 높이만큼 */}
         <div className="absolute inset-x-0 bottom-0 h-[calc(100dvh-58px-max(26px,env(safe-area-inset-bottom)))]">
           <RequirementDock groups={data.requirements} roadmapName={data.name} />
@@ -296,12 +454,38 @@ export function RoadmapListView({
         {shown && sheet && (
           <BottomSheet
             key={`term-${sheet.key}`}
-            label={sheet.view === "add" ? addTitle(shown) : `${shown.year}학년 ${shown.term}학기`}
+            label={sheet.view === "detail" ? termName(shown) : addTitle(shown)}
             view={sheet.view}
             onClose={closeSheet}
-            className={sheet.view === "add" ? addPanelSheet : termDetailSheet}
+            className={
+              sheet.view === "add"
+                ? addPanelSheet
+                : sheet.view === "credit"
+                  ? sheet.credit?.kind === "online"
+                    ? addPanelSheet
+                    : creditSheet
+                  : termDetailSheet
+            }
           >
-            {sheet.view === "add" ? (
+            {sheet.view === "credit" && sheet.credit ? (
+              sheet.credit.kind === "program" ? (
+                <RecognitionEdit
+                  roadmapId={data.id}
+                  term={shown}
+                  group={sheet.credit.group}
+                  program={sheet.credit.program}
+                  onDone={() => setSheet({ ...sheet, view: "add", tab: "recognition" })}
+                />
+              ) : (
+                <KmoocAdd
+                  roadmapId={data.id}
+                  term={shown}
+                  title={`${sheet.credit.group.name} 강좌 담기`}
+                  onBack={() => setSheet({ ...sheet, view: "add", tab: "recognition" })}
+                  onClose={closeSheet}
+                />
+              )
+            ) : sheet.view !== "detail" ? (
               <AddPanel
                 roadmapId={data.id}
                 term={shown}
@@ -309,7 +493,9 @@ export function RoadmapListView({
                 onBack={
                   sheet.from === "detail" ? () => setSheet({ ...sheet, view: "detail" }) : undefined
                 }
-                upcoming={shown === terms.find((term) => term.state === "planned")}
+                initialTab={sheet.tab}
+                onTab={(tab) => setSheet({ ...sheet, tab })}
+                onCredit={(credit) => setSheet({ ...sheet, view: "credit", credit })}
               />
             ) : (
               <TermDetail
@@ -321,10 +507,27 @@ export function RoadmapListView({
             )}
           </BottomSheet>
         )}
+        {retrying && (
+          <BottomSheet
+            key="retry"
+            label={`${withEul(retrying.name)} 담을 학기`}
+            onClose={() => setRetrying(null)}
+          >
+            <RetrySheet
+              roadmapId={data.id}
+              item={retrying}
+              onDone={(term) => {
+                setRetrying(null);
+                setOpen((prev) => new Set(prev).add(keyOf(term)));
+                toast(`${termName(term)}에 담았어요`);
+              }}
+            />
+          </BottomSheet>
+        )}
         {deleting && (
           <ConfirmDialog
             key="delete-term"
-            title={`${deleting.year}학년 ${deleting.term}학기를 삭제할까요?`}
+            title={`${termName(deleting)}를 삭제할까요?`}
             body="담아 둔 과목과 활동도 모두 사라져요."
             confirmLabel="학기 삭제"
             pending={removeTerm.isPending}
@@ -338,7 +541,14 @@ export function RoadmapListView({
             label={PANEL_LABEL[panel.view]}
             view={panel.view}
             onClose={closePanel}
+            className={panel.view.startsWith("md-") ? mdSheet(panel.view) : undefined}
           >
+            {panel.view === "md-pick" && (
+              <MdPick roadmapId={data.id} current={data.md?.id ?? null} onClose={closePanel} />
+            )}
+            {panel.view === "md-detail" && data.md && (
+              <MdDetail roadmapId={data.id} md={data.md} onClose={closePanel} />
+            )}
             {panel.view === "list" && (
               <RoadmapList
                 data={data}
@@ -396,7 +606,7 @@ function ShareBadge({ shared }: { shared: boolean }) {
       aria-label={`로드맵 ${shared ? "공개 중" : "비공개"}, 공개 설정 열기`}
       className={cn(
         // 보이는 크기는 시안대로 두고 눌리는 곳만 넓힌다
-        "relative ml-auto flex min-h-8 flex-none items-center gap-1 rounded-[9px] pr-1 pl-2.5 text-[13px] font-bold transition-opacity duration-150 after:absolute after:-inset-x-1 after:-inset-y-1.5 active:opacity-60",
+        "press relative ml-auto flex min-h-8 flex-none items-center gap-1 rounded-[9px] pr-1 pl-2.5 text-[13px] font-bold after:absolute after:-inset-x-1 after:-inset-y-1.5",
         shared ? "bg-success-soft text-success-deep" : "bg-surface",
       )}
     >

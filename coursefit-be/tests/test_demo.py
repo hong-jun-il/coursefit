@@ -32,7 +32,7 @@ def test_3학년_데모도_온보딩부터_시작하고_마치면_홈을_본다(
     assert not body["state"]["completed"] and body["state"]["current"] == "summary"
     h = {"X-Student-Id": body["session"]}
     assert client.get("/api/home", headers=h).status_code == 409
-    for step, answer in (("summary", {}), ("interest", {"fields": ["it"]}), ("draft", {})):
+    for step, answer in (("summary", {}), ("draft", {})):
         assert client.get(f"/api/onboarding/steps/{step}", headers=h).status_code == 200
         r = client.post(f"/api/onboarding/steps/{step}", headers=h, json=answer)
         assert r.status_code == 200, r.text

@@ -3,9 +3,9 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Notice } from "@/components/ui";
+import { LoadError } from "@/components/ui/LoadError";
 import { useRequireStudent } from "@/hooks/useRequireStudent";
-import { ApiError, errorMessage } from "@/lib/api";
+import { ApiError } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
 import { useRoadmapStore } from "@/stores/roadmapStore";
 import { roadmapApi } from "./api";
@@ -37,7 +37,7 @@ export function RoadmapScreen() {
   if (error && status !== 401 && status !== 409) {
     return (
       <div className="px-6 pt-16">
-        <Notice tone="danger">{errorMessage(error)}</Notice>
+        <LoadError error={error} />
       </div>
     );
   }

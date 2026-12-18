@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Spinner } from "@/components/ui";
 import { PublishScreen } from "@/features/seniors/PublishScreen";
+
+export const metadata: Metadata = { title: "내 로드맵 공개" };
 
 export default function PublishPage() {
   return (

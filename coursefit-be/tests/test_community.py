@@ -141,6 +141,16 @@ def test_사진을_올려_글에_붙인다(client):
     assert opened(got.content).format == "WEBP"
 
 
+def test_목록에는_첫_사진과_사진_수가_보인다(client):
+    h = sign_in(WRITER)
+    first, second = upload(client, h).json(), upload(client, h).json()
+    write(client, h)
+    write(client, h, photo_ids=[second["id"], first["id"]])
+    with_photo, plain = client.get("/api/community/posts", headers=h).json()["items"][:2]
+    assert (with_photo["photo_url"], with_photo["photo_count"]) == (second["url"], 2)
+    assert (plain["photo_url"], plain["photo_count"]) == (None, 0)
+
+
 def test_올릴_수_없는_사진(client, monkeypatch):
     h = sign_in(WRITER)
     assert client.post("/api/community/photos", content=picture()).status_code == 401
@@ -522,7 +532,7 @@ def test_닉네임을_정하면_글과_댓글에_보인다(client):
     assert nickname(client, other, "Dawn").status_code == 200
     assert problem(client, h, "dawn") == "taken"
     assert nickname(client, h, "DAWN").json()["detail"] == "이미 사용 중인 닉네임이에요."
-    assert nickname(client, h, "새").json()["detail"] == "2자 이상 써주세요"
+    assert nickname(client, h, "새").json()["detail"] == "2자 이상 써 주세요"
     # 지금 내 닉네임은 쓸 수 있다고 본다
     assert problem(client, h, "새벽코딩") is None
 

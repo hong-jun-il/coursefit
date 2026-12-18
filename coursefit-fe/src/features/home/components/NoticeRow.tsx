@@ -13,7 +13,10 @@ export function NoticeRow({ notice, tall = false }: { notice: NoticeItem; tall?:
         href={notice.url}
         target="_blank"
         rel="noopener noreferrer"
-        className={cn("flex items-center gap-2.5", tall ? "min-h-16 py-2.5" : "min-h-14 py-2")}
+        className={cn(
+          "lg:hover:bg-surface/70 flex items-center gap-2.5 transition-[opacity,background-color] duration-200 active:opacity-60 lg:-mx-2.5 lg:rounded-xl lg:px-2.5",
+          tall ? "min-h-16 py-2.5" : "min-h-14 py-2",
+        )}
       >
         <span className={cn("flex min-w-0 flex-1 flex-col", tall ? "gap-[3px]" : "gap-0.5")}>
           <span className="text-[14.5px] leading-[1.4] font-semibold">{notice.title}</span>

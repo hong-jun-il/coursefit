@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import { useState } from "react";
+import { CloseIcon } from "@/components/ui/icons";
 import { useSheet } from "@/hooks/useSheet";
 import type { Photo } from "@/types/community";
 import { cn } from "@/utils/cn";
@@ -17,7 +18,7 @@ export function Photos({ photos }: { photos: Photo[] }) {
         onScroll={(e) =>
           setAt(Math.min(photos.length - 1, Math.round(e.currentTarget.scrollLeft / 268)))
         }
-        className="flex snap-x scroll-px-6 [scrollbar-width:none] gap-2 overflow-x-auto px-6"
+        className="flex snap-x scroll-px-6 [scrollbar-width:none] gap-2 overflow-x-auto px-6 lg:scroll-px-0 lg:px-0"
       >
         {photos.map((photo, i) => (
           <button
@@ -28,7 +29,13 @@ export function Photos({ photos }: { photos: Photo[] }) {
             className="bg-surface relative h-[195px] w-[260px] flex-none snap-start overflow-hidden rounded-[14px]"
           >
             {/* 올릴 때 이미 줄여 두어서 Next.js가 다시 줄이지 않는다 */}
-            <Image src={photo.url} alt="" fill unoptimized className="object-cover" />
+            <Image
+              src={photo.url}
+              alt=""
+              fill
+              unoptimized
+              className="rounded-[14px] object-cover outline outline-1 -outline-offset-1 outline-black/10"
+            />
           </button>
         ))}
       </div>
@@ -71,7 +78,7 @@ function Viewer({
       className="bg-ink fixed inset-0 z-40 flex flex-col outline-none"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
+      exit={{ opacity: 0, transition: { duration: 0.15, ease: "easeOut" } }}
       transition={{ duration: 0.2 }}
     >
       <div className="flex h-14 flex-none justify-end pr-2">
@@ -79,9 +86,9 @@ function Viewer({
           type="button"
           onClick={onClose}
           aria-label="닫기"
-          className="flex size-14 items-center justify-center text-[22px] text-white"
+          className="flex size-14 items-center justify-center text-white"
         >
-          ✕
+          <CloseIcon size={20} />
         </button>
       </div>
       <div

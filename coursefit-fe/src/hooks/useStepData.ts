@@ -3,7 +3,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { onboardingApi } from "@/features/onboarding/api";
-import { errorMessage } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
 import type { StepId } from "@/types/onboarding";
 
@@ -25,6 +24,6 @@ export function useStepData<T>(step: StepId) {
   return {
     data: query.data ?? null,
     setData,
-    error: query.error ? errorMessage(query.error) : null,
+    error: query.error,
   };
 }

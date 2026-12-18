@@ -51,11 +51,15 @@ _comments = (
     .correlate(POST)
     .scalar_subquery()
 )
+# 목록에 보일 첫 사진과 사진 수. position이 0보다 작은 사진은 글에서 뺀 것이다
+_shown = (PHOTO.c.post_id == POST.c.id) & (PHOTO.c.position >= 0)
+_photo = select(PHOTO.c.id).where(_shown).order_by(PHOTO.c.position).limit(1).correlate(POST).scalar_subquery()
+_photos = select(func.count()).where(_shown).correlate(POST).scalar_subquery()
 _likes = select(func.count()).where(POST_LIKE.c.post_id == POST.c.id).correlate(POST).scalar_subquery()
 
 
 def _posts() -> Any:
-    """글과 그 글을 쓴 학생의 입학 연도와 닉네임, 댓글 수, 좋아요 수. 지운 글은 빠진다."""
+    """글과 그 글을 쓴 학생의 입학 연도와 닉네임, 댓글 수, 좋아요 수, 첫 사진과 사진 수. 지운 글은 빠진다."""
     return (
         select(
             POST,
@@ -64,6 +68,8 @@ def _posts() -> Any:
             PROFILE.c.avatar,
             _comments.label("comments"),
             _likes.label("likes"),
+            _photo.label("photo_id"),
+            _photos.label("photo_count"),
         )
         .join(db.student, db.student.c.id == POST.c.student_id)
         .outerjoin(PROFILE, PROFILE.c.student_id == POST.c.student_id)

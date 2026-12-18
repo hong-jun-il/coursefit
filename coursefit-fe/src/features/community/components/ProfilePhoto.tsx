@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRef } from "react";
 import { Avatar } from "@/components/ui";
 import { BottomSheet, SheetTitle } from "@/components/ui/BottomSheet";
-import { errorMessage } from "@/lib/api";
+import { ApiError, errorMessage } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
 import { toast } from "@/stores/toastStore";
 import type { CommunityMe } from "@/types/community";
@@ -28,7 +28,7 @@ export function AvatarButton({
       type="button"
       onClick={onClick}
       aria-label="프로필 사진 바꾸기"
-      className="flex-none rounded-full transition-opacity duration-150 active:opacity-60"
+      className="press flex-none rounded-full"
     >
       <Avatar size={size} src={src} />
     </button>
@@ -52,7 +52,7 @@ export function ProfilePhotoSheet({ me, onClose }: { me: CommunityMe; onClose: (
   const upload = useMutation({
     mutationFn: async (file: File) => {
       const small = await shrink(file);
-      if (small.size > TOO_BIG) throw new Error("사진은 10MB까지 올릴 수 있어요.");
+      if (small.size > TOO_BIG) throw new ApiError(413, "사진은 10MB까지 올릴 수 있어요.");
       return communityApi.uploadAvatar(small);
     },
     onSuccess: done("프로필 사진을 바꿨어요"),
@@ -100,7 +100,7 @@ export function ProfilePhotoSheet({ me, onClose }: { me: CommunityMe; onClose: (
             type="button"
             disabled={busy}
             onClick={() => reset.mutate()}
-            className="bg-surface h-14 rounded-2xl text-base font-bold transition-opacity duration-150 active:opacity-60"
+            className="bg-surface press h-14 rounded-2xl text-base font-bold"
           >
             기본 이미지로 바꾸기
           </button>

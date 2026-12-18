@@ -10,6 +10,7 @@ from app.rules import certification, progress
 from app.rules.graduation import check
 from app.rules.progress import term_index
 from app.rules.roadmap import plan_tag
+from app.rules.settle import ahead, statuses
 
 
 def _part(label: str, line: dict[str, Any], required: float | None = None) -> dict[str, Any]:
@@ -69,10 +70,10 @@ def _breakdown(result: dict[str, Any], plan: dict[str, Any] | None) -> list[dict
     lib = result["liberal"]
     if lib:
         total = lib["total"]
-        parts = [_part("필수", lib["basic"]), _part("선택필수", lib["selective"])]
+        parts = [_part("필교", lib["basic"]), _part("선택필수", lib["selective"])]  # 필교: 교양필수 (시안 2h)
         free_need = total["required"] - lib["basic"]["required"] - lib["selective"]["required"]
         if free_need > 0:
-            # 필수와 선택필수 기준을 채우고 남는 교양 학점 (기준보다 더 들은 학점도 여기에 들어간다)
+            # 필교와 선택필수 기준을 채우고 남는 교양 학점 (기준보다 더 들은 학점도 여기에 들어간다)
             counted = sum(min(x["earned"] + x["in_progress"], x["required"]) for x in (lib["basic"], lib["selective"]))
             rest = total["earned"] + total["in_progress"] - counted
             parts.append({"label": "자율", "earned": rest, "required": free_need, "met": rest >= free_need})
@@ -112,14 +113,14 @@ def _uncovered(student: Student, plan: dict[str, Any], rows: list[dict[str, Any]
     amount = int(short) if float(short).is_integer() else short
     now = term_index(student.year, student.term)
     years = sorted({t["year"] for t in plan["terms"] if term_index(t["year"], t["term"]) > now and not t["extra"]})
-    when = f"{years[0]}학년에" if len(years) == 1 else "남은 학기에"
+    when = f"{years[0]}학년 로드맵에" if len(years) == 1 else "남은 학기 로드맵에"
     # 트랙은 "1트랙 모바일소프트웨어트랙"에서 트랙 이름만 쓴다
     subject = row["name"].split(" ", 1)[-1].removesuffix("트랙") if row["kind"] == "track" else row["name"]
     return {
-        "title": f"{row['tag']} {amount}학점이 계획에 없어요",
+        "title": f"{row['tag']} {amount}학점이 로드맵에 없어요",
         # 과목은 대부분 3학점이라 그 수로 어림한다
-        "body": f"{when} {subject} 과목 {math.ceil(short / 3)}개를 담아보세요.",
-        "action": {"label": "담기", "href": "/roadmap"},
+        "body": f"{when} {subject} 과목 {math.ceil(short / 3)}개를 채워야 해요.",
+        "action": {"label": "과목 고르기", "href": "/roadmap"},
     }
 
 
@@ -152,10 +153,12 @@ def home_view(
     total = result["total"]
     slots = [tr["slot"] for tr in result["tracks"]]
     main = next((r["plan"] for r in roadmaps if r["kind"] == "main"), None)
-    rows = _breakdown(result, main)
+    # 지난 학기에 못 들은 과목은 앞으로 들을 학점으로 세지 않는다
+    rows = _breakdown(result, ahead(student, main) if main else None)
     roadmap: dict[str, Any]
     if main:
-        roadmap = {"kind": "main", **progress.timeline(student, main, saved_programs)}
+        met = {place for place, status in statuses(student, main).items() if status == "met"}
+        roadmap = {"kind": "main", **progress.timeline(student, main, saved_programs, met)}
     else:
         roadmap = {
             "kind": "explore",

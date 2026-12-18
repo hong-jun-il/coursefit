@@ -31,7 +31,6 @@ function Tile({
   width,
   extraWidth,
   status,
-  extra,
   tone,
 }: {
   label: string;
@@ -41,8 +40,6 @@ function Tile({
   /** 아직 받지 않았지만 예정된 몫의 너비 */
   extraWidth?: string;
   status: string;
-  /** 예정된 몫을 설명하는 짧은 글 */
-  extra?: string;
   tone: Tone;
 }) {
   return (
@@ -59,10 +56,7 @@ function Tile({
         />
         {extraWidth && <Fill size={extraWidth} delay={0.15} className="bg-primary-light h-full" />}
       </Track>
-      <span className="flex flex-wrap gap-x-1.5 text-[12.5px] font-bold">
-        <span className={TONE[tone]}>{status}</span>
-        {extra && <span className="text-primary-strong">{extra}</span>}
-      </span>
+      <span className={cn("text-[12.5px] font-bold", TONE[tone])}>{status}</span>
     </li>
   );
 }
@@ -149,7 +143,6 @@ export function RequirementCard({
           width={ratio(points.earned, points.required)}
           extraWidth={pointsSaved > 0 ? ratio(pointsSaved, points.required) : undefined}
           status={pointsLeft > 0 ? `${pointsLeft}P 남음` : "충족 ✓"}
-          extra={pointsSaved > 0 ? `담은 것 +${points.saved}P` : undefined}
           tone={pointsLeft > 0 ? "muted" : "success"}
         />
         {gpa.value === null ? (
@@ -205,9 +198,7 @@ export function RequirementCard({
       {breakdown.length > 0 && (
         <>
           <hr className="border-surface-2" />
-          <h3 className="text-muted text-sm font-bold">
-            교과 {total.required}학점은 이렇게 채워요
-          </h3>
+          <h3 className="text-muted text-sm font-bold">교과 {total.required}학점 구성</h3>
           <ul className="flex flex-col gap-3.5">
             {breakdown.map((row) => (
               <Breakdown key={row.name} row={row} />

@@ -1,0 +1,73 @@
+{
+  "meta": {
+    "note": "로드맵 담기 시트의 '학점 인정' 탭(시안 3f, 3i). 손으로 관리한다. 과정 이름, 담당 부서, 인정 학점은 학교 자료에서 확인한 것만 적었다. 화면에 보이는 짧은 이름(name)은 시안을 따랐고 학교 표기는 official에 둔다."
+  },
+  "courses": {
+    "source": "한성대학교 학사제도 안내 '각 과정별 대표 프로그램' 표 (과정별 프로그램 상세 운영 내용 및 인정 학점 등은 담당부서 안내를 통해 확인)",
+    "groups": [
+      {
+        "id": "industry",
+        "name": "산학협력",
+        "term_min": 3,
+        "term_max": 15,
+        "total_max": 24,
+        "programs": [
+          { "id": "field", "name": "국내외 현장실습", "official": "국내외 현장실습 및 국제산학협력교육 프로그램", "dept": "현장실습지원센터" },
+          { "id": "ipp-work", "name": "IPP형 일학습병행", "official": "IPP형 일학습병행", "dept": "산학교육지원센터 IPP사업팀" },
+          { "id": "ipp-long", "name": "IPP장기현장실습", "official": "IPP장기현장실습", "dept": "산학교육지원센터 IPP사업팀" }
+        ]
+      },
+      {
+        "id": "global",
+        "name": "글로벌리더",
+        "term_min": 2,
+        "term_max": 18,
+        "total_max": 36,
+        "programs": [
+          { "id": "exchange", "name": "교환학생 · 어학연수", "official": "해외교류(교환학생/어학연수) 프로그램", "dept": "국제교류지원팀" },
+          { "id": "disney", "name": "Disney College", "official": "Disney College", "dept": "국제교류지원팀" },
+          { "id": "one-plus-one", "name": "1+1(영어+전공)", "official": "1+1(영어+전공)", "dept": "국제교류지원팀" }
+        ]
+      },
+      {
+        "id": "startup",
+        "name": "창업실습",
+        "term_min": 3,
+        "term_max": 6,
+        "total_max": 18,
+        "programs": [
+          { "id": "startup-club", "name": "창업동아리실습", "official": "창업동아리실습", "dept": "창업지원센터" },
+          { "id": "startup-company", "name": "창업기업실습", "official": "창업기업실습", "dept": "창업지원센터" }
+        ]
+      },
+      {
+        "id": "career",
+        "name": "진로탐색",
+        "term_min": 3,
+        "term_max": 9,
+        "total_max": 18,
+        "programs": [
+          { "id": "career-credit", "name": "진로탐색학점제", "official": "진로탐색학점제 프로그램", "dept": "진로취업지원팀" },
+          { "id": "career-design", "name": "상상설계진로", "official": "상상설계진로", "dept": "진로취업지원팀" }
+        ]
+      }
+    ]
+  },
+  "online": {
+    "source": "한성대학교 학사제도 안내 'K-MOOC 학점인정', https://hansung.ac.kr/hansung/6241/subview.do (최종 수정 2026.11.17)",
+    "note": "재학 중 최대 3학점, 자율교양, P/F. 본교가 개발한 강좌에 한해 3학점을 더해 최대 6학점까지 인정한다. 학점은 과목마다 총 동영상 시간과 학습인정시간을 모두 채워야 한다. 조기 취업자는 최대 12학점이지만 화면에 넣지 않았다. 학기당·과목당 한도는 같은 안내의 본문(1학점)과 표(3학점)가 달라 표를 따르고, 학기당 한도는 두지 않았다.",
+    "groups": [
+      {
+        "id": "kmooc",
+        "name": "K-MOOC",
+        "total_max": 3,
+        "own": { "org": "HansungK", "name": "한성대 강좌", "extra_max": 3 },
+        "credits": [
+          { "credits": 3, "hours": 45, "video_minutes": 1125 },
+          { "credits": 2, "hours": 30, "video_minutes": 750 },
+          { "credits": 1, "hours": 15, "video_minutes": 375 }
+        ]
+      }
+    ]
+  }
+}

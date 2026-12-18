@@ -30,11 +30,15 @@ def test_done(ob: Onboarding, catalog: Catalog) -> bool:
 
 def step_ids(ob: Onboarding) -> list[str]:
     if ob.branch == "confirmed":
-        return ["summary", "interest", *(["test"] if ob.interest_unknown else []), "draft"]
+        return ["summary", "draft"]
     if ob.branch in ("freshman", "undeclared"):
         if ob.way == "browse":  # 직접 둘러보기: 1트랙 후보를 담고 조합을 만든다
             return ["rules", "browse", "combos"]
-        return ["rules", "test", "track1", "direction", "track2"]
+        if ob.way == "test":  # 전에 테스트로 시작한 학생. 지금은 "아직 모르겠어요"를 고르면 테스트로 간다
+            return ["rules", "test", "track1", "direction", "track2"]
+        if ob.career_unknown:
+            return ["rules", "career", "test", "track1", "direction", "track2"]
+        return ["rules", "career", "job", "track1", "track2"]  # 하고 싶은 일로 찾기
     if ob.branch == "first_year_done":
         return ["analysis", "track1", "track2", "draft"]
     return ["rules", *([] if ob.single else ["direction", "track2"]), "draft"]  # dept_major
@@ -46,7 +50,8 @@ def _done_checks(ob: Onboarding, catalog: Catalog) -> dict[str, Callable[[], boo
         "summary": passed("summary"),
         "analysis": passed("analysis"),
         "rules": passed("rules"),
-        "interest": lambda: bool(ob.interest_fields) or ob.interest_unknown,
+        "career": lambda: ob.career is not None or ob.career_unknown,
+        "job": lambda: ob.job is not None,
         "test": lambda: test_done(ob, catalog),
         "track1": lambda: ob.track1 is not None,
         "direction": lambda: ob.direction is not None,

@@ -29,7 +29,14 @@ export function useAddItem(roadmapId: number, term: RoadmapTerm) {
     mutationFn: ({ lane, name, activity, ...rest }: NewItem) =>
       term.state === "done"
         ? roadmapApi.addPast({ ...at, lane, name, activity })
-        : roadmapApi.addItem({ ...at, lane, name, activity, ...rest, roadmap_id: roadmapId }),
+        : roadmapApi.addItem({
+            ...at,
+            lane,
+            name,
+            activity,
+            ...rest,
+            roadmap_id: roadmapId,
+          }),
     ...settle,
   });
   const removing = useMutation({ mutationFn: roadmapApi.removeItem, ...settle });

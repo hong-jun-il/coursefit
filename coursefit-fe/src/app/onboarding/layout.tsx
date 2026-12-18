@@ -1,12 +1,7 @@
 import type { ReactNode } from "react";
-import { OnboardingHeader } from "@/components/layout/OnboardingHeader";
+import { OnboardingFrame } from "@/features/onboarding/components/OnboardingFrame";
 
-/** 온보딩 공통 틀. 헤더는 여기에 한 번만 두고, 아래 내용만 단계마다 바뀐다. 화면 틀은 최상위 레이아웃에 있다. */
+/** 온보딩 공통 틀. 헤더와 데스크톱의 배치는 OnboardingFrame이 맡는다. */
 export default function OnboardingLayout({ children }: { children: ReactNode }) {
-  return (
-    <>
-      <OnboardingHeader />
-      {children}
-    </>
-  );
+  return <OnboardingFrame>{children}</OnboardingFrame>;
 }

@@ -4,7 +4,8 @@ import Image from "next/image";
 import { useId, useRef, useState } from "react";
 import { BottomBar } from "@/components/layout/BottomBar";
 import { Avatar, FilterChips } from "@/components/ui";
-import { errorMessage } from "@/lib/api";
+import { CloseIcon } from "@/components/ui/icons";
+import { ApiError, errorMessage } from "@/lib/api";
 import { toast } from "@/stores/toastStore";
 import type { Photo, PostInput, TrackName } from "@/types/community";
 import { cn } from "@/utils/cn";
@@ -54,7 +55,7 @@ export function PostForm({
   async function upload(key: string, file: File) {
     try {
       const small = await shrink(file);
-      if (small.size > TOO_BIG) throw new Error("사진은 한 장에 10MB까지 올릴 수 있어요.");
+      if (small.size > TOO_BIG) throw new ApiError(413, "사진은 한 장에 10MB까지 올릴 수 있어요.");
       const photo = await communityApi.uploadPhoto(small);
       setSlots((prev) => prev.map((slot) => (slot.key === key ? { key, photo } : slot)));
     } catch (error) {
@@ -128,7 +129,7 @@ export function PostForm({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             maxLength={60}
-            className={`${FIELD} h-[52px] text-[15.5px] font-semibold`}
+            className={`${FIELD} h-[52px] text-base font-semibold`}
           />
         </div>
         <div className="flex flex-col gap-2">
@@ -140,7 +141,7 @@ export function PostForm({
             value={body}
             onChange={(e) => setBody(e.target.value)}
             maxLength={5000}
-            className={`${FIELD} field-sizing-content max-h-[320px] min-h-[120px] resize-none py-3.5 text-[15px] leading-[1.6]`}
+            className={`${FIELD} field-sizing-content max-h-[320px] min-h-[120px] resize-none py-3.5 text-base leading-[1.6]`}
           />
         </div>
       </div>
@@ -156,7 +157,7 @@ export function PostForm({
             <button
               type="button"
               onClick={() => picker.current?.click()}
-              className="border-line-dash text-primary-strong flex size-[76px] flex-col items-center justify-center gap-1 rounded-xl border-[1.5px] border-dashed text-xs font-bold transition-opacity duration-150 active:opacity-60"
+              className="border-line-dash text-primary-strong press flex size-[76px] flex-col items-center justify-center gap-1 rounded-xl border-[1.5px] border-dashed text-xs font-bold"
             >
               <svg
                 width="22"
@@ -195,7 +196,7 @@ export function PostForm({
                   alt={`사진 ${i + 1}`}
                   fill
                   unoptimized
-                  className="rounded-xl object-cover"
+                  className="rounded-xl object-cover outline outline-1 -outline-offset-1 outline-black/10"
                 />
               ) : (
                 <span
@@ -209,9 +210,9 @@ export function PostForm({
                   type="button"
                   onClick={() => drop(slot)}
                   aria-label={`사진 ${i + 1} 빼기`}
-                  className="bg-ink absolute -top-1.5 -right-1.5 flex size-6 items-center justify-center rounded-full text-xs font-bold text-white"
+                  className="bg-ink absolute -top-1.5 -right-1.5 flex size-6 items-center justify-center rounded-full text-white"
                 >
-                  ✕
+                  <CloseIcon size={12} />
                 </button>
               )}
             </div>
@@ -222,7 +223,7 @@ export function PostForm({
         <button
           type="submit"
           disabled={!ready || pending}
-          className="bg-primary disabled:bg-line-strong h-14 w-full rounded-2xl text-[16.5px] font-bold text-white transition-colors duration-200"
+          className="press bg-primary disabled:bg-line-strong h-14 w-full rounded-2xl text-[16.5px] font-bold text-white"
         >
           {initial ? "수정" : "등록"}
         </button>

@@ -1,0 +1,428 @@
+{
+  "meta": {
+    "source": "2026 트랙가이드북의 트랙별 \"졸업 후 진로\" (careers.json). 직업 이름은 가이드북에 적힌 그대로다",
+    "note": "하는 일 묶음(jobs)은 학교 자료가 아니라 이 서비스가 나눈 것이다. 트랙의 순서는 관련이 큰 순서로 팀이 정했다. 가이드북에 회사나 분야만 적힌 트랙은 그 분야 이름을 쓴다"
+  },
+  "jobs": [
+    {
+      "id": "app_web",
+      "field": "it",
+      "label": "앱·웹 개발",
+      "sub": "클라우드 개발자, 백엔드 개발자",
+      "units": [
+        { "unit_id": "eng-4889", "titles": ["스마트 앱 & 서비스 개발자", "모바일콘텐츠 기획자"] },
+        { "unit_id": "eng-4910", "titles": ["클라우드 개발자", "데이터베이스 설계 및 개발자"] },
+        { "unit_id": "eng-4896", "titles": ["백엔드 개발자", "소프트웨어 엔지니어"] },
+        { "unit_id": "eng-4903", "titles": ["2D/3D 모바일 어플리케이션 개발자"] },
+        { "unit_id": "crecon-2770", "titles": ["웹/앱 기획/제작자"] },
+        { "unit_id": "hmnart-5622", "titles": ["문화유산 앱 개발자"] }
+      ]
+    },
+    {
+      "id": "data_ai",
+      "field": "it",
+      "label": "데이터·AI",
+      "sub": "데이터 엔지니어, AI 엔지니어",
+      "units": [
+        { "unit_id": "eng-4896", "titles": ["데이터 엔지니어", "AI 엔지니어", "데이터사이언티스트"] },
+        { "unit_id": "crecon-2779", "titles": ["데이터 분석 과학 분야", "AI 관련 IT 솔루션 분야"] },
+        { "unit_id": "eng-5022", "titles": ["데이터 기반 컨설팅 및 문제 해결"] },
+        { "unit_id": "sclscn-5338", "titles": ["비즈니스 분석 전문가", "공급망 분석가"] },
+        { "unit_id": "eng-4917", "titles": ["AI·신호처리 개발자"] },
+        { "unit_id": "hmnart-5622", "titles": ["데이터 및 정보분석가"] },
+        { "unit_id": "sclscn-5297", "titles": ["공공데이터분석가"] }
+      ]
+    },
+    {
+      "id": "system",
+      "field": "it",
+      "label": "시스템·네트워크",
+      "sub": "네트워크 시스템 개발자, 데이터베이스 관리자",
+      "units": [
+        { "unit_id": "eng-4910", "titles": ["네트워크 및 시스템 관리자", "시스템 통합(SI) 업무"] },
+        { "unit_id": "eng-4889", "titles": ["네트워크 시스템 개발자", "정보시스템 운영자"] },
+        { "unit_id": "eng-4917", "titles": ["통신·네트워크 엔지니어", "네트워크·인프라 운영"] },
+        { "unit_id": "eng-4896", "titles": ["데이터베이스 관리자"] }
+      ]
+    },
+    {
+      "id": "security",
+      "field": "it",
+      "label": "보안",
+      "sub": "시스템 보안 전문가, 네트워크 보안 전문가",
+      "units": [
+        { "unit_id": "crecon-2789", "titles": ["시스템 보안 전문가", "네트워크 보안 전문가", "취약성 분석 전문가"] },
+        { "unit_id": "eng-4889", "titles": ["금융 및 보안 솔루션 개발자"] }
+      ]
+    },
+    {
+      "id": "game_xr",
+      "field": "it",
+      "label": "게임·가상현실 개발",
+      "sub": "게임프로그래밍 개발자, 메타버스 응용 개발자",
+      "units": [
+        { "unit_id": "eng-4903", "titles": ["게임프로그래밍 개발자", "메타버스 응용 개발자"] },
+        { "unit_id": "eng-4889", "titles": ["모바일 게임 개발자"] },
+        { "unit_id": "design-5168", "titles": ["게임 시스템 기획자", "게임엔진 테크니컬 아티스트"] }
+      ]
+    },
+    {
+      "id": "ux",
+      "field": "design",
+      "label": "UX·UI 디자인",
+      "sub": "UX디자이너, 앱디자이너",
+      "units": [
+        { "unit_id": "design-5175", "titles": ["UX디자이너", "UI디자이너", "앱디자이너"] },
+        { "unit_id": "design-5126", "titles": ["UX/UI디자이너", "GUI디자이너", "UX기획자"] },
+        { "unit_id": "design-5168", "titles": ["UI 디자이너"] }
+      ]
+    },
+    {
+      "id": "visual",
+      "field": "design",
+      "label": "시각·브랜드 디자인",
+      "sub": "그래픽디자이너, 브랜드디자이너",
+      "units": [
+        { "unit_id": "design-5147", "titles": ["그래픽디자이너", "브랜드디자이너", "패키지디자이너"] },
+        { "unit_id": "design-5126", "titles": ["브랜드디자이너", "디지털미디어디자이너"] }
+      ]
+    },
+    {
+      "id": "product",
+      "field": "design",
+      "label": "제품 디자인",
+      "sub": "IT제품디자이너, 가구디자이너",
+      "units": [
+        { "unit_id": "design-5175", "titles": ["IT제품디자이너", "운송수단디자이너", "가구디자이너"] },
+        { "unit_id": "design-5147", "titles": ["아트상품디자이너", "굿즈디자이너"] }
+      ]
+    },
+    {
+      "id": "video",
+      "field": "design",
+      "label": "영상·애니메이션",
+      "sub": "애니메이션 감독, 모션그래픽디자이너",
+      "units": [
+        { "unit_id": "design-5133", "titles": ["애니메이션 감독", "영화감독 및 프로듀서", "모션그래픽디자이너"] },
+        { "unit_id": "design-5126", "titles": ["방송 및 드라마 제작자"] },
+        { "unit_id": "design-5168", "titles": ["방송,영상 디자이너"] },
+        { "unit_id": "eng-4903", "titles": ["영상기반 콘텐츠 제작자"] },
+        { "unit_id": "hmnart-5636", "titles": ["영상콘텐츠 기획전문가"] }
+      ]
+    },
+    {
+      "id": "game_art",
+      "field": "design",
+      "label": "게임·캐릭터",
+      "sub": "게임 아트디렉터, 캐릭터 디자이너",
+      "units": [
+        { "unit_id": "design-5168", "titles": ["게임 아트디렉터", "캐릭터 디자이너", "3D 모델러"] },
+        { "unit_id": "design-5133", "titles": ["캐릭터디자이너", "게임그래픽디자이너"] }
+      ]
+    },
+    {
+      "id": "fashion",
+      "field": "design",
+      "label": "패션·뷰티",
+      "sub": "패션디자이너, 메이크업 아티스트",
+      "units": [
+        { "unit_id": "design-5112", "titles": ["패션디자이너", "텍스타일디자이너", "패션스타일리스트"] },
+        { "unit_id": "design-5119", "titles": ["패션테크니컬디자이너", "패션저널 에디터", "엔터테인먼트 스타일리스트"] },
+        { "unit_id": "design-5105", "titles": ["패션상품기획자", "비주얼머천다이저"] },
+        { "unit_id": "design-5182", "titles": ["헤어 디자이너", "메이크업 아티스트", "네일 아티스트"] }
+      ]
+    },
+    {
+      "id": "space",
+      "field": "design",
+      "label": "공간·전시",
+      "sub": "전시기획자, 큐레이터(학예사)",
+      "units": [
+        { "unit_id": "design-5154", "titles": ["뉴미디어 전시기획자", "백화점VMD", "화장품매장 VMD"] },
+        { "unit_id": "design-5161", "titles": ["인테리어디자인", "건축디자인", "전시디자인"] },
+        { "unit_id": "hmnart-5657", "titles": ["전시기획자", "큐레이터(학예사)"] },
+        { "unit_id": "hmnart-5629", "titles": ["전시기획자"] }
+      ]
+    },
+    {
+      "id": "story",
+      "field": "design",
+      "label": "글·이야기 콘텐츠",
+      "sub": "방송구성작가, 콘텐츠기획자",
+      "units": [
+        { "unit_id": "crecon-2770", "titles": ["방송구성작가", "콘텐츠기획자", "카피라이터"] },
+        { "unit_id": "hmnart-5643", "titles": ["카피라이터", "기자", "방송인"] },
+        { "unit_id": "hmnart-5636", "titles": ["개인미디어 콘텐츠 크리에이터", "축제 및 이벤트 기획자"] },
+        { "unit_id": "hmnart-5622", "titles": ["문화콘텐츠기획자", "디지털출판전문가"] },
+        { "unit_id": "design-5133", "titles": ["웹툰작가(만화가)"] }
+      ]
+    },
+    {
+      "id": "art",
+      "field": "design",
+      "label": "미술·무용",
+      "sub": "일러스트레이터, 안무가",
+      "units": [
+        { "unit_id": "hmnart-5650", "titles": ["동양화 화가", "서예가", "일러스트레이터"] },
+        { "unit_id": "hmnart-5657", "titles": ["서양화 화가", "일러스트레이터", "비평가"] },
+        { "unit_id": "hmnart-5664", "titles": ["한국무용 지도자", "안무가"] },
+        { "unit_id": "hmnart-5671", "titles": ["전문무용수", "안무가", "무용평론가"] },
+        { "unit_id": "hmnart-5678", "titles": ["전문무용수", "안무가", "무대디자이너"] }
+      ]
+    },
+    {
+      "id": "marketing",
+      "field": "business",
+      "label": "마케팅·홍보",
+      "sub": "마케팅 관리자, 홍보 전문가",
+      "units": [
+        { "unit_id": "sclscn-5330", "titles": ["마케팅 관리자", "홍보 전문가", "패션마케터"] },
+        { "unit_id": "sclscn-5269", "titles": ["광고·홍보 기획자", "문화마케터"] },
+        { "unit_id": "sclscn-5338", "titles": ["디지털 퍼포먼스 마케터", "마케팅 분석가"] },
+        { "unit_id": "sclscn-5262", "titles": ["국제의료마케팅전문가", "한류마케팅전문가"] },
+        { "unit_id": "design-5105", "titles": ["패션마케터", "디지털 마케터"] },
+        { "unit_id": "crecon-2770", "titles": ["콘텐츠 마케터", "홍보전문가"] },
+        { "unit_id": "hmnart-5579", "titles": ["마케팅사무원", "광고기획자"] }
+      ]
+    },
+    {
+      "id": "brand",
+      "field": "business",
+      "label": "브랜드·상품 기획",
+      "sub": "브랜드 매니저, 상품기획자",
+      "units": [
+        { "unit_id": "sclscn-5330", "titles": ["브랜드, 상품 관리자"] },
+        { "unit_id": "sclscn-5269", "titles": ["상품기획자", "여행상품개발전문가"] },
+        { "unit_id": "sclscn-5338", "titles": ["앱 비즈니스 기획자", "콘텐츠사업 기획자"] },
+        { "unit_id": "design-5105", "titles": ["브랜드 매니저", "패션상품기획자"] },
+        { "unit_id": "design-5182", "titles": ["뷰티 브랜드 매니저"] },
+        { "unit_id": "hmnart-5629", "titles": ["문화상품기획자", "여행기획자"] }
+      ]
+    },
+    {
+      "id": "hr",
+      "field": "business",
+      "label": "인사·노무",
+      "sub": "인적자원관리자, 노무사",
+      "units": [
+        { "unit_id": "sclscn-5330", "titles": ["인적자원관리자", "노무사"] },
+        { "unit_id": "sclscn-5297", "titles": ["인사담당자"] },
+        { "unit_id": "sclscn-5305", "titles": ["민간기업 인사/재무 사무원"] }
+      ]
+    },
+    {
+      "id": "account",
+      "field": "business",
+      "label": "회계·재무",
+      "sub": "공인회계사, 세무사",
+      "units": [
+        { "unit_id": "sclscn-5346", "titles": ["공인회계사", "세무사", "재무담당자"] },
+        { "unit_id": "sclscn-5269", "titles": ["재무관리자", "국제재무위험관리사(FRM)"] },
+        { "unit_id": "sclscn-5338", "titles": ["회계·재무 데이터 분석가"] },
+        { "unit_id": "sclscn-5297", "titles": ["재무담당자"] }
+      ]
+    },
+    {
+      "id": "finance",
+      "field": "business",
+      "label": "금융·투자",
+      "sub": "은행원, 애널리스트",
+      "units": [
+        { "unit_id": "sclscn-5276", "titles": ["은행원", "애널리스트", "금융투자회사 직원"] },
+        { "unit_id": "sclscn-5283", "titles": ["은행원", "애널리스트", "금융투자회사 직원"] },
+        { "unit_id": "sclscn-5346", "titles": ["신용평가사", "리스크관리자"] },
+        { "unit_id": "sclscn-5315", "titles": ["부동산자산운용사", "부동산신탁회사"] },
+        { "unit_id": "sclscn-5262", "titles": ["국제금융사무원", "외환딜러"] },
+        { "unit_id": "sclscn-5338", "titles": ["핀테크(FinTech) 기획자"] }
+      ]
+    },
+    {
+      "id": "trade",
+      "field": "business",
+      "label": "무역·유통",
+      "sub": "무역사무원, 유통관리자",
+      "units": [
+        { "unit_id": "sclscn-5262", "titles": ["무역사무원", "물류관리사", "관세사"] },
+        { "unit_id": "sclscn-5269", "titles": ["영업관리전문가", "유통관리사"] },
+        { "unit_id": "sclscn-5330", "titles": ["유통관리자"] },
+        { "unit_id": "hmnart-5579", "titles": ["무역사무원", "해외영업원"] },
+        { "unit_id": "design-5105", "titles": ["바이어", "유통관리사"] },
+        { "unit_id": "eng-4994", "titles": ["물류시스템 기획관리자"] }
+      ]
+    },
+    {
+      "id": "startup",
+      "field": "business",
+      "label": "창업·경영",
+      "sub": "중소벤처경영자, 경영컨설턴트",
+      "units": [
+        { "unit_id": "crecon-7500", "titles": ["스타트업 창업가", "민간기업 사업기획자", "투자심사역"] },
+        { "unit_id": "sclscn-5330", "titles": ["중소벤처경영자", "경영컨설턴트"] },
+        { "unit_id": "sclscn-5338", "titles": ["IT 및 하이테크 분야의 창업가"] },
+        { "unit_id": "eng-4994", "titles": ["비즈니스 기획관리자", "SAP ERP 컨설턴트"] },
+        { "unit_id": "eng-5022", "titles": ["SAP ERP 컨설턴트"] },
+        { "unit_id": "design-5105", "titles": ["패션창업가"] }
+      ]
+    },
+    {
+      "id": "officer",
+      "field": "public",
+      "label": "공무원·공공기관",
+      "sub": "경찰공무원, 교육행정직 공무원",
+      "units": [
+        { "unit_id": "sclscn-5297", "titles": ["경찰공무원", "소방공무원", "세무직 공무원"] },
+        { "unit_id": "sclscn-5305", "titles": ["교육행정직 공무원", "외무공무원", "군무원"] },
+        { "unit_id": "sclscn-5323", "titles": ["도시직 공무원", "교통직 공무원"] },
+        { "unit_id": "sclscn-5346", "titles": ["조세공무원"] },
+        { "unit_id": "sclscn-5315", "titles": ["한국자산관리공사", "한국주택금융공사"] },
+        { "unit_id": "hmnart-5643", "titles": ["공무원", "공기업 행정직"] },
+        { "unit_id": "eng-4910", "titles": ["공공기관 전산직"] }
+      ]
+    },
+    {
+      "id": "policy",
+      "field": "public",
+      "label": "정책·조사 연구",
+      "sub": "사회과학연구원, 여론조사 전문가",
+      "units": [
+        { "unit_id": "sclscn-5305", "titles": ["사회과학연구원", "여론조사 전문가"] },
+        { "unit_id": "sclscn-5297", "titles": ["사회과학연구원", "통계 및 설문조사원"] },
+        { "unit_id": "sclscn-5276", "titles": ["경제동향전문가", "경제산업분석가"] },
+        { "unit_id": "sclscn-5283", "titles": ["경제동향전문가", "경제산업분석가"] },
+        { "unit_id": "crecon-2770", "titles": ["콘텐츠 정책 연구원"] }
+      ]
+    },
+    {
+      "id": "teach",
+      "field": "public",
+      "label": "교육·강의",
+      "sub": "미술교사, 예술강사",
+      "units": [
+        { "unit_id": "hmnart-5586", "titles": ["국내 초중등학교 KSL 교원", "해외 초중등학교 KFL 교원", "해외 파견 교원"] },
+        { "unit_id": "hmnart-5643", "titles": ["초·중등 학교·학원 영어 교육자"] },
+        { "unit_id": "hmnart-5650", "titles": ["미술교사", "미술학원강사"] },
+        { "unit_id": "hmnart-5657", "titles": ["미술교사", "미술학원강사"] },
+        { "unit_id": "hmnart-5664", "titles": ["문화예술교육 지도자", "유아발레 지도자"] },
+        { "unit_id": "hmnart-5671", "titles": ["예술강사", "문화예술지도자"] },
+        { "unit_id": "hmnart-5678", "titles": ["예술강사", "문화예술지도자"] },
+        { "unit_id": "design-5182", "titles": ["뷰티 강사"] },
+        { "unit_id": "crecon-2789", "titles": ["정보보호 교육 강사"] }
+      ]
+    },
+    {
+      "id": "library",
+      "field": "public",
+      "label": "도서관·기록물",
+      "sub": "데이터 전문 사서, 기록물관리사",
+      "units": [
+        { "unit_id": "hmnart-5615", "titles": ["전산직 사서", "국공립/사립대학도서관"] },
+        { "unit_id": "hmnart-5622", "titles": ["데이터 전문 사서", "디지털 큐레이터", "기록물 큐레이터"] },
+        { "unit_id": "hmnart-5629", "titles": ["기록물관리사"] },
+        { "unit_id": "hmnart-5636", "titles": ["기록물관리사"] }
+      ]
+    },
+    {
+      "id": "heritage",
+      "field": "public",
+      "label": "역사·문화유산",
+      "sub": "학예연구사, 문화유산교육사",
+      "units": [
+        { "unit_id": "hmnart-5629", "titles": ["학예연구사", "매장문화재발굴조사원", "미술품 감정평가사"] },
+        { "unit_id": "hmnart-5636", "titles": ["문화유산교육사", "문화재감정사"] },
+        { "unit_id": "hmnart-5650", "titles": ["문화재수리기술자", "큐레이터(학예사)"] }
+      ]
+    },
+    {
+      "id": "global",
+      "field": "public",
+      "label": "통역·국제교류",
+      "sub": "통역사, 국제기구공무원",
+      "units": [
+        { "unit_id": "hmnart-5579", "titles": ["번역가", "통역사", "국제협력사무원"] },
+        { "unit_id": "hmnart-5643", "titles": ["전문 통·번역자"] },
+        { "unit_id": "crecon-2770", "titles": ["국제교류 전문가"] },
+        { "unit_id": "sclscn-5297", "titles": ["국제기구공무원"] },
+        { "unit_id": "sclscn-5305", "titles": ["비정부기구(NGO)전문가"] },
+        { "unit_id": "sclscn-5262", "titles": ["국제회의기획자"] }
+      ]
+    },
+    {
+      "id": "city",
+      "field": "public",
+      "label": "도시·교통·부동산",
+      "sub": "도시재생전문가, 주택관리사",
+      "units": [
+        { "unit_id": "sclscn-5323", "titles": ["도시재생전문가", "유비쿼터스도시기획자", "교통기사"] },
+        { "unit_id": "sclscn-5315", "titles": ["부동산자산관리", "주택관리사"] },
+        { "unit_id": "sclscn-5305", "titles": ["도시개발전문가"] },
+        { "unit_id": "crecon-2798", "titles": ["교통/도시 설계 전문가"] }
+      ]
+    },
+    {
+      "id": "semicon",
+      "field": "engineering",
+      "label": "반도체·전자",
+      "sub": "반도체설계업체 개발자, 전자기기 업체 개발자",
+      "units": [
+        { "unit_id": "eng-4924", "titles": ["반도체설계업체 개발자", "팹리스업체 연구개발자", "전자기기 업체 개발자"] },
+        { "unit_id": "eng-4917", "titles": ["반도체 설계·공정 엔지니어", "회로·하드웨어 설계"] },
+        { "unit_id": "eng-4938", "titles": ["반도체·장비"] }
+      ]
+    },
+    {
+      "id": "embedded",
+      "field": "engineering",
+      "label": "임베디드·IoT",
+      "sub": "임베디드시스템 개발자, IoT 시스템 개발자",
+      "units": [
+        { "unit_id": "eng-4917", "titles": ["임베디드·펌웨어 개발자", "IoT 시스템 개발자"] },
+        { "unit_id": "eng-4924", "titles": ["임베디드시스템 개발자"] },
+        { "unit_id": "eng-4889", "titles": ["임베디드 시스템 개발자", "IoT 및 웨어러블 소프트웨어 개발자"] },
+        { "unit_id": "crecon-2779", "titles": ["ICT 기술 융합 분야"] }
+      ]
+    },
+    {
+      "id": "robot",
+      "field": "engineering",
+      "label": "로봇·모빌리티",
+      "sub": "로봇·자율주행 개발자, 전동 기계 설계 전문가",
+      "units": [
+        { "unit_id": "eng-4938", "titles": ["로봇·자동화", "자동차·모빌리티"] },
+        { "unit_id": "crecon-2798", "titles": ["전동 기계 설계 전문가", "이동체 전력 기계 전문가"] },
+        { "unit_id": "eng-4917", "titles": ["로봇·자율주행 개발자"] }
+      ]
+    },
+    {
+      "id": "machine",
+      "field": "engineering",
+      "label": "기계·항공우주",
+      "sub": "기계설계·해석, 방산·항공우주",
+      "units": [
+        { "unit_id": "eng-4931", "titles": ["기계설계·해석", "방산·항공우주"] },
+        { "unit_id": "eng-4938", "titles": ["방산·항공우주"] },
+        { "unit_id": "crecon-2798", "titles": ["자동차/비행기/선박 제조 기업"] }
+      ]
+    },
+    {
+      "id": "factory",
+      "field": "engineering",
+      "label": "스마트팩토리·산업안전",
+      "sub": "스마트제조혁신 전문가, 산업안전관리자",
+      "units": [
+        { "unit_id": "eng-4994", "titles": ["스마트제조혁신 전문가", "산업안전관리자", "인간공학기술자"] },
+        { "unit_id": "eng-4931", "titles": ["스마트 제조·자동화"] },
+        { "unit_id": "eng-5022", "titles": ["SAP ERP 운영관리자", "의사결정 자동화 시스템 기획 및 설계"] }
+      ]
+    },
+    {
+      "id": "energy",
+      "field": "engineering",
+      "label": "전력·에너지",
+      "sub": "전력·에너지 제어 엔지니어",
+      "units": [
+        { "unit_id": "eng-4917", "titles": ["전력·에너지 제어 엔지니어"] },
+        { "unit_id": "crecon-2798", "titles": ["전력 기기 기업"] }
+      ]
+    }
+  ]
+}

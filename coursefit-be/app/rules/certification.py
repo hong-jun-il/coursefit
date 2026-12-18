@@ -14,6 +14,7 @@ from typing import Any
 from app.catalog import Catalog
 from app.models import Student
 from app.rules.progress import taken_term_index
+from app.rules.settle import ahead
 
 STATE_ORDER = {"planned": 0, "current": 1, "done": 2}
 
@@ -34,7 +35,7 @@ def _capstones(student: Student, plan: dict[str, Any] | None, catalog: Catalog, 
             year, term = _term(index_of[(c.taken_year, c.taken_term)])
             state = "done" if c.state == "done" else "current"
             out.append({"name": c.name, "year": year, "term": term, "state": state})
-    for t in (plan or {}).get("terms", []):
+    for t in ahead(student, plan or {})["terms"]:
         for item in t["items"]:
             if item["lane"] == "교과" and is_capstone(item.get("code"), item["name"]):
                 out.append({"name": item["name"], "year": t["year"], "term": t["term"], "state": "planned"})

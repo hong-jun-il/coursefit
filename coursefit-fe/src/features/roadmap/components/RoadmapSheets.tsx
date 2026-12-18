@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui";
 import { BottomSheet, SheetTitle } from "@/components/ui/BottomSheet";
+import { CloseIcon, MoreIcon } from "@/components/ui/icons";
 import { PopMenu, type PopItem } from "@/components/ui/PopMenu";
 import { errorMessage } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
@@ -93,7 +94,7 @@ export function RoadmapList({
         <button
           type="button"
           onClick={onCreate}
-          className="border-line-dash text-primary flex min-h-[52px] items-center justify-center rounded-[14px] border-[1.5px] border-dashed text-[14.5px] font-bold transition-opacity duration-150 active:opacity-60"
+          className="border-line-dash text-primary press flex min-h-[52px] items-center justify-center rounded-[14px] border-[1.5px] border-dashed text-[14.5px] font-bold"
         >
           + 새 로드맵
         </button>
@@ -347,9 +348,9 @@ function RenameRow({ roadmap, onClose }: { roadmap: RoadmapBrief; onClose: () =>
           type="button"
           onClick={onClose}
           aria-label="이름 변경 그만두기"
-          className="text-muted flex size-10 flex-none items-center justify-center text-[15px]"
+          className="text-muted flex size-10 flex-none items-center justify-center"
         >
-          ✕
+          <CloseIcon size={16} />
         </button>
       </form>
       {rename.error && <ErrorText>{errorMessage(rename.error)}</ErrorText>}
@@ -417,9 +418,9 @@ export function PickMainSheet({
                 type="button"
                 aria-label={`${roadmap.name} 이름 변경`}
                 onClick={() => setRenaming(roadmap.id)}
-                className="text-muted flex size-11 flex-none items-center justify-center text-lg font-extrabold transition-opacity duration-150 active:opacity-60"
+                className="text-muted flex size-11 flex-none items-center justify-center transition-opacity duration-150 active:opacity-60"
               >
-                <span aria-hidden="true">⋯</span>
+                <MoreIcon />
               </button>
             </div>
           );

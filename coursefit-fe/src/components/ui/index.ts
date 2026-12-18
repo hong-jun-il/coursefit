@@ -10,7 +10,6 @@ export { Meter } from "./Meter";
 export { CountUp, Fill, Intro, Rise, Track } from "./motion";
 export { Notice } from "./Notice";
 export { OptionCard } from "./OptionCard";
-export { PickCard } from "./PickCard";
 export { Spinner } from "./Spinner";
 export { Tabs } from "./Tabs";
 export { TextField } from "./TextField";

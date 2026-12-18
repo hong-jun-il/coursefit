@@ -166,6 +166,13 @@ def saved(student: PlannedDep, catalog: CatalogDep) -> dict[str, Any]:
     return {"items": items}
 
 
+class Pick(BaseModel):
+    lane: Literal["교과", "비교과", "자격증", "교외"]
+    name: str = Field(max_length=100)
+    year: int = Field(ge=1, le=8)
+    term: int = Field(ge=1, le=2)
+
+
 class Career(BaseModel):
     company: str | None = Field(default=None, max_length=20)
     role: str | None = Field(default=None, max_length=20)
@@ -173,6 +180,8 @@ class Career(BaseModel):
     school: str | None = Field(default=None, max_length=20)
     major: str | None = Field(default=None, max_length=20)
     note: str | None = Field(default=None, max_length=20)
+    word: str | None = Field(default=None, max_length=seniors.WORD_MAX)
+    picks: list[Pick] = Field(default_factory=list, max_length=seniors.PICKS_MAX)
 
 
 class Show(BaseModel):
@@ -184,6 +193,15 @@ class ShareIn(BaseModel):
     outcome: Literal["재학 중", "취업", "진학", "기타"]
     career: Career
     show: Show
+
+
+def _candidates(student: Student, catalog: Catalog) -> list[dict[str, Any]]:
+    """한마디에서 추천으로 고를 수 있는 것: 대표 로드맵에서 지금 학기까지 한 과목과 활동."""
+    view = my_view(student, catalog)
+    if view is None:
+        return []
+    data = seniors.snapshot(view, planned(student, catalog).program, grades=False)
+    return seniors.pick_candidates(data, student.year, student.term)
 
 
 def _settings_view(student: Student, catalog: Catalog) -> dict[str, Any]:
@@ -201,6 +219,7 @@ def _settings_view(student: Student, catalog: Catalog) -> dict[str, Any]:
         "year": student.year,
         "term": student.term,
         "tracks": _tracks(_me(planned(student, catalog)), catalog),
+        "candidates": _candidates(student, catalog),
     }
 
 
@@ -215,7 +234,7 @@ def put_my_settings(body: ShareIn, student: StudentDep, catalog: CatalogDep) -> 
     """공개 설정을 저장한다. 공개를 켜면 지금 대표 로드맵으로 공개 내용을 만든다."""
     if any(link.strip() and seniors.clean_link(link) is None for link in body.career.links):
         raise HTTPException(status_code=422, detail="링크 주소를 확인해 주세요.")
-    career = seniors.clean_career(body.outcome, body.career.model_dump())
+    career = seniors.clean_career(body.outcome, body.career.model_dump(), _candidates(student, catalog))
     missing = seniors.missing_field(body.outcome, career) if body.public else None
     if missing:
         raise HTTPException(status_code=422, detail=f"{missing}{'를' if missing == '직무' else '을'} 적어 주세요.")

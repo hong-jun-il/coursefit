@@ -17,7 +17,12 @@ SENIOR, JUNIOR = "2171001", "2471002"  # 21학번 웹공학 × 빅데이터 4학
 JOB = {
     "public": True,
     "outcome": "취업",
-    "career": {"company": "가상회사", "role": "앱 개발자", "links": ["github.com/mock", "  "]},
+    "career": {
+        "company": "가상회사",
+        "role": "앱 개발자",
+        "links": ["github.com/mock", "  "],
+        "word": "앱을 직접 출시해 보세요",
+    },
     "show": {"grades": False},
 }
 
@@ -38,13 +43,30 @@ def test_카드는_학생이_켠_것만_보여준다():
         "job": "앱 개발자",
         "place": "가상회사",
         "links": ["https://github.com/mock"],
+        "word": None,
+        "picks": [],
     }
     # 기업명을 끄면 직무만 보인다
     off = seniors.card(2021, "취업", job, {**on, "company": False}, 4, 2)
     assert (off["job"], off["place"]) == ("앱 개발자", None)
     # 결과를 끄면 진로도 링크도 없다
     hidden = seniors.card(2021, "취업", job, {**on, "outcome": False}, 4, 2)
-    assert hidden == {"cohort": "21학번", "result": None, "job": None, "place": None, "links": []}
+    assert hidden == {
+        "cohort": "21학번",
+        "result": None,
+        "job": None,
+        "place": None,
+        "links": [],
+        "word": None,
+        "picks": [],
+    }
+    # 한마디는 진로를 숨겨도 보인다
+    word = {
+        "word": "해커톤은 꼭 나가 보세요",
+        "picks": [{"lane": "비교과", "name": "교내 해커톤", "year": 3, "term": 1}],
+    }
+    shown = seniors.card(2021, "취업", word, {**on, "outcome": False}, 4, 2)
+    assert (shown["word"], shown["picks"]) == ("해커톤은 꼭 나가 보세요", ["교내 해커톤"])
     school = {"school": "한성대학교 대학원", "major": "인공지능"}
     grad = seniors.card(2024, "진학", school, {**on, "role": False}, 4, 2)
     assert (grad["result"], grad["job"], grad["place"]) == ("대학원", None, "한성대학교 대학원")
@@ -75,9 +97,52 @@ def test_열면_안_되는_링크는_받지_않는다(bad):
 def test_링크를_다듬는다():
     assert seniors.clean_link(" linkedin.com/in/mock ") == "https://linkedin.com/in/mock"
     assert seniors.clean_link("http://blog.example.com/a?b=1") == "http://blog.example.com/a?b=1"
-    career = seniors.clean_career("취업", {"company": "가상회사", "links": ["a.com", "https://a.com", "javascript:x"]})
-    assert career == {"company": "가상회사", "role": None, "links": ["https://a.com"]}
-    assert seniors.clean_career("재학 중", {"role": "x", "links": ["a.com"]}) == {"links": ["https://a.com"]}
+    career = seniors.clean_career(
+        "취업", {"company": "가상회사", "links": ["a.com", "https://a.com", "javascript:x"]}, []
+    )
+    assert career == {"company": "가상회사", "role": None, "links": ["https://a.com"], "word": None, "picks": []}
+    assert seniors.clean_career("재학 중", {"role": "x", "links": ["a.com"]}, [])["links"] == ["https://a.com"]
+
+
+def test_한마디는_조언_한_줄과_이미_한_것_가운데_세_개까지_추천한다():
+    data = {
+        "terms": [
+            {
+                "year": 2,
+                "term": 2,
+                "items": [{"lane": "교과", "name": "자료구조"}, {"lane": "비교과", "name": "해커톤"}],
+            },
+            {
+                "year": 3,
+                "term": 1,
+                "items": [{"lane": "교과", "name": "운영체제"}, {"lane": "비교과", "name": "해커톤"}],
+            },
+            {"year": 3, "term": 2, "items": [{"lane": "자격증", "name": "SQLD"}]},
+            {"year": 4, "term": 1, "items": [{"lane": "교외", "name": "하계 인턴십"}]},  # 아직 하지 않은 학기
+        ]
+    }
+    candidates = seniors.pick_candidates(data, 3, 2)
+    # 최근 학기부터, 같은 것은 마지막으로 한 학기로 한 번만
+    assert [(c["name"], c["year"], c["term"]) for c in candidates] == [
+        ("SQLD", 3, 2),
+        ("운영체제", 3, 1),
+        ("해커톤", 3, 1),
+        ("자료구조", 2, 2),
+    ]
+    picks = [
+        {"lane": "교외", "name": "하계 인턴십", "year": 4, "term": 1},  # 하지 않은 것은 고를 수 없다
+        {"lane": "비교과", "name": "해커톤", "year": 1, "term": 1},  # 학기는 후보의 것을 쓴다
+        {"lane": "비교과", "name": "해커톤", "year": 3, "term": 1},
+        {"lane": "교과", "name": "자료구조", "year": 2, "term": 2},
+        {"lane": "자격증", "name": "SQLD", "year": 3, "term": 2},
+        {"lane": "교과", "name": "운영체제", "year": 3, "term": 1},
+    ]
+    career = seniors.clean_career("재학 중", {"word": "  해커톤은   꼭 나가 보세요 ", "picks": picks}, candidates)
+    assert career["word"] == "해커톤은 꼭 나가 보세요"
+    assert [(p["name"], p["year"]) for p in career["picks"]] == [("해커톤", 3), ("자료구조", 2), ("SQLD", 3)]
+    assert seniors.missing_field("재학 중", {**career, "word": None}) == "조언 한 줄"
+    assert seniors.missing_field("취업", {"word": "x"}) == "직무"  # 진로 칸부터 알려 준다
+    assert seniors.missing_field("재학 중", career) is None
 
 
 def test_공개_내용에는_자리만_잡은_항목과_이름이_없고_성적은_켰을_때만_넣는다():
@@ -250,12 +315,21 @@ def test_공개한_로드맵을_랭킹과_상세에서_보고_담는다(client):
     settings = _publish(client, senior)
     assert client.get("/api/roadmap", headers=senior).json()["shared"] is True
     assert settings["public"] is True and settings["career"]["company"] == "가상회사"
+    # 추천으로 고를 수 있는 것은 지금 학기까지 한 것뿐이다 (후배는 3학년 2학기)
+    later = client.get("/api/seniors/me", headers=junior).json()["candidates"]
+    assert later and all((c["year"], c["term"]) <= (3, 2) for c in later)
+    # 고른 추천과 조언 한 줄이 카드에 나온다
+    picks = [c for c in settings["candidates"] if c["name"] == "하계 인턴십"]
+    assert len(picks) == 1  # 4학년 2학기는 선배의 지금 학기다
+    settings = _publish(client, senior, {**JOB, "career": {**JOB["career"], "picks": picks}})
+    assert [p["name"] for p in settings["career"]["picks"]] == ["하계 인턴십"]
 
     ranking = client.get("/api/seniors/ranking?scope=all", headers=junior).json()
     [item] = ranking["items"]
     assert (item["cohort"], item["result"], item["job"]) == ("21학번", "취업", "앱 개발자")
     assert item["links"] == ["https://github.com/mock"]
     assert item["place"] == "가상회사" and item["tracks"] == ["웹공학트랙", "빅데이터트랙"]
+    assert (item["word"], item["picks"]) == ("앱을 직접 출시해 보세요", ["하계 인턴십"])
     assert item["saves"] == 0 and item["mine"] is False
     assert ranking["ranked"] is False and len(item["published_at"]) == 10  # 저장이 하나도 없으면 순위가 없다
     assert item["activities"] == {"items": [{"lane": "교외", "name": "하계 인턴십"}], "more": 0}
@@ -411,5 +485,10 @@ def test_공개한_로드맵은_계획을_바꾸면_따라_바뀐다(client):
         "school": None,
         "major": None,
         "note": None,
+        "word": "앱을 직접 출시해 보세요",
+        "picks": [],
     }
+    # 조언 한 줄 없이는 공개할 수 없다
+    r = client.put("/api/seniors/me", headers=senior, json={**JOB, "career": {**JOB["career"], "word": " "}})
+    assert r.status_code == 422 and r.json()["detail"] == "조언 한 줄을 적어 주세요."
     assert client.get(f"/api/seniors/{shared_id}", headers=junior).json()["job"] == "4학년 2학기"

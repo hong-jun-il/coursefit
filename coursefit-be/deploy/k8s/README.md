@@ -5,20 +5,20 @@
 
 ## 파일
 
-| 파일                      | 무엇                                          |
-| ------------------------- | --------------------------------------------- |
-| `../../Dockerfile`        | 백엔드 이미지 (coursefit-be 폴더에 있다)      |
-| `00-namespace.yaml`       | 네임스페이스 `coursefit`                      |
-| `20-secret.example.yaml`  | DB·Redis 계정과 접속 주소. 로컬(kind) 연습용. 운영 서버는 `../secrets`가 금고에서 만든다 |
-| `30-postgres.yaml`        | PostgreSQL StatefulSet + PVC + Service        |
-| `35-redis.yaml`           | Redis Deployment + Service (디스크에 쓰지 않는다) |
-| `40-backend.yaml`         | 백엔드 Deployment + Service (DB 대기 포함)    |
-| `45-traefik.yaml`         | Traefik 설정: https로 돌리기, 인증서 자동 발급 (k3s 전용) |
-| `50-ingress.yaml`         | 바깥 요청을 백엔드로. `/api`만 연다 (k3s Traefik) |
-| `60-collect.yaml`         | 비교과 수집 CronJob (매일 05:00, 12:00)       |
-| `62-collect-lectures.yaml` | 개설 강의 수집 CronJob (매일 04:30. 실패하면 05:30, 06:30에 다시) |
-| `65-clean-photos.yaml`    | 쓰지 않는 커뮤니티 사진 정리 CronJob (매일 04:30) |
-| `70-network-policy.yaml`  | 파드마다 통신할 수 있는 곳 (NetworkPolicy)    |
+| 파일                       | 무엇                                                                                     |
+| -------------------------- | ---------------------------------------------------------------------------------------- |
+| `../../Dockerfile`         | 백엔드 이미지 (coursefit-be 폴더에 있다)                                                 |
+| `00-namespace.yaml`        | 네임스페이스 `coursefit`                                                                 |
+| `20-secret.example.yaml`   | DB·Redis 계정과 접속 주소. 로컬(kind) 연습용. 운영 서버는 `../secrets`가 금고에서 만든다 |
+| `30-postgres.yaml`         | PostgreSQL StatefulSet + PVC + Service                                                   |
+| `35-redis.yaml`            | Redis Deployment + Service (디스크에 쓰지 않는다)                                        |
+| `40-backend.yaml`          | 백엔드 Deployment + Service (DB 대기 포함)                                               |
+| `45-traefik.yaml`          | Traefik 설정: https로 돌리기, 인증서 자동 발급 (k3s 전용)                                |
+| `50-ingress.yaml`          | 바깥 요청을 백엔드로. `/api`만 연다 (k3s Traefik)                                        |
+| `60-collect.yaml`          | 비교과 수집 CronJob (매일 05:00, 12:00)                                                  |
+| `62-collect-lectures.yaml` | 개설 강의 수집 CronJob (매일 04:30. 실패하면 05:30, 06:30에 다시)                        |
+| `65-clean-photos.yaml`     | 쓰지 않는 커뮤니티 사진 정리 CronJob (매일 04:30)                                        |
+| `70-network-policy.yaml`   | 파드마다 통신할 수 있는 곳 (NetworkPolicy)                                               |
 
 `compose`와의 대응: `db` → `30-postgres`, `redis` → `35-redis`, `be` → `40-backend`, `environment` → Secret, 외부 포트 → Ingress.
 
@@ -43,12 +43,12 @@ cd deploy/k8s && kustomize edit set image coursefit-be=ghcr.io/hong-jun-il/cours
 **운영 서버(k3s)**: 비밀 값은 OCI Vault(`coursefit-secrets`)에 있고, External Secrets가 쿠버네티스 Secret으로 만든다.
 무슨 비밀이 어디서 오는지는 [`../secrets`](../secrets)에 있다. 값은 깃에 없다.
 
-| Secret (네임스페이스) | 금고의 비밀 | 금고에 넣는 JSON의 키 |
-| --- | --- | --- |
-| `coursefit-db` (coursefit) | `coursefit-db` | `POSTGRES_PASSWORD`, `REDIS_PASSWORD` |
-| `coursefit-sentry` (coursefit) | `coursefit-sentry` | `SENTRY_DSN` |
+| Secret (네임스페이스)          | 금고의 비밀        | 금고에 넣는 JSON의 키                                    |
+| ------------------------------ | ------------------ | -------------------------------------------------------- |
+| `coursefit-db` (coursefit)     | `coursefit-db`     | `POSTGRES_PASSWORD`, `REDIS_PASSWORD`                    |
+| `coursefit-sentry` (coursefit) | `coursefit-sentry` | `SENTRY_DSN`                                             |
 | `coursefit-photos` (coursefit) | `coursefit-photos` | `PHOTO_ENDPOINT`, `PHOTO_ACCESS_KEY`, `PHOTO_SECRET_KEY` |
-| `grafana-admin` (monitoring) | `grafana-admin` | `admin-password` |
+| `grafana-admin` (monitoring)   | `grafana-admin`    | `admin-password`                                         |
 
 값을 바꾸려면 OCI 콘솔에서 그 비밀의 새 버전을 만든다. 한 시간 안에 Secret이 따라 바뀌고, 환경 변수는 파드가 다시 뜰 때 읽는다.
 DB 비밀번호는 금고만 바꾸면 접속이 끊긴다 (`../secrets/coursefit-db.yaml` 참고).

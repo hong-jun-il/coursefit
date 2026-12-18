@@ -5,7 +5,7 @@
 
 from typing import Any
 
-from app.catalog import Catalog, norm
+from app.catalog import Catalog, ipp_only, norm
 from app.models import Program, Student
 from app.rules.graduation import check
 
@@ -76,7 +76,9 @@ def plan(student: Student, catalog: Catalog, program: Program | None = None) -> 
     # 1) 전공: 트랙마다 기초 → 필수 → 선택 순으로 부족분을 채운다.
     for tr in result["tracks"]:
         unit_id = tr["unit_id"]
-        pool = [r for r in catalog.unit_courses(unit_id) if (r["code"] or norm(r["name"])) not in taken]
+        pool = [
+            r for r in catalog.unit_courses(unit_id) if (r["code"] or norm(r["name"])) not in taken and not ipp_only(r)
+        ]
         # 이미 지난 학년의 전공선택은 뒤로 미룬다 (2학년에게 1학년 과목을 먼저 권하지 않는다).
         pool.sort(key=lambda r: r["category"] == "elective" and (r["year"] or 0) < first_year)
         prefix = f"{tr['slot']}트랙 " if len(result["tracks"]) > 1 else ""
@@ -228,7 +230,7 @@ def outline(track1: str, track2: str | None, catalog: Catalog) -> list[dict[str,
             continue
         for r in catalog.unit_courses(unit_id):
             key = r["code"] or norm(r["name"])
-            if r["category"] == "elective" or key in seen:
+            if r["category"] == "elective" or key in seen or ipp_only(r):
                 continue
             seen.add(key)
             years.setdefault(r["year"] or 1, []).append(
@@ -269,7 +271,7 @@ def yearly(result: dict[str, Any]) -> list[dict[str, Any]]:
         tag = "졸업 요건" if last and len(ordered) > 1 else ("트랙 기초" if i == 0 else "트랙 심화")
         shown = (y["major"] + y["elective"])[:4]
         note = {
-            "트랙 기초": "2학년 진학 때 1·2트랙을 신청해요" if y["year"] == 2 else None,
+            "트랙 기초": "1·2트랙 신청은 1학년 2학기 11월에 해요" if y["year"] == 2 else None,
             "트랙 심화": "비교과는 학기당 200포인트까지 쌓을 수 있어요",
             "졸업 요건": "트랙마다 졸업 인증 조건이 따로 있어요",
         }[tag]

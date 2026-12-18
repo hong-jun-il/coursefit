@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Spinner } from "@/components/ui";
 import { ProgramDetailScreen } from "@/features/home/ProgramDetailScreen";
+
+export const metadata: Metadata = { title: "비교과 프로그램" };
 
 export default function ProgramDetailPage() {
   return (

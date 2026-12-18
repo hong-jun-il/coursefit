@@ -1,13 +1,16 @@
 "use client";
 
+import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence } from "motion/react";
 import { useSearchParams } from "next/navigation";
 import { useId, useState, type ReactNode } from "react";
 import { BottomBar } from "@/components/layout/BottomBar";
 import { SubHeader } from "@/components/layout/SubHeader";
-import { Button, Notice, Spinner } from "@/components/ui";
+import { Button, Spinner } from "@/components/ui";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { BackIcon, CloseIcon } from "@/components/ui/icons";
+import { LoadError } from "@/components/ui/LoadError";
 import { roadmapApi } from "@/features/roadmap/api";
 import { MainTag } from "@/features/roadmap/components/parts";
 import { PickMainSheet } from "@/features/roadmap/components/RoadmapSheets";
@@ -20,6 +23,7 @@ import { toast } from "@/stores/toastStore";
 import type {
   Career,
   Outcome,
+  Recommend,
   SeniorCard,
   ShareSettings,
   ShareSettingsView,
@@ -27,13 +31,14 @@ import type {
 import { cn } from "@/utils/cn";
 import { seniorsApi } from "./api";
 import { LinkIcon, linkKind } from "./components/links";
-import { CareerChips, comboOf } from "./components/parts";
+import { AdviceField, pickKey, PicksField, PicksSheet } from "./components/Advice";
+import { SeniorCardView } from "./components/parts";
 
 const OUTCOMES: Outcome[] = ["재학 중", "취업", "진학", "기타"];
 const WORD_MAX = 20;
 const LINKS_MAX = 3;
 
-type CareerKey = Exclude<keyof Career, "links">;
+type CareerKey = Exclude<keyof Career, "links" | "word" | "picks">;
 type CareerField = {
   key: CareerKey;
   label: string;
@@ -88,6 +93,8 @@ function preview(
   }
 }
 
+const pickKeys = (picks: Recommend[]) => picks.map(pickKey).join("\n");
+
 /** 저장된 것과 달라졌는지. 지금 고른 진로에서 적는 칸만 본다 (다른 칸은 저장되지 않는다). */
 function isChanged(form: ShareSettings, saved: ShareSettings): boolean {
   const text = (value: string | null) => value?.trim() ?? "";
@@ -96,7 +103,9 @@ function isChanged(form: ShareSettings, saved: ShareSettings): boolean {
     form.outcome !== saved.outcome ||
     form.show.grades !== saved.show.grades ||
     FIELDS[form.outcome].some(({ key }) => text(form.career[key]) !== text(saved.career[key])) ||
-    form.career.links.join("\n") !== saved.career.links.join("\n")
+    form.career.links.join("\n") !== saved.career.links.join("\n") ||
+    text(form.career.word) !== text(saved.career.word) ||
+    pickKeys(form.career.picks) !== pickKeys(saved.career.picks)
   );
 }
 
@@ -115,8 +124,14 @@ export function PublishScreen() {
     enabled: Boolean(studentId),
   });
   return (
-    <div className="bg-surface flex flex-1 flex-col">
-      <SubHeader title="내 로드맵 공개" backHref={backHref} />
+    // 데스크톱에서는 왼쪽에 입력, 오른쪽에 미리보기를 둔다 (시안 8d-2)
+    <div
+      data-wide
+      className="bg-surface flex flex-1 flex-col lg:gap-[18px] lg:bg-transparent lg:px-7 lg:pt-6 lg:pb-7"
+    >
+      <div className="contents lg:hidden">
+        <SubHeader title="내 로드맵 공개" backHref={backHref} />
+      </div>
       {data ? (
         <SettingsForm
           key={`${publish}-${visit}`}
@@ -126,7 +141,7 @@ export function PublishScreen() {
         />
       ) : error ? (
         <div className="px-5 pt-6">
-          <Notice tone="danger">{errorMessage(error)}</Notice>
+          <LoadError error={error} />
         </div>
       ) : (
         <Spinner />
@@ -158,6 +173,8 @@ function SettingsForm({
   // 저장을 눌러 봤는지. 그 뒤로는 꼭 적을 칸이 비어 있으면 알려 준다
   const [tried, setTried] = useState(false);
   const [picking, setPicking] = useState(false);
+  const [choosing, setChoosing] = useState(false);
+  const adviceMissing = form.public && !form.career.word?.trim();
 
   const fields = FIELDS[form.outcome];
   const isMissing = (field: CareerField) =>
@@ -208,140 +225,208 @@ function SettingsForm({
 
   const submit = () => {
     setTried(true);
-    if (fields.some(isMissing)) return;
+    if (fields.some(isMissing) || adviceMissing) return;
     save.mutate({ ...form, career: { ...form.career, links: shownLinks } });
   };
 
+  const more = (
+    <Group>
+      <SwitchRow
+        label="과목별 성적"
+        on={form.show.grades}
+        onClick={() => setForm((f) => ({ ...f, show: { grades: !f.show.grades } }))}
+      />
+    </Group>
+  );
+
   return (
     <>
-      <div className="flex flex-col px-4 pt-3 pb-6">
-        <section
-          className={cn(
-            "flex flex-col gap-2.5 rounded-[18px] bg-white p-4 transition-opacity duration-200",
-            !form.public && "opacity-40",
-          )}
+      {/* 데스크톱의 머리: 돌아가기, 제목, 저장 (시안 8d-2). 휴대폰에서는 위의 헤더와 아래의 버튼이 맡는다 */}
+      <div className="hidden flex-col gap-3.5 lg:flex">
+        <Link
+          href={backHref}
+          className="flex items-center gap-1.5 self-start text-sm font-bold transition-opacity duration-150 hover:opacity-70"
         >
-          <h2 className="text-muted text-[12.5px] font-bold">후배에게 이렇게 보여요</h2>
-          <div className="border-line flex flex-col gap-2 rounded-[14px] border px-4 py-3.5">
-            <span className="text-base font-extrabold tracking-[-0.02em] break-keep">
-              {comboOf(view.tracks)}
-            </span>
-            <CareerChips card={preview(form, view)} />
-            {shownLinks.length > 0 && (
-              <span className="flex gap-1.5">
-                {links
-                  .filter((link) => link.url.trim())
-                  .map((link) => (
-                    <LinkIcon key={link.id} kind={linkKind(link.url)} size={20} />
-                  ))}
-              </span>
-            )}
-          </div>
-        </section>
-
-        <GroupTitle>공개</GroupTitle>
-        <Group>
-          <SwitchRow
-            label="로드맵 공개"
-            sub={form.public ? "랭킹에 익명으로 보여요" : "지금은 나만 볼 수 있어요"}
-            on={form.public}
-            onClick={() => setForm((f) => ({ ...f, public: !f.public }))}
-          />
+          <BackIcon size={18} />
+          {backHref === "/roadmap" ? "내 로드맵" : "선배 로드맵"}
+        </Link>
+        <div className="flex items-center justify-between gap-4">
+          <h1 className="text-[25px] font-extrabold tracking-[-0.03em]">내 로드맵 공개</h1>
           <button
             type="button"
-            aria-haspopup="dialog"
-            onClick={() => setPicking(true)}
-            className="border-surface-2 flex min-h-[60px] items-center gap-3 border-t py-2.5 text-left transition-opacity duration-150 active:opacity-60"
+            onClick={submit}
+            disabled={!changed || save.isPending}
+            className="press bg-primary disabled:bg-line-strong h-[46px] flex-none rounded-xl px-[30px] text-[15.5px] font-bold text-white"
           >
-            <span className="flex-none text-[15.5px] font-bold">공개할 로드맵</span>
-            <span
-              className={cn(
-                "flex min-w-0 flex-1 items-center justify-end gap-1.5 text-[15px] font-bold",
-                !form.public && "text-hint",
-              )}
-            >
-              <span className="truncate">{main?.name}</span>
-              <MainTag />
-              <span aria-hidden="true" className="text-muted text-[17px] font-medium">
-                ›
-              </span>
-            </span>
+            저장
           </button>
-        </Group>
-
-        {/* 공개를 끄면 진로는 흐려져 고칠 수 없고, 그 아래는 접힌다 */}
-        <div
-          inert={!form.public}
+        </div>
+      </div>
+      <div className="flex flex-col px-4 pt-3 pb-6 lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start lg:gap-8 lg:p-0">
+        <section
           className={cn(
-            "flex flex-col transition-opacity duration-200",
+            "flex flex-col gap-2 transition-opacity duration-200 lg:sticky lg:top-6 lg:order-2",
             !form.public && "opacity-40",
           )}
         >
-          <GroupTitle>졸업 후 진로</GroupTitle>
-          <Group>
-            <div className="py-3">
-              <div
-                role="radiogroup"
-                aria-label="졸업 후 진로"
-                className="bg-surface flex rounded-xl p-[3px]"
-              >
-                {OUTCOMES.map((o) => (
-                  <button
-                    key={o}
-                    type="button"
-                    role="radio"
-                    aria-checked={o === form.outcome}
-                    onClick={() => {
-                      setTried(false);
-                      setForm((f) => ({ ...f, outcome: o }));
-                    }}
+          <h2 className="text-muted px-1 pt-1 text-[13.5px] font-bold">
+            {form.public ? "후배에게 이렇게 보여요" : "공개하면 이렇게 보여요"}
+          </h2>
+          <SeniorCardView
+            card={{
+              ...preview(form, view),
+              word: form.career.word?.trim() || null,
+              picks: form.career.picks.map((pick) => pick.name),
+              tracks: view.tracks,
+            }}
+            aside={
+              shownLinks.length > 0 && (
+                <span className="flex flex-none gap-2 pt-0.5">
+                  {links
+                    .filter((link) => link.url.trim())
+                    .map((link) => (
+                      <LinkIcon key={link.id} kind={linkKind(link.url)} size={20} />
+                    ))}
+                </span>
+              )
+            }
+          />
+        </section>
+        <div className="flex min-w-0 flex-col lg:order-1 lg:-mt-5">
+          <div className="flex flex-col lg:grid lg:grid-cols-2 lg:items-start lg:gap-5">
+            <div className="flex flex-col">
+              <GroupTitle>공개</GroupTitle>
+              <Group>
+                <SwitchRow
+                  label="로드맵 공개"
+                  sub={form.public ? "랭킹에 익명으로 보여요" : "지금은 나만 볼 수 있어요"}
+                  on={form.public}
+                  onClick={() => setForm((f) => ({ ...f, public: !f.public }))}
+                />
+                <button
+                  type="button"
+                  aria-haspopup="dialog"
+                  onClick={() => setPicking(true)}
+                  className="border-surface-2 flex min-h-[60px] items-center gap-3 border-t py-2.5 text-left transition-opacity duration-150 active:opacity-60"
+                >
+                  <span className="flex-none text-[15.5px] font-bold">공개할 로드맵</span>
+                  <span
                     className={cn(
-                      "h-10 flex-1 rounded-[10px] text-sm transition-colors duration-200",
-                      o === form.outcome
-                        ? "bg-white font-bold shadow-[0_1px_2px_rgba(3,46,110,0.08)]"
-                        : "text-muted font-semibold",
+                      "flex min-w-0 flex-1 items-center justify-end gap-1.5 text-[15px] font-bold",
+                      !form.public && "text-hint",
                     )}
                   >
-                    {o}
-                  </button>
-                ))}
-              </div>
+                    <span className="truncate">{main?.name}</span>
+                    <MainTag />
+                    <span aria-hidden="true" className="text-muted text-[17px] font-medium">
+                      ›
+                    </span>
+                  </span>
+                </button>
+              </Group>
             </div>
-            {fields.map((field) => (
-              <Field
-                key={field.key}
-                field={field}
-                value={form.career[field.key] ?? ""}
-                error={tried && isMissing(field) ? field.missing : undefined}
-                onChange={(value) =>
-                  setForm((f) => ({ ...f, career: { ...f.career, [field.key]: value } }))
+            {/* 데스크톱에서는 "더 보여주기"가 "공개" 옆에 온다 */}
+            {form.public && (
+              <div className="hidden flex-col lg:flex">
+                <GroupTitle>더 보여주기</GroupTitle>
+                {more}
+              </div>
+            )}
+          </div>
+
+          {/* 공개를 끄면 진로는 흐려져 고칠 수 없고, 그 아래는 접힌다 */}
+          <div
+            inert={!form.public}
+            className={cn(
+              "flex flex-col transition-opacity duration-200",
+              !form.public && "opacity-40",
+            )}
+          >
+            <GroupTitle>졸업 후 진로</GroupTitle>
+            <Group>
+              <div className="py-3">
+                <div
+                  role="radiogroup"
+                  aria-label="졸업 후 진로"
+                  className="bg-surface flex rounded-xl p-[3px]"
+                >
+                  {OUTCOMES.map((o) => (
+                    <button
+                      key={o}
+                      type="button"
+                      role="radio"
+                      aria-checked={o === form.outcome}
+                      onClick={() => {
+                        setTried(false);
+                        setForm((f) => ({ ...f, outcome: o }));
+                      }}
+                      className={cn(
+                        "h-10 flex-1 rounded-[10px] text-sm transition-colors duration-200",
+                        o === form.outcome
+                          ? "bg-white font-bold shadow-[0_1px_2px_rgba(3,46,110,0.08)]"
+                          : "text-muted font-semibold",
+                      )}
+                    >
+                      {o}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              {fields.map((field) => (
+                <Field
+                  key={field.key}
+                  field={field}
+                  value={form.career[field.key] ?? ""}
+                  error={tried && isMissing(field) ? field.missing : undefined}
+                  onChange={(value) =>
+                    setForm((f) => ({ ...f, career: { ...f.career, [field.key]: value } }))
+                  }
+                />
+              ))}
+            </Group>
+            <GroupTitle>후배에게 한마디</GroupTitle>
+            <Group>
+              <AdviceField
+                value={form.career.word ?? ""}
+                error={tried && adviceMissing ? "조언 한 줄을 적어 주세요" : undefined}
+                onChange={(word) => setForm((f) => ({ ...f, career: { ...f.career, word } }))}
+              />
+              <PicksField
+                picks={form.career.picks}
+                canAdd={view.candidates.length > 0}
+                onAdd={() => setChoosing(true)}
+                onRemove={(pick) =>
+                  setForm((f) => ({
+                    ...f,
+                    career: {
+                      ...f.career,
+                      picks: f.career.picks.filter((p) => pickKey(p) !== pickKey(pick)),
+                    },
+                  }))
                 }
               />
-            ))}
-          </Group>
-        </div>
-
-        {form.public && (
-          <>
-            <GroupTitle>링크 · {LINKS_MAX}개까지</GroupTitle>
-            <LinkFields links={links} onChange={setLinks} />
-            <GroupTitle>더 보여주기</GroupTitle>
-            <Group>
-              <SwitchRow
-                label="과목별 성적"
-                on={form.show.grades}
-                onClick={() => setForm((f) => ({ ...f, show: { grades: !f.show.grades } }))}
-              />
             </Group>
-          </>
-        )}
+          </div>
+          {form.public && (
+            <>
+              <GroupTitle>링크 · {LINKS_MAX}개까지</GroupTitle>
+              <LinkFields links={links} onChange={setLinks} />
+              <div className="flex flex-col lg:hidden">
+                <GroupTitle>더 보여주기</GroupTitle>
+                {more}
+              </div>
+            </>
+          )}
+        </div>
       </div>
 
-      <BottomBar>
-        <Button onClick={submit} disabled={!changed || save.isPending}>
-          저장
-        </Button>
-      </BottomBar>
+      <div className="contents lg:hidden">
+        <BottomBar>
+          <Button onClick={submit} disabled={!changed || save.isPending}>
+            저장
+          </Button>
+        </BottomBar>
+      </div>
 
       <AnimatePresence>
         {picking && (
@@ -351,6 +436,18 @@ function SettingsForm({
             pending={setMain.isPending}
             onPick={(id) => setMain.mutate(id)}
             onClose={() => setPicking(false)}
+          />
+        )}
+        {choosing && (
+          <PicksSheet
+            key="picks"
+            candidates={view.candidates}
+            initial={form.career.picks}
+            onPick={(picks) => {
+              setForm((f) => ({ ...f, career: { ...f.career, picks } }));
+              setChoosing(false);
+            }}
+            onClose={() => setChoosing(false)}
           />
         )}
         {guard.asking && (
@@ -419,7 +516,7 @@ function Field({
         aria-describedby={error ? `${id}-error` : undefined}
         onChange={(event) => onChange(event.target.value)}
         className={cn(
-          "placeholder:text-hint h-12 w-full rounded-xl border-2 px-3 text-[15.5px] font-semibold transition-colors duration-200 outline-none placeholder:font-normal",
+          "placeholder:text-hint h-12 w-full rounded-xl border-2 px-3 text-base font-semibold transition-colors duration-200 outline-none placeholder:font-normal",
           error
             ? "border-danger bg-white"
             : "bg-surface focus:border-primary border-transparent focus:bg-white",
@@ -466,15 +563,15 @@ function LinkFields({
             onChange={(event) =>
               onChange(links.map((l) => (l.id === link.id ? { ...l, url: event.target.value } : l)))
             }
-            className="placeholder:text-hint min-h-11 min-w-0 flex-1 bg-transparent text-[15px] font-semibold outline-none placeholder:font-normal"
+            className="placeholder:text-hint min-h-11 min-w-0 flex-1 bg-transparent text-base font-semibold outline-none placeholder:font-normal"
           />
           <button
             type="button"
             aria-label={`링크 ${i + 1} 지우기`}
             onClick={() => onChange(links.filter((l) => l.id !== link.id))}
-            className="text-muted flex size-10 flex-none items-center justify-center text-base"
+            className="text-muted flex size-10 flex-none items-center justify-center"
           >
-            ✕
+            <CloseIcon size={16} />
           </button>
         </div>
       ))}

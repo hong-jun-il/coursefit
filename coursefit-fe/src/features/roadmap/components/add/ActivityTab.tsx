@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { AddButton } from "@/components/ui";
 import { cn } from "@/utils/cn";
 import { withRo } from "@/utils/korean";
-import { AddButton } from "@/components/ui";
 import { Hint, SearchBox } from "./parts";
 import type { AddActions } from "./useAddItem";
 
@@ -52,10 +52,7 @@ export function ActivityTab({ actions }: { actions: AddActions }) {
             />
           </div>
         )}
-        <Hint>
-          교외 활동은 목록이 없어서 직접 적어요. 내 로드맵에만 보이고, 졸업요건 계산에는 들어가지
-          않아요.
-        </Hint>
+        <Hint>교외 활동은 졸업요건에 포함되지 않아요.</Hint>
       </div>
     </>
   );

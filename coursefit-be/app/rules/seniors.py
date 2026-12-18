@@ -28,6 +28,9 @@ COMPANIES_SHOWN = 8
 REGULAR_TERMS = 8  # 4학년 2학기까지의 학기 수
 LINKS_MAX = 3  # 공개용 링크 수
 LINK_MAX = 200  # 링크 하나의 글자 수
+# 후배에게 한마디 (시안 4f): 조언 한 줄과, 이미 한 과목·활동 가운데 추천할 것
+WORD_MAX = 40
+PICKS_MAX = 3
 # 초안이 과목을 특정하지 못해 학점·포인트 자리만 잡아 둔 항목 (rules/draft.py). 공개하지도, 견주지도 않는다.
 PLACEHOLDERS = {"교양필수", "선택필수교양", "자유선택", "비교과 프로그램"}
 
@@ -55,7 +58,8 @@ def snapshot(view: dict[str, Any], program: Program, grades: bool) -> dict[str, 
         for t in year["terms"]:
             items = []
             for it in t["items"]:
-                if placeholder(it):
+                # 학점 인정 항목(현장실습, K-MOOC 등)과 듣지 못한 과목은 공개하지 않는다
+                if placeholder(it) or it.get("lane") == "학점인정" or it.get("missed"):
                     continue
                 lane = lane_of(it)
                 row: dict[str, Any] = {"lane": lane, "name": it["name"], "tag": it["tag"]}
@@ -88,7 +92,7 @@ def holdings(student: Student, view: dict[str, Any] | None) -> dict[str, set[str
     for year in (view or {}).get("years", []):
         for t in year["terms"]:
             for it in t["items"]:
-                if placeholder(it):
+                if placeholder(it) or it.get("lane") == "학점인정" or it.get("missed"):
                     continue
                 lane = lane_of(it)
                 if lane == "교과":
@@ -166,7 +170,9 @@ def activities(data: dict[str, Any]) -> dict[str, Any]:
 def card(
     cohort: int, outcome: str, career: dict[str, Any], show: dict[str, bool], year: int, term: int
 ) -> dict[str, Any]:
-    """후배에게 보이는 머리말: 학번, 결과(취업, 대학원, 재학 중, 기타), 하는 일, 있는 곳, 링크. 학생이 켠 것만 넣는다.
+    """후배에게 보이는 머리말: 학번, 결과(취업, 대학원, 재학 중, 기타), 하는 일, 있는 곳, 링크, 한마디.
+
+    진로는 학생이 켠 것만 넣는다. 한마디(조언 한 줄과 추천 과목·활동의 이름)는 진로와 상관없이 보인다.
 
     결과·기업명·직무를 숨기는 스위치는 이제 없다. 그때 숨겨 둔 학생의 것은 다시 저장할 때까지 계속 숨긴다.
     """
@@ -188,7 +194,15 @@ def card(
             place = career.get("school") if show.get("company", True) else None
         elif outcome == "기타":
             result, job = "기타", career.get("note")
-    return {"cohort": f"{cohort % 100:02d}학번", "result": result, "job": job, "place": place, "links": links}
+    return {
+        "cohort": f"{cohort % 100:02d}학번",
+        "result": result,
+        "job": job,
+        "place": place,
+        "links": links,
+        "word": career.get("word"),
+        "picks": [p["name"] for p in career.get("picks") or []],
+    }
 
 
 # ---------- 랭킹 ----------
@@ -321,19 +335,42 @@ def clean_link(text: str) -> str | None:
     return url
 
 
-def clean_career(outcome: str, career: dict[str, Any]) -> dict[str, Any]:
-    """고른 진로에 맞는 칸과 링크만 남긴다 (시안 4f)."""
+def clean_career(outcome: str, career: dict[str, Any], candidates: list[dict[str, Any]]) -> dict[str, Any]:
+    """고른 진로에 맞는 칸, 링크, 한마디만 남긴다 (시안 4f).
+
+    추천은 candidates(pick_candidates)에 있는 것만 남긴다. 화면이 보낸 학기는 믿지 않고 candidates의 것을 쓴다.
+    """
     keep = {"취업": ("company", "role"), "진학": ("school", "major"), "기타": ("note",)}
     out: dict[str, Any] = {k: (career.get(k) or "").strip() or None for k in keep.get(outcome, ())}
     links = (clean_link(x) for x in career.get("links") or [])
     out["links"] = list(dict.fromkeys(x for x in links if x))
+    out["word"] = " ".join((career.get("word") or "").split())[:WORD_MAX] or None
+    allowed = {(c["lane"], c["name"]): c for c in candidates}
+    picks = [allowed[key] for p in career.get("picks") or [] if (key := (p.get("lane"), p.get("name"))) in allowed]
+    out["picks"] = list({(p["lane"], p["name"]): p for p in picks}.values())[:PICKS_MAX]
     return out
 
 
 def missing_field(outcome: str, career: dict[str, Any]) -> str | None:
-    """공개할 때 꼭 적어야 하는데 비어 있는 칸의 이름 (시안 4f-6)."""
+    """공개할 때 꼭 적어야 하는데 비어 있는 칸의 이름 (시안 4f-6). 조언 한 줄은 어떤 진로든 적는다."""
     need = {"취업": ("role", "직무"), "진학": ("major", "전공")}.get(outcome)
-    return need[1] if need and not career.get(need[0]) else None
+    if need and not career.get(need[0]):
+        return need[1]
+    return None if career.get("word") else "조언 한 줄"
+
+
+def pick_candidates(data: dict[str, Any], year: int, term: int) -> list[dict[str, Any]]:
+    """추천으로 고를 수 있는 과목·활동: 지금 학기까지 한 것, 최근 학기부터 (시안 4f-7). data는 snapshot의 결과다."""
+    now = term_index(year, term)
+    out: dict[tuple[str, str], dict[str, Any]] = {}
+    for t in sorted(data["terms"], key=lambda t: -term_index(t["year"], t["term"])):
+        if term_index(t["year"], t["term"]) > now:
+            continue
+        for it in t["items"]:
+            out.setdefault(
+                (it["lane"], it["name"]), {"year": t["year"], "term": t["term"], **{k: it[k] for k in ("lane", "name")}}
+            )
+    return list(out.values())
 
 
 def editable_settings(settings: dict[str, Any] | None) -> tuple[str, dict[str, Any]]:

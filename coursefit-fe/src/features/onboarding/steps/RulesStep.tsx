@@ -3,18 +3,18 @@
 import { useState } from "react";
 import { StepLayout } from "@/components/layout/StepLayout";
 import { Button, Chip, Notice, OptionCard } from "@/components/ui";
-import { StepStatus } from "../components/StepStatus";
 import { useStepData } from "@/hooks/useStepData";
 import { useSubmitStep } from "@/hooks/useSubmitStep";
 import type { RulesView, StepProps } from "@/types/onboarding";
+import { StepStatus } from "../components/StepStatus";
 
-function RuleRow({ badge, title, sub }: { badge: string; title: string; sub: string }) {
+function RuleRow({ badge, title, sub }: { badge: string; title: string; sub?: string }) {
   return (
     <div className="border-line flex items-center gap-3 rounded-2xl border px-4 py-3.5">
       <Chip size="sm">{badge}</Chip>
       <span className="flex flex-col gap-0.5">
         <span className="text-[15px] font-bold">{title}</span>
-        <span className="text-hint text-[13px]">{sub}</span>
+        {sub && <span className="text-hint text-[13px]">{sub}</span>}
       </span>
     </div>
   );
@@ -37,7 +37,9 @@ export function RulesStep({ onDone }: StepProps) {
         : data.single
           ? "single"
           : "more"
-      : (data.way ?? "test"));
+      : data.way === "browse"
+        ? "browse"
+        : "career");
   const footer = (label: string, onClick: () => void) => (
     <>
       {submitError && <Notice tone="danger">{submitError}</Notice>}
@@ -91,23 +93,15 @@ export function RulesStep({ onDone }: StepProps) {
           ? "1트랙은 학교 전체 학부에서 골라요. 고른 1트랙의 학부가 내 소속이 돼요."
           : "트랙은 2학년에 올라갈 때 2개를 골라요."
       }
-      footer={footer(picked === "test" ? "테스트 시작하기" : "트랙 둘러보기", () =>
-        submit({ way: picked === "test" ? "test" : "browse" }),
+      footer={footer(picked === "career" ? "다음" : "트랙 둘러보기", () =>
+        submit({ way: picked === "career" ? "career" : "browse" }),
       )}
     >
       <h2 className="text-[15px] font-bold">트랙은 이렇게 골라요</h2>
       {undeclared ? (
-        <RuleRow
-          badge="1트랙"
-          title="학교 전체 학부에서 1개"
-          sub="고른 트랙의 학부가 내 소속이 돼요"
-        />
+        <RuleRow badge="1트랙" title="학교 전체 학부에서 1개" />
       ) : (
-        <RuleRow
-          badge="1트랙"
-          title={`${name} ${data.first_track_count}개 트랙 중 1개`}
-          sub="소속 학부 안에서 꼭 하나를 골라요"
-        />
+        <RuleRow badge="1트랙" title={`${name} ${data.first_track_count}개 트랙 중 1개`} />
       )}
       <RuleRow
         badge="2트랙"
@@ -117,14 +111,14 @@ export function RulesStep({ onDone }: StepProps) {
       <h2 className="mt-3 text-[15px] font-bold">어떻게 찾아볼까요?</h2>
       <div role="radiogroup" aria-label="트랙을 찾는 방법" className="flex flex-col gap-2.5">
         <OptionCard
-          selected={picked === "test"}
-          onSelect={() => setChoice("test")}
+          selected={picked === "career"}
+          onSelect={() => setChoice("career")}
           title={
             <>
-              1분 테스트로 추천받기 <Chip size="sm">추천</Chip>
+              하고 싶은 일로 찾기 <Chip size="sm">추천</Chip>
             </>
           }
-          description="12문항으로 흥미 유형을 찾고 맞는 트랙을 보여드려요"
+          description="그 일로 이어지는 트랙을 보여드려요"
         />
         <OptionCard
           selected={picked === "browse"}

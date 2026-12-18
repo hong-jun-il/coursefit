@@ -3,9 +3,9 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
-import { AddButton, Notice, Spinner } from "@/components/ui";
+import { AddButton, Spinner } from "@/components/ui";
 import { LANES } from "@/components/ui/Fold";
-import { errorMessage } from "@/lib/api";
+import { LoadError } from "@/components/ui/LoadError";
 import { queryKeys } from "@/lib/queryKeys";
 import { useSeniorsTabStore, type TermAt } from "@/stores/seniorsTabStore";
 import type { SeniorGroup, ThisTermItem, ThisTermView } from "@/types/seniors";
@@ -40,9 +40,7 @@ export function ThisTermTab({
 
   if (!data) {
     return (
-      <div className="px-4 pt-3">
-        {error ? <Notice tone="danger">{errorMessage(error)}</Notice> : <Spinner />}
-      </div>
+      <div className="px-4 pt-3 lg:p-0">{error ? <LoadError error={error} /> : <Spinner />}</div>
     );
   }
   if (data.count === 0) {
@@ -79,8 +77,12 @@ export function ThisTermTab({
     );
 
   return (
-    <div className="flex flex-col gap-2.5 px-4 pt-3 pb-4">
-      <div role="group" aria-label="견줄 학기" className="bg-line flex rounded-xl p-[3px]">
+    <div className="flex flex-col gap-2.5 px-4 pt-3 pb-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:p-0">
+      <div
+        role="group"
+        aria-label="견줄 학기"
+        className="bg-line flex rounded-xl p-[3px] lg:col-span-2 lg:max-w-[560px]"
+      >
         {data.terms.map((t) => {
           const on = keyOf(t) === keyOf(picked ?? at);
           return (
@@ -103,14 +105,17 @@ export function ThisTermTab({
       {list("많이 들은 과목", data.courses)}
       {list("많이 한 활동", data.activities)}
       {data.courses.length + data.activities.length === 0 && (
-        <p className="text-muted rounded-[20px] bg-white px-[18px] py-6 text-center text-sm">
+        <p className="text-muted rounded-[20px] bg-white px-[18px] py-6 text-center text-sm lg:col-span-2">
           이 학기를 보낸 선배가 아직 없어요
         </p>
       )}
-      <Link href={`/roadmap/seniors/careers?group=${data.group}`} className={linkRow}>
+      <Link
+        href={`/roadmap/seniors/careers?group=${data.group}`}
+        className={cn(linkRow, "lg:col-span-2")}
+      >
         <span className="text-muted flex-1 text-sm">
           <b className="text-ink">
-            {data.group === "combo" ? "이 조합 취업현황" : "같은 1트랙 취업현황"}
+            {data.group === "combo" ? "내 트랙 조합 취업현황" : "같은 1트랙 취업현황"}
           </b>{" "}
           · 응답 선배 {data.answered}명
         </span>
