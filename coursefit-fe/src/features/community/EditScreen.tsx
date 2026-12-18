@@ -63,9 +63,12 @@ export function EditScreen() {
     ? tracks.data.mine
     : [...tracks.data.mine, track];
   return (
-    <div className="flex flex-1 flex-col">
-      <SubHeader title="글 수정" backHref={`/community/${id}`} />
+    <div data-wide className="flex flex-1 flex-col lg:px-7 lg:pt-6 lg:pb-7">
+      <div className="contents lg:hidden">
+        <SubHeader title="글 수정" backHref={`/community/${id}`} />
+      </div>
       <PostForm
+        head={{ title: "글 수정", backHref: `/community/${id}`, backLabel: "글" }}
         // 고치고 나서 다시 열면 바뀐 내용으로 시작한다
         key={`${visit}-${id}-${title}-${body}-${anonymous}-${photos.map((p) => p.id).join()}`}
         tracks={choices}
