@@ -94,9 +94,12 @@ function TermGroup({
 export function TrackChangeResult({
   result,
   onBack,
+  embedded = false,
 }: {
   result: SimulateResult;
   onBack: () => void;
+  /** 데스크톱에서 고르는 칸 옆에 카드로 넣을 때 (시안 8n). 머리와 닫기 버튼이 없다. */
+  embedded?: boolean;
 }) {
   const router = useRouter();
   const [showKept, setShowKept] = useState(false);
@@ -122,8 +125,8 @@ export function TrackChangeResult({
     otherBefore && otherAfter && got(otherBefore.subtotal) === got(otherAfter.subtotal);
 
   return (
-    <div className="flex flex-1 flex-col">
-      <SubHeader title="바꿔보기 결과" onBack={onBack} />
+    <div className={cn("flex flex-col", embedded ? "rounded-[20px] bg-white pt-1 pb-5" : "flex-1")}>
+      {!embedded && <SubHeader title="바꿔보기 결과" onBack={onBack} />}
       <div className="flex flex-col gap-2 px-6 pt-5">
         <p className="text-muted text-[13.5px] font-semibold">
           {slot}트랙 {before ? shortUnitName(before.name) : "없음"} → {shortUnitName(after.name)}
@@ -272,15 +275,17 @@ export function TrackChangeResult({
           )}
         </>
       )}
-      <BottomBar>
-        <button
-          type="button"
-          onClick={() => router.push("/roadmap")}
-          className="bg-surface press h-14 flex-1 rounded-2xl text-[15px] font-bold"
-        >
-          닫기
-        </button>
-      </BottomBar>
+      {!embedded && (
+        <BottomBar>
+          <button
+            type="button"
+            onClick={() => router.push("/roadmap")}
+            className="bg-surface press h-14 flex-1 rounded-2xl text-[15px] font-bold"
+          >
+            닫기
+          </button>
+        </BottomBar>
+      )}
     </div>
   );
 }

@@ -39,9 +39,12 @@ export function WriteScreen() {
   }, [noTrack, router]);
   if (!data || noTrack) return <Spinner />;
   return (
-    <div className="flex flex-1 flex-col">
-      <SubHeader title="글쓰기" backHref="/community" />
+    <div data-wide className="flex flex-1 flex-col lg:px-7 lg:pt-6 lg:pb-7">
+      <div className="contents lg:hidden">
+        <SubHeader title="글쓰기" backHref="/community" />
+      </div>
       <PostForm
+        head={{ title: "글쓰기", backHref: "/community", backLabel: "커뮤니티" }}
         key={`${studentId}-${round}`}
         tracks={data.mine}
         pending={write.isPending}
