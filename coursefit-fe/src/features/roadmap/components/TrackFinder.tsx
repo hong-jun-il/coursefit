@@ -179,7 +179,6 @@ export function TrackFinder({
           <h2 className="text-[26px] leading-[1.35] font-extrabold tracking-[-0.03em]">
             2트랙으로 바꿔볼 트랙을 골라 주세요
           </h2>
-          <p className="text-muted text-[14.5px]">2트랙은 학교 전체 트랙 중에서 고를 수 있어요.</p>
         </div>
         <div className="grid grid-cols-[404px_minmax(0,1fr)] items-start gap-4">
           {/* 목록이 길어도 버튼이 늘 보이게 칸 안에서 스크롤한다 */}
@@ -211,7 +210,6 @@ export function TrackFinder({
           <br />
           트랙을 골라 주세요
         </h2>
-        <p className="text-muted text-[14.5px]">2트랙은 학교 전체 트랙 중에서 고를 수 있어요.</p>
       </div>
       {search}
       {filters}

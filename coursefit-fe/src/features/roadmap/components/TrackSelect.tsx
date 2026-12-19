@@ -43,7 +43,7 @@ export function TrackSelect({
   /** 목록 맨 아래에 붙는 것 (다른 학부 트랙에서 찾기) */
   footer?: ReactNode;
   /** 칸 아래의 설명 */
-  hint: string;
+  hint: string | null;
 }) {
   const listId = useId();
 
@@ -147,7 +147,7 @@ export function TrackSelect({
           </>
         )}
       </div>
-      <p className="text-muted text-[12.5px] leading-[1.45]">{hint}</p>
+      {hint && <p className="text-muted text-[12.5px] leading-[1.45]">{hint}</p>}
     </div>
   );
 }

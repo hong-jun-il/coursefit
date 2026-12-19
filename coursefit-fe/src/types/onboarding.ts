@@ -95,13 +95,10 @@ export type GraduationCheck = {
     selective: Line;
     areas: { earned: number; required: number; names: string[]; met: boolean };
     total: Line;
-    rule_label: string;
   } | null;
   points: { earned: number; required: number; short: number; met: boolean };
   gpa: { value: number | null; required: number; met: boolean };
   remaining_credits: number;
-  /** 판정에 쓴 가정. 개발자 확인용이며 화면에는 보여주지 않는다. */
-  notes: string[];
 };
 
 export type Counts = {
@@ -156,7 +153,6 @@ export type TestView = {
     candidates: InterestType[];
     choose_count: number;
   };
-  note: string;
 };
 
 export type TrackCard = Unit & { score: number; reasons: string[]; careers: string[] };
@@ -174,7 +170,6 @@ export type Track1View = {
   others?: TrackCard[];
   selected: string | null;
   day_night_note: string | null;
-  interest_note: string;
 };
 
 export type LinkedUnit = Unit & { rank: number | null; career: string | null };
@@ -182,9 +177,8 @@ export type LinkKind = "deepen" | "widen" | "mix";
 
 export type DirectionView = {
   track1: Unit;
-  options: { id: LinkKind; label: string; tag: string; desc: string; examples: string[] }[];
+  options: { id: LinkKind; label: string; desc: string; examples: string[] }[];
   selected: LinkKind | null;
-  source: string | null;
 };
 
 export type Track2View = {
@@ -228,8 +222,6 @@ export type PlanItem = {
   name: string;
   credits: number;
   points?: number;
-  reason: string;
-  offered: string | null;
   /** 학교가 반을 배정해 일괄 수강신청하는 과목 (신입생의 교양필수) */
   assigned?: boolean;
 };
@@ -242,7 +234,6 @@ export type DraftView = {
     graduation: { year: number; month: number; delayed: boolean; unplaced_credits: number };
     remaining_credits: number;
     warnings: string[];
-    assumption: string;
   };
   check: GraduationCheck;
   /** 학년별 요약 (1학년 수료 갈래에서만) */
@@ -250,11 +241,8 @@ export type DraftView = {
     | {
         year: number;
         tag: string;
-        courses: string[];
-        more: number;
         /** 학기마다 보여줄 전공 과목 (기초·필수 먼저) */
         terms: { term: number; courses: string[] }[];
-        other_credits: number;
         note: string | null;
       }[]
     | null;

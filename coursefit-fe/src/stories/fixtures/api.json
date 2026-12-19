@@ -57,7 +57,7 @@
     ],
     "current": null,
     "completed": true,
-    "completed_at": "2026-12-18T06:42:23+00:00"
+    "completed_at": "2026-12-19T14:11:48+00:00"
    },
    "roadmaps": [
     {
@@ -73,58 +73,55 @@
           "code": "V021005",
           "lane": "교과",
           "name": "Ios프로그래밍",
-          "reason": "1트랙 전공필수",
+          "slot": 1,
           "credits": 3,
-          "offered": "4학년 1학기 편성"
+          "category": "전필"
          },
          {
           "code": "V021008",
           "lane": "교과",
           "name": "모바일 캡스톤디자인",
-          "reason": "1트랙 전공필수",
+          "slot": 1,
           "credits": 3,
-          "offered": "4학년 1학기 편성"
+          "category": "전필"
          },
          {
           "code": "V022005",
           "lane": "교과",
           "name": "빅데이터프로그래밍",
-          "reason": "2트랙 전공필수",
+          "slot": 2,
           "credits": 3,
-          "offered": "4학년 1학기 편성"
+          "category": "전필"
          },
          {
           "code": "V022008",
           "lane": "교과",
           "name": "빅데이터 캡스톤디자인",
-          "reason": "2트랙 전공필수",
+          "slot": 2,
           "credits": 3,
-          "offered": "4학년 1학기 편성"
+          "category": "전필"
          },
          {
           "code": "V020020",
           "lane": "교과",
           "name": "정보보안",
-          "reason": "2트랙 학점 부족",
+          "slot": 2,
           "credits": 3,
-          "offered": "4학년 1학기 편성"
+          "category": "전선"
          },
          {
           "code": null,
           "lane": "교과",
           "name": "선택필수교양",
-          "reason": "교양 부족",
           "credits": 3,
-          "offered": null
+          "category": "선필교"
          },
          {
           "code": null,
           "lane": "비교과",
           "name": "비교과 프로그램",
           "points": 200,
-          "reason": "비교과 200포인트",
-          "credits": 0,
-          "offered": null
+          "credits": 0
          }
         ],
         "label": "4학년 1학기",
@@ -142,50 +139,43 @@
           "code": null,
           "lane": "교과",
           "name": "자유선택",
-          "reason": "졸업학점 부족",
           "credits": 3,
-          "offered": null
+          "category": "일선"
          },
          {
           "code": null,
           "lane": "교과",
           "name": "자유선택",
-          "reason": "졸업학점 부족",
           "credits": 3,
-          "offered": null
+          "category": "일선"
          },
          {
           "code": null,
           "lane": "교과",
           "name": "자유선택",
-          "reason": "졸업학점 부족",
           "credits": 3,
-          "offered": null
+          "category": "일선"
          },
          {
           "code": null,
           "lane": "교과",
           "name": "자유선택",
-          "reason": "졸업학점 부족",
           "credits": 3,
-          "offered": null
+          "category": "일선"
          },
          {
           "code": null,
           "lane": "교과",
           "name": "자유선택",
-          "reason": "졸업학점 부족",
           "credits": 3,
-          "offered": null
+          "category": "일선"
          },
          {
           "code": null,
           "lane": "비교과",
           "name": "비교과 프로그램",
           "points": 80,
-          "reason": "비교과 80포인트",
-          "credits": 0,
-          "offered": null
+          "credits": 0
          }
         ],
         "label": "4학년 2학기",
@@ -201,7 +191,6 @@
        "track2": "빅데이터트랙"
       },
       "warnings": [],
-      "assumption": "과목은 편성표의 학기에 맞춰 넣었어요. 실제 개설 학기는 수강신청 때 확인하세요.",
       "graduation": {
        "year": 2028,
        "month": 2,
@@ -227,7 +216,7 @@
    ],
    "current": null,
    "completed": true,
-   "completed_at": "2026-12-18T06:42:23+00:00"
+   "completed_at": "2026-12-19T14:11:48+00:00"
   },
   "GET /home": {
    "student": {
@@ -432,7 +421,7 @@
      "required": 31,
      "parts": [
       {
-       "label": "필수",
+       "label": "필교",
        "earned": 13.0,
        "required": 13,
        "met": true
@@ -3374,8 +3363,7 @@
       "short": 3.0,
       "met": false
      },
-     "need": 3.0,
-     "rule_label": "24학번 이후 기준"
+     "need": 3.0
     },
     "points": {
      "earned": 520,
@@ -3389,10 +3377,7 @@
      "met": true
     },
     "remaining_credits": 33.0,
-    "free_credits_needed": 15.0,
-    "notes": [
-     "두 트랙의 전공기초가 같은 과목이라 양쪽 요건을 채운 것으로 봤어요. 학사팀 확인이 필요해요."
-    ]
+    "free_credits_needed": 15.0
    },
    "after": {
     "program": {
@@ -3514,8 +3499,7 @@
       "short": 3.0,
       "met": false
      },
-     "need": 3.0,
-     "rule_label": "24학번 이후 기준"
+     "need": 3.0
     },
     "points": {
      "earned": 520,
@@ -3529,8 +3513,7 @@
      "met": true
     },
     "remaining_credits": 33.0,
-    "free_credits_needed": 6.0,
-    "notes": []
+    "free_credits_needed": 6.0
    },
    "changes": [
     {
@@ -3639,27 +3622,14 @@
    },
    "items": [
     {
-     "id": 1,
-     "title": "자기소개서 특강",
-     "url": "https://example.test/programs/1",
-     "institution": "진로취업지원팀",
-     "points": 30,
-     "apply_end": "2026-12-18T23:00:00+09:00",
-     "run_start": "2026-12-21T13:00:00+09:00",
-     "run_end": "2026-12-21T15:00:00+09:00",
-     "open": true,
-     "d_day": 0,
-     "saved": false
-    },
-    {
      "id": 2,
      "title": "AI 시대의 지식재산권 쟁점",
      "url": "https://example.test/programs/2",
      "institution": "교육혁신처",
      "points": 10,
-     "apply_end": "2026-12-20T23:00:00+09:00",
-     "run_start": "2026-12-23T13:00:00+09:00",
-     "run_end": "2026-12-23T15:00:00+09:00",
+     "apply_end": "2026-12-21T23:00:00+09:00",
+     "run_start": "2026-12-24T13:00:00+09:00",
+     "run_end": "2026-12-24T15:00:00+09:00",
      "open": true,
      "d_day": 2,
      "saved": false
@@ -3670,7 +3640,7 @@
      "url": "https://example.test/programs/4",
      "institution": "교수학습지원센터",
      "points": 20,
-     "apply_end": "2026-12-24T23:00:00+09:00",
+     "apply_end": "2026-12-25T23:00:00+09:00",
      "run_start": null,
      "run_end": null,
      "open": true,
@@ -3683,9 +3653,9 @@
      "url": "https://example.test/programs/5",
      "institution": "SW중심대학사업단",
      "points": 40,
-     "apply_end": "2026-12-27T23:00:00+09:00",
-     "run_start": "2027-01-17T13:00:00+09:00",
-     "run_end": "2027-01-17T15:00:00+09:00",
+     "apply_end": "2026-12-28T23:00:00+09:00",
+     "run_start": "2027-01-18T13:00:00+09:00",
+     "run_end": "2027-01-18T15:00:00+09:00",
      "open": true,
      "d_day": 9,
      "saved": false
@@ -3696,9 +3666,9 @@
      "url": "https://example.test/programs/3",
      "institution": "컴퓨터공학부",
      "points": 50,
-     "apply_end": "2026-12-30T23:00:00+09:00",
-     "run_start": "2027-01-07T13:00:00+09:00",
-     "run_end": "2027-01-07T15:00:00+09:00",
+     "apply_end": "2026-12-31T23:00:00+09:00",
+     "run_start": "2027-01-08T13:00:00+09:00",
+     "run_end": "2027-01-08T15:00:00+09:00",
      "open": true,
      "d_day": 12,
      "saved": true
@@ -3709,15 +3679,15 @@
      "url": "https://example.test/programs/6",
      "institution": "국제교류원",
      "points": 30,
-     "apply_end": "2027-01-02T23:00:00+09:00",
-     "run_start": "2027-01-27T13:00:00+09:00",
-     "run_end": "2027-01-27T15:00:00+09:00",
+     "apply_end": "2027-01-03T23:00:00+09:00",
+     "run_start": "2027-01-28T13:00:00+09:00",
+     "run_end": "2027-01-28T15:00:00+09:00",
      "open": true,
      "d_day": 15,
      "saved": false
     }
    ],
-   "updated_at": "2026-12-18T15:42:23+09:00"
+   "updated_at": "2026-12-19T23:11:48+09:00"
   },
   "GET /programs?filter=closing": {
    "points": {
@@ -3729,27 +3699,14 @@
    },
    "items": [
     {
-     "id": 1,
-     "title": "자기소개서 특강",
-     "url": "https://example.test/programs/1",
-     "institution": "진로취업지원팀",
-     "points": 30,
-     "apply_end": "2026-12-18T23:00:00+09:00",
-     "run_start": "2026-12-21T13:00:00+09:00",
-     "run_end": "2026-12-21T15:00:00+09:00",
-     "open": true,
-     "d_day": 0,
-     "saved": false
-    },
-    {
      "id": 2,
      "title": "AI 시대의 지식재산권 쟁점",
      "url": "https://example.test/programs/2",
      "institution": "교육혁신처",
      "points": 10,
-     "apply_end": "2026-12-20T23:00:00+09:00",
-     "run_start": "2026-12-23T13:00:00+09:00",
-     "run_end": "2026-12-23T15:00:00+09:00",
+     "apply_end": "2026-12-21T23:00:00+09:00",
+     "run_start": "2026-12-24T13:00:00+09:00",
+     "run_end": "2026-12-24T15:00:00+09:00",
      "open": true,
      "d_day": 2,
      "saved": false
@@ -3760,7 +3717,7 @@
      "url": "https://example.test/programs/4",
      "institution": "교수학습지원센터",
      "points": 20,
-     "apply_end": "2026-12-24T23:00:00+09:00",
+     "apply_end": "2026-12-25T23:00:00+09:00",
      "run_start": null,
      "run_end": null,
      "open": true,
@@ -3768,7 +3725,7 @@
      "saved": false
     }
    ],
-   "updated_at": "2026-12-18T15:42:23+09:00"
+   "updated_at": "2026-12-19T23:11:48+09:00"
   },
   "GET /programs?filter=saved": {
    "points": {
@@ -3785,15 +3742,15 @@
      "url": "https://example.test/programs/3",
      "institution": "컴퓨터공학부",
      "points": 50,
-     "apply_end": "2026-12-30T23:00:00+09:00",
-     "run_start": "2027-01-07T13:00:00+09:00",
-     "run_end": "2027-01-07T15:00:00+09:00",
+     "apply_end": "2026-12-31T23:00:00+09:00",
+     "run_start": "2027-01-08T13:00:00+09:00",
+     "run_end": "2027-01-08T15:00:00+09:00",
      "open": true,
      "d_day": 12,
      "saved": true
     }
    ],
-   "updated_at": "2026-12-18T15:42:23+09:00"
+   "updated_at": "2026-12-19T23:11:48+09:00"
   },
   "GET /programs/1": {
    "points": {
@@ -3813,9 +3770,9 @@
     "category": "진로·취업",
     "subcategory": "특강",
     "points": 30,
-    "apply_end": "2026-12-18T23:00:00+09:00",
-    "run_start": "2026-12-21T13:00:00+09:00",
-    "run_end": "2026-12-21T15:00:00+09:00",
+    "apply_end": "2026-12-19T23:00:00+09:00",
+    "run_start": "2026-12-22T13:00:00+09:00",
+    "run_end": "2026-12-22T15:00:00+09:00",
     "place": null,
     "target": null,
     "target_limits": [],
@@ -3826,7 +3783,7 @@
     ],
     "cover_url": null,
     "poster_url": null,
-    "open": true,
+    "open": false,
     "d_day": 0,
     "saved": false
    },
@@ -3946,7 +3903,7 @@
       "more": 2
      },
      "saved": false,
-     "published_at": "2026-12-04"
+     "published_at": "2026-12-05"
     },
     {
      "id": 34,
@@ -3983,7 +3940,7 @@
       "more": 1
      },
      "saved": false,
-     "published_at": "2026-12-03"
+     "published_at": "2026-12-04"
     },
     {
      "id": 33,
@@ -4020,7 +3977,7 @@
       "more": 0
      },
      "saved": false,
-     "published_at": "2026-12-02"
+     "published_at": "2026-12-03"
     },
     {
      "id": 32,
@@ -4057,7 +4014,7 @@
       "more": 1
      },
      "saved": false,
-     "published_at": "2026-12-01"
+     "published_at": "2026-12-02"
     },
     {
      "id": 31,
@@ -4094,7 +4051,7 @@
       "more": 4
      },
      "saved": false,
-     "published_at": "2026-11-30"
+     "published_at": "2026-12-01"
     },
     {
      "id": 30,
@@ -4131,7 +4088,7 @@
       "more": 3
      },
      "saved": false,
-     "published_at": "2026-11-29"
+     "published_at": "2026-11-30"
     },
     {
      "id": 29,
@@ -4168,7 +4125,7 @@
       "more": 2
      },
      "saved": false,
-     "published_at": "2026-11-28"
+     "published_at": "2026-11-29"
     }
    ]
   },
@@ -4211,7 +4168,7 @@
       "more": 0
      },
      "saved": false,
-     "published_at": "2026-11-20"
+     "published_at": "2026-11-21"
     },
     {
      "id": 2,
@@ -4250,7 +4207,7 @@
       "more": 5
      },
      "saved": false,
-     "published_at": "2026-11-21"
+     "published_at": "2026-11-22"
     },
     {
      "id": 3,
@@ -4286,7 +4243,7 @@
       "more": 0
      },
      "saved": false,
-     "published_at": "2026-11-22"
+     "published_at": "2026-11-23"
     },
     {
      "id": 4,
@@ -4327,7 +4284,7 @@
       "more": 1
      },
      "saved": false,
-     "published_at": "2026-11-23"
+     "published_at": "2026-11-24"
     },
     {
      "id": 5,
@@ -4364,7 +4321,7 @@
       "more": 3
      },
      "saved": false,
-     "published_at": "2026-11-24"
+     "published_at": "2026-11-25"
     },
     {
      "id": 6,
@@ -4399,7 +4356,7 @@
       "more": 0
      },
      "saved": false,
-     "published_at": "2026-11-25"
+     "published_at": "2026-11-26"
     },
     {
      "id": 7,
@@ -4439,7 +4396,7 @@
       "more": 3
      },
      "saved": false,
-     "published_at": "2026-11-26"
+     "published_at": "2026-11-27"
     },
     {
      "id": 8,
@@ -4476,7 +4433,7 @@
       "more": 0
      },
      "saved": false,
-     "published_at": "2026-11-27"
+     "published_at": "2026-11-28"
     },
     {
      "id": 9,
@@ -4513,7 +4470,7 @@
       "more": 1
      },
      "saved": false,
-     "published_at": "2026-11-28"
+     "published_at": "2026-11-29"
     },
     {
      "id": 29,
@@ -4550,7 +4507,7 @@
       "more": 2
      },
      "saved": false,
-     "published_at": "2026-11-28"
+     "published_at": "2026-11-29"
     },
     {
      "id": 10,
@@ -4589,7 +4546,7 @@
       "more": 0
      },
      "saved": false,
-     "published_at": "2026-11-29"
+     "published_at": "2026-11-30"
     },
     {
      "id": 30,
@@ -4626,7 +4583,7 @@
       "more": 3
      },
      "saved": false,
-     "published_at": "2026-11-29"
+     "published_at": "2026-11-30"
     },
     {
      "id": 11,
@@ -4666,7 +4623,7 @@
       "more": 0
      },
      "saved": false,
-     "published_at": "2026-11-30"
+     "published_at": "2026-12-01"
     },
     {
      "id": 31,
@@ -4703,7 +4660,7 @@
       "more": 4
      },
      "saved": false,
-     "published_at": "2026-11-30"
+     "published_at": "2026-12-01"
     },
     {
      "id": 12,
@@ -4744,7 +4701,7 @@
       "more": 0
      },
      "saved": false,
-     "published_at": "2026-12-01"
+     "published_at": "2026-12-02"
     },
     {
      "id": 32,
@@ -4781,7 +4738,7 @@
       "more": 1
      },
      "saved": false,
-     "published_at": "2026-12-01"
+     "published_at": "2026-12-02"
     },
     {
      "id": 13,
@@ -4818,7 +4775,7 @@
       "more": 4
      },
      "saved": false,
-     "published_at": "2026-12-02"
+     "published_at": "2026-12-03"
     },
     {
      "id": 33,
@@ -4855,7 +4812,7 @@
       "more": 0
      },
      "saved": false,
-     "published_at": "2026-12-02"
+     "published_at": "2026-12-03"
     },
     {
      "id": 14,
@@ -4894,7 +4851,7 @@
       "more": 2
      },
      "saved": false,
-     "published_at": "2026-12-03"
+     "published_at": "2026-12-04"
     },
     {
      "id": 34,
@@ -4931,7 +4888,7 @@
       "more": 1
      },
      "saved": false,
-     "published_at": "2026-12-03"
+     "published_at": "2026-12-04"
     }
    ]
   },
@@ -4973,7 +4930,7 @@
       "more": 0
      },
      "saved": false,
-     "published_at": "2026-11-20"
+     "published_at": "2026-11-21"
     },
     {
      "id": 1,
@@ -5010,7 +4967,7 @@
       "more": 0
      },
      "saved": false,
-     "published_at": "2026-11-20"
+     "published_at": "2026-11-21"
     },
     {
      "id": 16,
@@ -5043,7 +5000,7 @@
       "more": 0
      },
      "saved": false,
-     "published_at": "2026-11-21"
+     "published_at": "2026-11-22"
     },
     {
      "id": 2,
@@ -5082,7 +5039,7 @@
       "more": 5
      },
      "saved": false,
-     "published_at": "2026-11-21"
+     "published_at": "2026-11-22"
     },
     {
      "id": 3,
@@ -5118,7 +5075,7 @@
       "more": 0
      },
      "saved": false,
-     "published_at": "2026-11-22"
+     "published_at": "2026-11-23"
     },
     {
      "id": 17,
@@ -5151,7 +5108,7 @@
       "more": 0
      },
      "saved": false,
-     "published_at": "2026-11-22"
+     "published_at": "2026-11-23"
     },
     {
      "id": 18,
@@ -5189,7 +5146,7 @@
       "more": 3
      },
      "saved": false,
-     "published_at": "2026-11-23"
+     "published_at": "2026-11-24"
     },
     {
      "id": 4,
@@ -5230,7 +5187,7 @@
       "more": 1
      },
      "saved": false,
-     "published_at": "2026-11-23"
+     "published_at": "2026-11-24"
     },
     {
      "id": 19,
@@ -5257,7 +5214,7 @@
       "more": 0
      },
      "saved": false,
-     "published_at": "2026-11-24"
+     "published_at": "2026-11-25"
     },
     {
      "id": 20,
@@ -5298,7 +5255,7 @@
       "more": 0
      },
      "saved": false,
-     "published_at": "2026-11-25"
+     "published_at": "2026-11-26"
     },
     {
      "id": 5,
@@ -5335,7 +5292,7 @@
       "more": 3
      },
      "saved": false,
-     "published_at": "2026-11-24"
+     "published_at": "2026-11-25"
     },
     {
      "id": 21,
@@ -5372,7 +5329,7 @@
       "more": 1
      },
      "saved": false,
-     "published_at": "2026-11-26"
+     "published_at": "2026-11-27"
     },
     {
      "id": 22,
@@ -5410,7 +5367,7 @@
       "more": 3
      },
      "saved": false,
-     "published_at": "2026-11-27"
+     "published_at": "2026-11-28"
     },
     {
      "id": 6,
@@ -5445,7 +5402,7 @@
       "more": 0
      },
      "saved": false,
-     "published_at": "2026-11-25"
+     "published_at": "2026-11-26"
     },
     {
      "id": 23,
@@ -5485,7 +5442,7 @@
       "more": 2
      },
      "saved": false,
-     "published_at": "2026-11-28"
+     "published_at": "2026-11-29"
     },
     {
      "id": 24,
@@ -5522,7 +5479,7 @@
       "more": 0
      },
      "saved": false,
-     "published_at": "2026-11-29"
+     "published_at": "2026-11-30"
     },
     {
      "id": 7,
@@ -5562,7 +5519,7 @@
       "more": 3
      },
      "saved": false,
-     "published_at": "2026-11-26"
+     "published_at": "2026-11-27"
     },
     {
      "id": 25,
@@ -5599,7 +5556,7 @@
       "more": 1
      },
      "saved": false,
-     "published_at": "2026-11-30"
+     "published_at": "2026-12-01"
     },
     {
      "id": 26,
@@ -5637,7 +5594,7 @@
       "more": 1
      },
      "saved": false,
-     "published_at": "2026-12-01"
+     "published_at": "2026-12-02"
     },
     {
      "id": 8,
@@ -5674,7 +5631,7 @@
       "more": 0
      },
      "saved": false,
-     "published_at": "2026-11-27"
+     "published_at": "2026-11-28"
     }
    ]
   },
@@ -6099,7 +6056,7 @@
       "시각디자인트랙"
      ],
      "takeable": 24,
-     "saved_at": "2026-12-18"
+     "saved_at": "2026-12-19"
     }
    ]
   },
@@ -6954,7 +6911,7 @@
    ]
   },
   "GET /community/me": {
-   "nickname": "단호한 두더지",
+   "nickname": "배고픈 나무늘보",
    "avatar_url": null,
    "author": "24학번",
    "changeable_at": null
@@ -6970,8 +6927,8 @@
      "title": "모바일프로그래밍 과제 팁 공유해요",
      "excerpt": "안드로이드 스튜디오 에뮬레이터가 느리면 실제 폰을 USB로 연결해서 돌려 보세요. 빌드 시간이 절반으로 줄어요. 과제는 화면 설계부터 먼저 그려 두면 훨씬 편해요.",
      "author": "20학번",
-     "nickname": "철학적인 개복치",
-     "created_at": "2026-12-16T03:42:22.962554+00:00",
+     "nickname": "엉뚱한 판다",
+     "created_at": "2026-12-17T11:11:48.820815+00:00",
      "comments": 3,
      "likes": 6,
      "photo_url": null,
@@ -6986,8 +6943,8 @@
      "title": "빅데이터 트랙 자격증 순서 추천",
      "excerpt": "SQLD → ADsP → 정보처리기사 순서로 땄는데 수업 내용이랑 겹쳐서 준비가 수월했어요.",
      "author": "20학번",
-     "nickname": "다정한 거위",
-     "created_at": "2026-12-15T03:42:22.962554+00:00",
+     "nickname": "조용한 판다",
+     "created_at": "2026-12-16T11:11:48.820815+00:00",
      "comments": 2,
      "likes": 5,
      "photo_url": null,
@@ -7005,7 +6962,7 @@
      "excerpt": "공공데이터로 할지 크롤링으로 할지 고민 중이에요. 다들 어떤 주제로 하셨나요?",
      "author": "22학번",
      "nickname": null,
-     "created_at": "2026-12-18T03:42:22.962554+00:00",
+     "created_at": "2026-12-19T11:11:48.820815+00:00",
      "comments": 1,
      "likes": 1,
      "photo_url": null,
@@ -7020,8 +6977,8 @@
      "title": "빅데이터 트랙 자격증 순서 추천",
      "excerpt": "SQLD → ADsP → 정보처리기사 순서로 땄는데 수업 내용이랑 겹쳐서 준비가 수월했어요.",
      "author": "20학번",
-     "nickname": "다정한 거위",
-     "created_at": "2026-12-15T03:42:22.962554+00:00",
+     "nickname": "조용한 판다",
+     "created_at": "2026-12-16T11:11:48.820815+00:00",
      "comments": 2,
      "likes": 5,
      "photo_url": null,
@@ -7036,8 +6993,8 @@
      "title": "앱 개발 동아리 같이 하실 분",
      "excerpt": "방학 동안 작은 앱 하나 출시해 보려고 해요. 기획 1명, 개발 2명 정도 생각하고 있어요.",
      "author": "22학번",
-     "nickname": "상냥한 너구리",
-     "created_at": "2026-12-13T03:42:22.962554+00:00",
+     "nickname": "의젓한 오징어",
+     "created_at": "2026-12-14T11:11:48.820815+00:00",
      "comments": 1,
      "likes": 2,
      "photo_url": null,
@@ -7053,7 +7010,7 @@
      "excerpt": "전공선택을 몇 개 넣을지 고민이에요. 캡스톤 준비도 같이 하려니까 학점이 부담되네요.",
      "author": "21학번",
      "nickname": null,
-     "created_at": "2026-12-17T03:42:22.962554+00:00",
+     "created_at": "2026-12-18T11:11:48.820815+00:00",
      "comments": 2,
      "likes": 3,
      "photo_url": null,
@@ -7068,8 +7025,8 @@
      "title": "모바일프로그래밍 과제 팁 공유해요",
      "excerpt": "안드로이드 스튜디오 에뮬레이터가 느리면 실제 폰을 USB로 연결해서 돌려 보세요. 빌드 시간이 절반으로 줄어요. 과제는 화면 설계부터 먼저 그려 두면 훨씬 편해요.",
      "author": "20학번",
-     "nickname": "철학적인 개복치",
-     "created_at": "2026-12-16T03:42:22.962554+00:00",
+     "nickname": "엉뚱한 판다",
+     "created_at": "2026-12-17T11:11:48.820815+00:00",
      "comments": 3,
      "likes": 6,
      "photo_url": null,
@@ -7088,7 +7045,7 @@
    "excerpt": "공공데이터로 할지 크롤링으로 할지 고민 중이에요. 다들 어떤 주제로 하셨나요?",
    "author": "22학번",
    "nickname": null,
-   "created_at": "2026-12-18T03:42:22.962554+00:00",
+   "created_at": "2026-12-19T11:11:48.820815+00:00",
    "comments": 1,
    "likes": 1,
    "photo_url": null,
@@ -7105,12 +7062,12 @@
      "id": 9,
      "deleted": false,
      "author": "21학번",
-     "nickname": "용감한 꽁치",
+     "nickname": "수줍은 두루미",
      "avatar_url": null,
      "by_writer": false,
      "mine": false,
      "body": "공공데이터포털이 정리가 잘 돼 있어서 시작하기 좋아요",
-     "created_at": "2026-12-18T04:02:22.962554+00:00",
+     "created_at": "2026-12-19T11:31:48.820815+00:00",
      "likes": 0,
      "liked": false,
      "replies": []
@@ -7126,8 +7083,8 @@
    "title": "캡스톤 팀원 구해요",
    "excerpt": "모바일 앱 주제로 같이 할 분 찾아요.",
    "author": "24학번",
-   "nickname": "단호한 두더지",
-   "created_at": "2026-12-18T06:42:23.339597+00:00",
+   "nickname": "배고픈 나무늘보",
+   "created_at": "2026-12-19T14:11:49.167175+00:00",
    "comments": 0,
    "likes": 0,
    "photo_url": null,
@@ -7152,8 +7109,8 @@
      "title": "캡스톤 팀원 구해요",
      "excerpt": "모바일 앱 주제로 같이 할 분 찾아요.",
      "author": "24학번",
-     "nickname": "단호한 두더지",
-     "created_at": "2026-12-18T06:42:23.339597+00:00",
+     "nickname": "배고픈 나무늘보",
+     "created_at": "2026-12-19T14:11:49.167175+00:00",
      "comments": 0,
      "likes": 0,
      "photo_url": null,
@@ -7175,7 +7132,7 @@
      "excerpt": "공공데이터로 할지 크롤링으로 할지 고민 중이에요. 다들 어떤 주제로 하셨나요?",
      "author": "22학번",
      "nickname": null,
-     "created_at": "2026-12-18T03:42:22.962554+00:00",
+     "created_at": "2026-12-19T11:11:48.820815+00:00",
      "comments": 2,
      "likes": 2,
      "photo_url": null,
@@ -7197,7 +7154,7 @@
      "excerpt": "공공데이터로 할지 크롤링으로 할지 고민 중이에요. 다들 어떤 주제로 하셨나요?",
      "author": "22학번",
      "nickname": null,
-     "created_at": "2026-12-18T03:42:22.962554+00:00",
+     "created_at": "2026-12-19T11:11:48.820815+00:00",
      "comments": 2,
      "likes": 2,
      "photo_url": null,
@@ -7467,8 +7424,7 @@
      }
     ],
     "choose_count": 2
-   },
-   "note": "이 서비스용으로 새로 쓴 간이 흥미 탐색 문항이다. 표준화된 검사가 아니다."
+   }
   },
   "test-done: GET /onboarding/steps/test": {
    "questions": [
@@ -7597,8 +7553,7 @@
     ],
     "candidates": [],
     "choose_count": 1
-   },
-   "note": "이 서비스용으로 새로 쓴 간이 흥미 탐색 문항이다. 표준화된 검사가 아니다."
+   }
   },
   "track1: GET /onboarding/state": {
    "branch": "freshman",
@@ -7846,8 +7801,7 @@
     }
    ],
    "selected": null,
-   "day_night_note": null,
-   "interest_note": "유형과 트랙의 연결은 학교 공식 자료가 아니라 이 서비스가 만든 기준이에요."
+   "day_night_note": null
   },
   "direction: GET /onboarding/state": {
    "branch": "freshman",
@@ -7891,7 +7845,6 @@
     {
      "id": "deepen",
      "label": "전공심화",
-     "tag": "전공 심화",
      "desc": "같은 단과대 · 비슷한 분야",
      "examples": [
       "회계ㆍ재무경영",
@@ -7901,7 +7854,6 @@
     {
      "id": "widen",
      "label": "전공확대",
-     "tag": "전공 확대",
      "desc": "같은 단과대 · 다른 분야",
      "examples": [
       "글로벌비즈니스",
@@ -7911,7 +7863,6 @@
     {
      "id": "mix",
      "label": "전공융합",
-     "tag": "전공 융합",
      "desc": "다른 단과대 트랙과 함께",
      "examples": [
       "패션마케팅",
@@ -7919,8 +7870,7 @@
      ]
     }
    ],
-   "selected": null,
-   "source": "예시는 2026 트랙가이드북의 기업경영트랙 연계트랙 추천이에요."
+   "selected": null
   },
   "track2: GET /onboarding/state": {
    "branch": "freshman",
@@ -8660,7 +8610,7 @@
      "required": 31,
      "parts": [
       {
-       "label": "필수",
+       "label": "필교",
        "earned": 0,
        "required": 13,
        "met": false
@@ -8869,7 +8819,7 @@
    ],
    "current": null,
    "completed": true,
-   "completed_at": "2026-12-18T06:42:23+00:00"
+   "completed_at": "2026-12-19T14:11:49+00:00"
   }
  },
  "freshman_career": {
@@ -8939,7 +8889,7 @@
     ],
     "current": null,
     "completed": true,
-    "completed_at": "2026-12-18T06:42:23+00:00"
+    "completed_at": "2026-12-19T14:11:49+00:00"
    },
    "roadmaps": [
     {
@@ -9222,7 +9172,7 @@
    ],
    "current": null,
    "completed": true,
-   "completed_at": "2026-12-18T06:42:23+00:00"
+   "completed_at": "2026-12-19T14:11:49+00:00"
   },
   "GET /onboarding/steps/rules": {
    "admission_unit": {
@@ -9260,7 +9210,7 @@
    ],
    "current": "career",
    "completed": true,
-   "completed_at": "2026-12-18T06:42:23+00:00"
+   "completed_at": "2026-12-19T14:11:49+00:00"
   },
   "GET /onboarding/steps/career": {
    "fields": [
@@ -9319,7 +9269,7 @@
    ],
    "current": "job",
    "completed": true,
-   "completed_at": "2026-12-18T06:42:23+00:00"
+   "completed_at": "2026-12-19T14:11:49+00:00"
   },
   "GET /onboarding/steps/job": {
    "field": "경영·마케팅",
@@ -9388,7 +9338,7 @@
    ],
    "current": "track1",
    "completed": true,
-   "completed_at": "2026-12-18T06:42:23+00:00"
+   "completed_at": "2026-12-19T14:11:49+00:00"
   },
   "GET /onboarding/steps/track1": {
    "mode": "career",
@@ -9620,8 +9570,7 @@
     }
    ],
    "selected": null,
-   "day_night_note": null,
-   "interest_note": ""
+   "day_night_note": null
   },
   "track2: GET /onboarding/state": {
    "branch": "freshman",
@@ -9649,7 +9598,7 @@
    ],
    "current": null,
    "completed": true,
-   "completed_at": "2026-12-18T06:42:23+00:00"
+   "completed_at": "2026-12-19T14:11:49+00:00"
   },
   "GET /onboarding/steps/track2": {
    "track1": {
@@ -10759,8 +10708,7 @@
       "short": 0,
       "met": true
      },
-     "need": 0,
-     "rule_label": "19학번~23학번 기준"
+     "need": 0
     },
     "points": {
      "earned": 640,
@@ -10774,10 +10722,7 @@
      "met": true
     },
     "remaining_credits": 5.0,
-    "free_credits_needed": 2.0,
-    "notes": [
-     "홈페이지 표의 교양필수 8~10, 선택필수 7~9학점 중 최솟값을 기준으로 썼어요."
-    ]
+    "free_credits_needed": 2.0
    }
   },
   "draft: GET /onboarding/state": {
@@ -10818,25 +10763,22 @@
         "code": "V022008",
         "name": "빅데이터 캡스톤디자인",
         "credits": 3,
-        "reason": "2트랙 전공필수",
-        "offered": "4학년 1학기 편성"
+        "category": "전필",
+        "slot": 2
        },
        {
         "lane": "교과",
         "code": null,
         "name": "자유선택",
         "credits": 2.0,
-        "reason": "졸업학점 부족",
-        "offered": null
+        "category": "일선"
        },
        {
         "lane": "비교과",
         "code": null,
         "name": "비교과 프로그램",
         "credits": 0,
-        "points": 160,
-        "reason": "비교과 160포인트",
-        "offered": null
+        "points": 160
        }
       ],
       "label": "4학년 2학기"
@@ -10849,8 +10791,7 @@
      "unplaced_credits": 0.0
     },
     "remaining_credits": 5.0,
-    "warnings": [],
-    "assumption": "과목은 편성표의 학기에 맞춰 넣었어요. 실제 개설 학기는 수강신청 때 확인하세요."
+    "warnings": []
    },
    "check": {
     "program": {
@@ -10971,8 +10912,7 @@
       "short": 0,
       "met": true
      },
-     "need": 0,
-     "rule_label": "19학번~23학번 기준"
+     "need": 0
     },
     "points": {
      "earned": 640,
@@ -10986,10 +10926,7 @@
      "met": true
     },
     "remaining_credits": 5.0,
-    "free_credits_needed": 2.0,
-    "notes": [
-     "홈페이지 표의 교양필수 8~10, 선택필수 7~9학점 중 최솟값을 기준으로 썼어요."
-    ]
+    "free_credits_needed": 2.0
    },
    "yearly": null
   }
@@ -11200,8 +11137,7 @@
     }
    ],
    "selected": null,
-   "day_night_note": null,
-   "interest_note": "유형과 트랙의 연결은 학교 공식 자료가 아니라 이 서비스가 만든 기준이에요."
+   "day_night_note": null
   },
   "track2: GET /onboarding/state": {
    "branch": "first_year_done",
@@ -11799,57 +11735,55 @@
         "code": "V020001",
         "name": "객체지향언어1",
         "credits": 3,
-        "reason": "1트랙 학점 부족",
-        "offered": "2학년 1학기 편성"
+        "category": "전선",
+        "slot": 1
        },
        {
         "lane": "교과",
         "code": "V020002",
         "name": "자료구조",
         "credits": 3,
-        "reason": "1트랙 학점 부족",
-        "offered": "2학년 1학기 편성"
+        "category": "전선",
+        "slot": 1
        },
        {
         "lane": "교과",
         "code": "V020003",
         "name": "컴퓨터구조",
         "credits": 3,
-        "reason": "1트랙 학점 부족",
-        "offered": "2학년 1학기 편성"
+        "category": "전선",
+        "slot": 1
        },
        {
         "lane": "교과",
         "code": "V020005",
         "name": "프로그래밍언어론",
         "credits": 3,
-        "reason": "1트랙 학점 부족",
-        "offered": "2학년 1학기 편성"
+        "category": "전선",
+        "slot": 1
        },
        {
         "lane": "교과",
         "code": "V020006",
         "name": "확률및통계",
         "credits": 3,
-        "reason": "1트랙 학점 부족",
-        "offered": "2학년 1학기 편성"
+        "category": "전선",
+        "slot": 1
        },
        {
         "lane": "교과",
         "code": null,
         "name": "선택필수교양",
         "credits": 3,
-        "reason": "새 분야에서 듣기",
-        "offered": null
+        "category": "선필교",
+        "new_area": true
        },
        {
         "lane": "비교과",
         "code": null,
         "name": "비교과 프로그램",
         "credits": 0,
-        "points": 200,
-        "reason": "비교과 200포인트",
-        "offered": null
+        "points": 200
        }
       ],
       "label": "2학년 1학기"
@@ -11868,57 +11802,55 @@
         "code": "V021003",
         "name": "모바일&스마트시스템",
         "credits": 3,
-        "reason": "1트랙 전공필수",
-        "offered": "2학년 2학기 편성"
+        "category": "전필",
+        "slot": 1
        },
        {
         "lane": "교과",
         "code": "V020007",
         "name": "객체지향언어2",
         "credits": 3,
-        "reason": "1트랙 학점 부족",
-        "offered": "2학년 2학기 편성"
+        "category": "전선",
+        "slot": 1
        },
        {
         "lane": "교과",
         "code": "V020008",
         "name": "데이터통신",
         "credits": 3,
-        "reason": "1트랙 학점 부족",
-        "offered": "2학년 2학기 편성"
+        "category": "전선",
+        "slot": 1
        },
        {
         "lane": "교과",
         "code": "V022006",
         "name": "빅데이터기초",
         "credits": 3,
-        "reason": "2트랙 전공필수",
-        "offered": "2학년 2학기 편성"
+        "category": "전필",
+        "slot": 2
        },
        {
         "lane": "교과",
         "code": "V020009",
         "name": "선형대수",
         "credits": 3,
-        "reason": "2트랙 학점 부족",
-        "offered": "2학년 2학기 편성"
+        "category": "전선",
+        "slot": 2
        },
        {
         "lane": "교과",
         "code": "V020010",
         "name": "알고리즘",
         "credits": 3,
-        "reason": "2트랙 학점 부족",
-        "offered": "2학년 2학기 편성"
+        "category": "전선",
+        "slot": 2
        },
        {
         "lane": "비교과",
         "code": null,
         "name": "비교과 프로그램",
         "credits": 0,
-        "points": 200,
-        "reason": "비교과 200포인트",
-        "offered": null
+        "points": 200
        }
       ],
       "label": "2학년 2학기"
@@ -11937,57 +11869,55 @@
         "code": "V021004",
         "name": "안드로이드프로그래밍",
         "credits": 3,
-        "reason": "1트랙 전공필수",
-        "offered": "3학년 1학기 편성"
+        "category": "전필",
+        "slot": 1
        },
        {
         "lane": "교과",
         "code": "V022003",
         "name": "데이터마이닝",
         "credits": 3,
-        "reason": "2트랙 전공필수",
-        "offered": "3학년 1학기 편성"
+        "category": "전필",
+        "slot": 2
        },
        {
         "lane": "교과",
         "code": "V020012",
         "name": "데이터베이스",
         "credits": 3,
-        "reason": "2트랙 학점 부족",
-        "offered": "3학년 1학기 편성"
+        "category": "전선",
+        "slot": 2
        },
        {
         "lane": "교과",
         "code": "V020013",
         "name": "소프트웨어공학",
         "credits": 3,
-        "reason": "2트랙 학점 부족",
-        "offered": "3학년 1학기 편성"
+        "category": "전선",
+        "slot": 2
        },
        {
         "lane": "교과",
         "code": "V020014",
         "name": "운영체제",
         "credits": 3,
-        "reason": "2트랙 학점 부족",
-        "offered": "3학년 1학기 편성"
+        "category": "전선",
+        "slot": 2
        },
        {
         "lane": "교과",
         "code": null,
         "name": "선택필수교양",
         "credits": 3,
-        "reason": "새 분야에서 듣기",
-        "offered": null
+        "category": "선필교",
+        "new_area": true
        },
        {
         "lane": "비교과",
         "code": null,
         "name": "비교과 프로그램",
         "credits": 0,
-        "points": 200,
-        "reason": "비교과 200포인트",
-        "offered": null
+        "points": 200
        }
       ],
       "label": "3학년 1학기"
@@ -12006,57 +11936,53 @@
         "code": "V021006",
         "name": "고급모바일프로그래밍",
         "credits": 3,
-        "reason": "1트랙 전공필수",
-        "offered": "3학년 2학기 편성"
+        "category": "전필",
+        "slot": 1
        },
        {
         "lane": "교과",
         "code": "V022004",
         "name": "데이터베이스설계",
         "credits": 3,
-        "reason": "2트랙 전공필수",
-        "offered": "3학년 2학기 편성"
+        "category": "전필",
+        "slot": 2
        },
        {
         "lane": "교과",
         "code": "V020011",
         "name": "오픈소스소프트웨어",
         "credits": 3,
-        "reason": "2트랙 학점 부족",
-        "offered": "2학년 2학기 편성"
+        "category": "전선",
+        "slot": 2
        },
        {
         "lane": "교과",
         "code": "V024003",
         "name": "웹프로그래밍",
         "credits": 3,
-        "reason": "2트랙 학점 부족",
-        "offered": "2학년 2학기 편성"
+        "category": "전선",
+        "slot": 2
        },
        {
         "lane": "교과",
         "code": null,
         "name": "선택필수교양",
         "credits": 3,
-        "reason": "교양 부족",
-        "offered": null
+        "category": "선필교"
        },
        {
         "lane": "교과",
         "code": null,
         "name": "자유선택",
         "credits": 3,
-        "reason": "졸업학점 부족",
-        "offered": null
+        "category": "일선"
        },
        {
         "lane": "비교과",
         "code": null,
         "name": "비교과 프로그램",
         "credits": 0,
-        "points": 80,
-        "reason": "비교과 80포인트",
-        "offered": null
+        "points": 80
        }
       ],
       "label": "3학년 2학기"
@@ -12075,48 +12001,46 @@
         "code": "V021005",
         "name": "Ios프로그래밍",
         "credits": 3,
-        "reason": "1트랙 전공필수",
-        "offered": "4학년 1학기 편성"
+        "category": "전필",
+        "slot": 1
        },
        {
         "lane": "교과",
         "code": "V021008",
         "name": "모바일 캡스톤디자인",
         "credits": 3,
-        "reason": "1트랙 전공필수",
-        "offered": "4학년 1학기 편성"
+        "category": "전필",
+        "slot": 1
        },
        {
         "lane": "교과",
         "code": "V022005",
         "name": "빅데이터프로그래밍",
         "credits": 3,
-        "reason": "2트랙 전공필수",
-        "offered": "4학년 1학기 편성"
+        "category": "전필",
+        "slot": 2
        },
        {
         "lane": "교과",
         "code": "V022008",
         "name": "빅데이터 캡스톤디자인",
         "credits": 3,
-        "reason": "2트랙 전공필수",
-        "offered": "4학년 1학기 편성"
+        "category": "전필",
+        "slot": 2
        },
        {
         "lane": "교과",
         "code": null,
         "name": "자유선택",
         "credits": 3,
-        "reason": "졸업학점 부족",
-        "offered": null
+        "category": "일선"
        },
        {
         "lane": "교과",
         "code": null,
         "name": "자유선택",
         "credits": 3,
-        "reason": "졸업학점 부족",
-        "offered": null
+        "category": "일선"
        }
       ],
       "label": "4학년 1학기"
@@ -12135,24 +12059,21 @@
         "code": null,
         "name": "자유선택",
         "credits": 3,
-        "reason": "졸업학점 부족",
-        "offered": null
+        "category": "일선"
        },
        {
         "lane": "교과",
         "code": null,
         "name": "자유선택",
         "credits": 3,
-        "reason": "졸업학점 부족",
-        "offered": null
+        "category": "일선"
        },
        {
         "lane": "교과",
         "code": null,
         "name": "자유선택",
         "credits": 3,
-        "reason": "졸업학점 부족",
-        "offered": null
+        "category": "일선"
        }
       ],
       "label": "4학년 2학기"
@@ -12165,8 +12086,7 @@
      "unplaced_credits": 0.0
     },
     "remaining_credits": 99.0,
-    "warnings": [],
-    "assumption": "과목은 편성표의 학기에 맞춰 넣었어요. 실제 개설 학기는 수강신청 때 확인하세요."
+    "warnings": []
    },
    "check": {
     "program": {
@@ -12286,8 +12206,7 @@
       "short": 9.0,
       "met": false
      },
-     "need": 9.0,
-     "rule_label": "24학번 이후 기준"
+     "need": 9.0
     },
     "points": {
      "earned": 120,
@@ -12301,99 +12220,78 @@
      "met": true
     },
     "remaining_credits": 99.0,
-    "free_credits_needed": 18.0,
-    "notes": [
-     "두 트랙의 전공기초가 같은 과목이라 양쪽 요건을 채운 것으로 봤어요. 학사팀 확인이 필요해요.",
-     "홈페이지 표는 24학번으로만 적혀 있어요. 25학번 이후에도 같은 표를 적용한다고 봤어요."
-    ]
+    "free_credits_needed": 18.0
    },
    "yearly": [
     {
      "year": 2,
      "tag": "트랙 기초",
-     "courses": [
-      "모바일&스마트시스템",
-      "빅데이터기초",
-      "객체지향언어1",
-      "자료구조"
-     ],
-     "more": 7,
-     "other_credits": 3.0,
-     "note": "1·2트랙 신청은 1학년 2학기 11월에 해요",
      "terms": [
       {
        "term": 1,
        "courses": [
-        "모바일&스마트시스템",
-        "빅데이터기초"
+        "객체지향언어1",
+        "자료구조",
+        "컴퓨터구조",
+        "프로그래밍언어론",
+        "확률및통계"
        ]
       },
       {
        "term": 2,
        "courses": [
-        "객체지향언어1",
-        "자료구조"
+        "모바일&스마트시스템",
+        "빅데이터기초",
+        "객체지향언어2",
+        "데이터통신",
+        "선형대수",
+        "알고리즘"
        ]
       }
-     ]
+     ],
+     "note": "1·2트랙 신청은 1학년 2학기 11월에 해요"
     },
     {
      "year": 3,
      "tag": "트랙 심화",
-     "courses": [
-      "안드로이드프로그래밍",
-      "데이터마이닝",
-      "고급모바일프로그래밍",
-      "데이터베이스설계"
-     ],
-     "more": 5,
-     "other_credits": 9.0,
-     "note": "비교과는 학기당 200포인트까지 쌓을 수 있어요",
      "terms": [
       {
        "term": 1,
        "courses": [
         "안드로이드프로그래밍",
-        "데이터마이닝"
+        "데이터마이닝",
+        "데이터베이스",
+        "소프트웨어공학",
+        "운영체제"
        ]
       },
       {
        "term": 2,
        "courses": [
         "고급모바일프로그래밍",
-        "데이터베이스설계"
+        "데이터베이스설계",
+        "오픈소스소프트웨어",
+        "웹프로그래밍"
        ]
       }
-     ]
+     ],
+     "note": "비교과는 학기당 200포인트까지 쌓을 수 있어요"
     },
     {
      "year": 4,
      "tag": "졸업 요건",
-     "courses": [
-      "Ios프로그래밍",
-      "모바일 캡스톤디자인",
-      "빅데이터프로그래밍",
-      "빅데이터 캡스톤디자인"
-     ],
-     "more": 0,
-     "other_credits": 15.0,
-     "note": "트랙마다 졸업 인증 조건이 따로 있어요",
      "terms": [
       {
        "term": 1,
        "courses": [
         "Ios프로그래밍",
-        "모바일 캡스톤디자인"
-       ]
-      },
-      {
-       "term": 2,
-       "courses": [
+        "모바일 캡스톤디자인",
         "빅데이터프로그래밍",
         "빅데이터 캡스톤디자인"
        ]
       }
-     ]
+     ],
+     "note": "트랙마다 졸업 인증 조건이 따로 있어요"
     }
    ]
   }

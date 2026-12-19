@@ -180,7 +180,6 @@ export function DraftStep({ onDone }: StepProps) {
                       <span className="text-hint font-normal"> · {credits(item.credits)}학점</span>
                     )}
                   </span>
-                  <span className="text-hint text-[11.5px]">{item.reason}</span>
                 </li>
               ))}
             </ul>

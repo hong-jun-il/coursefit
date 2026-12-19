@@ -26,7 +26,6 @@ export function AnalysisStep({ onDone }: StepProps) {
           을 들었어요
         </>
       }
-      description="이 중에서 트랙 추천에 쓴 기록이에요."
       footer={
         <>
           {submitError && <Notice tone="danger">{submitError}</Notice>}
