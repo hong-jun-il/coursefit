@@ -189,9 +189,13 @@ export function LoginScreen() {
       title={"안녕하세요 :)\n종정시 계정으로 시작해요"}
       description="이수 과목을 불러와서 졸업요건에 맞는 로드맵을 먼저 만들어드릴게요."
       footer={
-        <Button disabled={loginMutation.isPending} onClick={() => login()}>
-          이수내역 불러오기
-        </Button>
+        <>
+          <Button disabled={loginMutation.isPending} onClick={() => login()}>
+            이수내역 불러오기
+          </Button>
+          {/* 데모는 주 버튼 바로 아래에 버튼 하나로 두고, 고르는 것은 창에서 한다 */}
+          <DemoLogin disabled={loginMutation.isPending} />
+        </>
       }
     >
       <form onSubmit={login} className="flex flex-col gap-[18px] pt-2">
@@ -229,7 +233,6 @@ export function LoginScreen() {
           때만 써요.
         </Notice>
       )}
-      <DemoLogin disabled={loginMutation.isPending} />
     </StepLayout>
   );
 }
