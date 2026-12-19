@@ -10,7 +10,7 @@ from app.rules import timetable_recommend as rec
 from app.rules.timetable import overlaps
 from app.store import store
 from tests.students import load
-from tests.test_api import finish_confirmed
+from tests.test_api import finish_confirmed, login
 from tests.test_lectures import course, term
 
 JUNIOR = "2471002"  # 24학번 모바일소프트웨어 × 빅데이터, 주간, 2026년 2학기에 3학년 2학기
@@ -225,6 +225,13 @@ def test_추천_옵션은_최대_학점과_로드맵의_그_학기_과목을_준
     assert view["cap"]["base"] == 18 and view["cap"]["max"] in (18, 21)
     assert view["courses"] and all(c["code"] and c["name"] for c in view["courses"])
     assert client.get("/api/timetable/recommend").status_code == 401
+
+
+def test_입학_전_학기의_추천_옵션에는_학년이_없다(client):
+    h, _ = login(client, "2771006")  # 2027년 1학기에 입학하는 새내기
+    open_lectures()  # 강의시간표는 2026년 2학기 것뿐이다
+    view = client.get("/api/timetable/recommend", headers=h).json()
+    assert (view["term"], view["label"], view["year"], view["semester"]) == ("2026-2", "2026년 2학기", None, None)
 
 
 def test_추천은_들은_과목을_빼고_조건을_지킨다(client):
