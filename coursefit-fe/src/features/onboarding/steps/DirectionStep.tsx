@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import { StepLayout } from "@/components/layout/StepLayout";
-import { Button, Chip, Notice, OptionCard } from "@/components/ui";
+import { Button, Notice, OptionCard } from "@/components/ui";
 import { useStepData } from "@/hooks/useStepData";
 import { useSubmitStep } from "@/hooks/useSubmitStep";
 import type { DirectionView, LinkKind, StepProps } from "@/types/onboarding";
 import { StepStatus } from "../components/StepStatus";
 
-/** 5a-4 2트랙 방향: 깊게(전공 심화) · 넓게(전공 확대) · 섞기(전공 융합) 중 하나를 고른다. */
+/** 1b-5 2트랙 방향: 전공심화 · 전공확대 · 전공융합 중 하나를 고른다. */
 export function DirectionStep({ onDone }: StepProps) {
   const { data, error } = useStepData<DirectionView>("direction");
   const { submit, pending, error: submitError } = useSubmitStep("direction", onDone);
@@ -43,19 +43,14 @@ export function DirectionStep({ onDone }: StepProps) {
             key={o.id}
             selected={selected === o.id}
             onSelect={() => setPicked(o.id)}
-            title={
-              <>
-                {o.label}{" "}
-                <Chip size="sm" tone="neutral">
-                  {o.tag}
-                </Chip>
-              </>
-            }
-            description={o.desc}
+            title={<span className="text-lg font-extrabold">{o.label}</span>}
             footer={
-              o.examples.length > 0 && (
-                <span className="text-hint mt-0.5 text-[13px]">예: {o.examples.join(", ")}</span>
-              )
+              <>
+                <span className="text-ink text-sm">{o.desc}</span>
+                {o.examples.length > 0 && (
+                  <span className="text-hint text-[13px]">예: {o.examples.join(", ")}</span>
+                )}
+              </>
             }
           />
         ))}

@@ -34,7 +34,7 @@ export async function api<T>(path: string, { method = "GET", body }: Options = {
     throw new ApiError(0, "연결이 끊겼어요. 인터넷을 확인하고 다시 시도해 주세요.");
   }
   if (!res.ok) {
-    let message = "요청을 처리하지 못했어요. 잠시 뒤에 다시 시도해 주세요.";
+    let message = "문제가 생겼어요. 잠시 뒤에 다시 시도해 주세요.";
     try {
       const data = (await res.json()) as { detail?: unknown };
       if (typeof data.detail === "string") message = data.detail;

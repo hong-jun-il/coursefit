@@ -10,9 +10,45 @@ import type { DemoPersona } from "@/types/onboarding";
 import { cn } from "@/utils/cn";
 import { onboardingApi } from "../api";
 
-const PERSONAS: { id: DemoPersona; title: string; description: string }[] = [
-  { id: "first", title: "1학년으로 체험", description: "흥미 탐색 · 트랙 고르기" },
-  { id: "third", title: "3학년으로 체험", description: "로드맵 · 졸업요건 · 선배 비교" },
+/** 가상 학생들. 학년과 소속, 그 학생이 보게 되는 것을 적는다. */
+const PERSONAS: { id: DemoPersona; stage: string; title: string; description: string }[] = [
+  {
+    id: "freshman_social",
+    stage: "새내기",
+    title: "사회과학부",
+    description: "하고 싶은 일로 트랙 찾기",
+  },
+  {
+    id: "freshman_open",
+    stage: "새내기",
+    title: "상상력인재학부",
+    description: "학교 전체에서 1트랙 고르기",
+  },
+  { id: "freshman_major", stage: "새내기", title: "동양화전공", description: "트랙이 없는 전공" },
+  {
+    id: "first",
+    stage: "1학년 수료",
+    title: "컴퓨터공학부",
+    description: "들은 과목으로 트랙 추천",
+  },
+  {
+    id: "first_design",
+    stage: "1학년 수료",
+    title: "ICT디자인학부",
+    description: "들은 과목으로 트랙 추천",
+  },
+  {
+    id: "third",
+    stage: "3학년",
+    title: "컴퓨터공학부",
+    description: "모바일소프트웨어트랙 × 빅데이터트랙",
+  },
+  {
+    id: "third_social",
+    stage: "3학년",
+    title: "사회과학부",
+    description: "기업경영트랙 × 패션마케팅트랙",
+  },
 ];
 
 /** 로그인 화면 아래의 "데모로 둘러보기". 서버가 데모를 켰을 때만 보인다. */
@@ -63,10 +99,13 @@ export function DemoLogin({ disabled }: { disabled?: boolean }) {
                 "hover:border-line-strong",
               )}
             >
+              <span className="text-primary-strong text-xs font-bold">{p.stage}</span>
               <span className="text-ink text-[15px] font-bold">
                 {pending ? "들어가는 중…" : p.title}
               </span>
-              <span className="text-hint text-[12.5px] leading-snug">{p.description}</span>
+              <span className="text-hint text-[12.5px] leading-snug break-keep">
+                {p.description}
+              </span>
             </motion.button>
           );
         })}

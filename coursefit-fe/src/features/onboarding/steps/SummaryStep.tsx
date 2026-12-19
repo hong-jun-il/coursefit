@@ -10,7 +10,7 @@ import { shortUnitName } from "@/utils/korean";
 import { GraduationCard } from "../components/GraduationCard";
 import { StepStatus } from "../components/StepStatus";
 
-/** 3a-2 불러오기 완료: 학적과 졸업요건 판정 결과를 확인한다. */
+/** 3a-2 불러오기 완료: 학적과 졸업요건 판정 결과를 확인한다. 데스크톱에서는 두 카드를 나란히 둔다. */
 export function SummaryStep({ onDone }: StepProps) {
   const { data, error } = useStepData<SummaryView>("summary");
   const { submit, pending, error: submitError } = useSubmitStep("summary", onDone);
@@ -46,14 +46,16 @@ export function SummaryStep({ onDone }: StepProps) {
         </>
       }
     >
-      <Card>
-        <Row label="이름" value={student.name} />
-        <Row label="학과" value={student.admission_unit.name} />
-        <Row label="학년" value={`${student.year}학년 ${student.term}학기`} />
-        <Row label="트랙" value={tracks || "아직 없어요"} />
-        <Row label="이수 유형" value={`${program.label} (${program.short})`} />
-      </Card>
-      <GraduationCard check={check} />
+      <div className="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4">
+        <Card>
+          <Row label="이름" value={student.name} />
+          <Row label="학과" value={student.admission_unit.name} />
+          <Row label="학년" value={`${student.year}학년 ${student.term}학기`} />
+          <Row label="트랙" value={tracks || "아직 없어요"} />
+          <Row label="이수 유형" value={`${program.label} (${program.short})`} />
+        </Card>
+        <GraduationCard check={check} />
+      </div>
     </StepLayout>
   );
 }

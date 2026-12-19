@@ -18,6 +18,7 @@ export function BottomSheet({
   onClose,
   className = "flex flex-col gap-2.5 px-5 pt-2.5 pb-[30px]",
   wide = false,
+  large = false,
   children,
 }: {
   /** 화면 낭독기가 읽을 이름 */
@@ -29,6 +30,8 @@ export function BottomSheet({
   className?: string;
   /** 데스크톱에서 520px까지 넓게 띄운다 (고를 것이 많은 창, 시안 8d-3) */
   wide?: boolean;
+  /** 데스크톱에서 820px까지 띄운다 (왼쪽과 오른쪽 두 칸으로 나누는 창: 내 로드맵의 담기) */
+  large?: boolean;
   children: ReactNode;
 }) {
   const sheet = useSheet(onClose);
@@ -76,6 +79,7 @@ export function BottomSheet({
         className={cn(
           "relative w-full max-w-[430px] rounded-t-[20px] bg-white outline-none lg:rounded-[20px]",
           wide && "lg:max-w-[520px]",
+          large && "lg:max-w-[820px]",
         )}
         initial={away}
         animate={{ opacity: 1, scale: 1, y: 0, height }}

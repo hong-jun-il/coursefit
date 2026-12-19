@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Spinner, Tabs } from "@/components/ui";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { LoadError } from "@/components/ui/LoadError";
@@ -29,6 +29,9 @@ const TABS: { id: MineTab; label: string; empty: string }[] = [
  * 데스크톱의 MY(wide)에서는 카드 안에 밑줄 탭과 넓은 줄로 나온다 (시안 8h).
  */
 export function MineList({ wide = false, enabled = true }: { wide?: boolean; enabled?: boolean }) {
+  // MY와 커뮤니티 "내 글"이 이 목록을 함께 쓰고, 떠난 화면도 숨긴 채 남는다.
+  // 밑줄 이름을 화면마다 따로 줘야 숨은 화면의 밑줄 자리에서 날아오지 않는다
+  const indicator = useId();
   const router = useRouter();
   const [tab, setTab] = useState<MineTab>("written");
   const [removing, setRemoving] = useState<PostCard | null>(null);
@@ -73,7 +76,7 @@ export function MineList({ wide = false, enabled = true }: { wide?: boolean; ena
               {option.label}
               {option.id === tab && (
                 <motion.span
-                  layoutId="mine-tab"
+                  layoutId={indicator}
                   aria-hidden="true"
                   transition={{ duration: 0.22, ease: "easeOut" }}
                   className="bg-ink absolute inset-x-0 -bottom-px h-0.5"

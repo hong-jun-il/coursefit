@@ -103,16 +103,21 @@ function Scene() {
  * 온보딩 공통 틀. 헤더는 여기에 한 번만 두고, 아래 내용만 단계마다 바뀐다. 화면 틀은 최상위 레이아웃에 있다.
  * 데스크톱에서는 로그인이 왼쪽 칸에 오고 오른쪽에 길 그림이 놓인다 (시안 8i).
  * 단계 화면은 위에 로고를 두고 가운데 1040px에 넓게 놓는다 (시안 8j).
+ * 왼쪽 목록과 오른쪽 상세의 두 칸인 단계(StepLayout의 data-split)는 회색 바탕에 화면 너비를 다 쓴다 (시안 8k).
  */
 export function OnboardingFrame({ children }: { children: ReactNode }) {
   const flow = usePathname().startsWith("/onboarding/flow");
   if (flow) {
     return (
-      <div data-wide data-flow className="group/ob flex flex-1 flex-col lg:min-h-dvh lg:bg-white">
-        <div className="hidden h-[72px] flex-none items-center px-12 lg:flex">
+      <div
+        data-wide
+        data-flow
+        className="group/ob lg:has-[[data-split]]:bg-surface flex flex-1 flex-col lg:min-h-dvh lg:bg-white"
+      >
+        <div className="border-surface-2 hidden h-[72px] flex-none items-center bg-white px-12 lg:flex lg:group-has-[[data-split]]/ob:border-b">
           <Logo />
         </div>
-        <div className="flex flex-1 flex-col lg:mx-auto lg:w-full lg:max-w-[1040px] lg:px-6 lg:pb-[72px]">
+        <div className="flex flex-1 flex-col lg:mx-auto lg:w-full lg:max-w-[1040px] lg:px-6 lg:pb-[72px] lg:group-has-[[data-split]]/ob:max-w-none lg:group-has-[[data-split]]/ob:px-12 lg:group-has-[[data-split]]/ob:pb-0">
           <OnboardingHeader />
           {children}
         </div>

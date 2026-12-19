@@ -6,7 +6,7 @@ import { Button } from "@/components/ui";
 export default function ErrorScreen({ retry }: { error: unknown; retry: () => void }) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-5 px-6 text-center">
-      <h1 className="text-[19px] font-extrabold tracking-[-0.02em]">화면을 보여주지 못했어요</h1>
+      <h1 className="text-[19px] font-extrabold tracking-[-0.02em]">화면을 불러오지 못했어요</h1>
       <Button block={false} onClick={retry}>
         다시 시도
       </Button>

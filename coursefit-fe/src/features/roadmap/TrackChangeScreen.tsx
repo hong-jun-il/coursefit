@@ -27,7 +27,7 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
  * 3b 트랙 바꿔보기: 실제로 바꾸지 않고, 바꿨을 때의 졸업요건을 미리 계산한다.
- * 데스크톱에서는 고르는 칸 옆에 결과가 바로 나와서 화면을 오가지 않는다 (시안 8n).
+ * 데스크톱에서는 고르는 칸 옆에 결과가 바로 나와서 화면을 오가지 않는다 (시안 8n). 계산하기 전에는 그 자리가 비어 있다.
  * 한 번에 한 트랙만 바꿔 본다. 한쪽을 바꾸면 다른 쪽은 지금 트랙으로 돌아간다 (결과 화면이 바뀐 트랙 하나를 설명한다).
  */
 export function TrackChangeScreen() {
@@ -60,9 +60,12 @@ export function TrackChangeScreen() {
 
   if (error && !data) {
     return (
-      <div className="flex flex-1 flex-col">
-        <SubHeader title="트랙 바꿔보기" backHref="/roadmap" />
-        <div className="px-5 pt-6">
+      <div data-wide className="flex flex-1 flex-col lg:gap-[18px] lg:px-7 lg:pt-6 lg:pb-7">
+        <div className="contents lg:hidden">
+          <SubHeader title="트랙 바꿔보기" backHref="/roadmap" />
+        </div>
+        <WideHead backHref="/roadmap" backLabel="내 로드맵" />
+        <div className="px-5 pt-6 lg:rounded-[20px] lg:bg-white lg:py-10">
           <LoadError error={error} />
         </div>
       </div>
@@ -75,7 +78,7 @@ export function TrackChangeScreen() {
   }
 
   const calculating = (
-    <div className="flex flex-1 flex-col lg:rounded-[20px] lg:bg-white lg:py-10">
+    <div className="flex flex-1 flex-col lg:min-h-[360px] lg:self-stretch lg:rounded-[20px] lg:bg-white lg:py-10">
       <div className="flex flex-1 flex-col items-center justify-center gap-2.5 px-8 pb-10 text-center">
         <motion.div
           className="flex size-[100px] items-center justify-center"
@@ -253,7 +256,14 @@ export function TrackChangeScreen() {
             calculating
           ) : result ? (
             <TrackChangeResult embedded result={result} onBack={() => setResult(null)} />
-          ) : null}
+          ) : (
+            <div className="flex min-h-[360px] flex-col items-center justify-center gap-[18px] self-stretch rounded-[20px] bg-white px-8 py-10 text-center">
+              <Image src="/sangsangbugi.png" alt="" width={54} height={76} />
+              <p className="text-[19px] font-extrabold tracking-[-0.02em]">
+                바꿔 볼 트랙을 골라 주세요
+              </p>
+            </div>
+          )}
         </div>
       </div>
     );

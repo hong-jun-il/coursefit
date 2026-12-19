@@ -76,7 +76,10 @@ function Track({ track }: { track: CertTrack }) {
   );
 }
 
-/** 2g 트랙 졸업 인증: 트랙마다의 인증기준과, 로드맵에 담은 것 가운데 그 기준을 채울 것으로 보이는 항목. */
+/**
+ * 2g 트랙 졸업 인증: 트랙마다의 인증기준과, 로드맵에 담은 것 가운데 그 기준을 채울 것으로 보이는 항목.
+ * 데스크톱에서 트랙이 둘이면 창을 넓혀 두 트랙을 나란히 놓는다.
+ */
 export function CertificationModal({ certs, onClose }: { certs: Certs; onClose: () => void }) {
   const dialog = useSheet(onClose);
   const titleId = useId();
@@ -99,7 +102,10 @@ export function CertificationModal({ certs, onClose }: { certs: Certs; onClose: 
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="relative flex max-h-[86dvh] w-full max-w-[398px] flex-col gap-3 overflow-y-auto overscroll-contain rounded-[20px] bg-white px-[18px] pt-[22px] pb-[18px] outline-none"
+        className={cn(
+          "relative flex max-h-[86dvh] w-full max-w-[398px] flex-col gap-3 overflow-y-auto overscroll-contain rounded-[20px] bg-white px-[18px] pt-[22px] pb-[18px] outline-none",
+          certs.tracks.length > 1 && "lg:max-w-[760px] lg:px-6 lg:pt-6 lg:pb-6",
+        )}
         initial={{ opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.15, ease: "easeOut" } }}
@@ -121,9 +127,16 @@ export function CertificationModal({ certs, onClose }: { certs: Certs; onClose: 
             {when.current ? "이번 학기" : `${when.year}학년 ${when.term}학기`}에 학교에 제출해요.
           </p>
         </div>
-        {certs.tracks.map((track) => (
-          <Track key={track.slot} track={track} />
-        ))}
+        <div
+          className={cn(
+            "flex flex-col gap-3",
+            certs.tracks.length > 1 && "lg:grid lg:grid-cols-2 lg:items-start lg:gap-4",
+          )}
+        >
+          {certs.tracks.map((track) => (
+            <Track key={track.slot} track={track} />
+          ))}
+        </div>
       </motion.div>
     </div>
   );

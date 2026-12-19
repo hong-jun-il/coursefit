@@ -457,6 +457,10 @@ export function RoadmapListView({
             label={sheet.view === "detail" ? termName(shown) : addTitle(shown)}
             view={sheet.view}
             onClose={closeSheet}
+            // 데스크톱의 담기는 이 학기에 든 것과 담을 것을 두 칸으로 나눠 넓게 띄운다
+            large={sheet.view === "add"}
+            // 학기 상세는 과목 줄마다 학점과 빼기가 붙어 있어 데스크톱에서 조금 넓게 띄운다
+            wide={sheet.view === "detail"}
             className={
               sheet.view === "add"
                 ? addPanelSheet

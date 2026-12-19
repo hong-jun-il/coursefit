@@ -1,11 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { CountUp } from "@/components/ui";
 import type { HomeRoadmap, RoadmapTerm } from "@/types/home";
 import type { StudentBrief } from "@/types/onboarding";
 import { cn } from "@/utils/cn";
+import { RoadmapLink } from "./RoadmapLink";
 
 type MainRoadmap = Extract<HomeRoadmap, { kind: "main" }>;
 type Point = { x: number; y: number };
@@ -73,7 +73,10 @@ const LAST_X = 709.8;
 const END = { x: 734, y: 133.5 };
 /** 상상부기의 크기 */
 const BUGI_H = 146;
-const BUGI_W = (BUGI_H * 226) / 320;
+/** 처음 두 칸(1-1, 1-2)에 설 때는 왼쪽 위의 이름·트랙에 머리가 닿지 않게 조금 작게 그린다 */
+const BUGI_H_START = 124;
+/** 이 x보다 왼쪽(처음 두 칸)에 서면 작게 그린다 */
+const START_X = 330;
 
 /** 길 위에서 x에 해당하는 높이 */
 function yAt(x: number): number {
@@ -140,9 +143,22 @@ function Node({ term, at }: { term: RoadmapTerm; at: Point }) {
 
 const pct = (value: number, of: number) => `${(value / of) * 100}%`;
 
+/** 확정 로드맵이 없을 때의 길: 1-1부터 4-2까지 여덟 학기. 지난 학기는 지나온 것으로, 지금 학기에 상상부기가 선다. */
+function blankTerms(student: StudentBrief): RoadmapTerm[] {
+  const now = Math.min(7, Math.max(0, (student.year - 1) * 2 + (student.term - 1)));
+  return Array.from({ length: 8 }, (_, i) => ({
+    label: `${Math.floor(i / 2) + 1}-${(i % 2) + 1}`,
+    planned: 0,
+    done: 0,
+    percent: 0,
+    state: i < now ? "past" : i === now ? "current" : "future",
+  }));
+}
+
 /**
  * 데스크톱 홈의 맨 위 (시안 8a): 이름과 트랙, 로드맵 달성률, 졸업까지 한 줄로 이어지는 길.
- * 지금 학기에 상상부기가 서 있고, 지나온 학기는 채운 만큼 칠해진다. 탐색 로드맵만 있으면 길 없이 이름만 보여준다.
+ * 지금 학기에 상상부기가 서 있고, 지나온 학기는 채운 만큼 칠해진다.
+ * 확정 로드맵이 없으면(새내기·탐색 중) 1-1부터 4-2까지 빈 길을 그리고 지금 학기에 상상부기를 세운다.
  */
 export function RoadHero({
   student,
@@ -153,7 +169,7 @@ export function RoadHero({
 }) {
   const { track1, track2 } = student.program;
   const tracks = [track1, track2].filter((t) => t !== null);
-  const terms = roadmap?.terms ?? [];
+  const terms = roadmap?.terms ?? blankTerms(student);
   const now = terms.findIndex((term) => term.state === "current");
   const here = now === -1 ? terms.length - 1 : now;
   const points: Point[] = terms.map((_, i) => {
@@ -161,6 +177,8 @@ export function RoadHero({
     return { x, y: yAt(x) };
   });
   const at = points[here];
+  const bugiH = at && at.x < START_X ? BUGI_H_START : BUGI_H;
+  const bugiW = (bugiH * 226) / 320;
 
   return (
     <section
@@ -182,7 +200,7 @@ export function RoadHero({
           d={`M0 ${H}V322C176 288 320 338 480 306S704 268 ${W} 290V${H}Z`}
           className="fill-road-near"
         />
-        {roadmap && at && (
+        {at && (
           <>
             <path
               d={roadTo(END.x)}
@@ -191,13 +209,16 @@ export function RoadHero({
               strokeLinejoin="round"
               className="stroke-white"
             />
-            <path
-              d={roadTo(at.x)}
-              strokeWidth="24"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="stroke-primary"
-            />
+            {/* 지나온 길이 없으면(첫 학기) 그리지 않는다. 길이가 0이어도 둥근 끝이 점으로 찍힌다 */}
+            {here > 0 && (
+              <path
+                d={roadTo(at.x)}
+                strokeWidth="24"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="stroke-primary"
+              />
+            )}
             <path
               d={roadTo(END.x)}
               strokeWidth="2"
@@ -217,7 +238,7 @@ export function RoadHero({
           </>
         )}
       </svg>
-      {roadmap && at && (
+      {at && (
         <>
           <Image
             src="/sangsangbugi.png"
@@ -228,12 +249,13 @@ export function RoadHero({
             priority
             className="absolute h-auto"
             style={{
-              left: pct(at.x + 6 - BUGI_W / 2, W),
-              top: pct(at.y - 14 - BUGI_H, H),
-              width: pct(BUGI_W, W),
+              left: pct(at.x + 6 - bugiW / 2, W),
+              top: pct(at.y - 14 - bugiH, H),
+              width: pct(bugiW, W),
             }}
           />
-          <ol>
+          {/* 빈 길의 학기 이름은 꾸밈이라 읽어 주지 않는다 */}
+          <ol aria-hidden={roadmap ? undefined : true}>
             {terms.map((term, i) => (
               <li
                 key={term.label}
@@ -298,25 +320,7 @@ export function RoadHero({
           </p>
         </div>
       )}
-      <Link
-        href="/roadmap"
-        className="press absolute top-5 right-[22px] flex h-9 items-center gap-1.5 rounded-xl bg-white pr-3 pl-3.5 text-sm font-bold"
-      >
-        내 로드맵
-        <svg
-          width="14"
-          height="14"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M9.5 6l6 6-6 6" />
-        </svg>
-      </Link>
+      <RoadmapLink className="absolute right-[22px] bottom-[22px]" />
     </section>
   );
 }

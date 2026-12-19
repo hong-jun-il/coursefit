@@ -9,6 +9,7 @@ import { useStepData } from "@/hooks/useStepData";
 import { errorMessage } from "@/lib/api";
 import { useOnboardingHeaderStore } from "@/stores/onboardingHeaderStore";
 import type { StepProps, TestView } from "@/types/onboarding";
+import { cn } from "@/utils/cn";
 import { countWord } from "@/utils/korean";
 import { onboardingApi } from "../api";
 import { StepStatus } from "../components/StepStatus";
@@ -19,6 +20,7 @@ type Phase = "intro" | "resume" | "question" | "choose";
  * 간단한 적성 진단 (5a-2a 시작, 5a-2 문항, 5a-2d 이어서 하기, 5a-3b 동점).
  * 문항 화면은 틀 하나이고 문구만 바뀐다. 답을 누르면 바로 다음 문항으로 넘어가고,
  * 마지막 문항에서만 "결과 보기"를 눌러 끝낸다.
+ * 데스크톱에서는 답과 유형을 큰 카드로 한 줄에 놓는다 (시안 8j와 같은 틀).
  */
 export function TestStep({ onDone }: StepProps) {
   const { data, setData, error } = useStepData<TestView>("test");
@@ -75,14 +77,26 @@ export function TestStep({ onDone }: StepProps) {
     return (
       <StepLayout
         title={"간단한 적성 진단으로\n시작할게요"}
-        description="흥미 유형 6가지 중 나와 가까운 두 가지를 알려드려요."
+        description="흥미 유형 6가지 중 나와 맞는 두 가지를 알려드려요."
         footer={<Button onClick={() => setPhase("question")}>시작하기</Button>}
       >
-        <Card>
-          <Row label="문항 수" value={`${total}개`} />
-          <Row label="걸리는 시간" value="약 1분" />
-          <Row label="답하는 방법" value="끌려요 · 보통 · 안 끌려요" />
-        </Card>
+        <dl className="bg-surface divide-line flex flex-col divide-y rounded-[18px] px-5 py-1 lg:grid lg:grid-cols-3 lg:gap-4 lg:divide-y-0 lg:bg-transparent lg:p-0">
+          {[
+            ["문항 수", `${total}개`],
+            ["걸리는 시간", "약 1분"],
+            ["답하는 방법", "끌려요 · 보통 · 안 끌려요"],
+          ].map(([label, value]) => (
+            <div
+              key={label}
+              className="lg:bg-surface flex min-h-14 items-center justify-between gap-3 lg:flex-col lg:items-start lg:justify-center lg:gap-1.5 lg:rounded-[20px] lg:px-[26px] lg:py-6"
+            >
+              <dt className="text-muted text-[15px]">{label}</dt>
+              <dd className="text-[15.5px] font-bold lg:text-[21px] lg:font-extrabold lg:tracking-[-0.03em]">
+                {value}
+              </dd>
+            </div>
+          ))}
+        </dl>
       </StepLayout>
     );
   }
@@ -94,26 +108,61 @@ export function TestStep({ onDone }: StepProps) {
         footer={
           <>
             {alert}
-            <Button variant="text" onClick={close}>
-              나중에 하기
-            </Button>
-            <Button variant="secondary" disabled={pending} onClick={restart}>
-              처음부터 다시 하기
-            </Button>
-            <Button
-              onClick={() => {
-                setIndex(answered);
-                setPhase("question");
-              }}
-            >
-              {answered + 1}번부터 이어서 하기
-            </Button>
+            {/* 데스크톱에서는 세 버튼을 오른쪽에 한 줄로 놓는다 */}
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-end">
+              <Button variant="text" onClick={close} className="lg:mr-2">
+                나중에 하기
+              </Button>
+              <Button
+                variant="secondary"
+                disabled={pending}
+                onClick={restart}
+                className="lg:w-[220px]"
+              >
+                처음부터 다시 하기
+              </Button>
+              <Button
+                className="lg:w-[220px]"
+                onClick={() => {
+                  setIndex(answered);
+                  setPhase("question");
+                }}
+              >
+                {answered + 1}번부터 이어서 하기
+              </Button>
+            </div>
           </>
         }
       >
-        <Card>
-          <Row label="답한 문항" value={`${answered} / ${total}`} />
-        </Card>
+        <div className="lg:hidden">
+          <Card>
+            <Row label="답한 문항" value={`${answered} / ${total}`} />
+          </Card>
+        </div>
+        {/* 데스크톱: 한 줄을 길게 늘이지 않고, 문항마다 한 칸인 막대로 어디까지 답했는지 보여준다 */}
+        <div className="bg-surface hidden flex-col gap-4 rounded-[20px] px-[26px] py-6 lg:flex">
+          <p className="flex items-baseline gap-2.5">
+            <span className="text-muted text-[15px]">답한 문항</span>
+            <span className="text-[21px] font-extrabold tracking-[-0.03em] tabular-nums">
+              {answered} / {total}
+            </span>
+          </p>
+          <div
+            role="img"
+            aria-label={`${total}문항 중 ${answered}문항 답함`}
+            className="flex gap-1.5"
+          >
+            {Array.from({ length: total }, (_, i) => (
+              <span
+                key={i}
+                className={cn(
+                  "h-2.5 flex-1 rounded-full",
+                  i < answered ? "bg-primary" : "bg-track",
+                )}
+              />
+            ))}
+          </div>
+        </div>
       </StepLayout>
     );
   }
@@ -129,20 +178,33 @@ export function TestStep({ onDone }: StepProps) {
           footer={
             <>
               {alert}
-              <Button onClick={() => run(async () => onDone(await onboardingApi.state()))}>
-                다음
-              </Button>
-              <Button variant="secondary" disabled={pending} onClick={restart}>
-                테스트 다시 하기
-              </Button>
+              {/* 데스크톱에서는 한 줄로 놓고 "다음"을 오른쪽 끝에 둔다 */}
+              <div className="flex flex-col gap-3 lg:flex-row-reverse lg:justify-start">
+                <Button
+                  className="lg:w-[220px]"
+                  onClick={() => run(async () => onDone(await onboardingApi.state()))}
+                >
+                  다음
+                </Button>
+                <Button
+                  variant="secondary"
+                  disabled={pending}
+                  onClick={restart}
+                  className="lg:w-[220px]"
+                >
+                  테스트 다시 하기
+                </Button>
+              </div>
             </>
           }
         >
-          {data.result.top.map((t) => (
-            <Card key={t.code} title={`${t.label} ${t.code}`}>
-              <p className="text-muted text-sm">{t.desc}</p>
-            </Card>
-          ))}
+          <div className="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:gap-4">
+            {data.result.top.map((t) => (
+              <Card key={t.code} title={`${t.label} ${t.code}`}>
+                <p className="text-muted text-sm">{t.desc}</p>
+              </Card>
+            ))}
+          </div>
         </StepLayout>
       );
     }
@@ -171,9 +233,14 @@ export function TestStep({ onDone }: StepProps) {
           </>
         }
       >
-        <div role="group" aria-label="점수가 같은 유형" className="flex flex-col gap-2.5">
+        <div
+          role="group"
+          aria-label="점수가 같은 유형"
+          className="flex flex-col gap-2.5 lg:grid lg:grid-cols-3 lg:gap-4"
+        >
           {candidates.map((t) => (
             <OptionCard
+              big
               key={t.code}
               role="checkbox"
               selected={picked.includes(t.code)}
@@ -238,13 +305,18 @@ export function TestStep({ onDone }: StepProps) {
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.2, ease: "easeOut" }}
       >
-        <div className="bg-surface mb-2 flex flex-col gap-1.5 rounded-[18px] p-5">
+        <div className="bg-surface mb-2 flex flex-col gap-1.5 rounded-[18px] p-5 lg:mb-3 lg:rounded-[20px] lg:px-[26px] lg:py-6">
           <span className="text-primary text-[12.5px] font-bold">활동 {question.no}</span>
           <p className="text-[19px] leading-[1.45] font-bold">{question.text}</p>
         </div>
-        <div role="radiogroup" aria-label="얼마나 끌리는지" className="flex flex-col gap-2">
+        <div
+          role="radiogroup"
+          aria-label="얼마나 끌리는지"
+          className="flex flex-col gap-2 lg:grid lg:grid-cols-3 lg:gap-4"
+        >
           {data.choices.map((c) => (
             <OptionCard
+              big
               key={c.value}
               selected={saved === c.value}
               disabled={pending}

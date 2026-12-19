@@ -1,9 +1,10 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useSaveProgram } from "@/hooks/usePrograms";
 import { errorMessage } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
-import type { AddItemBody, RoadmapTerm } from "@/types/roadmap";
+import type { AddItemBody, RoadmapItem, RoadmapTerm } from "@/types/roadmap";
 import { toast } from "@/stores/toastStore";
 import { roadmapApi } from "../../api";
 
@@ -40,13 +41,29 @@ export function useAddItem(roadmapId: number, term: RoadmapTerm) {
     ...settle,
   });
   const removing = useMutation({ mutationFn: roadmapApi.removeItem, ...settle });
+  const removingPast = useMutation({ mutationFn: roadmapApi.removePast, ...settle });
+  const saveProgram = useSaveProgram();
 
   return {
-    pending: adding.isPending || removing.isPending,
+    pending:
+      adding.isPending || removing.isPending || removingPast.isPending || saveProgram.isPending,
     add: (item: NewItem) => adding.mutate(item),
     /** 이 학기의 계획에서 뺀다. index는 그 학기 계획 안의 순번이다. */
     remove: (index: number, name: string) =>
       removing.mutate({ ...at, index, name, roadmap_id: roadmapId }),
+    /**
+     * 이 학기에 들어 있는 한 줄을 뺀다. 담은 방식에 따라 빼는 곳이 다르다 (학기 상세의 빼기와 같다):
+     * 비교과 목록에서 담은 것은 담기를 풀고, 지난 학기에 적은 활동은 지우고, 계획은 계획에서 뺀다.
+     */
+    removeItem: (item: RoadmapItem) => {
+      if (item.kind === "program" && item.program_id !== undefined) {
+        saveProgram.mutate({ id: item.program_id, saved: false });
+      } else if (item.kind === "record" && item.record_index !== undefined) {
+        removingPast.mutate({ index: item.record_index, name: item.name });
+      } else if (item.plan_index !== undefined) {
+        removing.mutate({ ...at, index: item.plan_index, name: item.name, roadmap_id: roadmapId });
+      }
+    },
   };
 }
 
