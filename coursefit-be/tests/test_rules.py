@@ -2,7 +2,7 @@
 
 import pytest
 
-from app.catalog import get_catalog
+from app.catalog import get_catalog, norm
 from app.models import InterestTest, Onboarding, Program
 from app.rules import draft, flow, interest
 from app.rules.graduation import check, simulate
@@ -46,9 +46,8 @@ def test_24학번은_교양_31학점_기준(catalog, students):
     t1, t2 = r["tracks"]
     assert (t1["subtotal"]["earned"], t1["subtotal"]["in_progress"]) == (30, 6)
     assert (t2["subtotal"]["earned"], t2["subtotal"]["in_progress"]) == (24, 6)
-    # 두 트랙의 전공기초가 같은 과목(컴퓨터프로그래밍): 양쪽 인정으로 가정하고 그 사실을 알린다
+    # 두 트랙의 전공기초가 같은 과목(컴퓨터프로그래밍): 양쪽 인정으로 가정한다
     assert t2["basic"]["earned"] == 0 and t2["basic"]["met"] and t2["basic_shared"]
-    assert any("전공기초" in n for n in r["notes"])
 
 
 def test_트랙을_바꾸면_이수구분이_바뀐다(catalog, students):
@@ -127,13 +126,21 @@ def test_2트랙_후보는_가이드북_연계트랙(catalog):
     assert g["groups"]["mix"][2]["restriction"] == "quota30"
 
 
+def _offered(catalog, program, item):
+    """전공 항목이 그 트랙 편성표에서 몇 학년 몇 학기 과목인지."""
+    unit = program.track1 if item["slot"] == 1 else program.track2
+    rows = {r["code"] or norm(r["name"]): r for r in catalog.unit_courses(unit)}
+    row = rows[item["code"] or norm(item["name"])]
+    return row["year"], row["semester"]
+
+
 def test_초안은_편성_학기에_맞춰_넣는다(catalog, students):
     p = draft.plan(students["2171001"], catalog)
     assert len(p["terms"]) == 1
     assert p["graduation"] == {"year": 2027, "month": 8, "delayed": False, "unplaced_credits": 0.0}
     majors = [i for i in p["terms"][0]["items"] if i["code"]]
-    assert len(majors) == 1 and majors[0]["reason"] == "2트랙 전공필수"
-    assert "1학기 편성" in majors[0]["offered"]  # 2027년 1학기에 듣는다
+    assert len(majors) == 1 and (majors[0]["category"], majors[0]["slot"]) == ("전필", 2)
+    assert _offered(catalog, students["2171001"].program, majors[0])[1] == 1  # 2027년 1학기에 듣는다
     assert p["terms"][0]["credits"] == 5
 
     p = draft.plan(students["2471002"], catalog)
@@ -141,14 +148,19 @@ def test_초안은_편성_학기에_맞춰_넣는다(catalog, students):
     assert all(t["credits"] <= 18 for t in p["terms"])
     for t in p["terms"]:  # 1학기 편성 과목은 1학기에만
         for i in t["items"]:
-            if i["offered"]:
-                assert f"{t['calendar_term']}학기 편성" in i["offered"]
+            if i.get("slot"):
+                assert _offered(catalog, students["2471002"].program, i)[1] in (None, t["calendar_term"])
+
+
+def _named_basic(item):
+    """이름이 정해진 교양필수 과목 (학점 자리만 잡은 "교양필수"는 빼고)."""
+    return item.get("category") == "교필" and item["name"] != "교양필수"
 
 
 def test_초안은_교양필수를_과목_이름으로_넣는다(catalog, students):
     # 24학번 이후는 교양필수 5과목이 정해져 있다. 상상력인재학부는 한성 이마기난스 대신 창의융합 전공탐색.
     p = draft.plan(students["2771006"], catalog, Program(type="intensive", track1="hmnart-5650", status="planned"))
-    names = [i["name"] for t in p["terms"] for i in t["items"] if i["reason"].startswith("교양필수")]
+    names = [i["name"] for t in p["terms"] for i in t["items"] if _named_basic(i)]
     assert sorted(names) == sorted(
         [
             "사고와 표현",
@@ -158,18 +170,18 @@ def test_초안은_교양필수를_과목_이름으로_넣는다(catalog, studen
             "한성 이마기난스",
         ]
     )
-    assert p["terms"][0]["items"][0]["reason"] == "전공기초"  # 전공이 하나면 '1트랙' 같은 말을 붙이지 않는다
+    assert (p["terms"][0]["items"][0]["category"], p["terms"][0]["items"][0]["slot"]) == ("전기", 1)
 
     p = draft.plan(students["2771005"], catalog, Program(track1="design-5105", track2="eng-4896", status="planned"))
-    names = [i["name"] for t in p["terms"] for i in t["items"] if i["reason"].startswith("교양필수")]
+    names = [i["name"] for t in p["terms"] for i in t["items"] if _named_basic(i)]
     assert "창의융합 전공탐색" in names and "한성 이마기난스" not in names
 
 
 def test_초안은_지난_학년_전공선택을_먼저_권하지_않는다(catalog, students):
     program = Program(track1="eng-4889", track2="eng-4896", status="planned")
     p = draft.plan(students["2671004"], catalog, program)  # 2학년 1학기부터 채운다
-    first = [i for i in p["terms"][0]["items"] if i["offered"]]
-    assert first and all(i["offered"].startswith("2학년 1학기") for i in first)
+    first = [i for i in p["terms"][0]["items"] if i.get("slot")]
+    assert first and all(_offered(catalog, program, i) == (2, 1) for i in first)
     assert sum(t["credits"] for t in p["terms"]) + 31 == 130
 
 
@@ -215,7 +227,7 @@ def test_주야_안내_문구(catalog, students):
 
 # ---------- 신입생 교양필수 일괄 수강신청 ----------
 def _liberal_basic(plan):
-    return [(t["year"], i) for t in plan["terms"] for i in t["items"] if i["reason"].startswith("교양필수")]
+    return [(t["year"], i) for t in plan["terms"] for i in t["items"] if _named_basic(i)]
 
 
 def test_신입생의_교양필수는_1학년에_고정된다(catalog, students):
@@ -227,7 +239,7 @@ def test_신입생의_교양필수는_1학년에_고정된다(catalog, students)
     assert sum(i["credits"] for _, i in rows) == 13
     assert all(t["credits"] <= 18 for t in plan["terms"])
     # 전공기초와 선택필수교양은 학생이 직접 신청하므로 고정하지 않는다
-    assert not any(i.get("assigned") for t in plan["terms"] for i in t["items"] if "교양필수" not in i["reason"])
+    assert not any(i.get("assigned") for t in plan["terms"] for i in t["items"] if i.get("category") != "교필")
 
 
 def test_이전_학번과_대체_과목은_고정하지_않는다(catalog, students):

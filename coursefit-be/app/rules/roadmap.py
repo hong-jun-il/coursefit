@@ -25,24 +25,19 @@ RECOGNITION = "학점인정"  # 학점 인정 과정, K-MOOC (rules/recognition.
 REGULAR_TERMS = 8  # 4학년 2학기까지의 학기 수
 
 
-def plan_tag(item: dict[str, Any]) -> str:
-    """계획 항목이 무엇을 채우는지 짧게: 1트랙, 2트랙, 전공, 교양, 자유선택, 비교과, 자격증, 교외.
+def plan_tag(item: dict[str, Any], two_tracks: bool) -> str:
+    """계획 항목이 무엇을 채우는지 짧게: 1트랙, 2트랙, 전공(트랙이 하나일 때), 교양, 자유선택, 비교과, 자격증, 교외.
 
-    학점 인정 항목은 과정 이름(산학협력, K-MOOC 등)이다.
+    학점 인정 항목은 과정 이름(산학협력, K-MOOC 등)이다. 과목은 담을 때 붙인 slot(몇 번째 트랙의 전공인지)과
+    category(이수구분)로 가른다.
     """
     if item["lane"] == RECOGNITION:
         return item["group_name"]
     if item["lane"] != "교과":
         return item["lane"]  # 비교과, 자격증, 교외
-    reason = item.get("reason") or ""
-    for slot in ("1트랙", "2트랙"):
-        if reason.startswith(slot):
-            return slot
-    if reason.startswith("전공"):
-        return "전공"
-    if "졸업학점" in reason:
-        return "자유선택"
-    return "교양"
+    if item.get("slot"):
+        return f"{item['slot']}트랙" if two_tracks else "전공"
+    return "자유선택" if item.get("category") == "일선" else "교양"
 
 
 def plan_major(item: dict[str, Any], program: Program, catalog: Catalog) -> str | None:
@@ -50,7 +45,7 @@ def plan_major(item: dict[str, Any], program: Program, catalog: Catalog) -> str 
     if item["lane"] != "교과":
         return None
     units = [program.track1, program.track2]
-    if plan_tag(item) == "2트랙":
+    if item.get("slot") == 2:
         units.reverse()
     for unit_id in units:
         hit = catalog.lookup(unit_id, item.get("code"), item["name"])
@@ -138,7 +133,7 @@ def main_view(
                 "name": item["name"],
                 "code": item.get("code"),
                 "activity": item.get("activity"),
-                "tag": plan_tag(item),
+                "tag": plan_tag(item, bool(student.program.track2)),
                 "major": plan_major(item, student.program, catalog),
                 "credits": item["credits"] if course or recognized else None,
                 "points": item.get("points"),

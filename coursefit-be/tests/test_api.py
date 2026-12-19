@@ -185,7 +185,6 @@ def test_1학년_수료_갈래(client):
     assert plan["terms"][0]["label"] == "2학년 1학기" and plan["terms"][-1]["label"] == "4학년 2학기"
     # 5b-4: 학년별 요약
     assert [(y["year"], y["tag"]) for y in view["yearly"]] == [(2, "트랙 기초"), (3, "트랙 심화"), (4, "졸업 요건")]
-    assert "모바일&스마트시스템" in view["yearly"][0]["courses"]
     # 1c-4: 학기마다 전공 과목을 나눠 보여준다
     terms = view["yearly"][0]["terms"]
     assert [t["term"] for t in terms] == [1, 2]

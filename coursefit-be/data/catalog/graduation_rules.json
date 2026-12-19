@@ -142,7 +142,6 @@
     "융합적 상상력"
   ],
   "options": {
-    "shared_basic_counts_for_both_tracks": true,
-    "shared_basic_note": "두 트랙의 전공기초가 같은 과목이라 양쪽 요건을 채운 것으로 봤어요. 학사팀 확인이 필요해요."
+    "shared_basic_counts_for_both_tracks": true
   }
 }

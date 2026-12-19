@@ -4,9 +4,9 @@
 나란히 준다. 계획 몫은 두 값의 차이다.
 
 - 트랙 편성표에 있는 과목은 그 트랙의 전기·전필·전선으로 센다 (2트랙으로 담은 과목은 2트랙을 먼저 본다).
-- 초안이 자리만 잡아 둔 "교양필수", "선택필수교양"은 그 교양으로, 교양필수로 담은 과목도 교필로 센다.
+- 초안이 자리만 잡아 둔 "교양필수", "선택필수교양"과 교양필수로 담은 과목은 항목의 이수구분(category)대로 센다.
 - 그 밖의 과목(자유선택 자리, 내 트랙이 아닌 단위의 과목)은 일반선택으로 세어 졸업학점에만 들어간다.
-- 선필교의 분야: 들은 분야 수에, 초안이 "새 분야에서 듣기"로 잡아 둔 자리마다 한 분야를 더한다.
+- 선필교의 분야: 들은 분야 수에, 초안이 안 들은 분야를 채우려고 잡아 둔 자리(new_area)마다 한 분야를 더한다.
 - 지난 학기와 수강 중인 학기에 담아 둔 것은 이미 들은 것(또는 듣지 못한 것)이라 계획 몫에 넣지 않는다 (rules/settle.py).
 - 비교과는 담아 둔 프로그램을 마치면 받을 포인트를 계획 몫으로 쓴다.
 - 자유선택 말고는 기준에서 끊는다. 기준을 넘긴 학점은 자유선택 줄에 들어가 있어 두 번 보이지 않게 한다.
@@ -17,7 +17,6 @@ from typing import Any, Literal
 from app.catalog import Catalog
 from app.models import Category, Student, TakenCourse
 from app.rules.graduation import check
-from app.rules.roadmap import plan_tag
 from app.rules.settle import ahead
 
 LiberalGroup = Literal["basic", "selective", "free"]
@@ -47,14 +46,13 @@ def _planned_course(item: dict[str, Any], student: Student, catalog: Catalog) ->
             state="in_progress",
         )
 
-    reason = item.get("reason") or ""
-    if item["name"] == "선택필수교양":
+    if item.get("category") == "선필교":
         return course("선필교", group="selective")
-    if item["name"] == "교양필수" or reason.startswith("교양필수"):
+    if item.get("category") == "교필":
         return course("교필", group="basic")
     program = student.program
     slots = [(1, program.track1), (2, program.track2)]
-    if plan_tag(item) == "2트랙":
+    if item.get("slot") == 2:
         slots.reverse()
     for slot, unit_id in slots:
         hit = catalog.lookup(unit_id, item.get("code"), item["name"])
@@ -109,16 +107,11 @@ def _groups(result: dict[str, Any], catalog: Catalog) -> list[dict[str, Any]]:
 
 
 def _areas(areas: dict[str, Any], plan: dict[str, Any]) -> dict[str, Any]:
-    """선필교 분야: 들은 분야 수와, 초안이 "새 분야에서 듣기"로 잡아 둔 선필교 자리 수.
+    """선필교 분야: 들은 분야 수와, 초안이 안 들은 분야를 채우려고 잡아 둔 선필교 자리(new_area) 수.
 
     자리마다 아직 안 들은 분야 하나를 채운다고 본다. 과목을 직접 담은 선필교는 분야를 몰라 세지 않는다.
     """
-    seats = sum(
-        1
-        for t in plan["terms"]
-        for item in t["items"]
-        if item["name"] == "선택필수교양" and item.get("reason") == "새 분야에서 듣기"
-    )
+    seats = sum(1 for t in plan["terms"] for item in t["items"] if item.get("new_area"))
     left = max(0, areas["required"] - areas["earned"])
     return {
         "label": "분야",

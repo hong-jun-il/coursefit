@@ -80,7 +80,6 @@ def check(
     program = program or student.program
     rules = catalog.rules
     common = rules["common"]
-    notes: list[str] = []
     courses = assign_slots(courses if courses is not None else student.courses, program, catalog)
 
     # 전공: 이수 유형이 정한 묶음(트랙)마다 기초·필수·소계를 본다.
@@ -105,7 +104,6 @@ def check(
                         shared = True
                 if shared:
                     basic.update(short=0, met=True)
-                    notes.append(rules["options"]["shared_basic_note"])
             required = _line(_sum(by["전필"], "done"), _sum(by["전필"], "in_progress"), part["required"])
             subtotal = _line(_sum(mine, "done"), _sum(mine, "in_progress"), part["subtotal"])
             need = max(subtotal["short"], basic["short"] + required["short"])
@@ -129,9 +127,7 @@ def check(
     lib_rule = catalog.liberal_rule(student.cohort)
     liberal: dict[str, Any] | None = None
     liberal_need = 0.0
-    if lib_rule is None:
-        notes.append(f"{student.cohort % 100}학번 교양 기준은 자료에 없어 교양 요건을 판정하지 않았어요.")
-    else:
+    if lib_rule is not None:
         lib = [c for c in courses if c.liberal_group]
         grp = {g: [c for c in lib if c.liberal_group == g] for g in ("basic", "selective", "free")}
         areas = sorted({c.liberal_area for c in grp["selective"] if c.liberal_area})
@@ -151,14 +147,7 @@ def check(
             },
             "total": total_l,
             "need": liberal_need,
-            "rule_label": f"{lib_rule['cohort_from'] % 100}학번"
-            + ("~" + str(lib_rule["cohort_to"] % 100) + "학번" if lib_rule["cohort_to"] else " 이후")
-            + " 기준",
         }
-        # 끝이 열린 기준(24학번 이후)은 그 뒤 학번에게만 가정임을 알린다.
-        open_ended = lib_rule["cohort_to"] is None
-        if lib_rule.get("assumed") and (not open_ended or student.cohort > lib_rule["cohort_from"]):
-            notes.append(lib_rule["assumed"])
 
     total = _line(_sum(courses, "done"), _sum(courses, "in_progress"), common["total_credits"])
     remaining = max(total["short"], major_need + liberal_need)
@@ -185,7 +174,6 @@ def check(
         },
         "remaining_credits": remaining,
         "free_credits_needed": max(0, total["short"] - major_need - liberal_need),
-        "notes": sorted(set(notes)),
     }
 
 

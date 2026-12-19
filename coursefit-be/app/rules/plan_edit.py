@@ -348,8 +348,8 @@ def add_item(
     if lane == "교과":
         if state == "current":
             raise ValueError("수강 중인 학기에는 과목을 담을 수 없어요.")
-        mine = {tr["unit_id"]: prefix for tr, prefix in _tracks(result)}
-        units = [*mine, *([unit_id] if unit_id and unit_id not in mine else [])]
+        slots = {tr["unit_id"]: tr["slot"] for tr in result["tracks"]}
+        units = [*slots, *([unit_id] if unit_id and unit_id not in slots else [])]
         found = _find_course(catalog, units, code, name)
         if not found:
             raise ValueError("그 과목을 편성표에서 찾지 못했어요.")
@@ -366,16 +366,16 @@ def add_item(
         cap = term_cap(student, catalog, term_index(year, term))
         if target["credits"] + course["credits"] > cap:
             raise ValueError(f"한 학기에 {cap}학점까지 담을 수 있어요.")
-        category = CATEGORY[course["category"]]
-        reason = mine[owner] + category if owner in mine else f"졸업학점 채우기 · {catalog.unit_name(owner)} {category}"
+        # 내 트랙의 과목은 그 트랙의 전공으로, 다른 단위의 과목은 졸업학점만 채우는 일반선택으로 센다
+        slot = slots.get(owner)
+        mark = {"category": SHORT[course["category"]], "slot": slot} if slot else {"category": "일선"}
         target["items"].append(
             {
                 "lane": "교과",
                 "code": course["code"],
                 "name": course["name"],
                 "credits": course["credits"],
-                "reason": reason,
-                "offered": f"{course['year']}학년 {course['semester']}학기 편성" if course["year"] else None,
+                **mark,
                 "added": True,
             }
         )
