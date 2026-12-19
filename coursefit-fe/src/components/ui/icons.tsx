@@ -31,6 +31,18 @@ export function CloseIcon(props: Props) {
   );
 }
 
+/** 빼기, 삭제 */
+export function TrashIcon(props: Props) {
+  return (
+    <Line {...props}>
+      <path
+        d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.9 12.5h9.2L17.5 7M10 11v5M14 11v5"
+        vectorEffect="non-scaling-stroke"
+      />
+    </Line>
+  );
+}
+
 /** 뒤로 */
 export function BackIcon(props: Props) {
   return (

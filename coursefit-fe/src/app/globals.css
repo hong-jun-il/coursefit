@@ -44,6 +44,9 @@
   --color-primary-light: #9dbcec;
   --color-primary-line: #cfe0f7;
   --color-primary-faint: #f6f9fe;
+  /* 시간표 추천의 빼고 싶은 시간 표: 들을 수 있는 칸과 뺀 칸 */
+  --color-pick: #d5e4fb;
+  --color-pick-off: #b9c1cc;
   /* 시간표의 강의 칸: 바탕과 글자 다섯 쌍, 요일 기둥의 바탕 */
   --color-tt1: #e3ecfa;
   --color-tt1-ink: #2a5bab;

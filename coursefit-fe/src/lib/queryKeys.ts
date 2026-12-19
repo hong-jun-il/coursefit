@@ -42,6 +42,7 @@ export const queryKeys = {
   timetableView: (term: string | null) => ["timetable", "view", term] as const,
   timetableLectures: (term: string, filter: string) =>
     ["timetable", "lectures", term, filter] as const,
+  timetableRecommend: (term: string | null) => ["timetable", "recommend", term] as const,
   flowState: ["onboarding", "state"] as const,
   track: (id: string) => ["track", id] as const,
   step: (step: StepId) => ["onboarding", "step", step] as const,

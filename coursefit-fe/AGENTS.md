@@ -32,6 +32,7 @@ coursefit-fe/src
 │  ├─ (sub)/home/programs/[id]/  비교과 상세 (포스터 전체 보기는 이 화면 위에 겹쳐 연다)
 │  ├─ (sub)/home/notices/   공지사항 전체
 │  ├─ (sub)/my/consent/     수집·이용 동의 내역
+│  ├─ (sub)/timetable/recommend/  시간표 추천 (옵션 → 계산 중 → 결과)
 │  ├─ (sub)/roadmap/track-change/  트랙 바꿔보기 (고르기 → 계산 중 → 결과)
 │  ├─ (sub)/roadmap/publish/  내 로드맵 공개
 │  ├─ (sub)/roadmap/seniors/  선배 로드맵 (이번 학기·랭킹·저장함), [id]는 상세, careers는 취업현황
@@ -44,9 +45,9 @@ coursefit-fe/src
 ├─ features/home/           홈 화면과 그 아래 화면 (HomeScreen, ProgramsScreen, NoticesScreen, components/, api.ts). 데스크톱의 길과 졸업요건은 components/RoadHero·RequirementBoard
 ├─ features/roadmap/        로드맵 화면 (RoadmapScreen, TrackChangeScreen, components/, api.ts). 학기 시트의 내용은 components/TermDetail(상세)과 components/AddPanel·add/(담기), 로드맵 바꾸기·만들기 시트는 components/RoadmapSheets, 데스크톱의 학년별 칸은 components/YearBoard
 ├─ features/seniors/        선배 로드맵 화면 (SeniorsScreen, SeniorDetailScreen, CareersScreen, PublishScreen, components/, api.ts)
-├─ features/timetable/      시간표 화면 (TimetableScreen, components/WeekGrid·FindPanel(강의 찾기의 내용)·FindSheet(휴대폰에서 그것을 담는 시트)·PickSheet·SectionRows, api.ts)
+├─ features/timetable/      시간표 화면 (TimetableScreen, components/WeekGrid·FindPanel(강의 찾기의 내용)·FindSheet(휴대폰에서 그것을 담는 시트)·PickSheet·SectionRows, api.ts). 시간표 추천은 recommend/ (RecommendScreen: 옵션 → 계산 중 → 결과)
 ├─ features/community/      커뮤니티 화면 (CommunityScreen, PostScreen, WriteScreen, EditScreen, MineScreen, components/, api.ts, shrink.ts: 사진 줄이기)
-├─ features/my/             MY 화면 (MyScreen, ConsentScreen, components/, api.ts)
+├─ features/my/             MY 화면 (MyScreen, ConsentScreen, components/, api.ts). 탈퇴는 화면이 아니라 components/LeaveDialog 창이다
 ├─ stories/                스토리북 공통: 화면 틀(page.tsx), 가짜 API(mockApi.ts), 화면 데이터 예시(fixtures/api.json)
 ├─ hooks/                   훅 (useFlowState, useStepData, useSubmitStep, useOnboardingHeader, useStudentId, useRequireStudent, usePrograms, useNotices, useMe, useSheet, useDebounced, useLeaveGuard, useVisit, useIsDesktop, useSideFolded)
 ├─ stores/                  zustand 스토어 (온보딩 헤더의 뒤로 가기와 테스트 문항 표시, 토스트, 보고 있는 로드맵, 선배 로드맵의 탭)
@@ -77,6 +78,7 @@ coursefit-fe/src
 - 큰 버튼은 높이 56px·모서리 16px(`h-14 rounded-2xl`), 시트·모달의 덮개는 `bg-ink/45`, 위험·경고는 `danger` 색 하나, 날짜는 `2026.12.02`, 드롭다운 화살표는 `components/ui/Chevron`, 빈 화면의 제목은 19px·800으로 통일한다 (시안 2026-12-11).
 - 움직임은 Motion으로 넣는다. 누름·선택 같은 상태 전환은 0.15~0.25초로 짧게 하고, 입력칸과 버튼의 포커스·선택 전환은 200ms로 맞춘다.
 - 바탕이나 테두리가 있는 버튼에는 `press`를 붙인다 (`globals.css`). 누르면 150ms 동안 0.96배로 작아지고, 색은 200ms로 바뀐다. 목록의 줄이나 글자만 있는 링크는 `active:opacity-60`을 쓴다.
+- 화면 가운데에 뜨는 창(모달)은 아래에서 올라오지 않고 제자리에서 나타난다 (살짝 커지며 또렷해진다). 아래에서 올라오는 것은 휴대폰의 시트뿐이다. `BottomSheet`도 데스크톱에서는 가운데의 창이라 제자리에서 나타난다 (2026-12-19).
 - 시트와 창은 닫힐 때 150ms로 열릴 때보다 짧게 한다. 안에서 스크롤되는 곳에는 `overscroll-contain`을 붙인다.
 - 닫기·뒤로·더보기는 글자(✕ ‹ ⋯)로 쓰지 않고 `components/ui/icons`의 아이콘을 쓴다.
 - 화면이 처음 나타날 때의 효과(카드 등장, 숫자 세기, 막대 차오르기)는 0.35~0.6초까지 쓴다. 통통 튀는 효과는 쓰지 않는다.

@@ -2,12 +2,14 @@
 
 import { motion } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { useSheet } from "@/hooks/useSheet";
 import { cn } from "@/utils/cn";
 import { BackIcon } from "./icons";
 
 /**
- * 아래에서 올라오는 시트. AnimatePresence 안에 두면 닫힐 때 내려간다. 데스크톱에서는 화면 가운데에서 멈춘다.
+ * 아래에서 올라오는 시트. AnimatePresence 안에 두면 닫힐 때 내려간다.
+ * 데스크톱에서는 화면 가운데의 창으로 뜨고, 아래에서 올라오지 않고 제자리에서 나타난다.
  * 한 시트 안에서 다음 단계로 넘어갈 때는 시트를 새로 띄우지 않고 view만 바꾼다. 내용이 바뀌고 높이가 따라 움직인다.
  */
 export function BottomSheet({
@@ -38,6 +40,10 @@ export function BottomSheet({
   // 처음 올라올 때는 흐려지지 않고, 내용이 바뀔 때만 서서히 나타난다. 한 번이라도 바뀌면 null이 된다
   const [firstView, setFirstView] = useState<string | null>(view);
   if (firstView !== null && firstView !== view) setFirstView(null);
+
+  // 휴대폰에서는 아래에서 올라오는 시트다. 데스크톱에서는 화면 가운데의 창이라 제자리에서 나타난다 (2026-12-19)
+  const desktop = useIsDesktop();
+  const away = desktop ? { opacity: 0, scale: 0.96 } : { y: "100%" };
 
   // 시트의 높이는 내용의 높이를 따라간다
   const content = useRef<HTMLDivElement>(null);
@@ -71,10 +77,10 @@ export function BottomSheet({
           "relative w-full max-w-[430px] rounded-t-[20px] bg-white outline-none lg:rounded-[20px]",
           wide && "lg:max-w-[520px]",
         )}
-        initial={{ y: "100%" }}
-        animate={{ y: 0, height }}
-        exit={{ y: "100%", transition: { duration: 0.15, ease: "easeOut" } }}
-        transition={{ duration: 0.25, ease: "easeOut" }}
+        initial={away}
+        animate={{ opacity: 1, scale: 1, y: 0, height }}
+        exit={{ ...away, transition: { duration: 0.15, ease: "easeOut" } }}
+        transition={{ duration: desktop ? 0.2 : 0.25, ease: "easeOut" }}
       >
         <div ref={content} className="flex flex-col">
           <span

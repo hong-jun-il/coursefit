@@ -3,13 +3,15 @@
 import { motion } from "motion/react";
 import { useId } from "react";
 import { useSheet } from "@/hooks/useSheet";
+import { cn } from "@/utils/cn";
 
-/** 되돌릴 수 없는 일을 하기 전에 한 번 더 묻는 창 (시안 3a-4). */
+/** 되돌릴 수 없는 일을 하기 전에 한 번 더 묻는 창 (시안 3a-4). 지우는 일이 아니면 tone을 primary로 준다. */
 export function ConfirmDialog({
   title,
   body,
   confirmLabel,
   pending,
+  tone = "danger",
   onConfirm,
   onClose,
 }: {
@@ -17,6 +19,7 @@ export function ConfirmDialog({
   body: string;
   confirmLabel: string;
   pending: boolean;
+  tone?: "danger" | "primary";
   onConfirm: () => void;
   onClose: () => void;
 }) {
@@ -51,7 +54,7 @@ export function ConfirmDialog({
         <h2 id={titleId} className="text-[19px] leading-[1.4] font-extrabold tracking-[-0.02em]">
           {title}
         </h2>
-        <p id={bodyId} className="text-muted text-[14.5px] leading-[1.55]">
+        <p id={bodyId} className="text-muted text-[14.5px] leading-[1.55] break-keep">
           {body}
         </p>
         <div className="mt-2 flex gap-2">
@@ -66,7 +69,10 @@ export function ConfirmDialog({
             type="button"
             onClick={onConfirm}
             disabled={pending}
-            className="bg-danger press flex h-14 flex-1 items-center justify-center rounded-2xl text-[15.5px] font-bold text-white disabled:opacity-60"
+            className={cn(
+              "press flex h-14 flex-1 items-center justify-center rounded-2xl text-[15.5px] font-bold text-white disabled:opacity-60",
+              tone === "danger" ? "bg-danger" : "bg-primary",
+            )}
           >
             {confirmLabel}
           </button>

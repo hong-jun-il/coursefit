@@ -2,10 +2,12 @@
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "motion/react";
+import Link from "next/link";
 import { useState } from "react";
 import { BottomBar } from "@/components/layout/BottomBar";
 import { Button, Spinner } from "@/components/ui";
 import { Chevron } from "@/components/ui/Chevron";
+import { CloseIcon } from "@/components/ui/icons";
 import { LoadError } from "@/components/ui/LoadError";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { useRequireStudent } from "@/hooks/useRequireStudent";
@@ -14,12 +16,15 @@ import { queryKeys } from "@/lib/queryKeys";
 import { toast } from "@/stores/toastStore";
 import type { TimetableSection, TimetableView } from "@/types/timetable";
 import { cn } from "@/utils/cn";
+import { withEul } from "@/utils/korean";
 import { timetableApi } from "./api";
 import { FindPanel } from "./components/FindPanel";
 import { FindSheet, half, LOW } from "./components/FindSheet";
 import { PickSheet, pickQuery } from "./components/PickSheet";
+import { RemoveDialog } from "./components/RemoveDialog";
 import { noTimeLabel } from "./components/SectionRows";
 import { toneClass, WeekGrid, type Block } from "./components/WeekGrid";
+import { useTimetableEdit } from "./useTimetableEdit";
 
 const EMPTY_HOURS = [9, 10, 11, 12, 1, 2, 3, 4, 5];
 const EMPTY_DAYS = ["월", "화", "수", "목", "금"];
@@ -45,8 +50,11 @@ export function TimetableScreen() {
   const [sheetH, setSheetH] = useState(440);
   const [previews, setPreviews] = useState<Block[]>([]);
   const [picking, setPicking] = useState<TimetableSection | null>(null);
+  // 칸의 X를 눌러 빼려는 분반. 확인 창에서 한 번 묻는다
+  const [removing, setRemoving] = useState<TimetableSection | null>(null);
 
   const client = useQueryClient();
+  const edit = useTimetableEdit(viewKey, data?.term ?? "");
   const bring = useMutation({
     mutationFn: timetableApi.importRoadmap,
     onSuccess: (result) => {
@@ -88,6 +96,8 @@ export function TimetableScreen() {
       end: time.end,
       tone: codes.indexOf(section.code),
       onClick: under ? undefined : () => pick(section),
+      // 빼는 단추는 데스크톱에만 둔다. 휴대폰에서는 칸을 눌러 여는 분반 창에서 뺀다
+      onRemove: desktop ? () => setRemoving(section) : undefined,
     })),
   );
   // 분반 목록을 먼저 받아 두고 시트를 연다. 뜬 뒤에 받으면 올라오는 도중에 높이가 바뀐다. 못 받아도 시트는 연다
@@ -98,6 +108,7 @@ export function TimetableScreen() {
       .then(() => setPicking(section));
   };
   const empty = data.sections.length === 0 && !finding;
+  const recommendHref = `/timetable/recommend?term=${data.term}`;
   const open = () => {
     if (!desktop) {
       const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -114,7 +125,7 @@ export function TimetableScreen() {
   const pad = Math.min(sheetH, 440);
   // 데스크톱에서는 표 아래에 단추 줄이 있을 때 그만큼 덜 쓴다
   const fit = desktop
-    ? `calc(100dvh - ${finding || empty ? 206 : 272}px)`
+    ? `calc(100dvh - ${finding ? 206 : 272}px)`
     : under
       ? `calc(100dvh - ${pad + 104}px)`
       : undefined;
@@ -195,30 +206,39 @@ export function TimetableScreen() {
                 untimed.map((section) => {
                   const tone = toneClass(codes.indexOf(section.code));
                   return (
-                    <motion.button
+                    <motion.div
                       key={section.id}
-                      type="button"
-                      onClick={() => pick(section)}
                       initial={{ opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, transition: { duration: 0.1 } }}
-                      whileTap={{ opacity: 0.6 }}
                       transition={{ duration: 0.2, ease: "easeOut" }}
                       className={cn(
-                        "mt-2.5 flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-left lg:ml-2 lg:w-[calc(100%-8px)] lg:gap-2.5 lg:px-4",
+                        "group/row mt-2.5 flex min-h-11 w-full items-center rounded-xl lg:ml-2 lg:w-[calc(100%-8px)]",
                         tone,
                       )}
                     >
-                      <span className="flex-none rounded-md bg-white/70 px-[7px] py-[3px] text-[11.5px] font-bold">
-                        {noTimeLabel(section.method)}
-                      </span>
-                      <span className="min-w-0 flex-1 text-[13.5px] font-bold break-keep lg:text-sm">
-                        {section.name} {section.section}
-                      </span>
-                      <span aria-hidden="true" className="text-base">
-                        ›
-                      </span>
-                    </motion.button>
+                      <button
+                        type="button"
+                        onClick={() => pick(section)}
+                        className="flex min-h-11 min-w-0 flex-1 items-center gap-2 px-3 text-left transition-opacity duration-150 active:opacity-60 lg:gap-2.5 lg:px-4"
+                      >
+                        <span className="flex-none rounded-md bg-white/70 px-[7px] py-[3px] text-[11.5px] font-bold">
+                          {noTimeLabel(section.method)}
+                        </span>
+                        <span className="min-w-0 flex-1 text-[13.5px] font-bold break-keep lg:text-sm">
+                          {section.name} {section.section}
+                        </span>
+                      </button>
+                      {/* 데스크톱에서는 시간표의 칸처럼 마우스를 올리면 빼는 단추가 나온다 */}
+                      <button
+                        type="button"
+                        aria-label={`${section.name} ${section.section} 빼기`}
+                        onClick={() => setRemoving(section)}
+                        className="mr-2.5 hidden size-[22px] flex-none items-center justify-center opacity-0 transition-opacity duration-150 group-hover/row:opacity-60 hover:opacity-100! focus-visible:opacity-100 lg:[@media(hover:hover)]:flex"
+                      >
+                        <CloseIcon size={13} />
+                      </button>
+                    </motion.div>
                   );
                 })}
             </AnimatePresence>
@@ -271,29 +291,45 @@ export function TimetableScreen() {
           </AnimatePresence>
         </div>
       )}
-      {!empty && !finding && !desktop && (
+      {!finding && !desktop && (
         <BottomBar>
-          <Button onClick={open}>강의 찾기</Button>
+          <Link
+            href={recommendHref}
+            className="press bg-surface flex h-14 flex-1 items-center justify-center rounded-2xl text-base font-bold"
+          >
+            시간표 추천
+          </Link>
+          {!empty && (
+            <Button onClick={open} className="flex-1">
+              강의 찾기
+            </Button>
+          )}
         </BottomBar>
       )}
       {/* 데스크톱에서도 단추는 시간표 아래에 둔다 (2026-12-18) */}
       <AnimatePresence initial={false}>
-        {!empty && !finding && desktop && (
+        {!finding && desktop && (
           <motion.div
             key="actions"
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 48 }}
             exit={{ opacity: 0, height: 0, marginTop: -18, transition: { duration: 0.15 } }}
             transition={{ duration: 0.25, ease: "easeOut" }}
-            className="flex flex-none justify-end overflow-hidden"
+            className="flex flex-none justify-end gap-2 overflow-hidden"
           >
             <button
               type="button"
               onClick={open}
-              className="press bg-primary h-12 flex-none rounded-[14px] px-7 text-[15px] font-bold text-white"
+              className="press h-12 flex-none rounded-[14px] bg-white px-7 text-[15px] font-bold"
             >
               강의 찾기
             </button>
+            <Link
+              href={recommendHref}
+              className="press bg-primary flex h-12 flex-none items-center rounded-[14px] px-7 text-[15px] font-bold text-white"
+            >
+              시간표 추천
+            </Link>
           </motion.div>
         )}
       </AnimatePresence>
@@ -307,6 +343,22 @@ export function TimetableScreen() {
             onHeight={setSheetH}
             onPreview={setPreviews}
             onClose={close}
+          />
+        )}
+        {removing && (
+          <RemoveDialog
+            key="remove"
+            name={removing.name}
+            pending={edit.busy}
+            onConfirm={() =>
+              edit.remove.mutate(removing.id, {
+                onSuccess: () => {
+                  setRemoving(null);
+                  toast(`${withEul(removing.name)} 뺐어요`);
+                },
+              })
+            }
+            onClose={() => setRemoving(null)}
           />
         )}
         {picking && (
