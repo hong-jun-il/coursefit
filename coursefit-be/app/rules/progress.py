@@ -12,6 +12,12 @@ def term_index(year: int, term: int) -> int:
     return (year - 1) * 2 + term - 1
 
 
+def calendar_term_index(student: Student, year: int, term: int) -> int:
+    """달력 연도와 학기가 학생의 몇 번째 학기인지. 학생의 지금 학기에서 떨어진 만큼 옮긴다 (입학 전이면 음수다)."""
+    offset = (year - student.calendar_year) * 2 + (term - student.calendar_term)
+    return term_index(student.year, student.term) + offset
+
+
 def program_term_index(student: Student, program: dict[str, Any]) -> int | None:
     """비교과 프로그램의 운영 시작일이 학생의 몇 번째 학기인지. 운영 일시를 모르거나 입학 전이면 None.
 
@@ -20,9 +26,7 @@ def program_term_index(student: Student, program: dict[str, Any]) -> int | None:
     start = program.get("run_start")
     if not start:
         return None
-    calendar = calendar_term(datetime.fromisoformat(start))
-    offset = (calendar[0] - student.calendar_year) * 2 + (calendar[1] - student.calendar_term)
-    index = term_index(student.year, student.term) + offset
+    index = calendar_term_index(student, *calendar_term(datetime.fromisoformat(start)))
     return index if index >= 0 else None
 
 

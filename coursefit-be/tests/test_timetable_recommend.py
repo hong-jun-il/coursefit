@@ -152,6 +152,28 @@ def test_다시_듣는_과목은_졸업요건을_메우지_않는다():
     assert best["credits"] == 9  # 최대 학점에는 재수강도 들어간다
 
 
+def test_영어_강의와_유학생용_한국어_과목은_알아서_넣지_않는다():
+    def row(code, name):
+        unit = {"unit_id": None, "major_name": "선택필수교양", "category": "선필교", "grade": 0, "credits": 3}
+        extra = {"units": [unit], "day_night": "합", "remark": "", "grade_limit": None}
+        return {**lesson(code, "A", at(0, 9)), "name": name, **extra}
+
+    rows = [
+        row("G1", "가상 교양"),
+        row("G2", "AI와 가상 사회"),  # 영문자로 시작해도 한글 이름이면 넣는다
+        row("G3", "Virtual Rising: Power and the Future"),
+        row("G4", "Practical Virtual Speaking(실전 말하기 연습)"),
+        row("G5", "한국어 회화"),
+    ]
+    student, catalog = load()[JUNIOR], get_catalog()
+    short = {**need(required=0, subtotal=0, selective=6, liberal_total=6), "tracks": {}}
+    found, _ = rec.candidates(student, catalog, rows, short, rec.Options(cap=18))
+    assert {c.code for c in found} == {"G1", "G2"}
+    # 꼭 넣을 과목으로 고르면 넣는다
+    found, missed = rec.candidates(student, catalog, rows, short, rec.Options(cap=18, must=["G3", "G5"]))
+    assert {"G3", "G5"} <= {c.code for c in found} and missed == []
+
+
 # ---------- 화면 ----------
 @pytest.fixture
 def client():

@@ -11,6 +11,7 @@ AI가 고르는 것이 아니라 아래 규칙을 식으로 옮겨 푸는 것이
 
 - 이름이 같은 과목은 과목코드가 달라도 하나만 넣는다.
 - 알아서 채우는 교양은 교양 요건과 자유선택(졸업학점만 부족한 몫)이 부족한 만큼만 넣는다.
+  영어로 하는 강의와 유학생을 위한 한국어 과목으로 보이는 것은 넣지 않는다.
 - 이미 들은 과목을 꼭 넣을 과목으로 고르면 재수강이다. 최대 학점에는 들어가지만 졸업요건을 메우지는 않는다.
 
 순위 (앞의 것이 같을 때만 뒤의 것을 본다)
@@ -24,6 +25,7 @@ AI가 고르는 것이 아니라 아래 규칙을 식으로 옮겨 푸는 것이
 6. 학점이 적을수록. 여기까지 같다면 필요 없는 과목을 더 넣지 않는다
 """
 
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any
@@ -151,6 +153,15 @@ def _credits(row: dict[str, Any], need: dict[str, Any], places: dict[int, str]) 
     return float(next((u["credits"] for u in units if u["unit_id"] in mine), units[0]["credits"]))
 
 
+def _for_others(name: str) -> bool:
+    """알아서 넣지 않을 교양: 영어로 하는 강의와, 외국인 유학생을 위한 한국어 과목으로 보이는 것.
+
+    수강 대상은 강의시간표에 없어서 이름으로 가려낸다. 괄호 앞에 한글이 없거나 "한국어"로 시작하는 이름이다.
+    듣고 싶으면 꼭 넣을 과목으로 고르면 된다.
+    """
+    return not re.search("[가-힣]", name.split("(")[0]) or name.startswith("한국어")
+
+
 def _wanted(course: Course, year: int, student: Student, need: dict[str, Any], basics: set[str]) -> bool:
     """알아서 채울 과목인지. 부족한 요건을 메우는 과목만 넣는다."""
     lib = need["liberal"]
@@ -163,6 +174,8 @@ def _wanted(course: Course, year: int, student: Student, need: dict[str, Any], b
         return bool(short) and year <= student.year and not ipp_only({"name": course.name})
     if course.kind == "lbasic":
         return bool(lib and lib["basic"]) and norm(course.name) in basics
+    if _for_others(course.name):
+        return False
     # 졸업학점만 부족한 몫은 전공과 교양을 가리지 않고 채운다. 그 가운데 등교일과 빈 시간이 적은 것이 뽑힌다
     if course.kind == "lsel":
         return bool(need["free"] or (lib and (lib["selective"] or lib["total"])))
@@ -210,33 +223,86 @@ def candidates(
     return list(found.values()), sorted(must - set(found))
 
 
-def _minutes(times: Sequence[dict[str, Any]], day: int) -> int:
-    return sum(t["end"] - t["start"] for t in times if t["day"] == day)
+@dataclass
+class _Problem:
+    """풀 문제 하나: 식을 담는 모델과, 과목·분반마다의 변수."""
+
+    courses: Sequence[Course]
+    model: cp_model.CpModel
+    take: list[cp_model.IntVar]  # 과목을 넣는지
+    pick: list[tuple[int, dict[str, Any], cp_model.IntVar]]  # (과목 순번, 분반, 그 분반을 고르는지)
+    load: list[int]  # 최대 학점에 드는 학점
+    gain: list[int]  # 졸업요건을 메우는 학점. 재수강은 새로 느는 학점이 없어 0이다
+    # (과목 순번, 트랙) → 그 트랙에 넣는지. 두 트랙에 모두 있는 과목만 따로 고른다
+    at: dict[tuple[int, int], Any] = field(default_factory=dict)
+
+    def credits(self, test: Any) -> Any:
+        """test에 맞는 과목 가운데 넣은 것의, 졸업요건을 메우는 학점."""
+        return sum(w * t for w, t, c in zip(self.gain, self.take, self.courses, strict=True) if test(c))
+
+    def major(self, slot: int, category: str | None = None) -> Any:
+        """그 트랙에 넣은 전공 학점. category를 주면 그 이수구분만."""
+        return sum(
+            self.gain[i] * var
+            for (i, where), var in self.at.items()
+            if where == slot and category in (None, self.courses[i].places[slot])
+        )
+
+    def left(self, name: str, limit: int, got: Any) -> cp_model.IntVar:
+        """got을 채우고도 남는 부족분 (0 이상)."""
+        var = self.model.new_int_var(0, limit, name)
+        self.model.add(var >= limit - got)
+        return var
 
 
-def recommend(courses: Sequence[Course], need: dict[str, Any], options: Options) -> list[dict[str, Any]]:
-    """순위대로 놓은 시간표들. 과목 구성이 같은 것은 하나만 나온다 (그 가운데 가장 좋은 분반 조합)."""
+@dataclass
+class _Lines:
+    """부족한 줄들을 메운 학점과, 다 메웠을 때의 합."""
+
+    filled: list[Any] = field(default_factory=list)
+    top: int = 0
+
+    def add(self, problem: _Problem, name: str, limit: int, got: Any) -> None:
+        if limit > 0:
+            var = problem.model.new_int_var(0, limit, name)
+            problem.model.add(var <= got)
+            self.filled.append(var)
+            self.top += limit
+
+
+def _short(value: float) -> int:
+    return round(value * UNIT)
+
+
+def _start(courses: Sequence[Course], options: Options) -> _Problem:
+    """과목과 분반을 고르는 변수를 만들고, 꼭 지키는 것 가운데 시간과 상관없는 것을 건다."""
     model = cp_model.CpModel()
     take = [model.new_bool_var(f"c{i}") for i in range(len(courses))]
     pick: list[tuple[int, dict[str, Any], cp_model.IntVar]] = []
     for i, course in enumerate(courses):
         mine = [(i, s, model.new_bool_var(f"s{i}_{n}")) for n, s in enumerate(course.sections)]
         pick += mine
-        model.add(sum(v for _, _, v in mine) == take[i])
+        model.add(sum(v for _, _, v in mine) == take[i])  # 넣은 과목은 분반 하나
         if course.must:
             model.add(take[i] == 1)
-    load = [round(c.credits * UNIT) for c in courses]
+    load = [_short(c.credits) for c in courses]
     model.add(sum(w * t for w, t in zip(load, take, strict=True)) <= options.cap * UNIT)
-    # 졸업요건을 메우는 학점. 재수강은 새로 느는 학점이 없다
-    weight = [0 if c.retake else w for c, w in zip(courses, load, strict=True)]
+    gain = [0 if c.retake else w for c, w in zip(courses, load, strict=True)]
     names: dict[str, list[Any]] = {}
     for course, var in zip(courses, take, strict=True):
         names.setdefault(norm(course.name), []).append(var)
     for same in names.values():
         if len(same) > 1:
             model.add_at_most_one(same)
+    return _Problem(courses, model, take, pick, load, gain)
 
-    # 시간이 겹치지 않게: 요일마다 시간을 잘게 나누고, 그 조각에 걸친 분반은 하나만 고른다
+
+def _no_overlap(problem: _Problem) -> list[int]:
+    """시간이 겹치지 않게 한다: 요일마다 시간을 잘게 나누고, 그 조각에 걸친 분반은 하나만 고른다.
+
+    수업이 있는 요일들을 돌려준다.
+    """
+    pick = problem.pick
     used = sorted({t["day"] for _, s, _ in pick for t in s["times"]})
     seen: set[tuple[int, ...]] = set()
     for day in used:
@@ -246,92 +312,71 @@ def recommend(courses: Sequence[Course], need: dict[str, Any], options: Options)
             over = tuple(sorted({n for start, end, n in slots if start < b and a < end}))
             if len(over) > 1 and over not in seen:
                 seen.add(over)
-                model.add_at_most_one(pick[n][2] for n in over)
+                problem.model.add_at_most_one(pick[n][2] for n in over)
+    return used
 
-    # 두 트랙에 모두 있는 과목은 어느 트랙에 넣을지도 함께 정한다
-    at: dict[tuple[int, int], Any] = {}
-    for i, course in enumerate(courses):
+
+def _choose_tracks(problem: _Problem) -> None:
+    """두 트랙에 모두 있는 과목은 어느 트랙에 넣을지도 함께 정한다."""
+    for i, course in enumerate(problem.courses):
         if len(course.places) == 1:
-            at[(i, next(iter(course.places)))] = take[i]
+            problem.at[(i, next(iter(course.places)))] = problem.take[i]
         elif course.places:
             for slot in course.places:
-                at[(i, slot)] = model.new_bool_var(f"t{i}_{slot}")
-            model.add(sum(at[(i, slot)] for slot in course.places) == take[i])
+                problem.at[(i, slot)] = problem.model.new_bool_var(f"t{i}_{slot}")
+            problem.model.add(sum(problem.at[(i, slot)] for slot in course.places) == problem.take[i])
 
-    def credits(test: Any) -> Any:
-        return sum(w * t for w, t, c in zip(weight, take, courses, strict=True) if test(c))
 
-    def major(slot: int, category: str | None = None) -> Any:
-        """그 트랙에 넣은 전공 학점. category를 주면 그 이수구분만."""
-        return sum(
-            weight[i] * var
-            for (i, where), var in at.items()
-            if where == slot and category in (None, courses[i].places[slot])
-        )
-
-    def short(value: float) -> int:
-        return round(value * UNIT)
-
-    def left(name: str, limit: int, got: Any) -> cp_model.IntVar:
-        """got을 채우고도 남는 부족분 (0 이상)."""
-        var = model.new_int_var(0, limit, name)
-        model.add(var >= limit - got)
-        return var
-
-    # 메운 줄마다의 학점. 전공의 줄과, 교양·졸업학점의 줄을 따로 모은다
-    lines: dict[str, list[Any]] = {"major": [], "rest": []}
-    tops = {"major": 0, "rest": 0}
-
-    def fill(group: str, name: str, limit: int, got: Any) -> None:
-        if limit > 0:
-            tops[group] += limit
-            var = model.new_int_var(0, limit, name)
-            model.add(var <= got)
-            lines[group].append(var)
-
-    # 1순위: 졸업까지 남은 학점 (app/rules/graduation.py의 remaining_credits와 같은 셈)
-    parts: list[Any] = []
+def _major_left(problem: _Problem, need: dict[str, Any], lines: _Lines) -> list[Any]:
+    """트랙마다 채우고도 남는 전공 학점. 메운 줄은 lines에 모은다."""
+    model, out = problem.model, []
     for slot, track in need["tracks"].items():
-        basic, required, whole = major(slot, "전기"), major(slot, "전필"), major(slot)
-        sub = short(max(track["subtotal"], track["basic"] + track["required"]))
-        rest = model.new_int_var(0, sub, f"need{slot}")
-        model.add(rest >= short(track["subtotal"]) - whole)
-        model.add(
-            rest
-            >= left(f"b{slot}", short(track["basic"]), basic) + left(f"q{slot}", short(track["required"]), required)
-        )
-        parts.append(rest)
-        fill("major", f"fb{slot}", short(track["basic"]), basic)
-        fill("major", f"fq{slot}", short(track["required"]), required)
-        fill("major", f"fs{slot}", short(track["subtotal"]), whole)
-    lib = need["liberal"]
+        basic, required, whole = problem.major(slot, "전기"), problem.major(slot, "전필"), problem.major(slot)
+        top = _short(max(track["subtotal"], track["basic"] + track["required"]))
+        rest = model.new_int_var(0, top, f"need{slot}")
+        model.add(rest >= _short(track["subtotal"]) - whole)
+        basic_left = problem.left(f"b{slot}", _short(track["basic"]), basic)
+        required_left = problem.left(f"q{slot}", _short(track["required"]), required)
+        model.add(rest >= basic_left + required_left)
+        out.append(rest)
+        lines.add(problem, f"fb{slot}", _short(track["basic"]), basic)
+        lines.add(problem, f"fq{slot}", _short(track["required"]), required)
+        lines.add(problem, f"fs{slot}", _short(track["subtotal"]), whole)
+    return out
+
+
+def _liberal_left(problem: _Problem, need: dict[str, Any], lines: _Lines) -> list[Any]:
+    """채우고도 남는 교양 학점 (기준을 모르는 학번은 없다). 알아서 채우는 교양의 상한도 여기서 건다."""
+    model, lib = problem.model, need["liberal"]
     # 알아서 채우는 교양은 교양 요건과 자유선택이 부족한 만큼만 (3학점 과목 하나를 넘기지 않게 올림한다)
     step = 3 * UNIT
-    room = short((lib["need"] if lib else 0) + need["free"])
-    model.add(credits(lambda c: c.kind in ("lbasic", "lsel", "lfree") and not c.must) <= -(-room // step) * step)
-    if lib:
-        model.add(credits(lambda c: c.kind == "lbasic" and not c.must) <= -(-short(lib["basic"]) // step) * step)
-        basic = credits(lambda c: c.kind == "lbasic")
-        selective = credits(lambda c: c.kind == "lsel")
-        whole = credits(lambda c: c.kind in ("lbasic", "lsel", "lfree"))
-        areas = short(lib["areas"])
-        sel = model.new_int_var(areas, max(areas, short(lib["selective"])), "lsel")
-        model.add(sel >= short(lib["selective"]) - selective)
-        top = max(short(lib["total"]), short(lib["basic"]) + max(areas, short(lib["selective"])))
-        rest = model.new_int_var(0, top, "lneed")
-        model.add(rest >= short(lib["total"]) - whole)
-        model.add(rest >= left("lb", short(lib["basic"]), basic) + sel)
-        parts.append(rest)
-        fill("rest", "flb", short(lib["basic"]), basic)
-        fill("rest", "fls", short(lib["selective"]), selective)
-        fill("rest", "flt", short(lib["total"]), whole)
-    everything = credits(lambda c: True)
-    remaining = model.new_int_var(0, short(need["remaining"]), "remaining")
-    model.add(remaining >= short(need["total"]) - everything)
-    model.add(remaining >= sum(parts))
-    fill("rest", "ft", short(need["total"]), everything)
+    room = _short((lib["need"] if lib else 0) + need["free"])
+    model.add(
+        problem.credits(lambda c: c.kind in ("lbasic", "lsel", "lfree") and not c.must) <= -(-room // step) * step
+    )
+    if not lib:
+        return []
+    model.add(problem.credits(lambda c: c.kind == "lbasic" and not c.must) <= -(-_short(lib["basic"]) // step) * step)
+    basic = problem.credits(lambda c: c.kind == "lbasic")
+    selective = problem.credits(lambda c: c.kind == "lsel")
+    whole = problem.credits(lambda c: c.kind in ("lbasic", "lsel", "lfree"))
+    # 아직 안 들은 분야는 추천으로 줄이지 못하므로 그만큼은 늘 남는다
+    areas = _short(lib["areas"])
+    sel = model.new_int_var(areas, max(areas, _short(lib["selective"])), "lsel")
+    model.add(sel >= _short(lib["selective"]) - selective)
+    top = max(_short(lib["total"]), _short(lib["basic"]) + max(areas, _short(lib["selective"])))
+    rest = model.new_int_var(0, top, "lneed")
+    model.add(rest >= _short(lib["total"]) - whole)
+    model.add(rest >= problem.left("lb", _short(lib["basic"]), basic) + sel)
+    lines.add(problem, "flb", _short(lib["basic"]), basic)
+    lines.add(problem, "fls", _short(lib["selective"]), selective)
+    lines.add(problem, "flt", _short(lib["total"]), whole)
+    return [rest]
 
-    # 3순위 등교일, 4순위 빈 시간
+
+def _week(problem: _Problem, used: Sequence[int]) -> tuple[list[Any], list[Any]]:
+    """요일마다 (학교에 가는지, 수업 사이의 빈 시간)."""
+    model = problem.model
     days, gaps = [], []
     for day in used:
         on = model.new_bool_var(f"d{day}")
@@ -339,31 +384,85 @@ def recommend(courses: Sequence[Course], need: dict[str, Any], options: Options)
         last = model.new_int_var(0, DAY, f"z{day}")
         span = model.new_int_var(0, DAY, f"w{day}")
         busy = []
-        for _, section, var in pick:
+        for _, section, var in problem.pick:
             here = [t for t in section["times"] if t["day"] == day]
             if not here:
                 continue
             model.add(on >= var)
             model.add(first <= DAY - (DAY - min(t["start"] for t in here)) * var)
             model.add(last >= max(t["end"] for t in here) * var)
-            busy.append(_minutes(here, day) * var)
+            busy.append(sum(t["end"] - t["start"] for t in here) * var)
         model.add(span >= last - first)
         days.append(on)
         gaps.append(span - sum(busy))
+    return days, gaps
 
-    # 앞 순위의 1이 뒤 순위를 모두 합친 것보다 크게 무게를 준다
-    w_gap = options.cap * UNIT + 1
-    w_day = (len(used) * DAY + 1) * w_gap
-    w_rest = len(used) * w_day + len(used) * DAY * w_gap + w_gap
-    w_major = w_rest * (tops["rest"] + 1)
-    w_left = w_major * (tops["major"] + 1)
+
+def _score(ranks: Sequence[tuple[int, Any, int]]) -> Any:
+    """순위를 하나의 점수로 합친다. ranks는 앞 순위부터 (방향, 값, 값이 가장 클 때)이다.
+
+    방향은 클수록 좋으면 1, 작을수록 좋으면 -1이다.
+    뒤 순위부터 무게를 곱해 올라가서, 앞 순위의 1이 뒤 순위를 모두 합친 것보다 크다.
+    """
+    score: Any = 0
+    weight = 1
+    for way, value, top in reversed(ranks):
+        score += way * weight * value
+        weight *= top + 1
+    return score
+
+
+def _timetable(problem: _Problem, solver: cp_model.CpSolver) -> dict[str, Any] | None:
+    """풀이가 고른 시간표. 아무것도 고르지 않았으면 None."""
+    chosen = [(i, problem.courses[i], section) for i, section, var in problem.pick if solver.value(var)]
+    if not chosen:
+        return None
+    track = {i: slot for (i, slot), var in problem.at.items() if solver.value(var)}
+    return {
+        "sections": [
+            {
+                **{k: s[k] for k in ("id", "code", "section", "name", "professor", "times", "method")},
+                "credits": c.credits,
+                "slot": track.get(i),
+                "category": c.places[track[i]] if i in track else c.category,
+                "must": c.must,
+            }
+            for i, c, s in sorted(chosen, key=lambda p: p[1].name)
+        ],
+        "credits": sum(c.credits for _, c, _ in chosen),
+        "days": sorted({t["day"] for _, _, s in chosen for t in s["times"]}),
+    }
+
+
+def recommend(courses: Sequence[Course], need: dict[str, Any], options: Options) -> list[dict[str, Any]]:
+    """순위대로 놓은 시간표들. 과목 구성이 같은 것은 하나만 나온다 (그 가운데 가장 좋은 분반 조합)."""
+    problem = _start(courses, options)
+    used = _no_overlap(problem)
+    _choose_tracks(problem)
+    model, take = problem.model, problem.take
+
+    # 졸업까지 남은 학점 (app/rules/graduation.py의 remaining_credits와 같은 셈)
+    major, rest = _Lines(), _Lines()
+    parts = _major_left(problem, need, major) + _liberal_left(problem, need, rest)
+    everything = problem.credits(lambda c: True)
+    remaining = model.new_int_var(0, _short(need["remaining"]), "remaining")
+    model.add(remaining >= _short(need["total"]) - everything)
+    model.add(remaining >= sum(parts))
+    rest.add(problem, "ft", _short(need["total"]), everything)
+
+    days, gaps = _week(problem, used)
+    load = sum(w * t for w, t in zip(problem.load, take, strict=True))
     model.maximize(
-        -w_left * remaining
-        + w_major * sum(lines["major"])
-        + w_rest * sum(lines["rest"])
-        - w_day * sum(days)
-        - w_gap * sum(gaps)
-        - sum(w * t for w, t in zip(load, take, strict=True))
+        _score(
+            [
+                (-1, remaining, _short(need["remaining"])),  # 1. 남은 학점
+                (1, sum(major.filled), major.top),  # 2. 전공의 부족한 줄
+                (1, sum(rest.filled), rest.top),  # 3. 교양의 부족한 줄과 졸업학점
+                (-1, sum(days), len(used)),  # 4. 등교일
+                (-1, sum(gaps), len(used) * DAY),  # 5. 빈 시간
+                (-1, load, options.cap * UNIT),  # 6. 학점
+            ]
+        )
     )
 
     solver = cp_model.CpSolver()
@@ -375,26 +474,12 @@ def recommend(courses: Sequence[Course], need: dict[str, Any], options: Options)
     while len(out) < options.limit and spent < TOTAL_SECONDS:
         status = solver.solve(model)
         spent += solver.wall_time
-        if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
-            break
-        chosen = [(i, courses[i], section) for i, section, var in pick if solver.value(var)]
-        track = {i: slot for (i, slot), var in at.items() if solver.value(var)}
-        if not chosen:
+        found = _timetable(problem, solver) if status in (cp_model.OPTIMAL, cp_model.FEASIBLE) else None
+        if found is None:
             break
         out.append(
             {
-                "sections": [
-                    {
-                        **{k: s[k] for k in ("id", "code", "section", "name", "professor", "times", "method")},
-                        "credits": c.credits,
-                        "slot": track.get(i),
-                        "category": c.places[track[i]] if i in track else c.category,
-                        "must": c.must,
-                    }
-                    for i, c, s in sorted(chosen, key=lambda p: p[1].name)
-                ],
-                "credits": sum(c.credits for _, c, _ in chosen),
-                "days": sorted({t["day"] for _, _, s in chosen for t in s["times"]}),
+                **found,
                 "gap": sum(solver.value(g) for g in gaps),
                 "remaining": solver.value(remaining) / UNIT,
                 "exact": status == cp_model.OPTIMAL,

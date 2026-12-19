@@ -133,7 +133,7 @@ def test_새내기_갈래(client):
     step(client, h, "track1", {"unit_id": "sclscn-5330"})
     # 5a-4: 방향을 먼저 고른다. 예시는 가이드북 연계트랙에서 온다
     direction = client.get("/api/onboarding/steps/direction", headers=h).json()
-    assert [o["label"] for o in direction["options"]] == ["깊게", "넓게", "섞기"]
+    assert [o["label"] for o in direction["options"]] == ["전공심화", "전공확대", "전공융합"]
     assert direction["options"][2]["examples"] == ["패션마케팅", "영미언어정보"]
     assert step(client, h, "direction", {"direction": "mix"})["current"] == "track2"
     # 5a-5: 그 방향의 후보를 담고, 여기서 탐색 로드맵을 만들며 끝난다
@@ -186,6 +186,10 @@ def test_1학년_수료_갈래(client):
     # 5b-4: 학년별 요약
     assert [(y["year"], y["tag"]) for y in view["yearly"]] == [(2, "트랙 기초"), (3, "트랙 심화"), (4, "졸업 요건")]
     assert "모바일&스마트시스템" in view["yearly"][0]["courses"]
+    # 1c-4: 학기마다 전공 과목을 나눠 보여준다
+    terms = view["yearly"][0]["terms"]
+    assert [t["term"] for t in terms] == [1, 2]
+    assert "모바일&스마트시스템" in [name for t in terms for name in t["courses"]]
     assert step(client, h, "draft")["completed"]
 
 

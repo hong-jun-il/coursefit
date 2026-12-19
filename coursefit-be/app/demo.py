@@ -3,8 +3,15 @@
 가상 학생은 data/demo/students.json에 있다. 실제 학생 정보가 아니다.
 여러 사람이 같은 데모를 눌러도 서로의 로드맵이나 답을 덮어쓰지 않도록, 누를 때마다 새 학번("demo"로 시작)을 준다.
 
-- first: 1학년을 마치고 2학년이 될 학생. 트랙이 없어 흥미 탐색 → 트랙 고르기로 이어진다.
-- third: 3학년 2학기 재학생. 트랙이 확정돼 있다.
+- first: 1학년을 마치고 2학년이 될 컴퓨터공학부 학생. 들은 과목으로 트랙을 추천받는다.
+- third: 3학년 2학기 컴퓨터공학부 재학생. 트랙이 확정돼 있다.
+- freshman_social: 사회과학부 새내기. 하고 싶은 일이나 흥미 탐색으로 트랙을 찾는다.
+- freshman_open: 상상력인재학부 새내기. 1트랙을 학교 전체 학부에서 고른다.
+- freshman_major: 트랙이 없는 전공(동양화전공)의 새내기. 제2전공을 할지부터 정한다.
+- first_design: 1학년을 마친 ICT디자인학부 학생.
+- third_social: 3학년 2학기 사회과학부 재학생. 2트랙이 다른 단과대(디자인대학)의 트랙이다.
+
+first, third 밖의 학생은 scripts/build_demo_students.py가 학교 편성표에서 만든다.
 
 어느 데모든 온보딩 처음부터 시작한다 (마친 상태로 만들지 않는다).
 """
@@ -18,7 +25,9 @@ from typing import Literal
 
 from app.models import Student
 
-Persona = Literal["first", "third"]
+Persona = Literal[
+    "first", "third", "freshman_social", "freshman_open", "freshman_major", "first_design", "third_social"
+]
 FILE = Path(__file__).resolve().parent.parent / "data" / "demo" / "students.json"
 PREFIX = "demo"
 

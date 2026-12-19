@@ -78,7 +78,7 @@ def _by_career(ob: Onboarding) -> bool:
     return ob.branch in ("freshman", "undeclared") and ob.way == "career" and not ob.career_unknown and bool(ob.job)
 
 
-def _track2_max(ob: Onboarding) -> int:
+def track2_max(ob: Onboarding) -> int:
     return 3 if ob.branch in ("freshman", "undeclared") else 1
 
 
@@ -181,9 +181,9 @@ def step_view(step: str, student: Student, ob: Onboarding, catalog: Catalog) -> 
         first = _first_track(student, ob, catalog)
         linked = interest.second_track_groups(first, catalog)
         directions = [
-            ("deepen", "깊게", "전공 심화", "같은 단과대 · 비슷한 분야"),
-            ("widen", "넓게", "전공 확대", "같은 단과대 · 다른 분야"),
-            ("mix", "섞기", "전공 융합", "다른 단과대 트랙과 함께"),
+            ("deepen", "전공심화", "전공 심화", "같은 단과대 · 비슷한 분야"),
+            ("widen", "전공확대", "전공 확대", "같은 단과대 · 다른 분야"),
+            ("mix", "전공융합", "전공 융합", "다른 단과대 트랙과 함께"),
         ]
         first_name = catalog.units[first]["name"]
         return {
@@ -216,7 +216,7 @@ def step_view(step: str, student: Student, ob: Onboarding, catalog: Catalog) -> 
             "mode": "tabs" if ob.branch == "first_year_done" else "list",
             "direction": ob.direction,
             "selected": ob.track2_ids,
-            "max": _track2_max(ob),
+            "max": track2_max(ob),
             "day_night_note": day_night_note(student, catalog),
         }
     if step == "browse":

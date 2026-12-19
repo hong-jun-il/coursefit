@@ -47,6 +47,11 @@ def overlaps(a: Iterable[dict[str, Any]], b: Iterable[dict[str, Any]]) -> bool:
     return any(x["day"] == y["day"] and x["start"] < y["end"] and y["start"] < x["end"] for x in a for y in b)
 
 
+def clash(section: dict[str, Any], others: Iterable[dict[str, Any]]) -> dict[str, Any] | None:
+    """others 가운데 section과 시간이 겹치는 첫 강의. 없으면 None."""
+    return next((other for other in others if overlaps(section["times"], other["times"])), None)
+
+
 def crossed(section: dict[str, Any], day_night: str) -> str | None:
     """내 과정과 주야가 다른 분반이면 그 분반의 과정("야간" | "주간"). 주야 구분이 "합"인 분반은 누구나 듣는다."""
     if day_night == "야간":

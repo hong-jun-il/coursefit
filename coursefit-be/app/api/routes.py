@@ -12,7 +12,7 @@ from app import notices as notice_board
 from app.api.deps import CatalogDep, OnboardingDep, PlannedDep, StudentDep
 from app.api.home import home_view
 from app.api.sharing import planned, refresh_shared, roadmap_list, roadmap_row, saved_program_rows, view_of
-from app.api.views import _track2_max, planned_program, step_view, student_brief
+from app.api.views import planned_program, step_view, student_brief, track2_max
 from app.catalog import Catalog, get_catalog
 from app.kmooc import KmoocError, kmooc
 from app.kmooc import match as match_courses
@@ -788,8 +788,8 @@ def submit_step(step: str, body: StepIn, student: StudentDep, ob: OnboardingDep,
         first = planned_first(student, ob)
         ids = list(dict.fromkeys(body.unit_ids))
         allowed = set(catalog.selectable_units()) - {first}
-        if not ids or len(ids) > _track2_max(ob) or not set(ids) <= allowed:
-            raise HTTPException(status_code=422, detail=f"1개 이상 {_track2_max(ob)}개 이하로 골라 주세요.")
+        if not ids or len(ids) > track2_max(ob) or not set(ids) <= allowed:
+            raise HTTPException(status_code=422, detail=f"1개 이상 {track2_max(ob)}개 이하로 골라 주세요.")
         ob.track2_ids = ids
         if ob.branch in ("freshman", "undeclared"):
             # 새내기는 여기서 끝난다: 담은 2트랙마다 탐색 로드맵을 만든다.
