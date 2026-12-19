@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import type { CSSProperties } from "react";
+import { CloseIcon } from "@/components/ui/icons";
 import { cn } from "@/utils/cn";
 
 const DAYS = ["월", "화", "수", "목", "금", "토", "일"];
@@ -13,6 +14,9 @@ const TONES = [
   "bg-tt4 text-tt4-ink",
   "bg-tt5 text-tt5-ink",
 ];
+
+/** 칸의 글자색만. 칸 위에 얹는 X 단추가 쓴다 */
+const INKS = ["text-tt1-ink", "text-tt2-ink", "text-tt3-ink", "text-tt4-ink", "text-tt5-ink"];
 
 /** 시간표에 그릴 칸 하나. start와 end는 0시부터 센 분이다 */
 export type Block = {
@@ -28,6 +32,8 @@ export type Block = {
   /** 색 번호 (toneClass). 미리보기는 쓰지 않는다 */
   tone?: number;
   onClick?: () => void;
+  /** 주면 마우스를 올렸을 때 칸의 오른쪽 위에 빼는 단추가 나온다. 데스크톱에서만 준다 */
+  onRemove?: () => void;
 };
 
 /** 담은 순서대로 색을 돌려 쓴다. 이웃한 과목이 같은 색이 되지 않게 한다. */
@@ -146,26 +152,48 @@ export function WeekGrid({
               {blocks
                 .filter((block) => block.day === index)
                 .map((block) => (
-                  <motion.button
+                  <motion.div
                     key={block.key}
-                    type="button"
-                    tabIndex={block.onClick ? undefined : -1}
-                    onClick={block.onClick}
                     style={place(block)}
                     initial={{ opacity: 0, scale: 0.92 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.92, transition: { duration: 0.15 } }}
-                    whileHover={block.onClick ? { filter: "brightness(0.96)" } : undefined}
-                    whileTap={block.onClick ? { scale: 0.97 } : undefined}
                     transition={{ duration: 0.2, ease: "easeOut" }}
                     className={cn(
-                      "absolute inset-x-0.5 flex flex-col gap-0.5 overflow-hidden rounded-lg px-[5px] py-1 text-left lg:inset-x-[3px] lg:rounded-[10px] lg:px-[11px] lg:py-2",
-                      toneClass(block.tone ?? 0),
+                      "group/block absolute inset-x-0.5 lg:inset-x-[3px]",
                       !block.onClick && "pointer-events-none",
                     )}
                   >
-                    <BlockText block={block} compact={compact} />
-                  </motion.button>
+                    <motion.button
+                      type="button"
+                      tabIndex={block.onClick ? undefined : -1}
+                      onClick={block.onClick}
+                      whileHover={block.onClick ? { filter: "brightness(0.96)" } : undefined}
+                      whileTap={block.onClick ? { scale: 0.97 } : undefined}
+                      transition={{ duration: 0.2, ease: "easeOut" }}
+                      className={cn(
+                        "flex size-full flex-col gap-0.5 overflow-hidden rounded-lg px-[5px] py-1 text-left lg:rounded-[10px] lg:px-[11px] lg:py-2",
+                        toneClass(block.tone ?? 0),
+                      )}
+                    >
+                      <BlockText block={block} compact={compact} />
+                    </motion.button>
+                    {/* 마우스가 있는 기기에서만 둔다. 손가락으로는 보이지 않는 단추를 잘못 누를 수 있다 */}
+                    {block.onRemove && (
+                      <button
+                        type="button"
+                        aria-label={`${block.name} 빼기`}
+                        onClick={block.onRemove}
+                        // 바탕 없이 칸의 글자색 X만 둔다. 올리면 또렷해진다
+                        className={cn(
+                          "absolute top-1 right-1 hidden size-[22px] items-center justify-center opacity-0 transition-opacity duration-150 group-hover/block:opacity-60 hover:opacity-100! focus-visible:opacity-100 lg:top-1.5 lg:right-1.5 [@media(hover:hover)]:flex",
+                          INKS[(block.tone ?? 0) % INKS.length],
+                        )}
+                      >
+                        <CloseIcon size={13} />
+                      </button>
+                    )}
+                  </motion.div>
                 ))}
               {previews
                 .filter((block) => block.day === index)

@@ -14,6 +14,7 @@ import { cn } from "@/utils/cn";
 import { withGwa } from "@/utils/korean";
 import { timetableApi } from "../api";
 import { useTimetableEdit } from "../useTimetableEdit";
+import { CrossDialog } from "./CrossDialog";
 import { SectionRows } from "./SectionRows";
 import type { Block } from "./WeekGrid";
 
@@ -31,7 +32,7 @@ function metaOf(course: FoundCourse): string {
 function firstPick(course: FoundCourse): FoundSection | null {
   return (
     course.sections.find((section) => section.taken) ??
-    course.sections.find((section) => !section.locked && !section.clash) ??
+    course.sections.find((section) => !section.cross && !section.clash) ??
     null
   );
 }
@@ -78,6 +79,8 @@ export function FindPanel({
   const [groups, setGroups] = useState<string[]>([]);
   const [panel, setPanel] = useState<Panel | null>(null);
   const [open, setOpen] = useState<{ code: string; section: number | null } | null>(null);
+  // 주야가 다른 분반을 담으려 할 때 뜨는 확인 창
+  const [asking, setAsking] = useState<FoundSection | null>(null);
 
   const query: LectureQuery = { q, track, grades, groups };
   const lectures = useInfiniteQuery({
@@ -300,9 +303,11 @@ export function FindPanel({
                           ) : (
                             <PillButton
                               disabled={!picked || busy}
-                              onClick={() =>
-                                picked && add.mutate(picked.id, { onSuccess: () => onPreview([]) })
-                              }
+                              onClick={() => {
+                                if (!picked) return;
+                                if (picked.cross) setAsking(picked);
+                                else add.mutate(picked.id, { onSuccess: () => onPreview([]) });
+                              }}
                             >
                               {course.taken && picked ? `${picked.section}분반으로 바꾸기` : "담기"}
                             </PillButton>
@@ -346,6 +351,24 @@ export function FindPanel({
           )}
         </AnimatePresence>
       </div>
+      <AnimatePresence>
+        {asking?.cross && (
+          <CrossDialog
+            key="cross"
+            cross={asking.cross}
+            pending={busy}
+            onConfirm={() =>
+              add.mutate(asking.id, {
+                onSuccess: () => {
+                  setAsking(null);
+                  onPreview([]);
+                },
+              })
+            }
+            onClose={() => setAsking(null)}
+          />
+        )}
+      </AnimatePresence>
     </>
   );
 }

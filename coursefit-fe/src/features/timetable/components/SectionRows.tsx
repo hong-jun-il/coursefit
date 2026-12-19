@@ -18,18 +18,9 @@ export function noTimeLabel(method: string): string {
   return method === "온라인100%" ? "온라인" : "시간 없음";
 }
 
-function LockIcon() {
-  return (
-    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor" />
-      <path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" strokeWidth="2.4" />
-    </svg>
-  );
-}
-
 /**
  * 한 과목의 분반을 고르는 줄들 (시안 5e, 5f). 시간, 분반·교수·강의실을 보여준다.
- * 야간 분반(주간 학생)과 내 강의와 겹치는 분반은 보이되 고를 수 없다.
+ * 내 과정과 주야가 다른 분반은 꼬리표만 달고, 내 강의와 겹치는 분반은 보이되 고를 수 없다. 오른쪽은 담은 사람 수다.
  */
 export function SectionRows({
   name,
@@ -47,7 +38,7 @@ export function SectionRows({
     <div role="radiogroup" aria-label={`${name} 분반`} className="flex flex-col gap-0.5">
       {sections.map((section) => {
         const on = section.id === selected;
-        const off = section.locked || Boolean(section.clash);
+        const off = Boolean(section.clash);
         const places = [...new Set(section.times.map((time) => time.place).filter(Boolean))];
         const sub = [section.section, section.professor, places.join(", ")].filter(Boolean);
         return (
@@ -88,10 +79,9 @@ export function SectionRows({
                     <span>{noTimeLabel(section.method)}</span>
                   )}
                 </span>
-                {section.night && (
-                  <span className="bg-surface-2 text-muted flex items-center gap-[3px] rounded-md py-0.5 pr-[7px] pl-[5px] text-xs font-bold">
-                    {section.locked && <LockIcon />}
-                    야간
+                {section.cross && (
+                  <span className="bg-muted flex-none rounded-[5px] px-[5px] py-0.5 text-[11px] font-bold text-white">
+                    {section.cross}
                   </span>
                 )}
               </span>
@@ -105,6 +95,12 @@ export function SectionRows({
                   ? `${section.section} · ${section.professor} · ${withGwa(section.clash.name)} 겹쳐요`
                   : sub.join(" · ")}
               </span>
+            </span>
+            <span
+              aria-label={`담은 사람 ${section.picked}명`}
+              className="text-muted flex-none text-[12.5px] font-semibold whitespace-nowrap tabular-nums"
+            >
+              {section.picked}명
             </span>
           </button>
         );

@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
 
 from app import monitoring
-from app.api import community, seniors, timetable
+from app.api import community, seniors, timetable, timetable_recommend
 from app.api.routes import router
 from app.kmooc import kmooc
 from app.photos import PhotosUnavailable
@@ -44,6 +44,7 @@ app.include_router(router)
 app.include_router(seniors.router)
 app.include_router(community.router)
 app.include_router(timetable.router)
+app.include_router(timetable_recommend.router)
 
 
 @app.exception_handler(PhotosUnavailable)

@@ -1,7 +1,6 @@
 "use client";
 
 import { AnimatePresence } from "motion/react";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Intro, Rise } from "@/components/ui";
 import { LoadError } from "@/components/ui/LoadError";
@@ -13,6 +12,7 @@ import { useMe } from "@/hooks/useMe";
 import type { StudentBrief } from "@/types/onboarding";
 import { shortUnitName } from "@/utils/korean";
 import { myApi } from "./api";
+import { LeaveDialog } from "./components/LeaveDialog";
 import { ActionRow, LinkRow, SettingsCard, ValueRow } from "./components/SettingsCard";
 import { useSignOut } from "./useSignOut";
 
@@ -168,11 +168,11 @@ function MySkeleton() {
 
 /** 7a MY: 내 정보와 계정 설정. */
 export function MyScreen() {
-  const router = useRouter();
   const { data, error } = useMe();
   const community = useCommunityMe();
   const [renaming, setRenaming] = useState(false);
   const [picking, setPicking] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   // 데이터를 기다렸다가 그릴 때만 등장 효과를 튼다
   const [intro] = useState(!data);
 
@@ -201,7 +201,7 @@ export function MyScreen() {
         label="탈퇴하기"
         aside="데이터를 바로 삭제해요"
         danger
-        onClick={() => router.push("/my/leave")}
+        onClick={() => setLeaving(true)}
       />
     </SettingsCard>
   );
@@ -281,6 +281,7 @@ export function MyScreen() {
         {renaming && community.data && (
           <NicknameSheet key="nickname" me={community.data} onClose={() => setRenaming(false)} />
         )}
+        {leaving && <LeaveDialog key="leave" onClose={() => setLeaving(false)} />}
         {picking && community.data && (
           <ProfilePhotoSheet key="photo" me={community.data} onClose={() => setPicking(false)} />
         )}

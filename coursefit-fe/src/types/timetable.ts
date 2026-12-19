@@ -40,9 +40,10 @@ export type FoundSection = {
   professor: string;
   times: LectureTime[];
   method: string;
-  night: boolean;
-  /** 주간 학생에게 야간 분반은 보이되 고를 수 없다 */
-  locked: boolean;
+  /** 내 과정과 주야가 다른 분반이면 그 분반의 과정. 표시만 하고, 담기 전에 한 번 묻는다 */
+  cross: "야간" | "주간" | null;
+  /** 이 분반을 시간표에 담은 사람 수 */
+  picked: number;
   clash: Clash | null;
   /** 내 시간표에 담은 분반인지 */
   taken: boolean;

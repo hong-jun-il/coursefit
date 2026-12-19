@@ -315,6 +315,14 @@ class Store:
             query = select(tl.c.lecture_id).join(tt, tt.c.id == tl.c.timetable_id)
             return list(conn.execute(query.where(tt.c.student_id == student_id, tt.c.term == term)).scalars())
 
+    def picked_counts(self, term: str) -> dict[int, int]:
+        """그 학기에 분반마다 시간표에 담은 사람 수. 아무도 담지 않은 분반은 없다."""
+        tt, tl = db.timetable, db.timetable_lecture
+        query = select(tl.c.lecture_id, func.count()).join(tt, tt.c.id == tl.c.timetable_id)
+        with self.engine.connect() as conn:
+            rows = conn.execute(query.where(tt.c.term == term).group_by(tl.c.lecture_id))
+            return {lecture_id: count for lecture_id, count in rows}
+
     def set_timetable(self, student_id: str, term: str, lecture_ids: list[int]) -> None:
         """그 학기 시간표의 분반을 통째로 바꾼다."""
         tt, tl = db.timetable, db.timetable_lecture

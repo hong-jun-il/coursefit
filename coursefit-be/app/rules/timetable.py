@@ -1,7 +1,9 @@
 """시간표 (시안 5a 내 시간표, 5e 강의 찾기, 5f 분반 고르기). 받은 값만으로 결과가 정해진다.
 
 강의는 과목으로 묶고 분반을 고른다. 한 과목은 시간표에 분반 하나만 둔다.
-주간 학생에게 야간 분반은 보이되 고를 수 없다. 장바구니 때 주야를 바꿔 들을 수 없기 때문이다 (2026-1 수강신청 안내).
+내 과정과 주야가 다른 분반(주간 학생의 야간 분반, 야간 학생의 주간 분반)은 표시만 하고 담을 수 있다.
+장바구니 때는 주·야 교차 신청이 안 되고 전체 수강신청 날 오후부터 되기 때문에, 담기 전에 화면이 한 번 물어본다
+(2026-1 수강신청 안내, 2026-2 장바구니 매뉴얼). 자동으로 고를 때(로드맵에서 불러오기, 추천)는 그런 분반을 건너뛴다.
 """
 
 from collections.abc import Iterable, Sequence
@@ -45,9 +47,16 @@ def overlaps(a: Iterable[dict[str, Any]], b: Iterable[dict[str, Any]]) -> bool:
     return any(x["day"] == y["day"] and x["start"] < y["end"] and y["start"] < x["end"] for x in a for y in b)
 
 
+def crossed(section: dict[str, Any], day_night: str) -> str | None:
+    """내 과정과 주야가 다른 분반이면 그 분반의 과정("야간" | "주간"). 주야 구분이 "합"인 분반은 누구나 듣는다."""
+    if day_night == "야간":
+        return "주간" if section["day_night"] == "주" else None
+    return "야간" if section["day_night"] == "야" else None
+
+
 def night_locked(section: dict[str, Any], day_night: str) -> bool:
-    """주간 학생에게 야간 분반은 잠긴다. 주야 구분이 "합"인 분반은 누구나 듣는다."""
-    return day_night != "야간" and section["day_night"] == "야"
+    """자동으로 고를 때 건너뛸 분반인지: 내 과정과 주야가 다른 분반."""
+    return crossed(section, day_night) is not None
 
 
 def unit_for(units: Sequence[dict[str, Any]], tracks: Sequence[str | None]) -> dict[str, Any]:
@@ -62,7 +71,7 @@ def unit_for(units: Sequence[dict[str, Any]], tracks: Sequence[str | None]) -> d
 def pick_section(
     sections: Sequence[dict[str, Any]], taken: Sequence[dict[str, Any]], day_night: str
 ) -> dict[str, Any] | None:
-    """로드맵에서 불러올 때 고를 분반: 잠기지 않고, 이미 담은 강의와 겹치지 않는 첫 분반."""
+    """로드맵에서 불러올 때 고를 분반: 주야가 내 과정과 맞고, 이미 담은 강의와 겹치지 않는 첫 분반."""
     busy = [t for s in taken for t in s["times"]]
     for section in sections:
         if not night_locked(section, day_night) and not overlaps(section["times"], busy):
