@@ -8,6 +8,7 @@ import { useSheet } from "@/hooks/useSheet";
 /**
  * 6i 포스터 전체 보기: 상세 화면 위에 겹쳐서 연다.
  * 이미지는 학교 서버에 있는 것을 Next.js가 줄여서 보여준다. 저장도 그 줄인 이미지를 받는다.
+ * 데스크톱에서는 휴대폰 폭에 가두지 않고 화면 높이에 맞춰 크게 보여준다.
  */
 export function PosterViewer({
   src,
@@ -33,7 +34,7 @@ export function PosterViewer({
       exit={{ opacity: 0, transition: { duration: 0.15, ease: "easeOut" } }}
       transition={{ duration: 0.2 }}
     >
-      <div className="flex w-full max-w-[430px] flex-col">
+      <div className="flex w-full max-w-[430px] flex-col lg:max-w-[960px]">
         <div className="flex h-14 flex-none items-center justify-between gap-3 pr-2 pl-5">
           <h2 className="truncate text-[15px] font-bold text-white">{title}</h2>
           <button
@@ -56,11 +57,11 @@ export function PosterViewer({
             className="h-auto max-h-full w-full object-contain"
           />
         </div>
-        <div className="flex flex-none flex-col items-center gap-3 px-5 pt-3 pb-[30px]">
+        <div className="flex flex-none flex-col items-center gap-3 px-5 pt-3 pb-[30px] lg:pb-8">
           <a
             href={`/_next/image?url=${encodeURIComponent(src)}&w=1200&q=75`}
             download="poster"
-            className="press text-ink flex h-[52px] w-full items-center justify-center rounded-[14px] bg-white text-[15.5px] font-bold"
+            className="press text-ink flex h-[52px] w-full items-center justify-center rounded-[14px] bg-white text-[15.5px] font-bold lg:w-[240px]"
           >
             이미지 저장
           </a>

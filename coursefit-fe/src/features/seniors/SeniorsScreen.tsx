@@ -4,6 +4,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { motion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useId } from "react";
 import { SubHeader } from "@/components/layout/SubHeader";
 import { FilterChips, Spinner } from "@/components/ui";
 import { BackIcon } from "@/components/ui/icons";
@@ -43,6 +44,8 @@ export function SeniorsScreen() {
   const studentId = useRequireStudent();
   const router = useRouter();
   const tab = useSeniorsTabStore((state) => state.tab);
+  // 밑줄 이름을 화면마다 따로 준다. 떠난 화면이 숨긴 채 남아 있어도 그쪽 밑줄 자리에서 날아오지 않는다
+  const indicator = useId();
   const setTab = useSeniorsTabStore((state) => state.setTab);
   const scope = useSeniorsTabStore((state) => state.scope);
   const setScope = useSeniorsTabStore((state) => state.setScope);
@@ -112,7 +115,7 @@ export function SeniorsScreen() {
               {/* 고른 탭의 밑줄이 옆 탭으로 미끄러진다 */}
               {t.id === tab && (
                 <motion.span
-                  layoutId="seniors-tab"
+                  layoutId={indicator}
                   aria-hidden="true"
                   transition={{ duration: 0.22, ease: "easeOut" }}
                   className="bg-ink absolute inset-x-0 bottom-0 h-[2.5px]"

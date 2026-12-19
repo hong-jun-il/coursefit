@@ -1,10 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { CountUp, Fill, Track } from "@/components/ui";
 import type { HomeRoadmap, RoadmapTerm } from "@/types/home";
 import { cn } from "@/utils/cn";
+import { RoadmapLink } from "./RoadmapLink";
 
 type MainRoadmap = Extract<HomeRoadmap, { kind: "main" }>;
 
@@ -126,12 +126,6 @@ export function RoadCard({ roadmap }: { roadmap: MainRoadmap }) {
         <h2 className="text-road-text absolute top-4 left-5 text-[13.5px] font-bold">
           로드맵 달성률
         </h2>
-        <Link
-          href="/roadmap"
-          className="text-primary-strong absolute top-4 right-[18px] text-[13px] font-bold transition-opacity duration-150 after:absolute after:-inset-x-3 after:-inset-y-3.5 active:opacity-60"
-        >
-          내 로드맵 ›
-        </Link>
         <div
           className={cn(
             "absolute top-9 flex flex-col gap-1",
@@ -235,6 +229,10 @@ export function RoadCard({ roadmap }: { roadmap: MainRoadmap }) {
               </li>
             ))}
           </ol>
+        </div>
+        {/* 길 아래의 언덕을 조금 늘려 그 오른쪽 아래에 버튼을 둔다 */}
+        <div className="bg-road-near flex justify-end px-3.5 pt-1 pb-3.5">
+          <RoadmapLink />
         </div>
       </div>
       <div className="flex flex-col gap-3 px-5 pt-4 pb-[18px]">

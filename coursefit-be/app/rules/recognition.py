@@ -16,7 +16,7 @@ from typing import Any
 
 from app.catalog import Catalog
 from app.models import Student
-from app.rules.plan_edit import _plan_term, term_state
+from app.rules.plan_edit import plan_term, term_state
 from app.rules.roadmap import RECOGNITION
 
 
@@ -173,7 +173,7 @@ def put_kmooc(
         top = spec["total_max"] + (spec["own"]["extra_max"] if own else 0)
         raise ValueError(f"재학 중 {top}학점까지 인정받아요.")
     plan = copy.deepcopy(plan)
-    target = _plan_term(plan, student, year, term)
+    target = plan_term(plan, student, year, term)
     target["items"].append(
         {
             "lane": RECOGNITION,
@@ -210,7 +210,7 @@ def put(
     if spec is None:
         raise ValueError("담을 수 없는 종류예요.")
     plan = copy.deepcopy(plan)
-    target = _plan_term(plan, student, year, term)
+    target = plan_term(plan, student, year, term)
     if index is not None:
         if not 0 <= index < len(target["items"]) or target["items"][index].get("group") != group:
             raise ValueError("그 항목을 찾지 못했어요. 화면을 새로 고쳐 주세요.")

@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { pageMeta, route } from "@/stories/page";
 import { fixture, type Persona } from "@/stories/mockApi";
+import type { TestView } from "@/types/onboarding";
 import { OnboardingFlow } from "./OnboardingFlow";
 
 /** /onboarding/flow?step=: 갈래마다의 온보딩 단계 */
@@ -29,6 +30,15 @@ export const 새내기_rules: Story = {
 export const 새내기_test: Story = {
   name: "새내기 · 흥미 탐색",
   parameters: at("freshman", "test"),
+};
+
+const test = fixture("freshman", "GET /onboarding/steps/test") as TestView;
+
+export const 새내기_test_이어서: Story = {
+  name: "새내기 · 흥미 탐색 이어서 하기",
+  parameters: at("freshman", "test", {
+    "GET /onboarding/steps/test": { ...test, result: { ...test.result, answered: 4 } },
+  }),
 };
 
 export const 새내기_test_결과: Story = {

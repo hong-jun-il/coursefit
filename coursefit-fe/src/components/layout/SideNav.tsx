@@ -43,7 +43,10 @@ export function SideNav() {
   const glide = moving && "duration-[250ms] ease-out motion-reduce:transition-none";
   const fade = cn("whitespace-nowrap transition-opacity duration-200", folded && "opacity-0");
   return (
-    <nav
+    // 화면에 붙어 있는(sticky) 메뉴라, 고른 바탕의 자리를 이 틀 안에서만 잰다(layoutRoot).
+    // 그러지 않으면 스크롤한 채 다른 메뉴로 갈 때 맨 위로 올라간 만큼 바탕이 엉뚱한 곳에서 날아온다
+    <motion.nav
+      layoutRoot
       data-side-nav
       data-folded={folded ? "" : undefined}
       aria-label="주요 메뉴"
@@ -184,6 +187,6 @@ export function SideNav() {
           </Link>
         )}
       </div>
-    </nav>
+    </motion.nav>
   );
 }

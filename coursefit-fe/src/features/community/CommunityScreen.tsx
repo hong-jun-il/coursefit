@@ -1,11 +1,11 @@
 "use client";
 
 import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Chevron, Spinner } from "@/components/ui";
 import { BottomSheet, SheetTitle } from "@/components/ui/BottomSheet";
 import { LoadError } from "@/components/ui/LoadError";
@@ -43,6 +43,8 @@ export function CommunityScreen() {
 function Board({ tracks }: { tracks: TracksView }) {
   const router = useRouter();
   const [track, setTrack] = useState<TrackName | null>(null);
+  // 밑줄 이름을 화면마다 따로 준다. 떠난 화면이 숨긴 채 남아 있어도 그쪽 밑줄 자리에서 날아오지 않는다
+  const tabGroup = useId();
   const [open, setOpen] = useState<"tracks" | "no-track" | null>(null);
   const feed = useInfiniteQuery({
     queryKey: queryKeys.communityFeed(track?.id ?? null),
@@ -93,21 +95,23 @@ function Board({ tracks }: { tracks: TracksView }) {
           role="group"
           aria-label="볼 트랙"
         >
-          <FeedTab label="전체" on={track === null} onClick={() => setTrack(null)} />
-          {tracks.mine.map((t) => (
+          <LayoutGroup id={tabGroup}>
+            <FeedTab label="전체" on={track === null} onClick={() => setTrack(null)} />
+            {tracks.mine.map((t) => (
+              <FeedTab
+                key={t.id}
+                label={shortUnitName(t.name)}
+                on={track?.id === t.id}
+                onClick={() => setTrack(t)}
+              />
+            ))}
             <FeedTab
-              key={t.id}
-              label={shortUnitName(t.name)}
-              on={track?.id === t.id}
-              onClick={() => setTrack(t)}
+              label={other ? shortUnitName(other.name) : "다른 트랙"}
+              on={other !== null}
+              more
+              onClick={() => setOpen("tracks")}
             />
-          ))}
-          <FeedTab
-            label={other ? shortUnitName(other.name) : "다른 트랙"}
-            on={other !== null}
-            more
-            onClick={() => setOpen("tracks")}
-          />
+          </LayoutGroup>
         </div>
       </div>
 
@@ -203,7 +207,9 @@ function Board({ tracks }: { tracks: TracksView }) {
             key="tracks"
             label="다른 트랙"
             onClose={() => setOpen(null)}
-            className="flex max-h-[75dvh] flex-col gap-2 px-5 pt-2.5 pb-[30px]"
+            // 트랙이 많아 데스크톱에서는 넓게 띄우고 두 줄로 놓는다
+            large
+            className="flex max-h-[75dvh] flex-col gap-2 px-5 pt-2.5 pb-[30px] lg:px-7 lg:pb-7"
           >
             <SheetTitle>다른 트랙</SheetTitle>
             <TrackList
@@ -344,10 +350,10 @@ function TrackList({
 }) {
   const colleges = [...new Set(tracks.others.map((t) => t.college))];
   return (
-    <div className="-mx-5 flex min-h-0 flex-col gap-3 overflow-y-auto overscroll-contain px-5">
+    <div className="-mx-5 flex min-h-0 flex-col gap-3 overflow-y-auto overscroll-contain px-5 lg:-mx-7 lg:px-7">
       {colleges.map((college) => (
-        <div key={college} className="flex flex-col">
-          <h3 className="text-muted py-1.5 text-[13px] font-bold">{college}</h3>
+        <div key={college} className="flex flex-col lg:grid lg:grid-cols-3 lg:gap-x-5">
+          <h3 className="text-muted py-1.5 text-[13px] font-bold lg:col-span-3">{college}</h3>
           {tracks.others
             .filter((t) => t.college === college)
             .map((t) => (

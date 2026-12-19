@@ -87,7 +87,7 @@ def retry_options(
     terms: list[dict[str, Any]] = []
     for index in range(closed_before(student), MAX_YEAR * 2):
         year, term = index // 2 + 1, index % 2 + 1
-        if _calendar(student, year, term)[1] not in semesters:
+        if calendar_of(student, year, term)[1] not in semesters:
             continue
         used, cap = credits.get((year, term), 0.0), term_cap(student, catalog, index)
         room = used + course["credits"] <= cap
@@ -110,7 +110,7 @@ def _tag(where: str, category: str) -> str:
     return f"{where.strip()} · {SHORT[category]}" if where.strip() else SHORT[category]
 
 
-def _calendar(student: Student, year: int, term: int) -> tuple[int, int]:
+def calendar_of(student: Student, year: int, term: int) -> tuple[int, int]:
     """그 학년·학기의 달력 연도와 학기. 학생의 지금 학기에서 떨어진 만큼 옮긴다."""
     steps = term_index(year, term) - term_index(student.year, student.term)
     index = student.calendar_year * 2 + (student.calendar_term - 1) + steps
@@ -129,7 +129,7 @@ def course_options(
     """교과 탭: 졸업요건에 부족한 과목, 이 학기에 열리는 과목, 검색 결과."""
     taken, planned = _taken(student), _planned_courses(student, plan)
     missed = missed_courses(student, plan)
-    semester = _calendar(student, year, term)[1]
+    semester = calendar_of(student, year, term)[1]
 
     def row(r: dict[str, Any], tag: str, unit_id: str) -> dict[str, Any]:
         keys = _keys(r["code"], r["name"])
@@ -252,12 +252,12 @@ def program_options(
     }
 
 
-def _plan_term(plan: dict[str, Any], student: Student, year: int, term: int) -> dict[str, Any]:
+def plan_term(plan: dict[str, Any], student: Student, year: int, term: int) -> dict[str, Any]:
     """계획에서 그 학기를 찾는다. 없으면 만들어 순서에 맞게 끼운다 (수강 중인 학기는 초안에 없다)."""
     for t in plan["terms"]:
         if (t["year"], t["term"]) == (year, term):
             return t
-    calendar_year, calendar_term = _calendar(student, year, term)
+    calendar_year, calendar_term = calendar_of(student, year, term)
     new = {
         "year": year,
         "term": term,
@@ -281,7 +281,7 @@ def add_term(student: Student, plan: dict[str, Any], index: int) -> dict[str, An
     plan = copy.deepcopy(plan)
     if any((t["year"], t["term"]) == (year, term) for t in plan["terms"]):
         raise ValueError("이미 있는 학기예요.")
-    _plan_term(plan, student, year, term)
+    plan_term(plan, student, year, term)
     return plan
 
 
@@ -361,8 +361,8 @@ def add_item(
             raise ValueError("이미 담은 과목이에요.")
         # 5학년 2학기에 담으면 5학년 1학기도 함께 생긴다 (학기는 이어서 다닌다)
         for index in range(REGULAR_YEARS * 2, term_index(year, term)):
-            _plan_term(plan, student, index // 2 + 1, index % 2 + 1)
-        target = _plan_term(plan, student, year, term)
+            plan_term(plan, student, index // 2 + 1, index % 2 + 1)
+        target = plan_term(plan, student, year, term)
         cap = term_cap(student, catalog, term_index(year, term))
         if target["credits"] + course["credits"] > cap:
             raise ValueError(f"한 학기에 {cap}학점까지 담을 수 있어요.")
@@ -386,7 +386,7 @@ def add_item(
         raise ValueError("어떤 활동인지 골라 주세요.")
     if lane == "자격증" and norm(name) in _noted(student.past_activities, lane):
         raise ValueError("이미 딴 자격증이에요.")
-    target = _plan_term(plan, student, year, term)
+    target = plan_term(plan, student, year, term)
     # 자격증은 한 번만 따면 되므로 어느 학기에 담았든 다시 담지 않는다
     scope = plan["terms"] if lane == "자격증" else [target]
     if any(i["lane"] == lane and norm(i["name"]) == norm(name) for t in scope for i in t["items"]):

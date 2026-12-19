@@ -245,10 +245,15 @@ def outline(track1: str, track2: str | None, catalog: Catalog) -> list[dict[str,
 
 
 def yearly(result: dict[str, Any]) -> list[dict[str, Any]]:
-    """초안을 학년별로 줄여 보여준다 (5b-4). 전공기초·전공필수를 먼저, 그다음 전공선택을 몇 개만 보인다."""
+    """초안을 학년별로 줄여 보여준다 (시안 1c-4). 학기마다 전공기초·전공필수를 먼저, 그다음 전공선택을 둔다."""
     years: dict[int, dict[str, Any]] = {}
     for term in result["terms"]:
-        y = years.setdefault(term["year"], {"year": term["year"], "major": [], "elective": [], "liberal": 0.0})
+        y = years.setdefault(
+            term["year"], {"year": term["year"], "major": [], "elective": [], "liberal": 0.0, "terms": []}
+        )
+        first: list[str] = []  # 이 학기의 전공기초·전공필수
+        rest: list[str] = []  # 이 학기의 전공선택
+        y["terms"].append((term["term"], first, rest))
         for item in term["items"]:
             if item["lane"] != "교과":
                 continue
@@ -260,8 +265,10 @@ def yearly(result: dict[str, Any]) -> list[dict[str, Any]]:
                 y["liberal"] += item["credits"]
             elif "전공기초" in item["reason"] or "전공필수" in item["reason"]:
                 y["major"].append(item["name"])
+                first.append(item["name"])
             elif "학점 부족" in item["reason"]:
                 y["elective"].append(item["name"])
+                rest.append(item["name"])
             else:
                 y["liberal"] += item["credits"]
     ordered = [years[k] for k in sorted(years)]
@@ -282,6 +289,7 @@ def yearly(result: dict[str, Any]) -> list[dict[str, Any]]:
                 "courses": shown,
                 "more": len(y["major"]) + len(y["elective"]) - len(shown),
                 "other_credits": y["liberal"],
+                "terms": [{"term": t, "courses": first + rest} for t, first, rest in y["terms"] if first or rest],
                 "note": note,
             }
         )

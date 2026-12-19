@@ -17,7 +17,7 @@ const PILL: Record<string, string> = {
 };
 const PILL_BASE = "bg-primary-soft text-primary-strong";
 
-function pillOf(item: RoadmapItem): { text: string; className: string } {
+export function pillOf(item: RoadmapItem): { text: string; className: string } {
   const text =
     item.major ??
     (item.lane === "학점인정"
@@ -31,7 +31,7 @@ function pillOf(item: RoadmapItem): { text: string; className: string } {
 }
 
 /** 학기 이름 오른쪽의 한 줄: 지난 학기는 학점과 평점, 이번 학기는 학점, 남은 학기는 담은 학점. */
-function meta(term: RoadmapTerm): string {
+export function meta(term: RoadmapTerm): string {
   const total = `${credits(term.credits)}학점`;
   if (term.state === "done") return term.gpa !== null ? `${total} · ${term.gpa.toFixed(2)}` : total;
   if (term.state === "current") return total;

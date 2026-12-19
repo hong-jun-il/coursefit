@@ -5,7 +5,9 @@ import { useState } from "react";
 import { StepLayout } from "@/components/layout/StepLayout";
 import { Button, Chip, Notice, OptionCard } from "@/components/ui";
 import { DetailLink } from "@/features/tracks/DetailLink";
+import { TrackDetailPanel } from "@/features/tracks/TrackDetailPanel";
 import { TrackDetailView } from "@/features/tracks/TrackDetailView";
+import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { useStepData } from "@/hooks/useStepData";
 import { useSubmitStep } from "@/hooks/useSubmitStep";
 import type { StepProps, Track1View, TrackCard } from "@/types/onboarding";
@@ -25,6 +27,7 @@ function titleOf(data: Track1View): string {
 /**
  * 1b-4, 1c-2, 1f-3 1트랙 후보: 테스트 결과나 이수 과목, 하고 싶은 일로 찾은 후보에서 하나를 고른다.
  * 하고 싶은 일로 찾으면(career) 1트랙으로 고를 수 없는 다른 학부의 트랙도 2트랙으로 함께 보여준다.
+ * 데스크톱에서는 고른 트랙(또는 "자세히"를 누른 트랙)의 상세가 오른쪽에 늘 떠 있다 (시안 8k).
  */
 export function Track1Step({ onDone }: StepProps) {
   const { data, error } = useStepData<Track1View>("track1");
@@ -32,6 +35,7 @@ export function Track1Step({ onDone }: StepProps) {
   const [picked, setPicked] = useState<string | null>(null);
   const [showRest, setShowRest] = useState(false);
   const [detail, setDetail] = useState<string | null>(null);
+  const desktop = useIsDesktop();
   if (!data) return <StepStatus error={error} />;
 
   const selected = picked ?? data.selected;
@@ -40,7 +44,21 @@ export function Track1Step({ onDone }: StepProps) {
   const byCareer = data.mode === "career";
   // 그 일로 이어지는 트랙이 소속 학부에 없으면 나머지를 바로 펼친다
   const restOpen = showRest || (byCareer && data.candidates.length === 0);
-  const canPick = [...data.candidates, ...data.rest].some((c) => c.id === detail);
+  // 데스크톱의 오른쪽 판에 보이는 트랙: "자세히"를 누른 것, 없으면 고른 것, 그것도 없으면 첫 후보
+  const panelId =
+    detail ?? selected ?? data.candidates[0]?.id ?? data.rest[0]?.id ?? data.others?.[0]?.id;
+  const canPick = (id: string | null | undefined) =>
+    [...data.candidates, ...data.rest].some((c) => c.id === id);
+  const pickAction = (id: string) =>
+    canPick(id)
+      ? {
+          label: "1트랙으로 선택",
+          onClick: () => {
+            setPicked(id);
+            setDetail(null);
+          },
+        }
+      : undefined;
   const description = {
     career: undefined,
     test: wholeSchool ? undefined : `${data.scope} 중에서 골랐어요.`,
@@ -64,10 +82,13 @@ export function Track1Step({ onDone }: StepProps) {
     <OptionCard
       key={c.id}
       selected={selected === c.id}
-      onSelect={() => setPicked(c.id)}
+      onSelect={() => {
+        setPicked(c.id);
+        setDetail(null);
+      }}
       leading={
         rank ? (
-          <span className="bg-surface text-muted flex-none rounded-md px-1.5 py-0.5 text-xs font-bold">
+          <span className="border-line text-muted flex-none rounded-md border bg-white px-[7px] py-0.5 text-xs font-bold">
             {rank}순위
           </span>
         ) : undefined
@@ -82,11 +103,11 @@ export function Track1Step({ onDone }: StepProps) {
   const others = data.others && data.others.length > 0 && (
     <section className="flex flex-col gap-2 pt-2">
       <h2 className="text-muted text-sm font-bold">2트랙으로 함께 들을 수 있어요</h2>
-      <ul className="flex flex-col gap-2">
+      <ul className="-mx-2 flex flex-col gap-2 lg:mx-0">
         {data.others.map((c) => (
           <li
             key={c.id}
-            className="bg-surface flex min-h-[60px] items-center gap-3 rounded-2xl px-[18px] py-2"
+            className="bg-surface flex min-h-[60px] items-center gap-3 rounded-2xl px-[18px] py-2 lg:bg-white/60"
           >
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="text-[15px] font-bold">{c.name}</span>
@@ -103,6 +124,16 @@ export function Track1Step({ onDone }: StepProps) {
     <StepLayout
       title={titleOf(data)}
       description={description}
+      aside={
+        desktop && panelId ? (
+          <TrackDetailPanel
+            key={panelId}
+            unitId={panelId}
+            action={pickAction(panelId)}
+            className="sticky top-6 max-h-[calc(100dvh-140px)]"
+          />
+        ) : undefined
+      }
       footer={
         <>
           {submitError && <Notice tone="danger">{submitError}</Notice>}
@@ -135,12 +166,17 @@ export function Track1Step({ onDone }: StepProps) {
           {wholeSchool ? "1트랙" : `1트랙 · ${data.scope}`}
         </h2>
       )}
-      <div role="radiogroup" aria-label="1트랙 후보" className="flex flex-col gap-2.5">
+      <div
+        role="radiogroup"
+        aria-label="1트랙 후보"
+        // 후보 카드는 제목보다 양쪽으로 8px씩 넓다 (시안의 목록 여백 16px)
+        className="-mx-2 flex flex-col gap-2 lg:mx-0"
+      >
         {data.candidates.map((c, i) => card(c, byCareer ? undefined : i + 1))}
         {restOpen && data.rest.map((c) => card(c))}
       </div>
       {data.rest.length > 0 && !(byCareer && data.candidates.length === 0) && (
-        <Button variant="text" onClick={() => setShowRest(!showRest)}>
+        <Button variant="link" onClick={() => setShowRest(!showRest)}>
           {showRest
             ? "접기"
             : wholeSchool
@@ -150,21 +186,11 @@ export function Track1Step({ onDone }: StepProps) {
       )}
       {data.candidates.length > 0 && others}
       <AnimatePresence>
-        {detail && (
+        {detail && !desktop && (
           <TrackDetailView
             key={detail}
             unitId={detail}
-            action={
-              canPick
-                ? {
-                    label: "1트랙으로 선택",
-                    onClick: () => {
-                      setPicked(detail);
-                      setDetail(null);
-                    },
-                  }
-                : undefined
-            }
+            action={pickAction(detail)}
             onClose={() => setDetail(null)}
           />
         )}

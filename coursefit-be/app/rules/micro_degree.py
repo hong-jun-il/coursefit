@@ -13,7 +13,7 @@ from typing import Any
 from app.catalog import Catalog, norm
 from app.models import Student
 from app.rules.credit_cap import term_cap
-from app.rules.plan_edit import _calendar, add_item
+from app.rules.plan_edit import add_item, calendar_of
 from app.rules.progress import term_index
 from app.rules.settle import ahead
 
@@ -112,7 +112,7 @@ def add_course(
     last = max([REGULAR_TERMS - 1, *(term_index(t["year"], t["term"]) for t in plan.get("terms", []))])
     for index in range(now + 1, last + 1):
         year, term = index // 2 + 1, index % 2 + 1
-        if course["semester"] and _calendar(student, year, term)[1] != course["semester"]:
+        if course["semester"] and calendar_of(student, year, term)[1] != course["semester"]:
             continue
         used = next((t["credits"] for t in plan.get("terms", []) if (t["year"], t["term"]) == (year, term)), 0)
         if used + course["credits"] > term_cap(student, catalog, index):

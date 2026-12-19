@@ -45,7 +45,7 @@ coursefit-fe/src
 ├─ features/home/           홈 화면과 그 아래 화면 (HomeScreen, ProgramsScreen, NoticesScreen, components/, api.ts). 데스크톱의 길과 졸업요건은 components/RoadHero·RequirementBoard
 ├─ features/roadmap/        로드맵 화면 (RoadmapScreen, TrackChangeScreen, components/, api.ts). 학기 시트의 내용은 components/TermDetail(상세)과 components/AddPanel·add/(담기), 로드맵 바꾸기·만들기 시트는 components/RoadmapSheets, 데스크톱의 학년별 칸은 components/YearBoard
 ├─ features/seniors/        선배 로드맵 화면 (SeniorsScreen, SeniorDetailScreen, CareersScreen, PublishScreen, components/, api.ts)
-├─ features/timetable/      시간표 화면 (TimetableScreen, components/WeekGrid·FindPanel(강의 찾기의 내용)·FindSheet(휴대폰에서 그것을 담는 시트)·PickSheet·SectionRows, api.ts). 시간표 추천은 recommend/ (RecommendScreen: 옵션 → 계산 중 → 결과)
+├─ features/timetable/      시간표 화면 (TimetableScreen, components/WeekGrid·FindPanel(강의 찾기의 내용)·FindSheet(휴대폰에서 그것을 담는 시트)·PickSheet·SectionRows·UntimedRow(시간 없는 강의 줄)·EmptyTimetable·TermPicker·TimetableActions, useFinding(강의 찾기를 여닫는 상태), api.ts). 시간표 추천은 recommend/ (RecommendScreen: 옵션 → 계산 중 → 결과)
 ├─ features/community/      커뮤니티 화면 (CommunityScreen, PostScreen, WriteScreen, EditScreen, MineScreen, components/, api.ts, shrink.ts: 사진 줄이기)
 ├─ features/my/             MY 화면 (MyScreen, ConsentScreen, components/, api.ts). 탈퇴는 화면이 아니라 components/LeaveDialog 창이다
 ├─ stories/                스토리북 공통: 화면 틀(page.tsx), 가짜 API(mockApi.ts), 화면 데이터 예시(fixtures/api.json)
@@ -78,12 +78,12 @@ coursefit-fe/src
 - 큰 버튼은 높이 56px·모서리 16px(`h-14 rounded-2xl`), 시트·모달의 덮개는 `bg-ink/45`, 위험·경고는 `danger` 색 하나, 날짜는 `2026.12.02`, 드롭다운 화살표는 `components/ui/Chevron`, 빈 화면의 제목은 19px·800으로 통일한다 (시안 2026-12-11).
 - 움직임은 Motion으로 넣는다. 누름·선택 같은 상태 전환은 0.15~0.25초로 짧게 하고, 입력칸과 버튼의 포커스·선택 전환은 200ms로 맞춘다.
 - 바탕이나 테두리가 있는 버튼에는 `press`를 붙인다 (`globals.css`). 누르면 150ms 동안 0.96배로 작아지고, 색은 200ms로 바뀐다. 목록의 줄이나 글자만 있는 링크는 `active:opacity-60`을 쓴다.
-- 화면 가운데에 뜨는 창(모달)은 아래에서 올라오지 않고 제자리에서 나타난다 (살짝 커지며 또렷해진다). 아래에서 올라오는 것은 휴대폰의 시트뿐이다. `BottomSheet`도 데스크톱에서는 가운데의 창이라 제자리에서 나타난다 (2026-12-19).
+- 화면 가운데에 뜨는 창(모달)은 아래에서 올라오지 않고 제자리에서 나타난다 (살짝 커지며 또렷해진다). 아래에서 올라오는 것은 휴대폰의 시트뿐이다. `BottomSheet`도 데스크톱에서는 가운데의 창이라 제자리에서 나타난다 (2026-12-19). 내 로드맵의 담기도 데스크톱에서 가운데 창이다. 820px로 넓게 띄워 왼쪽에 이 학기에 든 것, 오른쪽에 탭과 목록을 둔다 (`BottomSheet`의 `large`). 시안 8c의 오른쪽 칸 안은 써 보고 되돌렸다 (2026-12-19).
 - 시트와 창은 닫힐 때 150ms로 열릴 때보다 짧게 한다. 안에서 스크롤되는 곳에는 `overscroll-contain`을 붙인다.
 - 닫기·뒤로·더보기는 글자(✕ ‹ ⋯)로 쓰지 않고 `components/ui/icons`의 아이콘을 쓴다.
 - 화면이 처음 나타날 때의 효과(카드 등장, 숫자 세기, 막대 차오르기)는 0.35~0.6초까지 쓴다. 통통 튀는 효과는 쓰지 않는다.
 - 등장 효과는 데이터를 기다렸다가 그릴 때만 튼다. 받아 둔 데이터로 바로 그리거나 다른 탭에 다녀왔을 때는 틀지 않는다 (`components/ui/motion.tsx`의 `Intro`, `Rise`, `CountUp`, `Track`, `Fill`을 쓴다).
-- 고른 것을 나타내는 바탕이나 밑줄(탭, 왼쪽 메뉴)은 Motion의 `layoutId`로 옆 칸까지 미끄러지게 한다. 작은 메뉴와 창은 닫힐 때도 `AnimatePresence`로 사라지게 한다.
+- 고른 것을 나타내는 바탕이나 밑줄(탭, 왼쪽 메뉴)은 Motion의 `layoutId`로 옆 칸까지 미끄러지게 한다. `layoutId`는 `useId`(또는 `LayoutGroup id`)로 화면마다 따로 준다. 떠난 화면이 숨긴 채 남아 있어 이름이 같으면 그 화면의 자리에서 날아온다. 화면에 붙어 있는(sticky·fixed) 틀 안의 것은 그 틀에 `layoutRoot`를 준다 (`SideNav`). 작은 메뉴와 창은 닫힐 때도 `AnimatePresence`로 사라지게 한다.
 - 마우스를 올렸을 때 목록의 줄은 옅은 바탕(`lg:hover:bg-surface/70`)으로 알린다. 줄이나 버튼을 흐리게 하거나(`opacity`) 어둡게 하지(`filter`) 않는다. 꺼진 것처럼 보이고 연한 색 버튼이 탁해진다 (2026-12-18).
 - 막대처럼 값에 따라 크기가 바뀌는 것은 CSS 전환으로 움직인다. 숨겨졌던 라우트가 다시 나타날 때 Motion의 `initial`은 다시 재생되기 때문이다.
 - 백엔드는 숫자를 주고 프런트가 문구를 만든다. 문구는 시안과 같게 쓴다.

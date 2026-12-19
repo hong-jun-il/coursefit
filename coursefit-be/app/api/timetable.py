@@ -13,7 +13,7 @@ from app.api.sharing import my_view
 from app.catalog import Catalog, norm
 from app.models import Student
 from app.rules import timetable as rules
-from app.rules.progress import term_index
+from app.rules.progress import calendar_term_index, term_index
 from app.store import store
 
 router = APIRouter(prefix="/api/timetable")
@@ -24,7 +24,7 @@ def _tracks(student: Student) -> list[str | None]:
     return [student.program.track1, student.program.track2]
 
 
-def _term(student: Student, term: str | None) -> tuple[str, list[str]]:
+def pick_term(student: Student, term: str | None) -> tuple[str, list[str]]:
     """볼 학기와, 고를 수 있는 학기들. 안 주면 지금 학기, 그 학기의 강의가 아직 없으면 가장 최근 학기다."""
     terms = store.lecture_terms()
     if term is None:
@@ -35,16 +35,16 @@ def _term(student: Student, term: str | None) -> tuple[str, list[str]]:
     return term, terms
 
 
-def _taken(student: Student, term: str) -> list[dict[str, Any]]:
+def taken_sections(student: Student, term: str) -> list[dict[str, Any]]:
     ids = store.timetable_ids(student.id, term)
     return store.lectures(term, ids) if ids else []
 
 
-def _view(student: Student, term: str, terms: list[str]) -> dict[str, Any]:
+def timetable_view(student: Student, term: str, terms: list[str]) -> dict[str, Any]:
     """내 시간표: 담은 분반과 그 시간."""
     tracks = _tracks(student)
     sections = []
-    for row in _taken(student, term):
+    for row in taken_sections(student, term):
         unit = rules.unit_for(row["units"], tracks) if row["units"] else None
         sections.append(
             {
@@ -64,18 +64,22 @@ def _view(student: Student, term: str, terms: list[str]) -> dict[str, Any]:
 @router.get("")
 def my_timetable(student: PlannedDep, term: str | None = None) -> dict[str, Any]:
     """5a 내 시간표. 담은 것이 없으면 sections가 비어 있다 (5a-1)."""
-    term, terms = _term(student, term)
-    return _view(student, term, terms)
+    term, terms = pick_term(student, term)
+    return timetable_view(student, term, terms)
 
 
-def _roadmap_courses(student: Student, catalog: Catalog, term: str) -> list[dict[str, Any]] | None:
+def term_position(student: Student, term: str) -> int:
+    """그 학기("2026-2")가 학생의 몇 번째 학기인지 (1학년 1학기가 0)."""
+    year, half = (int(x) for x in term.split("-"))
+    return calendar_term_index(student, year, half)
+
+
+def roadmap_courses(student: Student, catalog: Catalog, term: str) -> list[dict[str, Any]] | None:
     """로드맵에서 그 학기에 놓인 과목 (코드가 있는 것만). 확정 로드맵이 없으면 None."""
     view = my_view(student, catalog)
     if view is None:
         return None
-    year, half = (int(x) for x in term.split("-"))
-    index = term_index(student.year, student.term)
-    index += (year - student.calendar_year) * 2 + (half - student.calendar_term)
+    index = term_position(student, term)
     for y in view["years"]:
         for t in y["terms"]:
             if term_index(t["year"], t["term"]) == index:
@@ -121,13 +125,13 @@ def lectures(
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> dict[str, Any]:
     """5e 강의 찾기: 과목으로 묶은 그 학기의 강의. 필터가 없으면 모든 과목이 가나다순으로 나온다."""
-    term, _ = _term(student, term)
+    term, _ = pick_term(student, term)
     tracks = _tracks(student)
-    taken = _taken(student, term)
+    taken = taken_sections(student, term)
     mine = {row["code"]: row for row in taken}
     wanted = None
     if track == "roadmap":
-        wanted = {it["code"] for it in _roadmap_courses(student, catalog, term) or []}
+        wanted = {it["code"] for it in roadmap_courses(student, catalog, term) or []}
     key = norm(q).lower()
 
     courses: dict[str, dict[str, Any]] = {}
@@ -212,28 +216,28 @@ class SectionIn(BaseModel):
 @router.post("/sections")
 def add_section(body: SectionIn, student: PlannedDep) -> dict[str, Any]:
     """분반을 시간표에 담는다. 같은 과목의 다른 분반이 있으면 바꾼다 (5f)."""
-    term, terms = _term(student, body.term)
+    term, terms = pick_term(student, body.term)
     rows = store.lectures(term, [body.lecture_id])
     if not rows:
         raise HTTPException(status_code=404, detail="그 분반을 찾지 못했어요.")
     row = rows[0]
     if row["closed"]:
         raise HTTPException(status_code=409, detail="폐강된 분반이에요.")
-    others = [t for t in _taken(student, term) if t["code"] != row["code"]]
-    for other in others:
-        if rules.overlaps(row["times"], other["times"]):
-            raise HTTPException(status_code=409, detail=f"{rules.with_gwa(other['name'])} 겹쳐요.")
+    others = [t for t in taken_sections(student, term) if t["code"] != row["code"]]
+    other = rules.clash(row, others)
+    if other:
+        raise HTTPException(status_code=409, detail=f"{rules.with_gwa(other['name'])} 겹쳐요.")
     store.set_timetable(student.id, term, [*(o["id"] for o in others), row["id"]])
-    return _view(student, term, terms)
+    return timetable_view(student, term, terms)
 
 
 @router.post("/sections/remove")
 def remove_section(body: SectionIn, student: PlannedDep) -> dict[str, Any]:
     """분반을 시간표에서 뺀다."""
-    term, terms = _term(student, body.term)
+    term, terms = pick_term(student, body.term)
     left = [i for i in store.timetable_ids(student.id, term) if i != body.lecture_id]
     store.set_timetable(student.id, term, left)
-    return _view(student, term, terms)
+    return timetable_view(student, term, terms)
 
 
 class ImportIn(BaseModel):
@@ -246,14 +250,14 @@ def import_roadmap(body: ImportIn, student: PlannedDep, catalog: CatalogDep) -> 
 
     돌려주는 added는 담은 과목 수, missed는 열리지 않았거나 겹쳐서 담지 못한 과목의 이름이다.
     """
-    term, terms = _term(student, body.term)
-    items = _roadmap_courses(student, catalog, term)
+    term, terms = pick_term(student, body.term)
+    items = roadmap_courses(student, catalog, term)
     if items is None:
         raise HTTPException(status_code=409, detail="확정 로드맵이 없어요.")
     by_code: dict[str, list[dict[str, Any]]] = {}
     for row in store.lectures(term):
         by_code.setdefault(row["code"], []).append(row)
-    taken = _taken(student, term)
+    taken = taken_sections(student, term)
     have = {t["code"] for t in taken}
     added, missed = 0, []
     for item in items:
@@ -268,4 +272,4 @@ def import_roadmap(body: ImportIn, student: PlannedDep, catalog: CatalogDep) -> 
         added += 1
     if added:
         store.set_timetable(student.id, term, [t["id"] for t in taken])
-    return {**_view(student, term, terms), "added": added, "missed": missed}
+    return {**timetable_view(student, term, terms), "added": added, "missed": missed}

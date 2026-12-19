@@ -8,12 +8,14 @@ import type { DraftView, StepProps } from "@/types/onboarding";
 import { credits } from "@/utils/format";
 import { shortUnitName } from "@/utils/korean";
 import { DraftLoading } from "../components/DraftLoading";
+import { cn } from "@/utils/cn";
 import { StepStatus } from "../components/StepStatus";
 
 /**
  * 로드맵 초안. 부족한 요건을 남은 학기에 채운 결과를 보여준다.
  * - 3a-4: 남은 학기가 짧은 학생에게 학기별로 보여준다.
  * - 5b-4: 2~4학년이 남은 학생에게 학년별로 줄여 보여준다.
+ * 데스크톱에서는 트랙·학기 카드를 나란히 놓고, 학년 요약은 내 로드맵처럼 회색 판 위의 학년별 흰 카드에 과목을 한 줄씩 적는다 (시안 8b).
  */
 export function DraftStep({ onDone }: StepProps) {
   const { data, error } = useStepData<DraftView>("draft");
@@ -38,36 +40,99 @@ export function DraftStep({ onDone }: StepProps) {
   if (yearly) {
     return (
       <StepLayout
-        title={`${tracks}로\n${yearly[0].year}~${yearly[yearly.length - 1].year}학년을 채워봤어요`}
+        title={`${yearly[0].year}~${yearly[yearly.length - 1].year}학년을 채워봤어요`}
         footer={footer}
       >
-        {yearly.map((y) => (
-          <section
-            key={y.year}
-            className="bg-surface flex flex-col gap-2 rounded-[18px] px-4 py-3.5"
-          >
-            <div className="flex items-center justify-between">
-              <h2 className="text-base font-bold">{y.year}학년</h2>
-              <Chip size="sm" tone={y.tag === "졸업 요건" ? "success" : "primary"}>
-                {y.tag}
-              </Chip>
-            </div>
-            <ul className="flex flex-wrap gap-1.5">
-              {y.courses.map((name) => (
+        {/* 카드들은 제목보다 양쪽으로 8px씩 넓다 (시안 1c-4의 여백 16px) */}
+        <div className="lg:bg-surface -mx-2 flex flex-col gap-2 lg:mx-0 lg:gap-4 lg:rounded-[24px] lg:p-5">
+          <ul className="flex flex-col gap-1.5 pb-1.5 lg:grid lg:grid-cols-2 lg:gap-4 lg:pb-0">
+            {data.check.tracks.map((t) => {
+              const elective =
+                (t.subtotal.required ?? 0) - (t.basic.required ?? 0) - (t.required.required ?? 0);
+              return (
                 <li
-                  key={name}
-                  className="rounded-[9px] bg-white px-[9px] py-[5px] text-[13px] font-semibold"
+                  key={t.slot}
+                  className="border-line flex flex-col gap-1 rounded-[14px] border px-3.5 py-3 lg:flex-row lg:items-center lg:justify-between lg:gap-4 lg:rounded-[20px] lg:border-0 lg:bg-white lg:px-6 lg:py-5"
                 >
-                  {name}
+                  <span className="flex min-w-0 items-center gap-1.5 lg:gap-2">
+                    <span className="bg-primary-soft text-primary-strong lg:bg-primary flex-none rounded-md px-1.5 py-0.5 text-[11.5px] font-bold lg:px-2 lg:py-[3px] lg:text-[12.5px] lg:text-white">
+                      {t.slot}트랙
+                    </span>
+                    <span className="text-[15px] font-bold break-keep lg:text-[19px] lg:font-extrabold lg:tracking-[-0.03em]">
+                      {t.name}
+                    </span>
+                  </span>
+                  <span className="text-muted text-[12.5px] leading-normal lg:hidden">
+                    전공기초 {credits(t.basic.required ?? 0)} · 전공필수{" "}
+                    {credits(t.required.required ?? 0)} · 전공선택 {credits(elective)}
+                  </span>
+                  <dl className="hidden flex-none gap-5 lg:flex">
+                    {(
+                      [
+                        ["전공기초", t.basic.required ?? 0],
+                        ["전공필수", t.required.required ?? 0],
+                        ["전공선택", elective],
+                      ] as const
+                    ).map(([label, value]) => (
+                      <div key={label} className="flex flex-col items-end gap-0.5">
+                        <dt className="text-hint text-[12.5px] font-semibold">{label}</dt>
+                        <dd className="text-[17px] font-extrabold tabular-nums">
+                          {credits(value)}학점
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
                 </li>
-              ))}
-              {y.more > 0 && (
-                <li className="text-muted px-1 py-[5px] text-[13px]">외 {y.more}과목</li>
-              )}
-            </ul>
-            {y.note && <p className="text-hint text-[12.5px]">{y.note}</p>}
-          </section>
-        ))}
+              );
+            })}
+          </ul>
+          <div className="flex flex-col gap-2 lg:grid lg:auto-cols-fr lg:grid-flow-col lg:gap-4">
+            {yearly.map((y) => (
+              <section
+                key={y.year}
+                className="bg-surface flex flex-col gap-2 rounded-[18px] px-4 py-3.5 lg:gap-3 lg:rounded-[20px] lg:bg-white lg:px-3 lg:pt-4 lg:pb-4"
+              >
+                <div className="flex items-center justify-between lg:px-1.5">
+                  <h2 className="text-base font-bold lg:text-lg lg:font-extrabold lg:tracking-[-0.03em]">
+                    {y.year}학년
+                  </h2>
+                  <span
+                    className={cn(
+                      "rounded-md px-[7px] py-[3px] text-[12.5px] font-bold",
+                      y.tag === "졸업 요건"
+                        ? "bg-success-soft text-success-deep"
+                        : "bg-primary-soft text-primary-strong",
+                    )}
+                  >
+                    {y.tag}
+                  </span>
+                </div>
+                {y.terms.map((term) => (
+                  <div key={term.term} className="flex items-start gap-2 lg:flex-col lg:gap-[5px]">
+                    <span className="text-muted lg:text-ink w-[34px] flex-none pt-1.5 text-xs font-bold lg:w-auto lg:px-1.5 lg:pt-0 lg:text-sm">
+                      {term.term}학기
+                    </span>
+                    <ul className="flex min-w-0 flex-1 flex-wrap gap-1.5 lg:w-full lg:flex-col lg:flex-nowrap lg:gap-[5px]">
+                      {term.courses.map((name) => (
+                        <li
+                          key={name}
+                          className="lg:bg-surface rounded-[9px] bg-white px-[9px] py-[5px] text-[13px] font-semibold lg:flex lg:min-h-[34px] lg:items-center lg:py-1.5 lg:pr-[9px] lg:pl-2.5 lg:leading-[1.3]"
+                        >
+                          {name}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+                {y.note && (
+                  <p className="text-hint text-[12.5px] leading-normal lg:mt-auto lg:px-1.5">
+                    {y.note}
+                  </p>
+                )}
+              </section>
+            ))}
+          </div>
+        </div>
         {plan.warnings.map((w) => (
           <Notice key={w} tone="warn">
             {w}
@@ -92,34 +157,36 @@ export function DraftStep({ onDone }: StepProps) {
               : `이대로면 ${graduation.year}년 ${graduation.month}월에 졸업할 수 있어요`}
         </b>
       </Notice>
-      {plan.terms.map((term) => (
-        <Card
-          key={term.label}
-          title={term.label}
-          aside={`${credits(term.credits)}학점${term.points ? ` · ${term.points}P` : ""}`}
-        >
-          {term.items.length === 0 && <p className="text-muted text-sm">채울 요건이 없어요.</p>}
-          <ul className="flex flex-col gap-1.5">
-            {term.items.map((item, i) => (
-              <li
-                key={`${item.name}-${i}`}
-                className="flex items-center gap-2 rounded-xl bg-white px-3 py-2.5"
-              >
-                <Chip size="sm" tone={item.lane === "교과" ? "primary" : "success"}>
-                  {item.lane}
-                </Chip>
-                <span className="flex-1 text-sm font-semibold">
-                  {item.name}
-                  {item.credits > 0 && (
-                    <span className="text-hint font-normal"> · {credits(item.credits)}학점</span>
-                  )}
-                </span>
-                <span className="text-hint text-[11.5px]">{item.reason}</span>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      ))}
+      <div className="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4">
+        {plan.terms.map((term) => (
+          <Card
+            key={term.label}
+            title={term.label}
+            aside={`${credits(term.credits)}학점${term.points ? ` · ${term.points}P` : ""}`}
+          >
+            {term.items.length === 0 && <p className="text-muted text-sm">채울 요건이 없어요.</p>}
+            <ul className="flex flex-col gap-1.5">
+              {term.items.map((item, i) => (
+                <li
+                  key={`${item.name}-${i}`}
+                  className="flex items-center gap-2 rounded-xl bg-white px-3 py-2.5"
+                >
+                  <Chip size="sm" tone={item.lane === "교과" ? "primary" : "success"}>
+                    {item.lane}
+                  </Chip>
+                  <span className="flex-1 text-sm font-semibold">
+                    {item.name}
+                    {item.credits > 0 && (
+                      <span className="text-hint font-normal"> · {credits(item.credits)}학점</span>
+                    )}
+                  </span>
+                  <span className="text-hint text-[11.5px]">{item.reason}</span>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        ))}
+      </div>
       {plan.warnings.map((w) => (
         <Notice key={w} tone="warn">
           {w}

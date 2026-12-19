@@ -16,11 +16,12 @@ import type { Recommended } from "@/types/timetableRecommend";
 import { cn } from "@/utils/cn";
 import { timetableApi } from "../api";
 import { noTimeLabel, timeLine } from "../components/SectionRows";
-import { toneClass, WeekGrid, type Block } from "../components/WeekGrid";
+import { UntimedRow } from "../components/UntimedRow";
+import { dotClass, sectionBlocks, WeekGrid } from "../components/WeekGrid";
 import { recommendApi } from "./api";
 
-/** 목록의 과목 앞에 두는 색 점. 시간표 칸의 글자색과 같다 */
-const DOTS = ["bg-tt1-ink", "bg-tt2-ink", "bg-tt3-ink", "bg-tt4-ink", "bg-tt5-ink"];
+/** 데스크톱에서 표 바깥에 있는 것들의 높이(px): 위아래 여백, 머리, 순위 줄, 카드의 여백, 요일 줄 */
+const OUTSIDE = 330;
 
 /**
  * 추천 결과 (시안 5i, 8f-2): 순위대로 한 장씩 넘겨 보고, 마음에 드는 것을 시간표에 담는다.
@@ -54,18 +55,7 @@ export function ResultView({ term, results }: { term: string; results: Recommend
     },
   });
 
-  const blocks: Block[] = current.sections.flatMap((section, index) =>
-    section.times.map((time) => ({
-      key: `${section.id}-${time.day}-${time.start}`,
-      name: `${section.name} ${section.section}`,
-      sub: time.place,
-      prof: section.professor,
-      day: time.day,
-      start: time.start,
-      end: time.end,
-      tone: index,
-    })),
-  );
+  const blocks = sectionBlocks(current.sections);
   const have = mine.data?.sections.length ?? 0;
   const onTake = () => (have > 0 ? setAsking(true) : take.mutate());
   const move = (by: number) => setRank((rank + by + results.length) % results.length);
@@ -106,26 +96,14 @@ export function ResultView({ term, results }: { term: string; results: Recommend
             <WeekGrid
               blocks={blocks}
               rowH={desktop ? 73 : 56}
-              fit={desktop ? "calc(100dvh - 330px)" : undefined}
+              fit={desktop ? `calc(100dvh - ${OUTSIDE}px)` : undefined}
             />
-            {current.sections
-              .filter((section) => section.times.length === 0)
-              .map((section) => (
-                <div
-                  key={section.id}
-                  className={cn(
-                    "mt-2.5 flex min-h-11 items-center gap-2 rounded-xl px-3 lg:ml-2 lg:gap-2.5 lg:px-4",
-                    toneClass(current.sections.indexOf(section)),
-                  )}
-                >
-                  <span className="flex-none rounded-md bg-white/70 px-[7px] py-[3px] text-[11.5px] font-bold">
-                    {noTimeLabel(section.method)}
-                  </span>
-                  <span className="min-w-0 flex-1 text-[13.5px] font-bold break-keep lg:text-sm">
-                    {section.name} {section.section}
-                  </span>
-                </div>
-              ))}
+            {current.sections.map(
+              (section, index) =>
+                section.times.length === 0 && (
+                  <UntimedRow key={section.id} section={section} tone={index} />
+                ),
+            )}
           </div>
           <div className="flex flex-col">
             <div className="text-hint flex justify-between px-1 pb-2.5 text-[13px] font-semibold lg:px-0 lg:pt-1">
@@ -140,7 +118,7 @@ export function ResultView({ term, results }: { term: string; results: Recommend
                 >
                   <span
                     aria-hidden="true"
-                    className={cn("mt-1 size-3 flex-none rounded", DOTS[index % DOTS.length])}
+                    className={cn("mt-1 size-3 flex-none rounded", dotClass(index))}
                   />
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span className="text-[15px] font-bold break-keep">
