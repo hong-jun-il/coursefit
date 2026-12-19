@@ -8,15 +8,12 @@ import { cn } from "@/utils/cn";
 const DAYS = ["월", "화", "수", "목", "금", "토", "일"];
 /** 강의 칸의 색 다섯 쌍 (globals.css의 --color-tt1 ~ tt5). 클래스 이름을 그대로 적어야 Tailwind가 만들어 준다 */
 const TONES = [
-  "bg-tt1 text-tt1-ink",
-  "bg-tt2 text-tt2-ink",
-  "bg-tt3 text-tt3-ink",
-  "bg-tt4 text-tt4-ink",
-  "bg-tt5 text-tt5-ink",
+  { block: "bg-tt1 text-tt1-ink", ink: "text-tt1-ink", dot: "bg-tt1-ink" },
+  { block: "bg-tt2 text-tt2-ink", ink: "text-tt2-ink", dot: "bg-tt2-ink" },
+  { block: "bg-tt3 text-tt3-ink", ink: "text-tt3-ink", dot: "bg-tt3-ink" },
+  { block: "bg-tt4 text-tt4-ink", ink: "text-tt4-ink", dot: "bg-tt4-ink" },
+  { block: "bg-tt5 text-tt5-ink", ink: "text-tt5-ink", dot: "bg-tt5-ink" },
 ];
-
-/** 칸의 글자색만. 칸 위에 얹는 X 단추가 쓴다 */
-const INKS = ["text-tt1-ink", "text-tt2-ink", "text-tt3-ink", "text-tt4-ink", "text-tt5-ink"];
 
 /** 시간표에 그릴 칸 하나. start와 end는 0시부터 센 분이다 */
 export type Block = {
@@ -38,7 +35,43 @@ export type Block = {
 
 /** 담은 순서대로 색을 돌려 쓴다. 이웃한 과목이 같은 색이 되지 않게 한다. */
 export function toneClass(index: number): string {
-  return TONES[index % TONES.length];
+  return TONES[index % TONES.length].block;
+}
+
+/** 그 색 번호의 글자색으로 칠한 점. 목록에서 과목 앞에 둔다 */
+export function dotClass(index: number): string {
+  return TONES[index % TONES.length].dot;
+}
+
+type Timed = {
+  id: number;
+  name: string;
+  section: string;
+  professor: string;
+  times: { day: number; start: number; end: number; place: string }[];
+};
+
+/**
+ * 분반들을 시간표의 칸으로 바꾼다. 수업 한 번이 칸 하나이고, 색은 분반의 순서대로 돌려 쓴다.
+ * more로 분반마다 누르는 동작 같은 것을 더한다.
+ */
+export function sectionBlocks<S extends Timed>(
+  sections: S[],
+  more?: (section: S) => Partial<Block>,
+): Block[] {
+  return sections.flatMap((section, index) =>
+    section.times.map((time) => ({
+      key: `${section.id}-${time.day}-${time.start}`,
+      name: `${section.name} ${section.section}`,
+      sub: time.place,
+      prof: section.professor,
+      day: time.day,
+      start: time.start,
+      end: time.end,
+      tone: index,
+      ...more?.(section),
+    })),
+  );
 }
 
 /** 칸 안의 글: 과목과 분반, 강의실, 교수. 담은 칸과 미리 보는 칸이 같은 모양으로 쓴다. 표가 낮으면 이름만 적는다. */
@@ -187,7 +220,7 @@ export function WeekGrid({
                         // 바탕 없이 칸의 글자색 X만 둔다. 올리면 또렷해진다
                         className={cn(
                           "absolute top-1 right-1 hidden size-[22px] items-center justify-center opacity-0 transition-opacity duration-150 group-hover/block:opacity-60 hover:opacity-100! focus-visible:opacity-100 lg:top-1.5 lg:right-1.5 [@media(hover:hover)]:flex",
-                          INKS[(block.tone ?? 0) % INKS.length],
+                          TONES[(block.tone ?? 0) % TONES.length].ink,
                         )}
                       >
                         <CloseIcon size={13} />
