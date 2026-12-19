@@ -34,13 +34,13 @@ def _row(
     }
 
 
-def _planned(plan: dict[str, Any] | None) -> dict[str, float]:
+def _planned(plan: dict[str, Any] | None, two_tracks: bool) -> dict[str, float]:
     """계획에 담긴 과목의 학점을 구분(1트랙, 2트랙, 전공, 교양, 자유선택)별로 더한다."""
     out: dict[str, float] = {}
     for t in (plan or {}).get("terms", []):
         for item in t["items"]:
             if item["lane"] == "교과":
-                tag = plan_tag(item)
+                tag = plan_tag(item, two_tracks)
                 out[tag] = out.get(tag, 0) + item["credits"]
     return out
 
@@ -89,7 +89,7 @@ def _breakdown(result: dict[str, Any], plan: dict[str, Any] | None) -> list[dict
             earned = all_credits["earned"] - counted_done
             with_now = all_credits["earned"] + all_credits["in_progress"] - counted_all
             rows.append(_row("free", "자유선택", earned, max(0.0, with_now - earned), need, [], "자유선택"))
-    planned = _planned(plan)
+    planned = _planned(plan, len(result["tracks"]) > 1)
     spill = 0.0
     for row in rows:
         row["planned"] = planned.get(row["tag"], 0.0)

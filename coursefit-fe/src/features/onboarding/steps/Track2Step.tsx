@@ -11,7 +11,7 @@ import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { useStepData } from "@/hooks/useStepData";
 import { useSubmitStep } from "@/hooks/useSubmitStep";
 import type { LinkKind, LinkedUnit, StepProps, Track2View, Unit } from "@/types/onboarding";
-import { shortUnitName } from "@/utils/korean";
+import { shortUnitName, withRo } from "@/utils/korean";
 import { StepStatus } from "../components/StepStatus";
 import { UnitBadges } from "../components/UnitBadges";
 
@@ -106,7 +106,7 @@ export function Track2Step({ onDone }: StepProps) {
             {submitError && <Notice tone="danger">{submitError}</Notice>}
             <Button disabled={pending || !chosen} onClick={() => submit({ unit_ids: selected })}>
               {chosen
-                ? `${shortUnitName(data.track1.name)} × ${shortUnitName(chosen.name)}로 로드맵 만들기`
+                ? `${shortUnitName(data.track1.name)} × ${withRo(shortUnitName(chosen.name))} 로드맵 만들기`
                 : "2트랙을 골라 주세요"}
             </Button>
           </>

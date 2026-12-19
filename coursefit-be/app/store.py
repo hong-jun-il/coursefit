@@ -66,6 +66,35 @@ def _roadmap_data(row: dict[str, Any]) -> dict[str, Any]:
     return {k: v for k, v in row.items() if k not in ("id", "kind")}
 
 
+def _legacy_mark(item: dict[str, Any]) -> dict[str, Any]:
+    """예전 과목 항목의 이유 글자(reason)를 지금의 구분값(category, slot, new_area)으로 바꾼다."""
+    reason, name = item["reason"] or "", item["name"]
+    if "졸업학점" in reason:
+        return {"category": "일선"}
+    slot = 2 if reason.startswith("2트랙") else 1
+    if reason.startswith(("1트랙", "2트랙", "전공")):
+        category = "전기" if "전공기초" in reason else "전필" if "전공필수" in reason else "전선"
+        return {"category": category, "slot": slot}
+    if name == "선택필수교양":
+        return {"category": "선필교", **({"new_area": True} if reason == "새 분야에서 듣기" else {})}
+    if name == "교양필수" or reason.startswith("교양필수"):
+        return {"category": "교필"}
+    return {}
+
+
+def _roadmap_from_row(data: dict[str, Any]) -> dict[str, Any]:
+    """저장된 로드맵 내용. 2026-12-19 전에 저장한 계획은 항목마다 이유 글자(reason)와 편성 학기 글자(offered)가
+    있었다. 그 글자를 빼고, 과목이 무엇을 채우는지는 구분값으로 바꿔 읽는다.
+    """
+    for term in data.get("plan", {}).get("terms", []):
+        for i, item in enumerate(term["items"]):
+            if "reason" in item or "offered" in item:
+                mark = _legacy_mark(item) if item["lane"] == "교과" and "reason" in item else {}
+                rest = {k: v for k, v in item.items() if k not in ("reason", "offered")}
+                term["items"][i] = {**rest, **mark}
+    return data
+
+
 # 온보딩 행의 칼럼으로 따로 두는 값. 나머지는 answers(JSON)에 넣는다.
 ONBOARDING_COLUMNS = {"branch", "consent", "completed_at"}
 
@@ -425,7 +454,7 @@ class Store:
                 .where(db.roadmap.c.student_id == student_id)
                 .order_by(db.roadmap.c.id)
             )
-            return [{**r.data, "kind": r.kind} for r in rows]
+            return [{**_roadmap_from_row(r.data), "kind": r.kind} for r in rows]
 
     # --- 확정 로드맵 (세 개까지. 하나가 대표다) ---
     def my_roadmaps(self, student_id: str) -> list[dict[str, Any]]:
@@ -437,7 +466,7 @@ class Store:
                 .where((t.c.student_id == student_id) & t.c.kind.in_(CONFIRMED))
                 .order_by(t.c.id)
             )
-            return [{"name": "로드맵 1", **r.data, "id": r.id, "kind": r.kind} for r in rows]
+            return [{"name": "로드맵 1", **_roadmap_from_row(r.data), "id": r.id, "kind": r.kind} for r in rows]
 
     def add_roadmap(self, student_id: str, data: dict[str, Any]) -> int:
         """대표가 아닌 로드맵을 하나 더한다."""

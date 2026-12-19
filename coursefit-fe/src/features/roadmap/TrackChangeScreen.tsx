@@ -166,9 +166,7 @@ export function TrackChangeScreen() {
           : "그대로 인정되는 과목이 없어요.";
       return `지금은 ${now.name}이에요. ${kept}`;
     }
-    return slot === 1
-      ? `${data.division} 트랙 중에서 골라요.`
-      : "2트랙은 학교 전체 트랙 중에서 고를 수 있어요.";
+    return slot === 1 ? `${data.division} 트랙 중에서 골라요.` : null;
   };
 
   const run = () => {
@@ -188,7 +186,6 @@ export function TrackChangeScreen() {
         트랙을 바꾸면
         <br className="lg:hidden" /> 어떻게 될까요?
       </h2>
-      <p className="text-muted text-[14.5px]">실제 트랙에는 반영되지 않아요.</p>
     </div>
   );
   const fields = (

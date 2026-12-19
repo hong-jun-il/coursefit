@@ -22,11 +22,13 @@ def options(student: PlannedDep, catalog: CatalogDep, term: str | None = None) -
     index = term_position(student, term)
     open_codes = {row["code"] for row in store.lectures(term)}
     planned = roadmap_courses(student, catalog, term) or []
+    # 강의시간표가 입학 전 학기 것뿐이면(새내기) 그 학기는 학생의 몇 학년도 아니라 비워 둔다
+    before = index < 0
     return {
         "term": term,
         "label": rules.term_label(term),
-        "year": index // 2 + 1,
-        "semester": index % 2 + 1,
+        "year": None if before else index // 2 + 1,
+        "semester": None if before else index % 2 + 1,
         # base보다 max가 크면 직전 학기 성적으로 3학점을 더 들을 수 있는 학기다
         "cap": {"max": term_cap(student, catalog, index), "base": catalog.rules["common"]["max_credits_per_term"]},
         "courses": [

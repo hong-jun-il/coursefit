@@ -250,3 +250,64 @@ def test_취업현황을_본다(client):
     out = client.get("/api/seniors/careers?group=track2", headers=junior).json()  # 빅데이터는 같다
     assert (out["count"], out["answered"], out["jobs"]) == (1, 1, [{"label": "앱 개발자", "percent": 100}])
     assert client.get("/api/seniors/careers", headers=senior).json()["count"] == 0  # 내 것은 세지 않는다
+
+
+# ---------- 예전에 저장한 계획 ----------
+def _old(item, two_tracks):
+    """지금의 계획 항목을 2026-12-19 전의 모양(이유 글자 reason, 편성 학기 글자 offered)으로 되돌린다."""
+    item = dict(item)
+    category, slot, new_area = item.pop("category", None), item.pop("slot", None), item.pop("new_area", False)
+    if item["lane"] != "교과":
+        reason = "비교과 200포인트"
+    elif slot:
+        prefix = f"{slot}트랙 " if two_tracks else ""
+        elective = "학점 부족" if two_tracks else "전공 학점 부족"
+        reason = prefix + {"전기": "전공기초", "전필": "전공필수"}.get(category, elective)
+    elif category == "일선":
+        reason = "졸업학점 부족"
+    elif new_area:
+        reason = "새 분야에서 듣기"
+    elif category == "교필" and item["name"] != "교양필수":
+        reason = "교양필수"
+    else:
+        reason = "교양 부족"
+    return {**item, "reason": reason, "offered": None}
+
+
+def test_예전에_저장한_계획도_같은_구분으로_읽는다(client):
+    h = finish_confirmed(client, "2471002")
+    before = view(client, h)
+    row = store.my_roadmaps("2471002")[0]
+    two_tracks = row["plan"]["program"]["track2"] is not None
+    for t in row["plan"]["terms"]:
+        t["items"] = [_old(i, two_tracks) for i in t["items"]]
+    store.update_roadmap("2471002", row)
+
+    reread = store.my_roadmaps("2471002")[0]
+    items = [i for t in reread["plan"]["terms"] for i in t["items"]]
+    assert items and not any("reason" in i or "offered" in i for i in items)
+    after = view(client, h)
+    assert after["years"] == before["years"] and after["requirements"] == before["requirements"]
+
+
+@pytest.mark.parametrize(
+    ("name", "reason", "mark"),
+    [
+        ("자료구조", "1트랙 전공필수", {"category": "전필", "slot": 1}),
+        ("알고리즘", "2트랙 학점 부족", {"category": "전선", "slot": 2}),
+        ("운영체제", "전공 학점 부족", {"category": "전선", "slot": 1}),
+        ("컴퓨터구조", "1트랙 전공선택", {"category": "전선", "slot": 1}),  # 로드맵에서 담은 과목
+        ("회계원리", "졸업학점 채우기 · 기업경영트랙 전공기초", {"category": "일선"}),
+        ("자유선택", "졸업학점 부족", {"category": "일선"}),
+        ("선택필수교양", "새 분야에서 듣기", {"category": "선필교", "new_area": True}),
+        ("선택필수교양", "교양 부족", {"category": "선필교"}),
+        ("교양필수", "교양 부족", {"category": "교필"}),
+        ("사고와 표현", "교양필수 · 학교가 반을 배정해요", {"category": "교필"}),
+    ],
+)
+def test_예전_이유_글자를_구분값으로_바꾼다(name, reason, mark):
+    from app.store import _roadmap_from_row
+
+    old = {"lane": "교과", "code": None, "name": name, "credits": 3, "reason": reason, "offered": None}
+    data = _roadmap_from_row({"plan": {"terms": [{"items": [old]}]}})
+    assert data["plan"]["terms"][0]["items"][0] == {"lane": "교과", "code": None, "name": name, "credits": 3, **mark}

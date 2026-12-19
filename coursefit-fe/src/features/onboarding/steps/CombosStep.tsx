@@ -119,9 +119,6 @@ export function CombosStep({ onDone }: StepProps) {
           );
         })}
       </div>
-      <p className="text-hint text-center text-xs leading-normal">
-        2트랙은 로드맵에서 언제든 바꿀 수 있어요. 실제 트랙은 2학년에 올라갈 때 정해요.
-      </p>
     </StepLayout>
   );
 }

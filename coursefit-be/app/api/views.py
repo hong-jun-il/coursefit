@@ -135,7 +135,6 @@ def step_view(step: str, student: Student, ob: Onboarding, catalog: Catalog) -> 
             "choices": catalog.test["choices"],
             "answers": ob.test.answers,
             "result": interest.test_result(ob.test, catalog),
-            "note": catalog.test["meta"]["note"],
         }
     if step == "track1" and _by_career(ob):
         assert ob.job
@@ -153,7 +152,6 @@ def step_view(step: str, student: Student, ob: Onboarding, catalog: Catalog) -> 
             "others": tracks["others"],
             "selected": ob.track1,
             "day_night_note": day_night_note(student, catalog),
-            "interest_note": "",
         }
     if step == "track1":
         if ob.branch == "first_year_done":
@@ -175,31 +173,27 @@ def step_view(step: str, student: Student, ob: Onboarding, catalog: Catalog) -> 
             "rest": [] if mode == "browse" else cards[3:],
             "selected": ob.track1,
             "day_night_note": day_night_note(student, catalog),
-            "interest_note": "유형과 트랙의 연결은 학교 공식 자료가 아니라 이 서비스가 만든 기준이에요.",
         }
     if step == "direction":
         first = _first_track(student, ob, catalog)
         linked = interest.second_track_groups(first, catalog)
         directions = [
-            ("deepen", "전공심화", "전공 심화", "같은 단과대 · 비슷한 분야"),
-            ("widen", "전공확대", "전공 확대", "같은 단과대 · 다른 분야"),
-            ("mix", "전공융합", "전공 융합", "다른 단과대 트랙과 함께"),
+            ("deepen", "전공심화", "같은 단과대 · 비슷한 분야"),
+            ("widen", "전공확대", "같은 단과대 · 다른 분야"),
+            ("mix", "전공융합", "다른 단과대 트랙과 함께"),
         ]
-        first_name = catalog.units[first]["name"]
         return {
             "track1": catalog.unit_brief(first),
             "options": [
                 {
                     "id": kind,
                     "label": label,
-                    "tag": tag,
                     "desc": desc,
                     "examples": [u["name"].removesuffix("트랙") for u in linked["groups"][kind][:2]],
                 }
-                for kind, label, tag, desc in directions
+                for kind, label, desc in directions
             ],
             "selected": ob.direction,
-            "source": f"예시는 2026 트랙가이드북의 {first_name} 연계트랙 추천이에요." if linked["verified"] else None,
         }
     if step == "track2":
         first = _first_track(student, ob, catalog)
