@@ -141,7 +141,7 @@ export function Track1Step({ onDone }: StepProps) {
             disabled={pending || !selected}
             onClick={() => selected && submit({ unit_id: selected })}
           >
-            {chosen ? `${chosen.name}으로 2트랙 찾기` : "1트랙을 골라 주세요"}
+            {chosen ? `${withRo(chosen.name)} 2트랙 찾기` : "1트랙을 골라 주세요"}
           </Button>
         </>
       }

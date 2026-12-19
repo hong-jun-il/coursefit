@@ -89,7 +89,8 @@ export function RecommendScreen() {
     blocked: [],
   };
   const choice = edited ?? base;
-  const when = `${data.year}학년 ${data.semester}학기`;
+  // 입학 전 학기(새내기가 보는 지난 학기의 강의시간표)는 "2026년 2학기"처럼 쓴다
+  const when = data.year ? `${data.year}학년 ${data.semester}학기` : data.label;
   const start = () => {
     cancelled.current = false;
     find.mutate({ ...choice, term: data.term });

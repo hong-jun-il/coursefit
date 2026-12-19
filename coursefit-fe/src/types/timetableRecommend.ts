@@ -5,9 +5,9 @@ export type RecommendOptions = {
   term: string;
   /** "2026년 2학기" */
   label: string;
-  /** 그 학기가 학생의 몇 학년 몇 학기인지 */
-  year: number;
-  semester: number;
+  /** 그 학기가 학생의 몇 학년 몇 학기인지. 입학 전 학기면 null */
+  year: number | null;
+  semester: number | null;
   /** max는 그 학기에 들을 수 있는 최대 학점. base(18)보다 크면 직전 학기 성적으로 더 들을 수 있는 학기다 */
   cap: { max: number; base: number };
   /** 로드맵에서 그 학기에 놓인 과목 가운데 강의가 열린 것. 꼭 넣을 과목으로 고른다 */
