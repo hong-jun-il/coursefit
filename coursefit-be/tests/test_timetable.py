@@ -67,10 +67,12 @@ def test_시간이_한_번이라도_겹치는지_본다():
     assert not rules.overlaps(a, [])  # 시간이 없는 강의는 어느 것과도 겹치지 않는다
 
 
-def test_주간_학생에게만_야간_분반이_잠긴다():
-    assert rules.night_locked({"day_night": "야"}, "주간")
-    assert not rules.night_locked({"day_night": "합"}, "주간")
-    assert not rules.night_locked({"day_night": "야"}, "야간")
+def test_내_과정과_주야가_다른_분반을_알아본다():
+    assert rules.crossed({"day_night": "야"}, "주간") == "야간"
+    assert rules.crossed({"day_night": "주"}, "야간") == "주간"
+    assert rules.crossed({"day_night": "주"}, "주간") is None and rules.crossed({"day_night": "야"}, "야간") is None
+    assert rules.crossed({"day_night": "합"}, "주간") is None and rules.crossed({"day_night": "합"}, "야간") is None
+    assert rules.night_locked({"day_night": "주"}, "야간") and not rules.night_locked({"day_night": "합"}, "주간")
 
 
 def test_조사와_학기_이름():
@@ -108,10 +110,10 @@ def test_강의를_과목으로_묶어_찾는다(client):
     assert view["total"] == 4 and view["next"] is None
     mobile = view["courses"][1]
     assert (mobile["category"], mobile["grade"], mobile["credits"]) == ("전필", 3, 3)
-    assert [(s["section"], s["night"], s["locked"]) for s in mobile["sections"]] == [
-        ("A", False, False),
-        ("B", False, False),
-        ("N", True, True),  # 주간 학생에게 야간 분반은 잠긴다
+    assert [(s["section"], s["cross"], s["picked"]) for s in mobile["sections"]] == [
+        ("A", None, 0),
+        ("B", None, 0),
+        ("N", "야간", 0),  # 주간 학생에게 야간 분반은 표시만 한다
     ]
     # 1트랙의 값을 보여준다. 빅데이터트랙으로 거르면 그 트랙의 이수구분으로 보인다
     assert view["courses"][0]["category"] == "전선"
@@ -176,8 +178,13 @@ def test_분반을_담고_바꾸고_뺀다(client):
 
     mine = add(a).json()
     assert [(s["name"], s["section"]) for s in mine["sections"]] == [("가상 모바일", "A")] and mine["credits"] == 3
-    # 야간 분반은 담을 수 없다
-    assert add(n).status_code == 409
+    # 주간 학생도 야간 분반을 담을 수 있다 (화면이 담기 전에 한 번 묻는다). 담은 사람 수가 분반마다 나온다
+    assert [s["section"] for s in add(n).json()["sections"]] == ["N"]
+    counts = {
+        s["section"]: s["picked"] for s in next(c for c in find(client, h)["courses"] if c["code"] == "M1")["sections"]
+    }
+    assert counts == {"A": 0, "B": 0, "N": 1}
+    add(a)
     # 월요일 1~2교시와 겹치는 과목은 과목 줄에서부터 알린다
     after = find(client, h)
     design = next(c for c in after["courses"] if c["code"] == "M2")

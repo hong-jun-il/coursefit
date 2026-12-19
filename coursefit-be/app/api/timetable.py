@@ -132,6 +132,7 @@ def lectures(
 
     courses: dict[str, dict[str, Any]] = {}
     rows = store.lectures(term)
+    picked = store.picked_counts(term)
     for row in rows:
         if not row["units"]:
             continue
@@ -166,8 +167,8 @@ def lectures(
         course["sections"].append(
             {
                 **{k: row[k] for k in ("id", "section", "professor", "times", "method")},
-                "night": row["day_night"] == "야",
-                "locked": rules.night_locked(row, student.day_night),
+                "cross": rules.crossed(row, student.day_night),
+                "picked": picked.get(row["id"], 0),
                 "clash": clash,
                 "taken": row["code"] in mine and mine[row["code"]]["id"] == row["id"],
             }
@@ -188,7 +189,7 @@ def lectures(
     )
     page = found[offset : offset + PAGE]
     for course in page:
-        open_ = [s for s in course["sections"] if not s["locked"]]
+        open_ = [s for s in course["sections"] if not s["cross"]]
         course["taken"] = mine[course["code"]]["section"] if course["code"] in mine else None
         # 고를 수 있는 분반이 모두 겹치면 과목 줄에서 미리 알린다
         course["clash"] = (
@@ -218,8 +219,6 @@ def add_section(body: SectionIn, student: PlannedDep) -> dict[str, Any]:
     row = rows[0]
     if row["closed"]:
         raise HTTPException(status_code=409, detail="폐강된 분반이에요.")
-    if rules.night_locked(row, student.day_night):
-        raise HTTPException(status_code=409, detail="야간 분반은 담을 수 없어요.")
     others = [t for t in _taken(student, term) if t["code"] != row["code"]]
     for other in others:
         if rules.overlaps(row["times"], other["times"]):

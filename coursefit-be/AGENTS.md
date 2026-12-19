@@ -6,8 +6,8 @@ FastAPI 백엔드. 저장소 공통 규칙은 [../AGENTS.md](../AGENTS.md)에 �
 
 ```
 coursefit-be
-├─ app/rules/        규칙 엔진 (순수 함수): graduation, flow, interest, draft, progress, settle(지난 계획 정리: 들은 과목과 못 들은 과목), programs, roadmap, plan_edit(학기에 담기, 학기 추가·삭제), credit_cap(학기 최대 학점), timetable(시간표: 겹침, 야간 잠금, 불러올 분반 고르기), certification(트랙 졸업 인증), recognition(학점 인정 과정·K-MOOC), micro_degree(MD)
-├─ app/api/          FastAPI 라우트와 화면용 데이터 조립 (routes, deps, views: 온보딩 단계, home: 홈, timetable: 시간표와 강의 찾기)
+├─ app/rules/        규칙 엔진 (순수 함수): graduation, flow, interest, draft, progress, settle(지난 계획 정리: 들은 과목과 못 들은 과목), programs, roadmap, plan_edit(학기에 담기, 학기 추가·삭제), credit_cap(학기 최대 학점), timetable(시간표: 겹침, 주야 교차 표시, 불러올 분반 고르기), timetable_recommend(시간표 추천: CP-SAT으로 푼다), certification(트랙 졸업 인증), recognition(학점 인정 과정·K-MOOC), micro_degree(MD)
+├─ app/api/          FastAPI 라우트와 화면용 데이터 조립 (routes, deps, views: 온보딩 단계, home: 홈, timetable: 시간표와 강의 찾기, timetable_recommend: 시간표 추천)
 ├─ app/catalog.py    기준 데이터 읽기
 ├─ app/notices.py    학교 홈페이지 공지 게시판 읽기 (10분 캐시)
 ├─ app/kmooc.py      K-MOOC 강좌정보 API 읽기 (하루 캐시, KMOOC_API_KEY가 있을 때만)
@@ -29,7 +29,7 @@ coursefit-be
 ├─ app/db.py         DB 연결과 테이블 정의 (SQLAlchemy Core)
 ├─ app/store.py      학생 쪽 상태 읽기·쓰기 (PostgreSQL)
 ├─ data/catalog/     기준 데이터: 편성표, 졸업 기준, 연계트랙, 주야 구분, 문항
-├─ scripts/          기준 데이터와 테스트용 가상 학생을 다시 만들고, 개발 DB를 초기화하고, 비교과를 수집해 DB에 반영하고, DBML을 내보내는 스크립트
+├─ scripts/          기준 데이터와 테스트용 가상 학생을 다시 만들고, 개발 DB를 초기화하고, 비교과를 수집해 DB에 반영하고, DBML을 내보내고, 시간표 추천을 여러 트랙의 가상 학생으로 돌려 보는(eval_timetable_recommend.py) 스크립트
 └─ tests/            규칙 테스트(test_rules)와 갈래별 API 테스트(test_api). 가상 학생은 tests/fixtures/students.json에 있고 tests/students.py로 쓴다
 ```
 

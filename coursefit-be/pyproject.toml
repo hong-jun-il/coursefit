@@ -17,6 +17,7 @@ dependencies = [
     "pillow>=11",
     "pillow-heif>=0.21",
     "boto3>=1.36",
+    "ortools>=9.15.6755",
 ]
 
 [dependency-groups]
