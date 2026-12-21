@@ -45,7 +45,7 @@ def second_tracks(track1: str, job_id: str, catalog: Catalog) -> list[dict[str, 
     return out + list(rows.values())
 
 
-def detail(unit_id: str, catalog: Catalog) -> dict[str, Any]:
+def detail(unit_id: str, catalog: Catalog, cohort: int) -> dict[str, Any]:
     """트랙 하나를 고르기 전에 볼 내용. 자료가 없는 것은 비워 둔다."""
     order = {"basic": 0, "required": 1, "elective": 2}
     years: dict[int, dict[int, list[dict[str, Any]]]] = {}
@@ -56,7 +56,7 @@ def detail(unit_id: str, catalog: Catalog) -> dict[str, Any]:
         if all(c["name"] != r["name"] for c in terms[r["semester"]]):
             terms[r["semester"]].append({"name": r["name"], "category": r["category"]})
     groups = second_track_groups(unit_id, catalog)["groups"]
-    certification = catalog.track_certification.get(unit_id) or {"min": None, "options": []}
+    certification = catalog.certification_rule(unit_id, cohort)
     return {
         **catalog.unit_brief(unit_id),
         "goals": catalog.track_goals.get(unit_id, []),

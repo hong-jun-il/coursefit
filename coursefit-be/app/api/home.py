@@ -70,7 +70,9 @@ def _breakdown(result: dict[str, Any], plan: dict[str, Any] | None) -> list[dict
     lib = result["liberal"]
     if lib:
         total = lib["total"]
-        parts = [_part("필교", lib["basic"]), _part("선택필수", lib["selective"])]  # 필교: 교양필수 (시안 2h)
+        parts = [_part("필교", lib["basic"])]  # 필교: 교양필수 (시안 2h)
+        if lib["selective"]["required"]:  # 선택필수교양이 없던 학번(17·18학번)에는 보이지 않는다
+            parts.append(_part("선택필수", lib["selective"]))
         free_need = total["required"] - lib["basic"]["required"] - lib["selective"]["required"]
         if free_need > 0:
             # 필교와 선택필수 기준을 채우고 남는 교양 학점 (기준보다 더 들은 학점도 여기에 들어간다)

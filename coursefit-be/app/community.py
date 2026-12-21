@@ -8,13 +8,14 @@ from sqlalchemy import ColumnElement, delete, exists, func, insert, select, upda
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.engine import Connection
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import aliased
 
 from app import db, nicknames
 from app.store import KST, store
 
 POST, PHOTO, COMMENT, REPORT = db.community_post, db.community_photo, db.community_comment, db.community_report
 POST_LIKE, COMMENT_LIKE = db.community_post_like, db.community_comment_like
-PROFILE = db.community_profile
+PROFILE, REVIEW = db.community_profile, db.community_review
 
 PHOTOS_MAX = 5
 # 인기글: 매일 오전 10시에 바뀐다. 그때까지 7일 안에 쓴 글 중, 다른 학생의 좋아요를 5개 이상 받은 셋까지
@@ -304,7 +305,10 @@ def edit_comment(comment_id: int, body: str) -> None:
 
 
 def delete_comment(row: dict[str, Any]) -> None:
-    """댓글을 지운다. 답글이 달렸으면 자리만 남기고, 마지막 답글을 지우면 남겨 둔 자리도 함께 지운다."""
+    """댓글을 지운다. 답글이 달렸으면 자리만 남기고, 마지막 답글을 지우면 남겨 둔 자리도 함께 지운다.
+
+    관리자가 숨긴 댓글은 내용이 남아 있다. 되돌릴 수 있어야 하므로 자리와 함께 지우지 않는다.
+    """
     with store.engine.begin() as conn:
         # 답글을 다는 것과 겹치지 않게, 묶음의 맨 위 댓글을 잠근다
         top = row["parent_id"] or row["id"]
@@ -319,8 +323,8 @@ def delete_comment(row: dict[str, Any]) -> None:
             return
         conn.execute(delete(COMMENT).where(COMMENT.c.id == row["id"]))
         if row["parent_id"] and not replies(row["parent_id"]):
-            parent = (COMMENT.c.id == row["parent_id"]) & COMMENT.c.deleted_at.is_not(None)
-            conn.execute(delete(COMMENT).where(parent))
+            emptied = COMMENT.c.deleted_at.is_not(None) & (COMMENT.c.body == "")
+            conn.execute(delete(COMMENT).where((COMMENT.c.id == row["parent_id"]) & emptied))
 
 
 # ---------- 닉네임 ----------
@@ -405,7 +409,7 @@ def avatar_visible(avatar: str) -> bool:
 def report(
     student_id: str, kind: str, target_id: int, author_id: str, reason: str, detail: str | None, snapshot: str
 ) -> None:
-    """신고를 남긴다. 같은 것을 이미 신고했으면 그대로 둔다."""
+    """신고를 남긴다. 같은 것을 이미 신고했으면 그대로 둔다. 관리자가 처리한 뒤에 다시 신고하면 새로 적는다."""
     values = {
         "student_id": student_id,
         "kind": kind,
@@ -416,8 +420,19 @@ def report(
         "snapshot": snapshot,
         "created_at": _now(),
     }
+    handled = (
+        select(REVIEW.c.id)
+        .where(
+            (REVIEW.c.kind == kind) & (REVIEW.c.target_id == target_id) & (REVIEW.c.created_at >= REPORT.c.created_at)
+        )
+        .exists()
+    )
+    fresh = {key: values[key] for key in ("reason", "detail", "snapshot", "created_at")}
+    query = pg_insert(REPORT).values(**values)
     with store.engine.begin() as conn:
-        conn.execute(pg_insert(REPORT).values(**values).on_conflict_do_nothing())
+        conn.execute(
+            query.on_conflict_do_update(index_elements=["student_id", "kind", "target_id"], set_=fresh, where=handled)
+        )
 
 
 # ---------- 사진 ----------
@@ -463,9 +478,27 @@ def my_unused_photo(student_id: str, photo_id: str) -> bool:
 
 
 def purge_hidden_posts() -> int:
-    """신고된 채 지운 지 30일이 지난 글을 정말로 지운다. 사진은 글에서 떨어져 다음 정리 때 지워진다."""
+    """신고된 채 지운 지 30일이 지난 글을 정말로 지운다. 사진은 글에서 떨어져 다음 정리 때 지워진다.
+
+    관리자가 숨긴 댓글도 30일이 지나면 내용을 지운다. 답글이 달렸으면 자리만 남긴다.
+    신고와 처리 기록에 적어 둔 내용도 함께 비운다. 이유와 때는 남는다.
+    """
+    before = _now() - REPORTED_KEEP
     with store.engine.begin() as conn:
-        return conn.execute(delete(POST).where(POST.c.deleted_at < _now() - REPORTED_KEEP)).rowcount
+        posts = list(conn.execute(delete(POST).where(POST.c.deleted_at < before).returning(POST.c.id)).scalars())
+        old = (COMMENT.c.deleted_at < before) & (COMMENT.c.body != "")
+        reply = aliased(COMMENT)
+        answered = select(reply.c.id).where(reply.c.parent_id == COMMENT.c.id).exists()
+        gone = conn.execute(delete(COMMENT).where(old & ~answered).returning(COMMENT.c.id)).scalars()
+        comments = [*gone, *conn.execute(update(COMMENT).where(old).values(body="").returning(COMMENT.c.id)).scalars()]
+        for kind, ids in (("post", posts), ("comment", comments)):
+            conn.execute(
+                update(REPORT)
+                .where((REPORT.c.kind == kind) & REPORT.c.target_id.in_(ids))
+                .values(snapshot="", detail=None)
+            )
+            conn.execute(update(REVIEW).where((REVIEW.c.kind == kind) & REVIEW.c.target_id.in_(ids)).values(title=""))
+    return len(posts)
 
 
 def take_unused_photos() -> list[str]:

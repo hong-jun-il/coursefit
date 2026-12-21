@@ -85,10 +85,9 @@ def _groups(result: dict[str, Any], catalog: Catalog) -> list[dict[str, Any]]:
     lib = result["liberal"]
     if lib:
         basic, sel, total = lib["basic"], lib["selective"], lib["total"]
-        rows = [
-            {"label": "교필", "kind": "교양", "value": _value(basic), "required": basic["required"]},
-            {"label": "선필교", "kind": "교양", "value": _value(sel), "required": sel["required"]},
-        ]
+        rows = [{"label": "교필", "kind": "교양", "value": _value(basic), "required": basic["required"]}]
+        if sel["required"]:  # 선택필수교양이 없던 학번(17·18학번)에는 보이지 않는다
+            rows.append({"label": "선필교", "kind": "교양", "value": _value(sel), "required": sel["required"]})
         free_need = total["required"] - basic["required"] - sel["required"]
         if free_need > 0:
             # 교필과 선필교 기준을 채우고 남는 교양 학점 (홈의 "자율"과 같다)
@@ -158,7 +157,7 @@ def requirements(
                     "required": b["required"],
                 }
             )
-        if before_group["title"] == "교양" and result["liberal"]:
+        if before_group["title"] == "교양" and result["liberal"] and result["liberal"]["areas"]["required"]:
             rows.insert(2, _areas(result["liberal"]["areas"], plan))
         out.append({"title": before_group["title"], "rows": rows})
     out_points = {
