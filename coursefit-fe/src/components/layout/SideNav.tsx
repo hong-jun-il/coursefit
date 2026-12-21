@@ -13,16 +13,16 @@ import { useSlide } from "@/hooks/useSlide";
 import { useStudentId } from "@/hooks/useStudentId";
 import { queryKeys } from "@/lib/queryKeys";
 import { cn } from "@/utils/cn";
-import { TABS } from "./BottomNav";
+import { isBare, TABS } from "./BottomNav";
 
 /**
  * 데스크톱의 왼쪽 메뉴 (시안 8). 하단 네브바와 같은 탭을 세로로 놓고, 맨 아래에 내 사진과 이름을 둔다.
- * 로고 오른쪽의 단추로 접으면 아이콘만 남고, 접은 뒤에는 로고 자리가 펼치기 단추가 된다. 네브바처럼 최상위 레이아웃에 한 번만 그려지고, 로그인 전인 온보딩에서는 숨긴다.
+ * 로고 오른쪽의 단추로 접으면 아이콘만 남고, 접은 뒤에는 로고 자리가 펼치기 단추가 된다. 네브바처럼 최상위 레이아웃에 한 번만 그려지고, 로그인 전인 온보딩과 관리자 화면에서는 숨긴다.
  */
 export function SideNav() {
   const pathname = usePathname();
   const studentId = useStudentId();
-  const hidden = pathname === "/" || pathname.startsWith("/onboarding");
+  const hidden = isBare(pathname);
   const on = Boolean(studentId) && !hidden;
   const me = useQuery({ queryKey: queryKeys.me, queryFn: myApi.view, enabled: on, retry: false });
   const photo = useQuery({

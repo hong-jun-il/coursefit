@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import { StepLayout } from "@/components/layout/StepLayout";
-import { Button, Card, Notice, OptionCard, Row, TextField } from "@/components/ui";
+import { Button, Card, Notice, OptionCard, PasswordField, Row, TextField } from "@/components/ui";
 import { useOnboardingHeader } from "@/hooks/useOnboardingHeader";
 import { ApiError } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
@@ -13,7 +13,6 @@ import { hangulToKeys } from "@/utils/hangulKeys";
 import { onboardingApi } from "./api";
 import { DemoLogin } from "./components/DemoLogin";
 import { ImportProgress } from "./components/ImportProgress";
-import { PasswordField } from "./components/PasswordField";
 
 type Phase = "login" | "consent" | "loading" | "failed";
 
@@ -126,7 +125,7 @@ export function LoginScreen() {
       >
         <Card>
           <Row label="가져오는 정보" value="학적 · 수강 · 성적 · 트랙" />
-          <Row label="쓰는 곳" value="졸업요건 계산, 로드맵 추천" />
+          <Row label="쓰는 곳" value="졸업요건 계산, 로드맵 추천, 학과 통계" />
           <Row label="보관 기간" value="탈퇴하면 바로 삭제" />
           <Row label="비밀번호" value="저장하지 않아요" />
         </Card>

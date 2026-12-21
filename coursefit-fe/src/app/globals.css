@@ -110,6 +110,19 @@
   --color-danger-line: #f6cfc2;
   --color-danger-line-soft: #fbe4dc;
 
+  /* 관리자 화면: 폐강·학기 바뀜 과목의 테두리, 가장 최근 학번 기준의 바탕 */
+  --color-warn-line: #c77700;
+  --color-latest: #f3f7fd;
+  /* 관리자 로그인의 밤 그림 (시안 A0): 하늘의 위와 아래, 먼 언덕, 가까운 언덕, 길, 지나온 길, 달. 로고 옆의 이름표 */
+  --color-night-top: #102a5a;
+  --color-night-sky: #1a3d7c;
+  --color-night-far: #1d468c;
+  --color-night-near: #2554a3;
+  --color-night-road: #c9dbf8;
+  --color-night-passed: #5d95ee;
+  --color-night-moon: #ffe9b8;
+  --color-night-badge: #17376f;
+
   /* 마우스를 올린 카드가 살짝 떠 보이게 하는 그림자 */
   --shadow-lift: 0 8px 20px rgb(23 25 28 / 0.08);
 }
@@ -133,6 +146,13 @@ html {
 
 html:has([data-bottom-bar]) {
   scroll-padding-bottom: 180px;
+}
+
+/* 관리자 화면은 1024px보다 좁으면 메뉴 두 줄이 위에 붙어 있다 */
+@media (max-width: 1023.98px) {
+  html:has([data-admin]) {
+    scroll-padding-block: 136px 24px;
+  }
 }
 
 body {

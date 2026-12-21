@@ -3,6 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
+/** 갈 곳을 정하지 않은 뒤로 가기 */
+const BACK = "";
+
 /**
  * 저장하지 않은 것이 있을 때(dirty) 화면을 떠나려 하면 붙잡는다. asking이 true인 동안 정말 나갈지 묻는 창을 띄운다.
  * 붙잡는 것: 화면 안의 링크(헤더의 뒤로 가기, 네브바), 브라우저나 휴대폰의 뒤로 가기, 새로 고침과 창 닫기.
@@ -12,8 +15,8 @@ export function useLeaveGuard({
   backHref,
 }: {
   dirty: boolean;
-  /** 뒤로 가기를 눌렀을 때 갈 곳 */
-  backHref: string;
+  /** 뒤로 가기를 눌렀을 때 갈 곳. 없으면 방문 기록대로 앞의 화면으로 간다 */
+  backHref?: string;
 }) {
   const router = useRouter();
   // 나가려던 곳. 묻고 있지 않으면 null
@@ -33,7 +36,7 @@ export function useLeaveGuard({
       armed.current = false;
       if (dirty) {
         arm();
-        setTarget(backHref);
+        setTarget(backHref ?? BACK);
       } else {
         window.history.back(); // 쌓아 둔 것이 필요 없어졌으니 한 번 더 간다
       }
@@ -76,8 +79,12 @@ export function useLeaveGuard({
     leave: () => {
       if (target === null) return;
       setTarget(null);
+      if (target === BACK) {
+        armed.current = false;
+        window.history.go(-2); // 쌓아 둔 기록과 이 화면을 함께 지나간다
+      }
       // 쌓아 둔 기록이 있으면 그 자리를 다음 화면으로 바꾼다
-      if (armed.current) router.replace(target);
+      else if (armed.current) router.replace(target);
       else router.push(target);
     },
   };

@@ -37,9 +37,11 @@ coursefit-fe/src
 │  ├─ (sub)/roadmap/publish/  내 로드맵 공개
 │  ├─ (sub)/roadmap/seniors/  선배 로드맵 (이번 학기·랭킹·저장함), [id]는 상세, careers는 취업현황
 │  ├─ (sub)/community/      글쓰기(new), 내 글(mine), 글 상세([id])와 수정([id]/edit)
+│  ├─ admin/                관리자 화면. 로그인(login), 비밀번호 정하기(join). 뿌리의 data-admin을 보고 휴대폰 틀을 벗는다
+│  ├─ admin/(panel)/        로그인한 관리자의 화면들. 왼쪽 메뉴가 layout에 있다: graduation, curriculum, demand, stats, reports, jobs, accounts
 │  └─ providers.tsx         TanStack Query, Motion 설정
 ├─ components/
-│  ├─ ui/                   공용 컴포넌트 (Button, OptionCard, icons, Notice, Chip, FilterChips, LoadError, Meter, Tabs, Card, TextField, Spinner, PhoneSkeleton, BottomSheet, ConfirmDialog, PopMenu, Logo, motion)
+│  ├─ ui/                   공용 컴포넌트 (Button, OptionCard, icons, Notice, Chip, FilterChips, LoadError, Meter, Tabs, Card, TextField, PasswordField, Spinner, PhoneSkeleton, BottomSheet, ConfirmDialog, PopMenu, Logo, motion)
 │  └─ layout/               PhoneFrame, SideNav(데스크톱의 왼쪽 메뉴), OnboardingHeader, BottomNav, BottomBar, SubHeader, StepLayout, PagePlaceholder
 ├─ features/onboarding/     온보딩 화면 (steps/, components/, api.ts, LoginScreen, OnboardingFlow)
 ├─ features/home/           홈 화면과 그 아래 화면 (HomeScreen, ProgramsScreen, NoticesScreen, components/, api.ts). 데스크톱의 길과 졸업요건은 components/RoadHero·RequirementBoard
@@ -48,6 +50,7 @@ coursefit-fe/src
 ├─ features/timetable/      시간표 화면 (TimetableScreen, components/WeekGrid·FindPanel(강의 찾기의 내용)·FindSheet(휴대폰에서 그것을 담는 시트)·PickSheet·SectionRows·UntimedRow(시간 없는 강의 줄)·EmptyTimetable·TermPicker·TimetableActions, useFinding(강의 찾기를 여닫는 상태), api.ts). 시간표 추천은 recommend/ (RecommendScreen: 옵션 → 계산 중 → 결과)
 ├─ features/community/      커뮤니티 화면 (CommunityScreen, PostScreen, WriteScreen, EditScreen, MineScreen, components/, api.ts, shrink.ts: 사진 줄이기)
 ├─ features/my/             MY 화면 (MyScreen, ConsentScreen, components/, api.ts). 탈퇴는 화면이 아니라 components/LeaveDialog 창이다
+├─ features/admin/          관리자 화면. 메뉴마다 폴더 하나(graduation, curriculum, demand, stats, reports, jobs, accounts)이고, 함께 쓰는 것은 components/ (AdminFrame: 메뉴와 로그인 확인, parts: 제목·탭·검색, Picker: 고르는 칸, Modal: 창·옆 창, HistoryDrawer: 변경 이력, useDragLists: 끌어 옮기기, useAddress: 고른 것을 주소에 두기, useUnsaved: 저장하지 않고 떠날 때 묻기). api.ts
 ├─ stories/                스토리북 공통: 화면 틀(page.tsx), 가짜 API(mockApi.ts), 화면 데이터 예시(fixtures/api.json)
 ├─ hooks/                   훅 (useFlowState, useStepData, useSubmitStep, useOnboardingHeader, useStudentId, useRequireStudent, usePrograms, useNotices, useMe, useSheet, useDebounced, useLeaveGuard, useVisit, useIsDesktop, useSideFolded, useSlide)
 ├─ stores/                  zustand 스토어 (온보딩 헤더의 뒤로 가기와 테스트 문항 표시, 토스트, 보고 있는 로드맵, 선배 로드맵의 탭)
@@ -96,6 +99,9 @@ coursefit-fe/src
 - 왼쪽 메뉴를 접어도 로고와 아이콘은 제자리에 있어야 한다. 접은 뒤에는 로고 자리가 펼치기 단추가 된다 (`SideNav`).
 - 눌러서 여닫는 단추는 열렸을 때도 너비가 같아야 한다. 배지를 감추면 옆의 단추들이 밀린다.
 - 색 토큰은 클래스 이름을 그대로 적어야 만들어진다 (`bg-tt1`). `var(--color-tt${n})`처럼 이어 붙이면 Tailwind가 변수를 내보내지 않는다.
+- **관리자 화면은 학생 화면과 부품을 섞지 않는다.** 창은 `features/admin/components/Modal`, 고르는 칸은 `Picker`를 쓴다. 학생 화면의 `BottomSheet`와 네브바는 쓰지 않는다. 요청은 `adminApi`로 보내고, 누구인지는 쿠키가 알린다. 고른 탭·학부·학기는 state가 아니라 주소에 둔다 (`useAddress`).
+- **관리자가 고치는 화면은 고친 것을 말없이 잃지 않게 한다.** 고친 것이 있으면 `useUnsaved`로 알리고, 링크가 아닌 것(탭, 고르는 칸, 로그아웃)은 `useLeave`를 거쳐 떠난다. 고치는 동안에는 서버에서 새 값을 받아도 바꾸지 않고, 저장할 때 고치기 시작한 때의 `version`을 함께 보낸다.
+- 관리자 화면의 새 `page.tsx`에는 `export const instant = false`를 적는다. 누구인지 확인한 뒤에야 그리는 화면이라, 개발 서버의 "바로 보이는지" 검사에 걸린다.
 - 고친 뒤에는 `npm run check`(lint + typecheck + prettier)를 돌린다. `layout.tsx`를 더하거나 옮겼으면 `npx next typegen`을 먼저 돌린다.
 
 ## 스토리북

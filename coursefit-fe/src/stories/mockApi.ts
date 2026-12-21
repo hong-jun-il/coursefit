@@ -1,3 +1,4 @@
+import adminFixtures from "./fixtures/admin.json";
 import fixtures from "./fixtures/api.json";
 
 /**
@@ -5,6 +6,8 @@ import fixtures from "./fixtures/api.json";
  * (fixtures/api.json, coursefit-be/tests/dump_story_fixtures.py가 만든다)을 돌려준다. 모두 가상 데이터다.
  */
 export type Persona = keyof typeof fixtures;
+/** 관리자 화면을 여는 사람: 전체 관리자, 단과대 관리자, 커뮤니티 운영 (coursefit-be/tests/dump_admin_fixtures.py가 만든다) */
+export type AdminPersona = keyof typeof adminFixtures;
 type Book = Record<string, unknown>;
 
 const SESSION = "coursefit.studentId";
@@ -59,6 +62,11 @@ export function installMockApi(persona: Persona | null, overrides: Book = {}): (
   return () => {
     window.fetch = real;
   };
+}
+
+/** 관리자 한 명이 받는 응답 묶음. 그 역할의 응답에 없는 것은 전체 관리자의 것을 쓴다. */
+export function adminBook(persona: AdminPersona): Book {
+  return { ...adminFixtures.all, ...adminFixtures[persona] };
 }
 
 /** 한 학생의 응답 묶음에서 하나를 꺼낸다 (스토리에서 응답을 바꿔 끼울 때 쓴다). */

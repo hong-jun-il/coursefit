@@ -1,8 +1,8 @@
 "use client";
 
 import { useRef, useState, type KeyboardEvent } from "react";
-import { TextField } from "@/components/ui";
 import { hangulToKeys, hasHangul } from "@/utils/hangulKeys";
+import { TextField } from "./TextField";
 
 /**
  * 비밀번호 칸. 비밀번호 칸에서는 컴퓨터가 자판을 영문으로 바꿔 주지만, 칸을 옮기자마자 빠르게 치면
@@ -12,10 +12,18 @@ export function PasswordField({
   value,
   onChange,
   error,
+  label = "비밀번호",
+  hint,
+  autoComplete = "current-password",
 }: {
   value: string;
   onChange: (value: string) => void;
   error: string | null;
+  label?: string;
+  /** 이름 오른쪽에 작게 적는 조건 (예: 8자 이상) */
+  hint?: string;
+  /** 비밀번호 관리자가 알아보게 적는 값. 새로 정하는 칸이면 new-password */
+  autoComplete?: "current-password" | "new-password";
 }) {
   const [shown, setShown] = useState(false);
   /** 누른 영문 글자쇠. 한글로 들어온 글자의 대소문자를 되살릴 때만 쓴다 */
@@ -38,9 +46,10 @@ export function PasswordField({
 
   return (
     <TextField
-      label="비밀번호"
+      label={label}
+      hint={hint}
       type={shown ? "text" : "password"}
-      autoComplete="current-password"
+      autoComplete={autoComplete}
       autoCapitalize="none"
       spellCheck={false}
       value={value}
