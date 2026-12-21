@@ -1,10 +1,11 @@
 "use client";
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import { useState } from "react";
 import { Spinner } from "@/components/ui";
 import { LoadError } from "@/components/ui/LoadError";
+import { AnimatePresence } from "@/components/ui/motion";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { useRequireStudent } from "@/hooks/useRequireStudent";
 import { errorMessage } from "@/lib/api";

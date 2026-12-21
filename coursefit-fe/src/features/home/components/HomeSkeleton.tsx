@@ -1,3 +1,4 @@
+import { PhoneSkeleton } from "@/components/ui";
 import { cn } from "@/utils/cn";
 
 function Block({ className }: { className?: string }) {
@@ -13,11 +14,7 @@ function CardSkeleton({ children }: { children: React.ReactNode }) {
 /** 홈을 불러오는 동안 보여주는 뼈대. 실제 화면과 같은 자리에 같은 크기의 덩어리를 둔다. */
 export function HomeSkeleton() {
   return (
-    <div
-      role="status"
-      aria-label="불러오는 중이에요"
-      className="bg-surface flex flex-1 animate-pulse flex-col motion-reduce:animate-none sm:rounded-t-[20px]"
-    >
+    <PhoneSkeleton className="bg-surface sm:rounded-t-[20px]">
       <div className="flex flex-col gap-3 bg-white px-6 pt-3.5 pb-4 sm:rounded-t-[20px]">
         <div className="flex items-center gap-3">
           <Block className="size-11 rounded-full" />
@@ -56,6 +53,6 @@ export function HomeSkeleton() {
           ))}
         </CardSkeleton>
       </div>
-    </div>
+    </PhoneSkeleton>
   );
 }

@@ -1,12 +1,13 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Chevron, Intro, Rise } from "@/components/ui";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { AnimatePresence } from "@/components/ui/motion";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { errorMessage } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
