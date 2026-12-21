@@ -35,6 +35,7 @@ docker compose up -d db
 | `community_photo`                               | 글에 붙인 사진의 이름과 순서. 파일은 Object Storage에 있다                                                                                              |
 | `community_comment`                             | 댓글과 답글. 익명으로 달 수 있고, 내가 익명으로 쓴 글에는 늘 익명으로 단다                                                                              |
 | `community_post_like`, `community_comment_like` | 좋아요                                                                                                                                                  |
+| `community_post_bookmark`                       | 글 북마크 (학번, 글 번호, 북마크한 때). 본인만 보고, 인기글에는 세지 않는다                                                                             |
 | `community_report`                              | 신고. 신고한 때의 글 내용을 함께 남긴다. 숨긴 글을 30일 뒤에 정말로 지울 때 내용은 비운다                                                               |
 | `job_run`                                       | 정해진 시각에 도는 작업의 실행 기록. 한 회차가 한 번만 돌게 한다                                                                                        |
 | `admin_account`, `admin_session`                | 관리자 계정과 로그인한 브라우저. 비밀번호는 scrypt로, 쿠키와 초대 링크의 값은 SHA-256으로 바꿔 둔다                                                     |
