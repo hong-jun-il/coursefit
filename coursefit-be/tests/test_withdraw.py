@@ -55,6 +55,8 @@ def test_탈퇴하면_학번이_어느_테이블에도_남지_않는다(client):
     avatar = community.profile(WRITER)["avatar"]
     post = write(client, me, photo_ids=[photo]).json()["id"]
     client.put(f"/api/community/posts/{post}/like", headers=other, json={"on": True})
+    for who in (me, other):
+        client.put(f"/api/community/posts/{post}/bookmark", headers=who, json={"on": True})
     report = {"kind": "post", "target_id": post, "reason": "기타", "detail": "까닭", "snapshot": "내용"}
     with store.engine.begin() as conn:
         now = datetime.now(UTC)
@@ -66,7 +68,7 @@ def test_탈퇴하면_학번이_어느_테이블에도_남지_않는다(client):
 
     assert traces(WRITER) == []
     assert [photos.get(name) for name in (photo, unused, avatar)] == [None, None, None]
-    assert count(db.community_photo) == 0
+    assert count(db.community_photo) == count(db.community_post_bookmark) == 0
     with store.engine.connect() as conn:
         row = conn.execute(select(db.community_report)).mappings().one()
     assert (row["author_id"], row["snapshot"], row["detail"], row["reason"]) == (GONE, "", None, "기타")

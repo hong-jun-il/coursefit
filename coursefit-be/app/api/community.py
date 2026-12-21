@@ -133,7 +133,9 @@ def tracks(student: StudentDep, catalog: CatalogDep) -> dict[str, Any]:
 
 @router.get("/mine")
 def my_posts(
-    student: StudentDep, catalog: CatalogDep, tab: Literal["written", "commented", "liked"] = "written"
+    student: StudentDep,
+    catalog: CatalogDep,
+    tab: Literal["written", "commented", "liked", "bookmarked"] = "written",
 ) -> dict[str, Any]:
     """6e 내 글."""
     rows = data.my_posts(student.id, tab)
@@ -268,6 +270,7 @@ def detail(post_id: int, student: StudentDep, catalog: CatalogDep) -> dict[str, 
         "avatar_url": None if row["anonymous"] else _avatar_url(row["avatar"]),
         "mine": mine,
         "liked": data.liked_post(student.id, post_id),
+        "bookmarked": data.bookmarked_post(student.id, post_id),
         "popular": post_id in {p["id"] for p in data.popular([row["track_id"]])},
         "photos": [
             {"id": p["id"], "url": _photo_url(p["id"]), "width": p["width"], "height": p["height"]}
@@ -333,7 +336,7 @@ def remove(post_id: int, student: StudentDep) -> dict[str, Any]:
     return {"ok": True}
 
 
-class LikeIn(BaseModel):
+class SwitchIn(BaseModel):
     on: bool
 
 
@@ -343,12 +346,20 @@ OWN_COMMENT_LIKE = HTTPException(status_code=403, detail="내 댓글에는 좋�
 
 
 @router.put("/posts/{post_id}/like")
-def like(post_id: int, body: LikeIn, student: StudentDep) -> dict[str, Any]:
+def like(post_id: int, body: SwitchIn, student: StudentDep) -> dict[str, Any]:
     if body.on and _post(post_id)["student_id"] == student.id:
         raise OWN_POST_LIKE
     if not body.on:
         _post(post_id)
     return data.set_post_like(student.id, post_id, body.on)
+
+
+@router.put("/posts/{post_id}/bookmark")
+def bookmark(post_id: int, body: SwitchIn, student: StudentDep) -> dict[str, Any]:
+    """글을 북마크하거나 뺀다. 좋아요와 달리 내 글도 북마크할 수 있다."""
+    _post(post_id)
+    data.set_bookmark(student.id, post_id, body.on)
+    return {"bookmarked": body.on}
 
 
 # ---------- 댓글 ----------
@@ -388,7 +399,7 @@ def remove_comment(comment_id: int, student: StudentDep) -> dict[str, Any]:
 
 
 @router.put("/comments/{comment_id}/like")
-def like_comment(comment_id: int, body: LikeIn, student: StudentDep) -> dict[str, Any]:
+def like_comment(comment_id: int, body: SwitchIn, student: StudentDep) -> dict[str, Any]:
     if body.on and _comment(comment_id)["student_id"] == student.id:
         raise OWN_COMMENT_LIKE
     if not body.on:

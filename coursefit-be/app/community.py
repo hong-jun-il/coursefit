@@ -1,4 +1,4 @@
-"""커뮤니티의 글, 댓글, 사진, 좋아요, 신고, 닉네임을 DB에서 읽고 쓴다."""
+"""커뮤니티의 글, 댓글, 사진, 좋아요, 북마크, 신고, 닉네임을 DB에서 읽고 쓴다."""
 
 from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
@@ -15,6 +15,7 @@ from app.store import KST, store
 
 POST, PHOTO, COMMENT, REPORT = db.community_post, db.community_photo, db.community_comment, db.community_report
 POST_LIKE, COMMENT_LIKE = db.community_post_like, db.community_comment_like
+BOOKMARK = db.community_post_bookmark
 PROFILE, REVIEW = db.community_profile, db.community_review
 
 PHOTOS_MAX = 5
@@ -132,7 +133,10 @@ def post(post_id: int) -> dict[str, Any] | None:
 
 
 def my_posts(student_id: str, tab: str) -> list[dict[str, Any]]:
-    """내가 쓴 글(written), 댓글 단 글(commented), 좋아요한 글(liked). new는 내 글에 달린 새 댓글이 있는지."""
+    """내가 쓴 글(written), 댓글 단 글(commented), 좋아요한 글(liked), 북마크한 글(bookmarked).
+
+    최근에 쓴 글부터 나온다. 북마크는 최근에 북마크한 글부터 나온다. new는 내 글에 달린 새 댓글이 있는지.
+    """
     mine: ColumnElement[bool]
     if tab == "commented":
         mine = exists().where(
@@ -149,7 +153,11 @@ def my_posts(student_id: str, tab: str) -> list[dict[str, Any]]:
         & (COMMENT.c.created_at > POST.c.seen_at)
         & COMMENT.c.deleted_at.is_(None)
     )
-    return _rows(_posts().add_columns(fresh.label("new")).where(mine).order_by(POST.c.id.desc()))
+    query = _posts().add_columns(fresh.label("new"))
+    if tab == "bookmarked":
+        kept = (BOOKMARK.c.post_id == POST.c.id) & (BOOKMARK.c.student_id == student_id)
+        return _rows(query.join(BOOKMARK, kept).order_by(BOOKMARK.c.created_at.desc(), POST.c.id.desc()))
+    return _rows(query.where(mine).order_by(POST.c.id.desc()))
 
 
 def _attach(conn: Connection, student_id: str, post_id: int, photo_ids: Sequence[str]) -> list[str]:
@@ -225,7 +233,7 @@ def mark_seen(post_id: int) -> None:
         conn.execute(update(POST).where(POST.c.id == post_id).values(seen_at=_now()))
 
 
-# ---------- 좋아요 ----------
+# ---------- 좋아요, 북마크 ----------
 def set_post_like(student_id: str, post_id: int, on: bool) -> dict[str, Any]:
     with store.engine.begin() as conn:
         mine = (POST_LIKE.c.student_id == student_id) & (POST_LIKE.c.post_id == post_id)
@@ -240,6 +248,21 @@ def set_post_like(student_id: str, post_id: int, on: bool) -> dict[str, Any]:
 
 def liked_post(student_id: str, post_id: int) -> bool:
     query = select(POST_LIKE).where((POST_LIKE.c.student_id == student_id) & (POST_LIKE.c.post_id == post_id))
+    return bool(_rows(query))
+
+
+def set_bookmark(student_id: str, post_id: int, on: bool) -> None:
+    with store.engine.begin() as conn:
+        if on:
+            values = {"student_id": student_id, "post_id": post_id, "created_at": _now()}
+            conn.execute(pg_insert(BOOKMARK).values(**values).on_conflict_do_nothing())
+        else:
+            mine = (BOOKMARK.c.student_id == student_id) & (BOOKMARK.c.post_id == post_id)
+            conn.execute(delete(BOOKMARK).where(mine))
+
+
+def bookmarked_post(student_id: str, post_id: int) -> bool:
+    query = select(BOOKMARK).where((BOOKMARK.c.student_id == student_id) & (BOOKMARK.c.post_id == post_id))
     return bool(_rows(query))
 
 
