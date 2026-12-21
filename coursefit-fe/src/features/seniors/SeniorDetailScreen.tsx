@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { BottomBar } from "@/components/layout/BottomBar";
 import { SubHeader } from "@/components/layout/SubHeader";
 import { AddButton, Fold, LaneBox, laneRow, Spinner, type Lane } from "@/components/ui";
-import { BackIcon } from "@/components/ui/icons";
+import { BackIcon, BookmarkIcon } from "@/components/ui/icons";
 import { LoadError } from "@/components/ui/LoadError";
 import { roadmapApi } from "@/features/roadmap/api";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
@@ -22,7 +22,7 @@ import { cn } from "@/utils/cn";
 import { withEul } from "@/utils/korean";
 import { seniorsApi } from "./api";
 import { ProfileLinks } from "./components/links";
-import { Badge, BookmarkIcon, CardLine, comboOf, headOf } from "./components/parts";
+import { Badge, CardLine, comboOf, headOf } from "./components/parts";
 import { useSavedToast } from "./useSavedToast";
 import { useTake } from "./useTake";
 

@@ -8,7 +8,7 @@ import { useRef, useState } from "react";
 import { SubHeader } from "@/components/layout/SubHeader";
 import { Avatar, Spinner } from "@/components/ui";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { BackIcon, CloseIcon } from "@/components/ui/icons";
+import { BackIcon, BookmarkIcon, CloseIcon } from "@/components/ui/icons";
 import { LoadError } from "@/components/ui/LoadError";
 import { PopMenu, type PopItem } from "@/components/ui/PopMenu";
 import { useRequireStudent } from "@/hooks/useRequireStudent";
@@ -95,6 +95,21 @@ function Post({ post, back }: { post: PostDetail; back: string }) {
     },
     onError: (e, _on, context) => {
       if (context?.before) client.setQueryData(queryKeys.communityPost(post.id), context.before);
+      fail(e);
+    },
+    onSettled: refresh,
+  });
+  const bookmark = useMutation({
+    mutationFn: (on: boolean) => communityApi.bookmark(post.id, on),
+    onMutate: async (on) => {
+      const key = queryKeys.communityPost(post.id);
+      await client.cancelQueries({ queryKey: key });
+      client.setQueryData<PostDetail>(key, (view) => (view ? { ...view, bookmarked: on } : view));
+    },
+    onError: (e, on) => {
+      client.setQueryData<PostDetail>(queryKeys.communityPost(post.id), (view) =>
+        view ? { ...view, bookmarked: !on } : view,
+      );
       fail(e);
     },
     onSettled: refresh,
@@ -244,7 +259,7 @@ function Post({ post, back }: { post: PostDetail; back: string }) {
               </p>
             </div>
             {post.photos.length > 0 && <Photos photos={post.photos} />}
-            <div className="flex px-6 pt-3.5 pb-3.5 lg:px-0">
+            <div className="flex gap-2 px-6 pt-3.5 pb-3.5 lg:px-0">
               <button
                 type="button"
                 aria-pressed={post.liked}
@@ -262,6 +277,19 @@ function Post({ post, back }: { post: PostDetail; back: string }) {
               >
                 <HeartIcon size={16} filled={post.liked} />
                 {post.likes}
+              </button>
+              <button
+                type="button"
+                aria-pressed={post.bookmarked}
+                aria-label="북마크"
+                disabled={bookmark.isPending}
+                onClick={() => bookmark.mutate(!post.bookmarked)}
+                className={cn(
+                  "border-line flex size-10 items-center justify-center rounded-full border transition-colors duration-200",
+                  post.bookmarked && "border-primary-soft bg-primary-soft text-primary-strong",
+                )}
+              >
+                <BookmarkIcon size={18} filled={post.bookmarked} />
               </button>
             </div>
           </article>

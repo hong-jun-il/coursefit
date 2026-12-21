@@ -27,7 +27,7 @@ export type PostCard = {
 
 export type FeedView = { popular: PostCard[]; items: PostCard[]; next: number | null };
 
-export type MineTab = "written" | "commented" | "liked";
+export type MineTab = "written" | "commented" | "liked" | "bookmarked";
 
 /** new: 내 글에 아직 보지 않은 댓글이 있다 */
 export type MineView = { items: (PostCard & { new: boolean; mine: boolean })[] };
@@ -60,6 +60,8 @@ export type PostDetail = PostCard & {
   avatar_url: string | null;
   mine: boolean;
   liked: boolean;
+  /** 내가 북마크했는지. 북마크한 사람 수는 오지 않는다 */
+  bookmarked: boolean;
   popular: boolean;
   photos: Photo[];
   thread: Comment[];
