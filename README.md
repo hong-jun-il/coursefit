@@ -38,6 +38,16 @@ http://localhost:3000 을 열고 종합정보시스템 학번과 비밀번호로
 
 로그인은 종합정보시스템 계정으로만 한다. `.env`에 `JONGJEONGSI_LOGIN=on`이 있어야 받고, 없으면 아무도 로그인할 수 없다. 로그인하면 종합정보시스템에 다녀와 이수내역을 읽어 온다. 읽은 이름·과목·성적은 DB에 넣지 않고 로그인해 있는 동안 Redis에만 둔다. `.env`의 `REDIS_PASSWORD`에 값을 적고 `docker compose up -d redis`로 띄운다. Redis는 디스크에 쓰지 않으므로 컨테이너를 다시 만들면 로그인이 풀린다. `REDIS_PASSWORD`를 비워 두면 백엔드 메모리에 두는데, 그러면 백엔드가 다시 뜰 때마다(코드를 고칠 때마다) 로그인이 풀린다. 종정시는 중복 로그인을 막으므로, 로그인하면 브라우저에 열어 둔 종정시는 로그아웃된다. 자세한 것은 [docs/domain-rules.md](docs/domain-rules.md)의 "종정시에서 불러오기"에 있다.
 
+## 관리자 화면
+
+http://localhost:3000/admin 으로 연다. 학생과 계정이 따로다. 처음에는 관리자를 하나 만들고, 나온 링크를 열어 비밀번호를 정한다.
+
+```bash
+cd coursefit-be && uv run python -m app.create_admin <이메일>
+```
+
+가상 학생과 신고를 넣어 화면을 채워 보는 법은 [docs/database.md](docs/database.md)의 "관리자"에, 역할과 규칙은 [docs/domain-rules.md](docs/domain-rules.md)의 "관리자 화면"에 있다.
+
 ## 테스트용 가상 학생
 
 앱에는 가상 학생으로 들어가는 길이 없다. 갈래별 온보딩과 판정은 테스트가 가상 학생으로 확인한다 (`coursefit-be/tests/fixtures/students.json`, 일곱 명). 테스트는 종정시에 가지 않고 세션을 직접 만든다 (`coursefit-be/tests/students.py`). 학생을 바꾸려면 `scripts/build_test_students.py`를 고치고 `uv run python scripts/build_test_students.py`를 돌린다.

@@ -3,12 +3,34 @@
 // 기준 데이터(편성표, 졸업 기준, 트랙)는 테이블이 아니다.
 // coursefit-be/data/catalog의 파일에 있다.
 
+Table admin_account {
+  id integer [pk, increment]
+  email varchar(200) [not null]
+  role varchar(20) [not null, note: 'all(전체 관리자) | college(단과대 관리자) | community(커뮤니티 운영)']
+  college varchar(40) [note: '단과대 관리자가 맡은 단과대']
+  password_hash varchar(200) [note: 'scrypt. 초대만 하고 비밀번호를 정하지 않았으면 비어 있다']
+  link_hash varchar(64) [note: '비밀번호를 정하는 링크의 SHA-256. 한 번 쓰면 비운다']
+  link_until timestamptz [note: '링크를 쓸 수 있는 때']
+  invited_at timestamptz [not null, note: '마지막으로 링크를 만든 때']
+  seen_at timestamptz [note: '마지막으로 접속한 때 (10분마다 적는다)']
+
+  Note: '관리자 계정. 학생과 이어지지 않는다. 이름은 역할과 단과대에서 나온다'
+}
+
+Table admin_attempt {
+  email varchar(200) [pk]
+  failures integer [not null]
+  at timestamptz [not null]
+
+  Note: '잇달아 틀린 관리자 로그인. 다섯 번 틀리면 10분 동안 막는다. 없는 이메일도 똑같이 센다'
+}
+
 Table job_run {
-  name varchar(40) [note: '작업 이름. 예: programs(비교과 수집)']
+  name varchar(40) [note: '작업 이름: programs(비교과 수집) | lectures(강의 수집) | photos(사진 정리)']
   slot varchar(32) [note: '돌기로 한 시각 (한국 시간). 예: 2026-12-04T05:00+09:00']
   started_at timestamptz [not null]
   finished_at timestamptz
-  status varchar(20) [not null, note: 'running | ok | failed']
+  status varchar(20) [not null, note: 'running | ok | failed | blocked(학교가 요청을 막음)']
   detail text [note: '결과 요약이나 실패 이유']
 
   indexes {
@@ -76,6 +98,36 @@ Table program {
   Note: '비교과 프로그램. 백엔드의 예약 수집이 스마트자기관리시스템에서 읽어 넣는다'
 }
 
+Table standard {
+  kind varchar(20) [note: 'graduation(학번별 졸업요건) | certification(트랙 졸업 인증) | curriculum(추천 과목)']
+  key varchar(60) [note: 'graduation은 시작 학번, certification은 트랙, curriculum은 트랙:학번']
+  active jsonb [note: '학생에게 적용 중인 값. 비어 있으면 파일의 값을 쓴다']
+  draft jsonb [note: '작성 중인 값. 학생에게는 쓰이지 않는다']
+  version integer [not null, note: '저장할 때마다 1씩 는다. 두 관리자가 서로의 것을 덮어쓰지 않게 하는 데 쓴다']
+
+  indexes {
+    (kind, key) [pk]
+  }
+
+  Note: '관리자가 고친 기준. 여기에 없는 것은 data/catalog의 파일 값을 쓴다'
+}
+
+Table standard_log {
+  id integer [pk, increment]
+  kind varchar(20) [not null]
+  key varchar(60) [not null]
+  changes jsonb [not null, note: '[{name, note}] 무엇이 어떻게 바뀌었는지']
+  data jsonb [not null, note: '적용한 값']
+  admin_name varchar(40) [not null, note: '적용한 관리자의 이름']
+  created_at timestamptz [not null]
+
+  indexes {
+    kind, key
+  }
+
+  Note: '기준을 적용한 이력. 그때의 값이 있어 되돌릴 수 있다'
+}
+
 Table student {
   id varchar(20) [pk, note: '학번']
   cohort integer [not null, note: '입학 연도']
@@ -88,6 +140,18 @@ Table student {
   created_at timestamptz [not null, note: '처음 로그인한 때']
 
   Note: '학생 자리. 학생이 만든 것을 학번에 매어 둔다. 이름, 이수 과목, 성적은 DB에 넣지 않는다'
+}
+
+Table admin_session {
+  token_hash varchar(64) [pk, note: '쿠키 값의 SHA-256']
+  admin_id integer [not null]
+  until timestamptz [not null]
+
+  indexes {
+    admin_id
+  }
+
+  Note: '로그인한 관리자의 브라우저. 쓰는 동안 12시간씩 늘어난다'
 }
 
 Table community_post {
@@ -135,6 +199,27 @@ Table community_report {
   created_at timestamptz [not null]
 
   Note: '신고. 신고한 때의 내용을 함께 남긴다'
+}
+
+Table community_review {
+  id integer [pk, increment]
+  kind varchar(10) [not null, note: 'post | comment']
+  target_id integer [not null]
+  author_id varchar(20) [note: '글쓴이. 탈퇴하면 비운다']
+  anonymous boolean [not null, note: '익명으로 쓴 것인지. 닉네임이 보이는 글과 따로 센다']
+  result varchar(10) [not null, note: 'removed(삭제) | kept(이상 없음) | restored(복구)']
+  reason varchar(20) [not null, note: '신고 이유']
+  title text [not null, note: '처리한 때의 글 제목이나 댓글 내용. 글쓴이가 탈퇴하거나 30일이 지나 정말로 지우면 비운다']
+  admin_name varchar(40) [not null, note: '처리한 관리자의 이름 (학사운영팀, 커뮤니티 운영)']
+  created_at timestamptz [not null]
+
+  indexes {
+    kind, target_id
+    author_id
+    created_at
+  }
+
+  Note: '신고를 처리한 기록. 한 글을 여러 번 처리하면 여러 행이다'
 }
 
 Table lecture_unit {
@@ -298,9 +383,11 @@ Table community_comment_like {
   Note: '댓글 좋아요'
 }
 
+Ref: admin_session.admin_id > admin_account.id [delete: cascade]
 Ref: community_post.student_id > student.id [delete: cascade]
 Ref: community_profile.student_id - student.id [delete: cascade]
 Ref: community_report.student_id > student.id [delete: cascade]
+Ref: community_review.author_id > student.id [delete: set null]
 Ref: lecture_unit.lecture_id > lecture.id [delete: cascade]
 Ref: onboarding.student_id - student.id [delete: cascade]
 Ref: roadmap.student_id > student.id [delete: cascade]
