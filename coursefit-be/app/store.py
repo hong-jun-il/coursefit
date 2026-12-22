@@ -3,12 +3,13 @@
 라우트는 여기서 학생과 온보딩 상태를 읽어 와 고친 뒤 save로 되돌려 쓴다.
 """
 
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta, timezone
 from typing import Any
 
 from sqlalchemy import delete, func, insert, select, tuple_, update
 from sqlalchemy.dialects.postgresql import insert as upsert
-from sqlalchemy.engine import Engine
+from sqlalchemy.engine import Connection, Engine
 from sqlalchemy.exc import IntegrityError
 
 from app import db
@@ -502,16 +503,28 @@ class Store:
 
     def past_activities(self, student_id: str) -> list[PastActivity]:
         """학생이 지난 학기에 했다고 적은 활동. 모든 로드맵이 함께 쓴다."""
-        t = db.roadmap
         with self.engine.connect() as conn:
-            data = conn.execute(
-                select(t.c.data).where((t.c.student_id == student_id) & (t.c.kind == "past"))
-            ).scalar_one_or_none()
+            return self._past_activities(conn, student_id)
+
+    @staticmethod
+    def _past_activities(conn: Connection, student_id: str) -> list[PastActivity]:
+        # 학생당 한 줄이지만, 잠그지 않고 저장하던 때(2026-12-22 전)에 두 줄이 된 학생이 있을 수 있다. 나중 것을 쓴다
+        t = db.roadmap
+        mine = select(t.c.data).where((t.c.student_id == student_id) & (t.c.kind == "past"))
+        data = conn.execute(mine.order_by(t.c.id.desc()).limit(1)).scalar_one_or_none()
         return [PastActivity.model_validate(i) for i in (data or {}).get("items", [])]
 
-    def put_past_activities(self, student_id: str, items: list[PastActivity]) -> None:
+    def change_past_activities(
+        self, student_id: str, change: Callable[[list[PastActivity]], list[PastActivity]]
+    ) -> None:
+        """지난 활동을 고친다. change는 지금 목록을 받아 새 목록을 돌려준다.
+
+        연달아 누르거나 두 기기에서 거의 동시에 고쳐도 차례로 반영되게, 학생 행을 잠그고 그때의 목록을 읽어 고친다.
+        """
         t = db.roadmap
         with self.engine.begin() as conn:
+            conn.execute(select(db.student.c.id).where(db.student.c.id == student_id).with_for_update())
+            items = change(self._past_activities(conn, student_id))
             conn.execute(delete(t).where((t.c.student_id == student_id) & (t.c.kind == "past")))
             if items:
                 data = {"items": [i.model_dump() for i in items]}

@@ -16,7 +16,7 @@ from app.api.views import planned_program, step_view, student_brief, track2_max
 from app.catalog import Catalog, get_catalog
 from app.kmooc import KmoocError, kmooc
 from app.kmooc import match as match_courses
-from app.models import Program, ProgramType, Student
+from app.models import PastActivity, Program, ProgramType, Student
 from app.rules import (
     careers,
     draft,
@@ -326,22 +326,28 @@ class RemovePastIn(BaseModel):
 @router.post("/roadmap/past")
 def roadmap_add_past(body: PastIn, student: PlannedDep, catalog: CatalogDep) -> dict[str, Any]:
     """지난 학기에 한 활동을 적는다. 모든 로드맵에 함께 보인다."""
+
+    def add(items: list[PastActivity]) -> list[PastActivity]:
+        mine = student.model_copy(update={"past_activities": items})
+        return roadmaps.add_past(mine, body.year, body.term, body.lane, body.name, body.activity)
+
     try:
-        items = roadmaps.add_past(student, body.year, body.term, body.lane, body.name, body.activity)
+        store.change_past_activities(student.id, add)
     except ValueError as error:
         raise HTTPException(status_code=409, detail=str(error)) from error
-    store.put_past_activities(student.id, items)
     refresh_shared(student, catalog)
     return {"ok": True}
 
 
 @router.post("/roadmap/past/remove")
 def roadmap_remove_past(body: RemovePastIn, student: PlannedDep, catalog: CatalogDep) -> dict[str, Any]:
+    def remove(items: list[PastActivity]) -> list[PastActivity]:
+        return roadmaps.remove_past(student.model_copy(update={"past_activities": items}), body.index, body.name)
+
     try:
-        items = roadmaps.remove_past(student, body.index, body.name)
+        store.change_past_activities(student.id, remove)
     except ValueError as error:
         raise HTTPException(status_code=409, detail=str(error)) from error
-    store.put_past_activities(student.id, items)
     refresh_shared(student, catalog)
     return {"ok": True}
 
