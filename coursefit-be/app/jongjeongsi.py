@@ -24,6 +24,7 @@ from bs4 import BeautifulSoup, Tag
 
 from app.catalog import Catalog, norm
 from app.models import MAJOR_CATEGORIES, Category, Program, Student, TakenCourse
+from app.rules.graduation import GRADE_POINTS
 
 BASE = "https://info.hansung.ac.kr"
 HOST = "info.hansung.ac.kr"
@@ -41,6 +42,7 @@ ENCODING = "cp949"  # 화면은 MS949로 내려온다
 
 CATEGORIES: tuple[str, ...] = get_args(Category)
 NOT_EARNED = {"F", "NP"}
+GRADED = {*GRADE_POINTS, "P", "NP"}  # 성적이 나왔다고 볼 수 있는 값
 # 성적조회(누적)의 과목 줄은 옛 영역 이름을, 이수 현황 표는 새 영역 이름을 쓴다.
 # 짝은 졸업(가)사정 화면의 두 표(같은 순서, 같은 값)에서 확인했다.
 # 예술·체육 영역은 과목 줄에 "예술과 체육 분야"로 적힌다 (두 번째 학생의 화면에서 확인).
@@ -269,6 +271,25 @@ def _category(value: str) -> Category:
     return value if value in CATEGORIES else "일선"  # type: ignore[return-value]
 
 
+def _split(rows: list[GradeRow], enrolled: Enrolled | None) -> tuple[list[GradeRow], list[EnrolledRow]]:
+    """성적이 나온 과목과 아직 듣고 있는 과목으로 나눈다.
+
+    성적이 공개된 과목은 누적 성적에 올라온 뒤에도 수강신청서에 남아 있을 수 있다. 둘 다 세면 학점이 두 배가 된다.
+    누적 성적에 줄만 있고 성적이 아직 없는 과목은 듣고 있는 것으로 본다.
+    """
+    if enrolled is None:
+        return rows, []
+    now = (enrolled.calendar_year, enrolled.calendar_term)
+
+    def same(row: GradeRow, item: EnrolledRow) -> bool:
+        if (row.year, _term_no(row.term)[0]) != now:
+            return False
+        return row.code == item.code if row.code and item.code else norm(row.name) == norm(item.name)
+
+    studying = [i for i in enrolled.rows if not any(r.grade in GRADED and same(r, i) for r in rows)]
+    return [r for r in rows if not any(same(r, i) for i in studying)], studying
+
+
 def build_student(
     student_no: str,
     basic: Basic,
@@ -285,14 +306,14 @@ def build_student(
     track1 = units.get(norm(basic.track1)) if basic.track1 else None
     track2 = units.get(norm(basic.track2)) if basic.track2 else None
 
-    now = enrolled.rows if enrolled else []
+    rows, now = _split(grades.rows, enrolled)
     left = dict(grades.area_credits)  # 학교가 센 영역별 학점에서 영역을 아는 과목을 뺀 나머지
     regular: set[tuple[int, int]] = set()
     failed: dict[str, float] = {}
     f_credits: dict[str, float] = {}
     courses: list[TakenCourse] = []
     unknown: list[TakenCourse] = []  # 영역이 화면에 적혀 있지 않은 교양
-    for row in grades.rows:
+    for row in rows:
         term, is_regular = _term_no(row.term)
         if is_regular:
             regular.add((row.year, term))
@@ -387,6 +408,7 @@ def _position(
     """지금 다니는(또는 곧 시작할) 학년·학기와 달력 학기.
 
     학년은 학적조회의 값을 쓰고, 학기는 다닌 정규 학기 수로 센다. 8학기를 넘기면 5학년(초과학기)으로 본다.
+    2학기를 마쳤는데 학적조회의 학년이 아직 오르지 않았으면 다음 학년으로 본다. 그대로 두면 마친 학년으로 되돌아간다.
     """
     if studying:
         calendar = (studying.calendar_year, studying.calendar_term)
@@ -397,7 +419,9 @@ def _position(
         calendar = max(upcoming, listed)  # 휴학했다면 수강신청서의 학기가 더 뒤다
     index = len(regular - {calendar})  # 지금 학기 앞에 마친 정규 학기 수
     counted_year = index // 2 + 1
-    year = counted_year if basic.year >= 4 and counted_year > 4 else basic.year
+    extra = basic.year >= 4 and counted_year > 4
+    moving_up = index % 2 == 0 and counted_year == basic.year + 1
+    year = counted_year if extra or moving_up else basic.year
     return year, index % 2 + 1, calendar
 
 
