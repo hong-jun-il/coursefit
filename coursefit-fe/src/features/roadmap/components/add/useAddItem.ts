@@ -19,10 +19,11 @@ export function useAddItem(roadmapId: number, term: RoadmapTerm) {
   const at = { year: term.year, term: term.term };
   const settle = {
     onSuccess: () => {
-      client.invalidateQueries({ queryKey: queryKeys.roadmap });
       client.invalidateQueries({ queryKey: queryKeys.home });
       // 수집해 둔 비교과를 담으면 비교과 화면의 담은 표시도 달라진다
       client.invalidateQueries({ queryKey: ["programs"] });
+      // 무엇을 뺄지 목록의 차례로 알리므로, 새 목록을 받을 때까지 다시 누르지 못하게 한다 (학기 상세와 같다)
+      return client.invalidateQueries({ queryKey: queryKeys.roadmap });
     },
     onError: (e: unknown) => toast(errorMessage(e)),
   };
