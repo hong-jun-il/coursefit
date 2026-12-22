@@ -146,7 +146,7 @@ export function RequirementBoard({
   breakdown,
 }: Pick<HomeView, "requirements" | "breakdown">) {
   const { credits: total, points, gpa, certs } = requirements;
-  const left = Math.max(0, total.required - total.earned);
+  const left = total.left ?? Math.max(0, total.required - total.earned);
   const pointsLeft = Math.max(0, points.required - points.earned);
   // 담아 둔 프로그램의 포인트는 남은 만큼까지만 막대에 잇는다
   const pointsSaved = Math.min(points.saved, pointsLeft);
@@ -196,7 +196,7 @@ export function RequirementBoard({
         <ul className="grid gap-[15px]">
           {rows.map((row) => {
             const sum = row.earned + row.in_progress;
-            const short = Math.max(0, row.required - sum);
+            const short = row.left ?? Math.max(0, row.required - sum);
             return (
               <li
                 key={row.name}
@@ -217,7 +217,12 @@ export function RequirementBoard({
                           <Fragment key={part.label}>
                             {i > 0 && " · "}
                             {/* 아직 못 채운 세부 요건은 빨갛게, 채운 것은 ✓로 구분한다 (휴대폰과 같다) */}
-                            <span className={part.met ? undefined : "text-danger font-bold"}>
+                            <span
+                              className={cn(
+                                "whitespace-nowrap",
+                                !part.met && "text-danger font-bold",
+                              )}
+                            >
                               {part.label} {credits(part.earned)}/{credits(part.required)}
                               {part.met && " ✓"}
                             </span>
