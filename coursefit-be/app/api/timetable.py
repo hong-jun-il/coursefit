@@ -136,7 +136,7 @@ def lectures(
 
     courses: dict[str, dict[str, Any]] = {}
     rows = store.lectures(term)
-    picked = store.picked_counts(term)
+    picked = store.picked_counts(student.id, term)
     for row in rows:
         if not row["units"]:
             continue

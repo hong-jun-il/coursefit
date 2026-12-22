@@ -12,7 +12,7 @@ from sqlalchemy.dialects.postgresql import insert as upsert
 from sqlalchemy.engine import Connection, Engine
 from sqlalchemy.exc import IntegrityError
 
-from app import db
+from app import db, demo
 from app.catalog import get_catalog
 from app.lectures import Lectures, check, verify
 from app.models import Onboarding, PastActivity, Program, Student
@@ -149,6 +149,16 @@ class Store:
                 return
             confirmed = program if s.program.status == "confirmed" else {}
             conn.execute(update(db.student).where(db.student.c.id == s.id).values(**profile, **confirmed))
+
+    def old_demos(self) -> list[str]:
+        """지울 데모 학생: 들어온 지 오래됐거나 최근에 들어온 KEEP명에 들지 않는 학생. 오래된 순서로 SWEEP명까지."""
+        s = db.student
+        newest = func.row_number().over(order_by=s.c.created_at.desc()).label("newest")
+        demos = select(s.c.id, s.c.created_at, newest).where(s.c.id.startswith(demo.PREFIX)).subquery()
+        old = (demos.c.newest > demo.KEEP) | (demos.c.created_at < datetime.now(UTC) - demo.KEEP_FOR)
+        query = select(demos.c.id).where(old).order_by(demos.c.created_at).limit(demo.SWEEP)
+        with self.engine.connect() as conn:
+            return list(conn.execute(query).scalars())
 
     # --- 온보딩 ---
     def consented(self, student_id: str) -> bool:
@@ -345,12 +355,13 @@ class Store:
             query = select(tl.c.lecture_id).join(tt, tt.c.id == tl.c.timetable_id)
             return list(conn.execute(query.where(tt.c.student_id == student_id, tt.c.term == term)).scalars())
 
-    def picked_counts(self, term: str) -> dict[int, int]:
+    def picked_counts(self, viewer: str, term: str) -> dict[int, int]:
         """그 학기에 분반마다 시간표에 담은 사람 수. 아무도 담지 않은 분반은 없다."""
         tt, tl = db.timetable, db.timetable_lecture
         query = select(tl.c.lecture_id, func.count()).join(tt, tt.c.id == tl.c.timetable_id)
         with self.engine.connect() as conn:
-            rows = conn.execute(query.where(tt.c.term == term).group_by(tl.c.lecture_id))
+            shown = (tt.c.term == term) & demo.visible(tt.c.student_id, viewer)
+            rows = conn.execute(query.where(shown).group_by(tl.c.lecture_id))
             return {lecture_id: count for lecture_id, count in rows}
 
     def set_timetable(self, student_id: str, term: str, lecture_ids: list[int]) -> None:
@@ -594,24 +605,28 @@ class Store:
             out["track1_id"], out["track2_id"] = tracks
         return out
 
-    def shared_roadmaps(self) -> list[dict[str, Any]]:
-        """공개 중인 로드맵 전부와, 그 학생의 입학 연도·소속·트랙."""
-        with self.engine.connect() as conn:
-            rows = conn.execute(self._shared_query().where(db.shared_roadmap.c.public.is_(True))).mappings()
-            return [self._shared(r) for r in rows]
-
-    def shared_roadmap(self, shared_id: int) -> dict[str, Any] | None:
-        """공개 중인 로드맵 하나. 없거나 공개를 껐으면 None."""
+    def shared_roadmaps(self, viewer: str) -> list[dict[str, Any]]:
+        """viewer에게 보이는 공개 로드맵 전부와, 그 학생의 입학 연도·소속·트랙."""
         table = db.shared_roadmap
+        shown = table.c.public.is_(True) & demo.visible(table.c.student_id, viewer)
         with self.engine.connect() as conn:
-            query = self._shared_query().where((table.c.id == shared_id) & table.c.public.is_(True))
-            row = conn.execute(query).mappings().first()
+            return [self._shared(r) for r in conn.execute(self._shared_query().where(shown)).mappings()]
+
+    def shared_roadmap(self, viewer: str, shared_id: int) -> dict[str, Any] | None:
+        """공개 중인 로드맵 하나. 없거나 공개를 껐거나 viewer에게 보이지 않으면 None."""
+        table = db.shared_roadmap
+        shown = table.c.public.is_(True) & demo.visible(table.c.student_id, viewer)
+        with self.engine.connect() as conn:
+            row = conn.execute(self._shared_query().where((table.c.id == shared_id) & shown)).mappings().first()
         return self._shared(row) if row else None
 
-    def roadmap_saves(self) -> list[tuple[int, datetime]]:
+    def roadmap_saves(self, viewer: str) -> list[tuple[int, datetime]]:
         """모든 저장 (로드맵 번호, 저장한 때). 랭킹을 셀 때 쓴다."""
+        save = db.roadmap_save
         with self.engine.connect() as conn:
-            rows = conn.execute(select(db.roadmap_save.c.shared_id, db.roadmap_save.c.created_at))
+            rows = conn.execute(
+                select(save.c.shared_id, save.c.created_at).where(demo.visible(save.c.student_id, viewer))
+            )
             return [(r[0], _aware(r[1])) for r in rows]
 
     def saved_roadmaps(self, student_id: str) -> list[tuple[int, datetime]]:
@@ -627,11 +642,10 @@ class Store:
 
     def save_status(self, student_id: str, shared_id: int) -> dict[str, Any]:
         """로드맵 하나를 내가 저장했는지와, 지금까지 저장된 수."""
+        save = db.roadmap_save
+        shown = (save.c.shared_id == shared_id) & demo.visible(save.c.student_id, student_id)
         with self.engine.connect() as conn:
-            savers = conn.execute(
-                select(db.roadmap_save.c.student_id).where(db.roadmap_save.c.shared_id == shared_id)
-            ).scalars()
-            ids = set(savers)
+            ids = set(conn.execute(select(save.c.student_id).where(shown)).scalars())
         return {"saved": student_id in ids, "saved_count": len(ids)}
 
     def set_roadmap_saved(self, student_id: str, shared_id: int, on: bool) -> None:

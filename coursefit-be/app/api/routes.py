@@ -3,7 +3,7 @@ import re
 from datetime import datetime
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Header, HTTPException, Query, Response
+from fastapi import APIRouter, BackgroundTasks, Header, HTTPException, Query, Response
 from pydantic import BaseModel, Field
 
 from app import community, demo
@@ -32,7 +32,7 @@ from app.rules import (
 from app.rules.graduation import check, simulate
 from app.sessions import sessions
 from app.store import store
-from app.withdraw import withdraw
+from app.withdraw import remove_old_demos, withdraw
 
 router = APIRouter(prefix="/api")
 
@@ -105,15 +105,16 @@ def demo_available() -> dict[str, bool]:
 
 
 @router.post("/auth/demo")
-def demo_login(body: DemoIn, catalog: CatalogDep, response: Response) -> dict[str, Any]:
+def demo_login(body: DemoIn, catalog: CatalogDep, response: Response, background: BackgroundTasks) -> dict[str, Any]:
     """종정시 계정 없이 가상 학생으로 들어온다. DEMO_LOGIN=on일 때만 열린다.
 
     누를 때마다 새 가상 학생을 만들어서, 여러 사람이 함께 둘러봐도 서로의 화면을 바꾸지 않는다.
-    어느 데모든 수집·이용 동의만 한 상태로, 온보딩 처음부터 시작한다.
+    어느 데모든 수집·이용 동의만 한 상태로, 온보딩 처음부터 시작한다. 오래된 데모 학생은 답을 보낸 뒤에 지운다.
     """
     response.headers["Cache-Control"] = "no-store"
     if not demo.enabled():
         raise HTTPException(status_code=404, detail="데모로 둘러보기를 쓸 수 없어요.")
+    background.add_task(remove_old_demos)
     student = demo.new_student(body.persona)
     store.upsert_student(student)
     community.ensure_nickname(student.id)
@@ -268,7 +269,7 @@ def roadmap_create(body: NewRoadmapIn, student: StudentDep, catalog: CatalogDep)
     else:
         data = {"name": name, "plan": roadmaps.blank_plan(main["plan"])}
     if body.source == "senior":
-        shared = store.shared_roadmap(body.shared_id) if body.shared_id is not None else None
+        shared = store.shared_roadmap(student.id, body.shared_id) if body.shared_id is not None else None
         if shared is None:
             raise HTTPException(status_code=404, detail="공개하지 않은 로드맵이에요.")
         tracks = [u for u in (shared["track1_id"], shared["track2_id"]) if u]
