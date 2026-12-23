@@ -90,6 +90,39 @@ Table student {
   Note: '학생 자리. 학생이 만든 것을 학번에 매어 둔다. 이름, 이수 과목, 성적은 DB에 넣지 않는다'
 }
 
+Table chat_report {
+  id integer [pk, increment]
+  student_id varchar(20) [not null, note: '신고한 학생']
+  room_id integer [not null]
+  last_id integer [not null, note: '신고한 때의 마지막 메시지 번호']
+  author_id varchar(20) [not null, note: '신고당한 학생']
+  reason varchar(20) [not null]
+  detail varchar(200)
+  snapshot text [not null, note: '신고한 학생에게 보이던 최근 대화 (100개까지)']
+  created_at timestamptz [not null]
+
+  Note: '채팅 신고. 신고한 때의 최근 대화를 함께 남긴다'
+}
+
+Table chat_room {
+  id integer [pk, increment]
+  senior_id varchar(20) [not null]
+  junior_id varchar(20) [not null]
+  created_at timestamptz [not null]
+  senior_read integer [not null, note: '선배가 읽은 마지막 메시지 번호 (chat_message.id)']
+  junior_read integer [not null, note: '후배가 읽은 마지막 메시지 번호']
+  senior_left integer [not null, note: '선배가 나갔을 때의 마지막 메시지 번호. 여기까지는 선배에게 보이지 않는다']
+  junior_left integer [not null, note: '후배가 나갔을 때의 마지막 메시지 번호']
+  senior_blocked_at timestamptz [note: '선배가 후배를 차단한 때. 비어 있으면 차단하지 않았다']
+  junior_blocked_at timestamptz [note: '후배가 선배를 차단한 때']
+
+  indexes {
+    junior_id
+  }
+
+  Note: '1:1 채팅방. 로드맵을 공개한 학생(senior)과 그것을 보고 말을 건 학생(junior)'
+}
+
 Table community_post {
   id integer [pk, increment]
   student_id varchar(20) [not null]
@@ -195,7 +228,7 @@ Table shared_roadmap {
   public boolean [not null, note: '로드맵 익명 공개를 켰는지']
   outcome varchar(10) [not null, note: '졸업 후 진로: 재학 중 | 취업 | 진학 | 기타']
   career jsonb [not null, note: '진로 칸 {company, role} | {school, major} | {note}. 모두 links(공개용 링크)를 함께 둔다']
-  show jsonb [not null, note: '더 보여줄 것 {grades}. 전에 저장한 행에는 {outcome, company, role}도 있다']
+  show jsonb [not null, note: '더 보여줄 것 {grades}, 후배 채팅 받기 {chat}. 전에 저장한 행에는 {outcome, company, role}도 있다']
   data jsonb [not null, note: '공개 내용 {tracks: [1트랙, 2트랙], terms: [{year, term, items: [...]}]}. 항목은 {lane, name, tag, code, credits, unit_id, grade?}이고 grade는 성적 공개를 켰을 때만 있다']
   year integer [not null, note: '공개 내용을 마지막으로 만든 때의 학년']
   term integer [not null]
@@ -212,6 +245,21 @@ Table timetable {
   updated_at timestamptz [not null]
 
   Note: '학생의 학기별 시간표'
+}
+
+Table chat_message {
+  id integer [pk, increment]
+  room_id integer [not null]
+  side varchar(6) [not null, note: '보낸 쪽: senior | junior']
+  text varchar(1000) [not null]
+  key varchar(36) [not null, note: '보낸 화면이 붙인 이름. 다시 보내도 한 번만 들어간다']
+  created_at timestamptz [not null]
+
+  indexes {
+    room_id, id
+  }
+
+  Note: '채팅 메시지. 둘 다 나간 방의 메시지는 지운다'
 }
 
 Table community_comment {
@@ -298,6 +346,9 @@ Table community_comment_like {
   Note: '댓글 좋아요'
 }
 
+Ref: chat_report.student_id > student.id [delete: cascade]
+Ref: chat_room.senior_id > student.id [delete: cascade]
+Ref: chat_room.junior_id > student.id [delete: cascade]
 Ref: community_post.student_id > student.id [delete: cascade]
 Ref: community_profile.student_id - student.id [delete: cascade]
 Ref: community_report.student_id > student.id [delete: cascade]
@@ -308,6 +359,7 @@ Ref: saved_program.student_id > student.id [delete: cascade]
 Ref: saved_program.program_id > program.id [delete: cascade]
 Ref: shared_roadmap.student_id > student.id [delete: cascade]
 Ref: timetable.student_id > student.id [delete: cascade]
+Ref: chat_message.room_id > chat_room.id [delete: cascade]
 Ref: community_comment.post_id > community_post.id [delete: cascade]
 Ref: community_comment.parent_id > community_comment.id [delete: cascade]
 Ref: community_comment.student_id > student.id [delete: cascade]
