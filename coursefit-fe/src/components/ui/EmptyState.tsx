@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-/** 보여줄 로드맵이 없을 때 남은 자리 가운데에 두는 안내와 버튼 (시안 4a-1, 4b-1, 4b-2, 4e-1). */
+/** 보여줄 것이 없을 때 남은 자리 가운데에 두는 안내와 버튼 (시안 4a-1, 4b-1, 4b-2, 4e-1). */
 export function EmptyState({
   title,
   sub,

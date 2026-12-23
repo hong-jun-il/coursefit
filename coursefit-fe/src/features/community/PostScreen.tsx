@@ -11,6 +11,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { BackIcon, CloseIcon } from "@/components/ui/icons";
 import { LoadError } from "@/components/ui/LoadError";
 import { PopMenu, type PopItem } from "@/components/ui/PopMenu";
+import { ReportSheet } from "@/components/ui/ReportSheet";
 import { useRequireStudent } from "@/hooks/useRequireStudent";
 import { errorMessage } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
@@ -22,7 +23,6 @@ import { communityApi } from "./api";
 import { CommunityAside } from "./components/CommunityAside";
 import { CommentIcon, HeartIcon, PopularBadge, TrackBadge, writerName } from "./components/parts";
 import { Photos } from "./components/Photos";
-import { ReportSheet } from "./components/ReportSheet";
 import { removePostBody, useRemovePost } from "./useRemovePost";
 
 /** 6b 글 상세와 댓글. */
@@ -372,7 +372,12 @@ function Post({ post, back }: { post: PostDetail; back: string }) {
 
       <AnimatePresence>
         {dialog?.kind === "report" && (
-          <ReportSheet key="report" target={dialog.target} onClose={() => setDialog(null)} />
+          <ReportSheet
+            key="report"
+            title={`이 ${dialog.target.kind === "post" ? "글" : "댓글"}을 신고할까요?`}
+            report={(reason, detail) => communityApi.report(dialog.target, reason, detail)}
+            onClose={() => setDialog(null)}
+          />
         )}
         {dialog?.kind === "remove-post" && (
           <ConfirmDialog

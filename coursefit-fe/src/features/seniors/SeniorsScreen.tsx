@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useId } from "react";
 import { SubHeader } from "@/components/layout/SubHeader";
 import { FilterChips, Spinner } from "@/components/ui";
+import { EmptyState, emptyAction } from "@/components/ui/EmptyState";
 import { BackIcon } from "@/components/ui/icons";
 import { LoadError } from "@/components/ui/LoadError";
 import { useRequireStudent } from "@/hooks/useRequireStudent";
@@ -19,7 +20,6 @@ import type { RankingItem, RankingScope, RankingView, SavedView } from "@/types/
 import { cn } from "@/utils/cn";
 import { dotDate } from "@/utils/date";
 import { seniorsApi } from "./api";
-import { EmptyState, emptyAction } from "./components/EmptyState";
 import { BookmarkIcon, headOf, SeniorCardView } from "./components/parts";
 import { ThisTermTab } from "./components/ThisTermTab";
 import { useQuickSave } from "./useQuickSave";
