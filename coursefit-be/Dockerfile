@@ -25,4 +25,6 @@ ENV SENTRY_RELEASE=$RELEASE
 USER appuser
 EXPOSE 8000
 # 운영에서는 --reload를 쓰지 않는다. DATABASE_URL은 환경 변수로 넣는다.
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# 채팅(웹소켓)은 1,000자까지라 16KB보다 큰 메시지는 받지 않고, 짧은 글이라 압축도 하지 않는다 (연결마다 메모리가 든다).
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", \
+  "--ws-max-size", "16384", "--ws-per-message-deflate", "false"]

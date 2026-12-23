@@ -15,7 +15,7 @@ from typing import Any
 
 from fastapi.testclient import TestClient
 
-from app import notices
+from app import chat, notices
 from app.main import app
 from app.rules import programs
 from app.store import store
@@ -62,6 +62,13 @@ def _programs(now: datetime) -> list[dict[str, Any]]:
         }
         for pid, title, institution, points, due, run, category, sub in rows
     ]
+
+
+def _talk(room: int, student_id: str, *lines: tuple[str, str]) -> None:
+    """채팅방에서 주고받은 말을 넣는다. "me"는 student_id가, "other"는 상대가 한 말이다."""
+    other_id = chat.room(room, student_id)["other_id"]
+    for i, (who, text) in enumerate(lines):
+        chat.send(room, student_id if who == "me" else other_id, f"story-{i}", text)
 
 
 def test_dump(monkeypatch) -> None:
@@ -139,6 +146,43 @@ def test_dump(monkeypatch) -> None:
     get(f"/community/posts/{mine.json()['id']}")
     for tab in ("written", "commented", "liked"):
         get(f"/community/mine?tab={tab}")
+    # 선배 둘에게 말을 걸었고, 내 로드맵을 본 후배 하나도 말을 걸어 왔다
+    rooms = [
+        client.post("/api/chat/rooms", headers=h, json={"shared_id": row["id"]}).json()["id"]
+        for row in ranking["items"][:2]
+    ]
+    career = {"word": "학기마다 하나씩 만들어 보세요"}
+    share = {"public": True, "outcome": "재학 중", "career": career, "show": {"grades": False, "chat": True}}
+    assert client.put("/api/seniors/me", headers=h, json=share).status_code == 200
+    rooms.append(chat.open_room("2471002", f"{mock_seniors.PREFIX}10"))
+    _talk(
+        rooms[2],
+        "2471002",
+        ("other", "안녕하세요. 2학년 겨울방학에는 뭘 하셨는지 궁금해요."),
+        ("me", "앱을 하나 만들어서 스토어에 올려 봤어요."),
+        ("other", "저도 해 볼게요. 고맙습니다!"),
+    )
+    _talk(
+        rooms[1],
+        "2471002",
+        ("me", "포트폴리오에 수업 과제도 넣으셨나요?"),
+        ("other", "네, 캡스톤 하나랑 과제 두 개를 넣었어요."),
+        ("me", "저도 과제부터 정리해 볼게요."),
+    )
+    _talk(
+        rooms[0],
+        "2471002",
+        ("me", "안녕하세요! 로드맵 잘 봤어요.\n공모전은 언제 처음 나가셨어요?"),
+        ("other", "3학년 여름방학이요."),
+        ("other", "그때 만든 걸 졸업할 때까지 계속 고쳤어요."),
+        ("me", "팀은 어떻게 구하셨어요?"),
+        ("other", "학부 게시판에 올라온 모집 글을 보고 들어갔어요."),
+    )
+    get("/chat/me")
+    out["confirmed"]["GET /chat/me"]["live"] = False  # 스토리북에는 웹소켓을 받을 서버가 없다
+    get("/chat/rooms")
+    for room in rooms:
+        get(f"/chat/rooms/{room}")
     # 스토리가 주소에 넣을 번호
     out["confirmed"]["ids"] = {
         "roadmap": rid,
@@ -146,6 +190,8 @@ def test_dump(monkeypatch) -> None:
         "senior": senior,
         "post": post,
         "my_post": mine.json()["id"],
+        "chat": rooms[0],
+        "junior_chat": rooms[2],
     }
 
     # ---------- 새내기: 온보딩 단계마다의 상태와 화면 데이터 ----------
@@ -175,6 +221,7 @@ def test_dump(monkeypatch) -> None:
     get("/home")
     get("/roadmap")
     get("/onboarding/state")
+    get("/chat/me")
 
     # ---------- 새내기가 하고 싶은 일로 트랙을 찾을 때 (직군 → 하는 일 → 1트랙 → 2트랙) ----------
     hc = sign_in("2771003")

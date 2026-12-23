@@ -99,7 +99,7 @@ kubectl -n coursefit logs deploy/backend
 
 ## 5. 열어 보기
 
-- **운영 서버**: `https://somap.co.kr/api/...`. 도메인을 바꾸려면 DNS를 노드 IP로 맞춘 뒤 `50-ingress.yaml`의 host를 고친다. 인증서를 받으려면 80과 443이 바깥에 열려 있어야 한다.
+- **운영 서버**: `https://somap.co.kr/api/...`. 도메인을 바꾸려면 DNS를 노드 IP로 맞춘 뒤 `50-ingress.yaml`의 host와 `40-backend.yaml`의 `CHAT_SOCKET_URL`을 고친다. 인증서를 받으려면 80과 443이 바깥에 열려 있어야 한다.
 - **도메인이 없으면**(로컬 연습): 포트 포워딩으로 바로 본다.
   ```bash
   kubectl -n coursefit port-forward svc/backend 8000:8000
@@ -127,6 +127,7 @@ ssh -L 3001:localhost:3001 <서버>                                         # �
 - **백엔드 파드는 2개다.** 배포할 때는 새 파드가 준비된 뒤 옛 파드를 내리고, 옛 파드는 꺼지기 전에 10초 기다린다(`preStop`). 서버는 한 대라서 서버 자체가 꺼지면 둘 다 멈춘다.
 - **로그인은 종정시 계정으로만 된다.** `40-backend.yaml`에 `JONGJEONGSI_LOGIN=on`이 들어 있다. 빼면 아무도 로그인할 수 없다.
 - **종정시 세션은 Redis에 있다.** 종정시로 로그인한 학생의 이름·과목·성적은 Redis 메모리에만 있고 디스크에 쓰지 않는다. 백엔드를 다시 올려도 로그인이 유지되지만, Redis 파드가 다시 뜨면 모두 풀린다. 전에 만든 Secret에 `REDIS_PASSWORD`, `REDIS_URL`이 없으면 백엔드와 Redis 파드가 뜨지 않으니 Secret부터 다시 넣는다.
+- **채팅 웹소켓은 브라우저가 이 서버에 바로 붙는다.** 화면은 Vercel에 있고 `/api`는 Vercel을 거쳐 오지만, 웹소켓은 거쳐 오지 못한다. 백엔드가 `CHAT_SOCKET_URL`의 주소를 화면에 알려 준다. 로컬에서는 비워 둔다 (Next.js 개발 서버는 웹소켓도 넘겨준다). 배포할 때 연결이 한 번 끊기고, 화면이 스스로 다시 붙는다.
 - **데이터는 PVC에 남는다.** 백엔드를 다시 올려도 DB 데이터는 유지된다. 지우려면 `kubectl -n coursefit delete pvc data-postgres-0` 후 다시 올린다.
 - **CORS는 아직 로컬용이다.** `app/main.py`의 허용 주소가 `http://localhost:3000`으로 박혀 있다. 프런트를 다른 주소에 올리면 그 주소를 환경 변수로 받도록 고쳐야 브라우저 요청이 막히지 않는다. (별도 작업)
 - **마이그레이션 도구는 없다.** 테이블을 바꾸면 PVC를 지우고 다시 올리거나 직접 `ALTER TABLE` 한다.

@@ -7,8 +7,9 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
 
 from app import monitoring
-from app.api import community, seniors, timetable, timetable_recommend
+from app.api import chat, community, seniors, timetable, timetable_recommend
 from app.api.routes import router
+from app.hub import hub
 from app.kmooc import kmooc
 from app.photos import PhotosUnavailable
 from app.scheduler import scheduler
@@ -26,7 +27,10 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     scheduler.start()
     # K-MOOC 강좌 목록을 미리 받아 둔다 (KMOOC_API_KEY가 있을 때만).
     kmooc.warm()
+    # 다른 백엔드에 붙은 학생이 보낸 채팅을 듣는다 (Redis가 있을 때만).
+    hub.start()
     yield
+    hub.stop()
     scheduler.stop()
 
 
@@ -43,6 +47,7 @@ app.add_middleware(
 app.include_router(router)
 app.include_router(seniors.router)
 app.include_router(community.router)
+app.include_router(chat.router)
 app.include_router(timetable.router)
 app.include_router(timetable_recommend.router)
 

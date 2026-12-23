@@ -31,15 +31,24 @@ TOO_BIG = "사진은 한 장에 10MB까지 올릴 수 있어요."
 
 
 def my_tracks(student: Student, catalog: Catalog) -> list[str]:
-    """글을 쓸 수 있는 트랙: 내 1트랙과 2트랙. 아직 트랙을 정하지 않은 1학년은 없다.
+    """글을 쓸 수 있는 트랙: 내 1트랙과 2트랙."""
+    program = student.program
+    return settled_tracks(
+        (program.track1, program.track2), program.status, student.year, student.admission_unit_id, catalog
+    )
+
+
+def settled_tracks(
+    tracks: tuple[str | None, str | None], status: str, year: int, admission_unit_id: str, catalog: Catalog
+) -> list[str]:
+    """그 학생의 트랙이라고 할 수 있는 것. 아직 트랙을 정하지 않은 1학년은 없다.
 
     온보딩에서 골라 보기만 한 트랙은 내 트랙이 아니다. 다만 학과·전공으로 들어온 학생의 제1전공은 정해져 있다.
     """
-    program = student.program
-    units = [u for u in (program.track1, program.track2) if u in catalog.units]
-    if program.status == "confirmed" or student.year > 1:
+    units = [u for u in tracks if u in catalog.units]
+    if status == "confirmed" or year > 1:
         return units
-    home = catalog.admission_units[student.admission_unit_id]
+    home = catalog.admission_units[admission_unit_id]
     return [u for u in units if home["kind"] in ("department", "major") and u in home["unit_ids"]]
 
 

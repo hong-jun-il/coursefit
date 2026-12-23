@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import cast, func, insert, select
 from sqlalchemy.types import Text
 
-from app import clean_photos, community, db
+from app import chat, clean_photos, community, db
 from app.demo import new_student
 from app.main import app
 from app.photos import PhotosUnavailable, photos
@@ -16,6 +16,7 @@ from app.sessions import RedisSessions
 from app.store import store
 from app.withdraw import GONE
 from tests.students import load
+from tests.test_chat import connected
 from tests.test_community import SENIOR, WRITER, comment, detail, picture, sign_in, upload, write
 
 SENIOR_TRACK = load()[SENIOR].program.track1
@@ -61,6 +62,13 @@ def test_탈퇴하면_학번이_어느_테이블에도_남지_않는다(client):
         now = datetime.now(UTC)
         conn.execute(insert(db.community_report).values(student_id=SENIOR, author_id=WRITER, created_at=now, **report))
         conn.execute(insert(db.timetable).values(student_id=WRITER, term="2026-2", updated_at=now))
+    # 선배와 나눈 채팅, 후배에게서 온 채팅, 서로 한 신고
+    for senior, junior in ((SENIOR, WRITER), (WRITER, SENIOR)):
+        room = chat.open_room(senior, junior)
+        chat.send(room, senior, "a", "안녕하세요")
+        chat.send(room, junior, "a", "네")
+        chat.report(room, SENIOR, "기타", "까닭")
+        chat.report(room, WRITER, "기타", "까닭")
     assert len(traces(WRITER)) > 5
 
     assert leave(client, me).json() == {"ok": True}
@@ -70,8 +78,23 @@ def test_탈퇴하면_학번이_어느_테이블에도_남지_않는다(client):
     assert count(db.community_photo) == 0
     with store.engine.connect() as conn:
         row = conn.execute(select(db.community_report)).mappings().one()
-    assert (row["author_id"], row["snapshot"], row["detail"], row["reason"]) == (GONE, "", None, "기타")
+        chats = conn.execute(select(db.chat_report)).mappings().all()
+    # 신고는 사유와 때만 남고, 내가 한 신고와 채팅방은 지워진다
+    assert len(chats) == 2 and count(db.chat_room) == count(db.chat_message) == 0
+    for left in (row, *chats):
+        assert (left["author_id"], left["snapshot"], left["detail"], left["reason"]) == (GONE, "", None, "기타")
     assert store.get_program(SENIOR) is not None
+
+
+def test_탈퇴하면_상대가_보던_채팅방도_사라진다(client):
+    me, other = sign_in(WRITER), sign_in(SENIOR)
+    room = chat.open_room(SENIOR, WRITER)
+    chat.send(room, SENIOR, "a", "안녕하세요")
+    with connected(client, other) as screen:
+        leave(client, me)
+        assert screen.wait("room") == {"type": "room", "room": room}
+    assert client.get("/api/chat/rooms", headers=other).json() == {"items": []}
+    assert client.get(f"/api/chat/rooms/{room}", headers=other).status_code == 404
 
 
 def test_다른_학생의_답글은_남고_내_댓글은_자리만_남는다(client):

@@ -302,7 +302,8 @@ def test_공개하지_않으면_아무도_볼_수_없다(client):
     empty = client.get("/api/seniors/ranking?scope=all", headers=junior).json()
     assert empty["items"] == []
     settings = client.get("/api/seniors/me", headers=senior).json()
-    assert settings["public"] is False and settings["outcome"] == "재학 중" and settings["show"] == {"grades": False}
+    assert settings["public"] is False and settings["outcome"] == "재학 중"
+    assert settings["show"] == {"grades": False, "chat": True}
     assert client.get("/api/seniors/1", headers=junior).status_code == 404
     assert client.get("/api/seniors/ranking").status_code == 401
 

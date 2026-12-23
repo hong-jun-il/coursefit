@@ -1,10 +1,10 @@
 """탈퇴: 학생의 데이터를 모두 지운다.
 
-학생 행을 지우면 온보딩 답, 로드맵, 담은 비교과, 공개한 로드맵, 커뮤니티 글, 좋아요, 시간표가 함께 지워진다.
+학생 행을 지우면 온보딩 답, 로드맵, 담은 비교과, 공개한 로드맵, 커뮤니티 글, 좋아요, 시간표, 채팅방이 함께 지워진다.
 외래 키로 지워지지 않는 것은 여기서 따로 지운다.
 - 사진 파일. 지우지 못한 것은 기록을 남겨 정리 작업(app/clean_photos.py)이 다시 지운다
 - 다른 학생의 답글이 달린 내 댓글. 답글까지 사라지지 않게 자리만 남기고, 내용과 학번을 지운다
-- 나를 신고한 기록의 학번과 글 내용. 신고 사유와 때만 남는다
+- 나를 신고한 기록의 학번과 글·대화 내용. 신고 사유와 때만 남는다
 - 다른 기기에 남은 로그인 세션 (이름, 이수 과목, 성적이 들어 있다)
 """
 
@@ -15,7 +15,8 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.engine import Connection
 from sqlalchemy.orm import aliased
 
-from app import clean_photos, db
+from app import chat, clean_photos, db
+from app.hub import hub
 from app.sessions import sessions
 from app.store import store
 
@@ -35,8 +36,11 @@ def withdraw(student_id: str) -> None:
         conn.execute(
             update(REPORT).where(REPORT.c.author_id == student_id).values(author_id=GONE, snapshot="", detail=None)
         )
+        chats = chat.forget(conn, student_id, GONE)
         conn.execute(delete(STUDENT).where(STUDENT.c.id == student_id))
         _drop_empty_places(conn, emptied)
+    for other_id, room_id in chats:  # 상대가 보고 있던 화면에서도 채팅방이 사라진다
+        hub.tell(other_id, {"type": "room", "room": room_id})
     sessions.drop_student(student_id)
     clean_photos.remove(photo_ids)
 

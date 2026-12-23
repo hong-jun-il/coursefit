@@ -112,9 +112,11 @@ def test_이름과_이수_과목은_DB에_넣지_않는다(client):
     shared = {"shared_roadmap", "roadmap_save"}
     # 커뮤니티는 학생이 직접 쓴 글과 사진만 담는다
     community = {name for name in db.metadata.tables if name.startswith("community_")}
+    # 채팅은 학생이 직접 보낸 메시지만 담는다
+    chats = {"chat_room", "chat_message", "chat_report"}
     # 개설 강의는 학생과 상관없는 학교 자료다. 시간표에는 학생이 직접 담은 분반만 들어간다
     lectures = {"lecture", "lecture_unit", "timetable", "timetable_lecture"}
-    assert set(db.metadata.tables) == tables | shared | community | lectures
+    assert set(db.metadata.tables) == tables | shared | community | chats | lectures
     with store.engine.connect() as conn:
         assert conn.execute(select(db.shared_roadmap)).first() is None
         assert conn.execute(select(db.timetable)).first() is None
