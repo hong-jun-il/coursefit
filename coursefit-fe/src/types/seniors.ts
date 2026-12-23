@@ -135,6 +135,8 @@ export type SeniorDetail = SeniorCard &
   Marks & {
     /** 내 로드맵인지 (저장·담기를 두지 않는다) */
     mine: boolean;
+    /** 이 선배에게 채팅을 걸 수 있는지. 선배가 "후배 채팅 받기"를 켰을 때만 된다 */
+    chat: boolean;
     /** 지금 내 학년·학기 */
     me: { year: number; term: number };
     terms: SeniorTerm[];
@@ -168,8 +170,8 @@ export type ShareSettings = {
   public: boolean;
   outcome: Outcome;
   career: Career;
-  /** 더 보여줄 것 */
-  show: { grades: boolean };
+  /** 더 보여줄 것: 과목별 성적(grades), 후배 채팅 받기(chat) */
+  show: { grades: boolean; chat: boolean };
 };
 
 export type ShareSettingsView = ShareSettings & {

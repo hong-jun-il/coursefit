@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { CountBadge } from "@/components/ui/CountBadge";
+import { useChatMe } from "@/hooks/useChatMe";
 import { cn } from "@/utils/cn";
 
 /** 주요 메뉴. 데스크톱의 왼쪽 메뉴(SideNav)도 같은 것을 쓴다 */
@@ -61,6 +63,7 @@ export const TABS: { href: string; label: string; icon: ReactNode }[] = [
  */
 export function BottomNav() {
   const pathname = usePathname();
+  const unread = useChatMe()?.unread ?? 0;
   if (pathname === "/" || pathname.startsWith("/onboarding")) return null;
   return (
     <nav
@@ -75,7 +78,7 @@ export function BottomNav() {
             href={tab.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex flex-1 flex-col items-center justify-center gap-1 text-[11.5px] font-bold transition-colors duration-200",
+              "relative flex flex-1 flex-col items-center justify-center gap-1 text-[11.5px] font-bold transition-colors duration-200",
               active ? "text-primary" : "text-hint",
             )}
           >
@@ -95,6 +98,9 @@ export function BottomNav() {
               {tab.icon}
             </svg>
             {tab.label}
+            {tab.href === "/my" && (
+              <CountBadge count={unread} className="absolute top-0 left-[calc(50%+4px)]" />
+            )}
           </Link>
         );
       })}

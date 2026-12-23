@@ -10,6 +10,8 @@ import { SubHeader } from "@/components/layout/SubHeader";
 import { AddButton, Fold, LaneBox, laneRow, Spinner, type Lane } from "@/components/ui";
 import { BackIcon } from "@/components/ui/icons";
 import { LoadError } from "@/components/ui/LoadError";
+import { chatApi } from "@/features/chat/api";
+import { refresh } from "@/features/chat/cache";
 import { roadmapApi } from "@/features/roadmap/api";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { useRequireStudent } from "@/hooks/useRequireStudent";
@@ -148,6 +150,17 @@ function DetailBody({ data }: { data: SeniorDetail }) {
     onError: (e) => toast(errorMessage(e)),
   });
 
+  // 새 로드맵을 고르러 왔을 때는 가져오기에 집중하게 채팅을 두지 않는다
+  const canChat = data.chat && importing === null;
+  const chat = useMutation({
+    mutationFn: () => chatApi.open(data.id),
+    onSuccess: ({ id }) => {
+      void refresh(client, queryKeys.chatMe); // 첫 채팅방이면 이때부터 웹소켓을 연다
+      router.push(`/my/chats/${id}?from=senior`);
+    },
+    onError: (e) => toast(errorMessage(e)),
+  });
+
   const desktop = useIsDesktop();
   if (desktop) {
     // 데스크톱 (시안 8d-1): 위에 소개 카드, 아래에 학년별 네 칸. 저장과 가져오기는 오른쪽 위에 둔다
@@ -179,12 +192,24 @@ function DetailBody({ data }: { data: SeniorDetail }) {
                 onClick={() => save.mutate(!data.saved)}
                 className={cn(
                   "press flex h-10 items-center gap-[7px] rounded-xl px-4 text-[15px] font-bold",
-                  importing === null ? "bg-primary text-white" : "text-primary-strong bg-white",
+                  importing === null && !canChat
+                    ? "bg-primary text-white"
+                    : "text-primary-strong bg-white",
                 )}
               >
                 <BookmarkIcon filled={data.saved} className="size-[18px]" />
                 저장 <span className="tabular-nums">{data.saved_count}</span>
               </button>
+              {canChat && (
+                <button
+                  type="button"
+                  onClick={() => chat.mutate()}
+                  disabled={chat.isPending}
+                  className="bg-primary press flex h-10 items-center rounded-xl px-4 text-[15px] font-bold text-white disabled:opacity-60"
+                >
+                  채팅하기
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -428,7 +453,7 @@ function DetailBody({ data }: { data: SeniorDetail }) {
             onClick={() => save.mutate(!data.saved)}
             className={cn(
               "press flex h-14 items-center justify-center gap-[7px] rounded-2xl text-[15px] font-bold",
-              importing === null
+              importing === null && !canChat
                 ? "bg-primary flex-1 text-white"
                 : "bg-surface text-primary-strong flex-none px-4",
             )}
@@ -445,6 +470,16 @@ function DetailBody({ data }: { data: SeniorDetail }) {
               className="bg-primary press flex h-14 flex-1 items-center justify-center rounded-2xl text-[15px] font-bold text-white disabled:opacity-60"
             >
               내 로드맵으로 가져오기
+            </button>
+          )}
+          {canChat && (
+            <button
+              type="button"
+              onClick={() => chat.mutate()}
+              disabled={chat.isPending}
+              className="bg-primary press flex h-14 flex-1 items-center justify-center rounded-2xl text-[15px] font-bold text-white disabled:opacity-60"
+            >
+              채팅하기
             </button>
           )}
         </BottomBar>

@@ -37,6 +37,11 @@ export const queryKeys = {
   communityMine: (tab: string) => ["community", "mine", tab] as const,
   communityMe: ["community", "me"] as const,
   communityNickname: (name: string) => ["community", "nickname", name] as const,
+  // chat으로 시작하므로, 웹소켓이 다시 붙은 뒤 chat을 다시 받게 하면 놓친 것이 모두 채워진다
+  chat: ["chat"] as const,
+  chatMe: ["chat", "me"] as const,
+  chatRooms: ["chat", "rooms"] as const,
+  chatRoom: (id: number) => ["chat", "room", id] as const,
   // timetable로 시작하므로, 담거나 뺀 뒤 timetable을 다시 받게 하면 내 시간표와 강의 목록이 함께 새로워진다
   timetable: ["timetable"] as const,
   timetableView: (term: string | null) => ["timetable", "view", term] as const,

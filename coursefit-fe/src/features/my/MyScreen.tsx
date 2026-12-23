@@ -1,12 +1,14 @@
 "use client";
 
 import { AnimatePresence } from "motion/react";
+import Link from "next/link";
 import { useState } from "react";
-import { Intro, Rise } from "@/components/ui";
+import { CountBadge, Intro, Rise } from "@/components/ui";
 import { LoadError } from "@/components/ui/LoadError";
 import { NicknameSheet, useCommunityMe } from "@/features/community/components/Nickname";
 import { AvatarButton, ProfilePhotoSheet } from "@/features/community/components/ProfilePhoto";
 import { MineList } from "@/features/community/components/MineList";
+import { useChatMe } from "@/hooks/useChatMe";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { useMe } from "@/hooks/useMe";
 import type { StudentBrief } from "@/types/onboarding";
@@ -170,6 +172,7 @@ function MySkeleton() {
 export function MyScreen() {
   const { data, error } = useMe();
   const community = useCommunityMe();
+  const unread = useChatMe()?.unread ?? 0;
   const [renaming, setRenaming] = useState(false);
   const [picking, setPicking] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -250,6 +253,13 @@ export function MyScreen() {
                   >
                     닉네임 바꾸기
                   </button>
+                  <Link
+                    href="/my/chats"
+                    className="press bg-surface flex h-10 flex-none items-center gap-1.5 rounded-xl px-4 text-sm font-bold"
+                  >
+                    채팅
+                    <CountBadge count={unread} />
+                  </Link>
                 </div>
                 <MineList wide />
               </section>
@@ -270,6 +280,7 @@ export function MyScreen() {
                   onClick={() => community.data && setRenaming(true)}
                 />
                 <LinkRow href="/community/mine" label="내 글" />
+                <LinkRow href="/my/chats" label="채팅" unread={unread} />
               </SettingsCard>
             </Rise>
             <Rise>{account}</Rise>

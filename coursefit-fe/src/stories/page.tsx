@@ -1,5 +1,6 @@
 import type { Decorator, Parameters } from "@storybook/nextjs-vite";
-import { Suspense } from "react";
+import { Fragment, Suspense } from "react";
+import ChatsLayout from "@/app/(sub)/my/chats/layout";
 import OnboardingLayout from "@/app/onboarding/layout";
 import { Providers } from "@/app/providers";
 import { BottomNav } from "@/components/layout/BottomNav";
@@ -35,15 +36,18 @@ export function route(pathname: string, options: RouteOptions = {}): Parameters 
   };
 }
 
-/** 앱의 틀(app/layout.tsx)과 같게 감싼다: 화면 틀, 하단 네브바, 서버 상태 캐시. 온보딩은 온보딩 헤더를 얹는다. */
+/** 앱의 틀(app/layout.tsx)과 같게 감싼다: 화면 틀, 하단 네브바, 서버 상태 캐시. 온보딩은 온보딩 헤더를, 채팅은 채팅 목록을 얹는다. */
 const frame: Decorator = (Story, context) => {
   const pathname: string = context.parameters.nextjs?.navigation?.pathname ?? "/";
-  const screen = pathname.startsWith("/onboarding") ? (
-    <OnboardingLayout>
+  const Layout = pathname.startsWith("/onboarding")
+    ? OnboardingLayout
+    : pathname.startsWith("/my/chats")
+      ? ChatsLayout
+      : Fragment;
+  const screen = (
+    <Layout>
       <Story />
-    </OnboardingLayout>
-  ) : (
-    <Story />
+    </Layout>
   );
   return (
     // 스토리마다 캐시를 새로 만든다

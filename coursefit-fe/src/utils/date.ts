@@ -14,6 +14,13 @@ const timeParts = new Intl.DateTimeFormat("ko-KR", {
   hourCycle: "h23",
 });
 
+const clockParts = new Intl.DateTimeFormat("ko-KR", {
+  timeZone: KST,
+  hour: "numeric",
+  minute: "2-digit",
+  hour12: true,
+});
+
 function pick(parts: Intl.DateTimeFormatPart[], type: Intl.DateTimeFormatPartTypes): string {
   return parts.find((p) => p.type === type)?.value ?? "";
 }
@@ -30,11 +37,36 @@ export function timeLabel(iso: string): string {
   return `${pick(parts, "hour")}:${pick(parts, "minute")}`;
 }
 
+/** 날짜를 "2026.12.12"로. 한국 시간 기준이다. */
+function dateLabel(iso: string): string {
+  const parts = dayParts.formatToParts(new Date(iso));
+  return `${pick(parts, "year")}.${pick(parts, "month")}.${pick(parts, "day")}`;
+}
+
 /** 날짜와 시각을 "2026.12.12 09:24"로. 한국 시간 기준이다 (커뮤니티 글 상세). */
 export function dateTimeLabel(iso: string): string {
-  const date = new Date(iso);
-  const day = dayParts.formatToParts(date);
-  return `${pick(day, "year")}.${pick(day, "month")}.${pick(day, "day")} ${timeLabel(iso)}`;
+  return `${dateLabel(iso)} ${timeLabel(iso)}`;
+}
+
+/** 한국 날짜로 며칠 전인지. 오늘이면 0이다. 한국은 늘 UTC보다 9시간 빠르다. */
+function daysAgo(iso: string): number {
+  const day = (ms: number) => Math.floor((ms + 9 * 3_600_000) / 86_400_000);
+  return day(Date.now()) - day(Date.parse(iso));
+}
+
+/** 채팅 목록의 시각 (시안 4c-4): 오늘이면 "오전 9:05", 그 앞은 "어제", "3일 전", "2026.12.12". */
+export function lastTalkLabel(iso: string): string {
+  const days = daysAgo(iso);
+  if (days < 1) return clockParts.format(new Date(iso));
+  if (days === 1) return "어제";
+  return days < 7 ? `${days}일 전` : dateLabel(iso);
+}
+
+/** 메시지 아래의 시각 (시안 4c-6): "오늘 오전 9:05", "어제 오후 3:12", "2026.12.12 오후 3:12". */
+export function sentAtLabel(iso: string): string {
+  const days = daysAgo(iso);
+  const day = days < 1 ? "오늘" : days === 1 ? "어제" : dateLabel(iso);
+  return `${day} ${clockParts.format(new Date(iso))}`;
 }
 
 /** "2026-12-02"를 "2026.12.02"로. 학교 게시판의 표기와 같다. */

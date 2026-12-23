@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MotionConfig } from "motion/react";
 import { Suspense, useState, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/Toaster";
+import { ChatLink } from "@/features/chat/ChatLink";
 
 /** 앱 전체에 서버 상태 캐시(TanStack Query)와 모션 설정을 제공한다. */
 export function Providers({ children }: { children: ReactNode }) {
@@ -20,6 +21,7 @@ export function Providers({ children }: { children: ReactNode }) {
         {children}
         {/* 지금 주소를 읽으므로 Suspense로 감싼다 */}
         <Suspense fallback={null}>
+          <ChatLink />
           <Toaster />
         </Suspense>
       </MotionConfig>

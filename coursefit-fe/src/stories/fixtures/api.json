@@ -57,7 +57,7 @@
     ],
     "current": null,
     "completed": true,
-    "completed_at": "2026-12-19T14:11:48+00:00"
+    "completed_at": "2026-12-22T05:53:02+00:00"
    },
    "roadmaps": [
     {
@@ -216,7 +216,7 @@
    ],
    "current": null,
    "completed": true,
-   "completed_at": "2026-12-19T14:11:48+00:00"
+   "completed_at": "2026-12-22T05:53:02+00:00"
   },
   "GET /home": {
    "student": {
@@ -3623,14 +3623,27 @@
    },
    "items": [
     {
+     "id": 1,
+     "title": "자기소개서 특강",
+     "url": "https://example.test/programs/1",
+     "institution": "진로취업지원팀",
+     "points": 30,
+     "apply_end": "2026-12-22T23:00:00+09:00",
+     "run_start": "2026-12-25T13:00:00+09:00",
+     "run_end": "2026-12-25T15:00:00+09:00",
+     "open": true,
+     "d_day": 0,
+     "saved": false
+    },
+    {
      "id": 2,
      "title": "AI 시대의 지식재산권 쟁점",
      "url": "https://example.test/programs/2",
      "institution": "교육혁신처",
      "points": 10,
-     "apply_end": "2026-12-21T23:00:00+09:00",
-     "run_start": "2026-12-24T13:00:00+09:00",
-     "run_end": "2026-12-24T15:00:00+09:00",
+     "apply_end": "2026-12-24T23:00:00+09:00",
+     "run_start": "2026-12-27T13:00:00+09:00",
+     "run_end": "2026-12-27T15:00:00+09:00",
      "open": true,
      "d_day": 2,
      "saved": false
@@ -3641,7 +3654,7 @@
      "url": "https://example.test/programs/4",
      "institution": "교수학습지원센터",
      "points": 20,
-     "apply_end": "2026-12-25T23:00:00+09:00",
+     "apply_end": "2026-12-28T23:00:00+09:00",
      "run_start": null,
      "run_end": null,
      "open": true,
@@ -3654,9 +3667,9 @@
      "url": "https://example.test/programs/5",
      "institution": "SW중심대학사업단",
      "points": 40,
-     "apply_end": "2026-12-28T23:00:00+09:00",
-     "run_start": "2027-01-18T13:00:00+09:00",
-     "run_end": "2027-01-18T15:00:00+09:00",
+     "apply_end": "2026-12-31T23:00:00+09:00",
+     "run_start": "2027-01-21T13:00:00+09:00",
+     "run_end": "2027-01-21T15:00:00+09:00",
      "open": true,
      "d_day": 9,
      "saved": false
@@ -3667,9 +3680,9 @@
      "url": "https://example.test/programs/3",
      "institution": "컴퓨터공학부",
      "points": 50,
-     "apply_end": "2026-12-31T23:00:00+09:00",
-     "run_start": "2027-01-08T13:00:00+09:00",
-     "run_end": "2027-01-08T15:00:00+09:00",
+     "apply_end": "2027-01-03T23:00:00+09:00",
+     "run_start": "2027-01-11T13:00:00+09:00",
+     "run_end": "2027-01-11T15:00:00+09:00",
      "open": true,
      "d_day": 12,
      "saved": true
@@ -3680,15 +3693,15 @@
      "url": "https://example.test/programs/6",
      "institution": "국제교류원",
      "points": 30,
-     "apply_end": "2027-01-03T23:00:00+09:00",
-     "run_start": "2027-01-28T13:00:00+09:00",
-     "run_end": "2027-01-28T15:00:00+09:00",
+     "apply_end": "2027-01-06T23:00:00+09:00",
+     "run_start": "2027-01-31T13:00:00+09:00",
+     "run_end": "2027-01-31T15:00:00+09:00",
      "open": true,
      "d_day": 15,
      "saved": false
     }
    ],
-   "updated_at": "2026-12-19T23:11:48+09:00"
+   "updated_at": "2026-12-22T14:53:02+09:00"
   },
   "GET /programs?filter=closing": {
    "points": {
@@ -3700,14 +3713,27 @@
    },
    "items": [
     {
+     "id": 1,
+     "title": "자기소개서 특강",
+     "url": "https://example.test/programs/1",
+     "institution": "진로취업지원팀",
+     "points": 30,
+     "apply_end": "2026-12-22T23:00:00+09:00",
+     "run_start": "2026-12-25T13:00:00+09:00",
+     "run_end": "2026-12-25T15:00:00+09:00",
+     "open": true,
+     "d_day": 0,
+     "saved": false
+    },
+    {
      "id": 2,
      "title": "AI 시대의 지식재산권 쟁점",
      "url": "https://example.test/programs/2",
      "institution": "교육혁신처",
      "points": 10,
-     "apply_end": "2026-12-21T23:00:00+09:00",
-     "run_start": "2026-12-24T13:00:00+09:00",
-     "run_end": "2026-12-24T15:00:00+09:00",
+     "apply_end": "2026-12-24T23:00:00+09:00",
+     "run_start": "2026-12-27T13:00:00+09:00",
+     "run_end": "2026-12-27T15:00:00+09:00",
      "open": true,
      "d_day": 2,
      "saved": false
@@ -3718,7 +3744,7 @@
      "url": "https://example.test/programs/4",
      "institution": "교수학습지원센터",
      "points": 20,
-     "apply_end": "2026-12-25T23:00:00+09:00",
+     "apply_end": "2026-12-28T23:00:00+09:00",
      "run_start": null,
      "run_end": null,
      "open": true,
@@ -3726,7 +3752,7 @@
      "saved": false
     }
    ],
-   "updated_at": "2026-12-19T23:11:48+09:00"
+   "updated_at": "2026-12-22T14:53:02+09:00"
   },
   "GET /programs?filter=saved": {
    "points": {
@@ -3743,15 +3769,15 @@
      "url": "https://example.test/programs/3",
      "institution": "컴퓨터공학부",
      "points": 50,
-     "apply_end": "2026-12-31T23:00:00+09:00",
-     "run_start": "2027-01-08T13:00:00+09:00",
-     "run_end": "2027-01-08T15:00:00+09:00",
+     "apply_end": "2027-01-03T23:00:00+09:00",
+     "run_start": "2027-01-11T13:00:00+09:00",
+     "run_end": "2027-01-11T15:00:00+09:00",
      "open": true,
      "d_day": 12,
      "saved": true
     }
    ],
-   "updated_at": "2026-12-19T23:11:48+09:00"
+   "updated_at": "2026-12-22T14:53:02+09:00"
   },
   "GET /programs/1": {
    "points": {
@@ -3771,9 +3797,9 @@
     "category": "진로·취업",
     "subcategory": "특강",
     "points": 30,
-    "apply_end": "2026-12-19T23:00:00+09:00",
-    "run_start": "2026-12-22T13:00:00+09:00",
-    "run_end": "2026-12-22T15:00:00+09:00",
+    "apply_end": "2026-12-22T23:00:00+09:00",
+    "run_start": "2026-12-25T13:00:00+09:00",
+    "run_end": "2026-12-25T15:00:00+09:00",
     "place": null,
     "target": null,
     "target_limits": [],
@@ -3784,7 +3810,7 @@
     ],
     "cover_url": null,
     "poster_url": null,
-    "open": false,
+    "open": true,
     "d_day": 0,
     "saved": false
    },
@@ -3904,7 +3930,7 @@
       "more": 2
      },
      "saved": false,
-     "published_at": "2026-12-05"
+     "published_at": "2026-12-08"
     },
     {
      "id": 34,
@@ -3941,7 +3967,7 @@
       "more": 1
      },
      "saved": false,
-     "published_at": "2026-12-04"
+     "published_at": "2026-12-07"
     },
     {
      "id": 33,
@@ -3978,7 +4004,7 @@
       "more": 0
      },
      "saved": false,
-     "published_at": "2026-12-03"
+     "published_at": "2026-12-06"
     },
     {
      "id": 32,
@@ -4015,7 +4041,7 @@
       "more": 1
      },
      "saved": false,
-     "published_at": "2026-12-02"
+     "published_at": "2026-12-05"
     },
     {
      "id": 31,
@@ -4052,7 +4078,7 @@
       "more": 4
      },
      "saved": false,
-     "published_at": "2026-12-01"
+     "published_at": "2026-12-04"
     },
     {
      "id": 30,
@@ -4089,7 +4115,7 @@
       "more": 3
      },
      "saved": false,
-     "published_at": "2026-11-30"
+     "published_at": "2026-12-03"
     },
     {
      "id": 29,
@@ -4126,7 +4152,7 @@
       "more": 2
      },
      "saved": false,
-     "published_at": "2026-11-29"
+     "published_at": "2026-12-02"
     }
    ]
   },
@@ -4169,7 +4195,7 @@
       "more": 0
      },
      "saved": false,
-     "published_at": "2026-11-21"
+     "published_at": "2026-11-24"
     },
     {
      "id": 2,
@@ -4208,7 +4234,7 @@
       "more": 5
      },
      "saved": false,
-     "published_at": "2026-11-22"
+     "published_at": "2026-11-25"
     },
     {
      "id": 3,
@@ -4244,7 +4270,7 @@
       "more": 0
      },
      "saved": false,
-     "published_at": "2026-11-23"
+     "published_at": "2026-11-26"
     },
     {
      "id": 4,
@@ -4285,7 +4311,7 @@
       "more": 1
      },
      "saved": false,
-     "published_at": "2026-11-24"
+     "published_at": "2026-11-27"
     },
     {
      "id": 5,
@@ -4322,7 +4348,7 @@
       "more": 3
      },
      "saved": false,
-     "published_at": "2026-11-25"
+     "published_at": "2026-11-28"
     },
     {
      "id": 6,
@@ -4357,7 +4383,7 @@
       "more": 0
      },
      "saved": false,
-     "published_at": "2026-11-26"
+     "published_at": "2026-11-29"
     },
     {
      "id": 7,
@@ -4397,7 +4423,7 @@
       "more": 3
      },
      "saved": false,
-     "published_at": "2026-11-27"
+     "published_at": "2026-11-30"
     },
     {
      "id": 8,
@@ -4434,7 +4460,7 @@
       "more": 0
      },
      "saved": false,
-     "published_at": "2026-11-28"
+     "published_at": "2026-12-01"
     },
     {
      "id": 9,
@@ -4471,7 +4497,7 @@
       "more": 1
      },
      "saved": false,
-     "published_at": "2026-11-29"
+     "published_at": "2026-12-02"
     },
     {
      "id": 29,
@@ -4508,7 +4534,7 @@
       "more": 2
      },
      "saved": false,
-     "published_at": "2026-11-29"
+     "published_at": "2026-12-02"
     },
     {
      "id": 10,
@@ -4547,7 +4573,7 @@
       "more": 0
      },
      "saved": false,
-     "published_at": "2026-11-30"
+     "published_at": "2026-12-03"
     },
     {
      "id": 30,
@@ -4584,7 +4610,7 @@
       "more": 3
      },
      "saved": false,
-     "published_at": "2026-11-30"
+     "published_at": "2026-12-03"
     },
     {
      "id": 11,
@@ -4624,7 +4650,7 @@
       "more": 0
      },
      "saved": false,
-     "published_at": "2026-12-01"
+     "published_at": "2026-12-04"
     },
     {
      "id": 31,
@@ -4661,7 +4687,7 @@
       "more": 4
      },
      "saved": false,
-     "published_at": "2026-12-01"
+     "published_at": "2026-12-04"
     },
     {
      "id": 12,
@@ -4702,7 +4728,7 @@
       "more": 0
      },
      "saved": false,
-     "published_at": "2026-12-02"
+     "published_at": "2026-12-05"
     },
     {
      "id": 32,
@@ -4739,7 +4765,7 @@
       "more": 1
      },
      "saved": false,
-     "published_at": "2026-12-02"
+     "published_at": "2026-12-05"
     },
     {
      "id": 13,
@@ -4776,7 +4802,7 @@
       "more": 4
      },
      "saved": false,
-     "published_at": "2026-12-03"
+     "published_at": "2026-12-06"
     },
     {
      "id": 33,
@@ -4813,7 +4839,7 @@
       "more": 0
      },
      "saved": false,
-     "published_at": "2026-12-03"
+     "published_at": "2026-12-06"
     },
     {
      "id": 14,
@@ -4852,7 +4878,7 @@
       "more": 2
      },
      "saved": false,
-     "published_at": "2026-12-04"
+     "published_at": "2026-12-07"
     },
     {
      "id": 34,
@@ -4889,7 +4915,7 @@
       "more": 1
      },
      "saved": false,
-     "published_at": "2026-12-04"
+     "published_at": "2026-12-07"
     }
    ]
   },
@@ -4931,7 +4957,7 @@
       "more": 0
      },
      "saved": false,
-     "published_at": "2026-11-21"
+     "published_at": "2026-11-24"
     },
     {
      "id": 1,
@@ -4968,7 +4994,7 @@
       "more": 0
      },
      "saved": false,
-     "published_at": "2026-11-21"
+     "published_at": "2026-11-24"
     },
     {
      "id": 16,
@@ -5001,7 +5027,7 @@
       "more": 0
      },
      "saved": false,
-     "published_at": "2026-11-22"
+     "published_at": "2026-11-25"
     },
     {
      "id": 2,
@@ -5040,7 +5066,7 @@
       "more": 5
      },
      "saved": false,
-     "published_at": "2026-11-22"
+     "published_at": "2026-11-25"
     },
     {
      "id": 3,
@@ -5076,7 +5102,7 @@
       "more": 0
      },
      "saved": false,
-     "published_at": "2026-11-23"
+     "published_at": "2026-11-26"
     },
     {
      "id": 17,
@@ -5109,7 +5135,7 @@
       "more": 0
      },
      "saved": false,
-     "published_at": "2026-11-23"
+     "published_at": "2026-11-26"
     },
     {
      "id": 18,
@@ -5147,7 +5173,7 @@
       "more": 3
      },
      "saved": false,
-     "published_at": "2026-11-24"
+     "published_at": "2026-11-27"
     },
     {
      "id": 4,
@@ -5188,7 +5214,7 @@
       "more": 1
      },
      "saved": false,
-     "published_at": "2026-11-24"
+     "published_at": "2026-11-27"
     },
     {
      "id": 19,
@@ -5215,7 +5241,7 @@
       "more": 0
      },
      "saved": false,
-     "published_at": "2026-11-25"
+     "published_at": "2026-11-28"
     },
     {
      "id": 20,
@@ -5256,7 +5282,7 @@
       "more": 0
      },
      "saved": false,
-     "published_at": "2026-11-26"
+     "published_at": "2026-11-29"
     },
     {
      "id": 5,
@@ -5293,7 +5319,7 @@
       "more": 3
      },
      "saved": false,
-     "published_at": "2026-11-25"
+     "published_at": "2026-11-28"
     },
     {
      "id": 21,
@@ -5330,7 +5356,7 @@
       "more": 1
      },
      "saved": false,
-     "published_at": "2026-11-27"
+     "published_at": "2026-11-30"
     },
     {
      "id": 22,
@@ -5368,7 +5394,7 @@
       "more": 3
      },
      "saved": false,
-     "published_at": "2026-11-28"
+     "published_at": "2026-12-01"
     },
     {
      "id": 6,
@@ -5403,7 +5429,7 @@
       "more": 0
      },
      "saved": false,
-     "published_at": "2026-11-26"
+     "published_at": "2026-11-29"
     },
     {
      "id": 23,
@@ -5443,7 +5469,7 @@
       "more": 2
      },
      "saved": false,
-     "published_at": "2026-11-29"
+     "published_at": "2026-12-02"
     },
     {
      "id": 24,
@@ -5480,7 +5506,7 @@
       "more": 0
      },
      "saved": false,
-     "published_at": "2026-11-30"
+     "published_at": "2026-12-03"
     },
     {
      "id": 7,
@@ -5520,7 +5546,7 @@
       "more": 3
      },
      "saved": false,
-     "published_at": "2026-11-27"
+     "published_at": "2026-11-30"
     },
     {
      "id": 25,
@@ -5557,7 +5583,7 @@
       "more": 1
      },
      "saved": false,
-     "published_at": "2026-12-01"
+     "published_at": "2026-12-04"
     },
     {
      "id": 26,
@@ -5595,7 +5621,7 @@
       "more": 1
      },
      "saved": false,
-     "published_at": "2026-12-02"
+     "published_at": "2026-12-05"
     },
     {
      "id": 8,
@@ -5632,7 +5658,7 @@
       "more": 0
      },
      "saved": false,
-     "published_at": "2026-11-28"
+     "published_at": "2026-12-01"
     }
    ]
   },
@@ -5674,7 +5700,7 @@
      "have": true,
      "takeable": false,
      "source": {
-      "id": 34,
+      "id": 29,
       "index": 1
      }
     },
@@ -5685,7 +5711,7 @@
      "have": true,
      "takeable": false,
      "source": {
-      "id": 34,
+      "id": 29,
       "index": 0
      }
     },
@@ -5696,8 +5722,8 @@
      "have": false,
      "takeable": true,
      "source": {
-      "id": 34,
-      "index": 2
+      "id": 30,
+      "index": 4
      }
     },
     {
@@ -5707,8 +5733,8 @@
      "have": true,
      "takeable": false,
      "source": {
-      "id": 35,
-      "index": 4
+      "id": 30,
+      "index": 3
      }
     },
     {
@@ -5718,8 +5744,8 @@
      "have": false,
      "takeable": true,
      "source": {
-      "id": 34,
-      "index": 3
+      "id": 30,
+      "index": 2
      }
     }
    ],
@@ -5731,7 +5757,7 @@
      "have": false,
      "takeable": true,
      "source": {
-      "id": 35,
+      "id": 30,
       "index": 5
      }
     },
@@ -5742,8 +5768,8 @@
      "have": false,
      "takeable": true,
      "source": {
-      "id": 34,
-      "index": 4
+      "id": 30,
+      "index": 6
      }
     }
    ]
@@ -5785,8 +5811,8 @@
      "have": true,
      "takeable": false,
      "source": {
-      "id": 35,
-      "index": 0
+      "id": 29,
+      "index": 1
      }
     },
     {
@@ -5796,8 +5822,8 @@
      "have": true,
      "takeable": false,
      "source": {
-      "id": 35,
-      "index": 1
+      "id": 29,
+      "index": 0
      }
     },
     {
@@ -5807,8 +5833,8 @@
      "have": true,
      "takeable": false,
      "source": {
-      "id": 35,
-      "index": 4
+      "id": 30,
+      "index": 3
      }
     },
     {
@@ -5818,8 +5844,8 @@
      "have": false,
      "takeable": true,
      "source": {
-      "id": 35,
-      "index": 2
+      "id": 30,
+      "index": 4
      }
     },
     {
@@ -5842,7 +5868,7 @@
      "have": false,
      "takeable": true,
      "source": {
-      "id": 35,
+      "id": 30,
       "index": 5
      }
     },
@@ -5853,7 +5879,7 @@
      "have": false,
      "takeable": true,
      "source": {
-      "id": 35,
+      "id": 30,
       "index": 6
      }
     }
@@ -6057,7 +6083,7 @@
       "시각디자인트랙"
      ],
      "takeable": 24,
-     "saved_at": "2026-12-19"
+     "saved_at": "2026-12-22"
     }
    ]
   },
@@ -6078,6 +6104,7 @@
     "시각디자인트랙"
    ],
    "mine": false,
+   "chat": true,
    "me": {
     "year": 3,
     "term": 2
@@ -6431,7 +6458,8 @@
     "picks": []
    },
    "show": {
-    "grades": false
+    "grades": false,
+    "chat": true
    },
    "roadmaps": [
     {
@@ -6912,7 +6940,7 @@
    ]
   },
   "GET /community/me": {
-   "nickname": "배고픈 나무늘보",
+   "nickname": "노련한 미어캣",
    "avatar_url": null,
    "author": "24학번",
    "changeable_at": null
@@ -6928,8 +6956,8 @@
      "title": "모바일프로그래밍 과제 팁 공유해요",
      "excerpt": "안드로이드 스튜디오 에뮬레이터가 느리면 실제 폰을 USB로 연결해서 돌려 보세요. 빌드 시간이 절반으로 줄어요. 과제는 화면 설계부터 먼저 그려 두면 훨씬 편해요.",
      "author": "20학번",
-     "nickname": "엉뚱한 판다",
-     "created_at": "2026-12-17T11:11:48.820815+00:00",
+     "nickname": "바쁜 알파카",
+     "created_at": "2026-12-20T02:53:01.962129+00:00",
      "comments": 3,
      "likes": 6,
      "photo_url": null,
@@ -6944,8 +6972,8 @@
      "title": "빅데이터 트랙 자격증 순서 추천",
      "excerpt": "SQLD → ADsP → 정보처리기사 순서로 땄는데 수업 내용이랑 겹쳐서 준비가 수월했어요.",
      "author": "20학번",
-     "nickname": "조용한 판다",
-     "created_at": "2026-12-16T11:11:48.820815+00:00",
+     "nickname": "냉철한 알파카",
+     "created_at": "2026-12-19T02:53:01.962129+00:00",
      "comments": 2,
      "likes": 5,
      "photo_url": null,
@@ -6963,7 +6991,7 @@
      "excerpt": "공공데이터로 할지 크롤링으로 할지 고민 중이에요. 다들 어떤 주제로 하셨나요?",
      "author": "22학번",
      "nickname": null,
-     "created_at": "2026-12-19T11:11:48.820815+00:00",
+     "created_at": "2026-12-22T02:53:01.962129+00:00",
      "comments": 1,
      "likes": 1,
      "photo_url": null,
@@ -6978,8 +7006,8 @@
      "title": "빅데이터 트랙 자격증 순서 추천",
      "excerpt": "SQLD → ADsP → 정보처리기사 순서로 땄는데 수업 내용이랑 겹쳐서 준비가 수월했어요.",
      "author": "20학번",
-     "nickname": "조용한 판다",
-     "created_at": "2026-12-16T11:11:48.820815+00:00",
+     "nickname": "냉철한 알파카",
+     "created_at": "2026-12-19T02:53:01.962129+00:00",
      "comments": 2,
      "likes": 5,
      "photo_url": null,
@@ -6994,8 +7022,8 @@
      "title": "앱 개발 동아리 같이 하실 분",
      "excerpt": "방학 동안 작은 앱 하나 출시해 보려고 해요. 기획 1명, 개발 2명 정도 생각하고 있어요.",
      "author": "22학번",
-     "nickname": "의젓한 오징어",
-     "created_at": "2026-12-14T11:11:48.820815+00:00",
+     "nickname": "냉철한 너구리",
+     "created_at": "2026-12-17T02:53:01.962129+00:00",
      "comments": 1,
      "likes": 2,
      "photo_url": null,
@@ -7011,7 +7039,7 @@
      "excerpt": "전공선택을 몇 개 넣을지 고민이에요. 캡스톤 준비도 같이 하려니까 학점이 부담되네요.",
      "author": "21학번",
      "nickname": null,
-     "created_at": "2026-12-18T11:11:48.820815+00:00",
+     "created_at": "2026-12-21T02:53:01.962129+00:00",
      "comments": 2,
      "likes": 3,
      "photo_url": null,
@@ -7026,8 +7054,8 @@
      "title": "모바일프로그래밍 과제 팁 공유해요",
      "excerpt": "안드로이드 스튜디오 에뮬레이터가 느리면 실제 폰을 USB로 연결해서 돌려 보세요. 빌드 시간이 절반으로 줄어요. 과제는 화면 설계부터 먼저 그려 두면 훨씬 편해요.",
      "author": "20학번",
-     "nickname": "엉뚱한 판다",
-     "created_at": "2026-12-17T11:11:48.820815+00:00",
+     "nickname": "바쁜 알파카",
+     "created_at": "2026-12-20T02:53:01.962129+00:00",
      "comments": 3,
      "likes": 6,
      "photo_url": null,
@@ -7046,7 +7074,7 @@
    "excerpt": "공공데이터로 할지 크롤링으로 할지 고민 중이에요. 다들 어떤 주제로 하셨나요?",
    "author": "22학번",
    "nickname": null,
-   "created_at": "2026-12-19T11:11:48.820815+00:00",
+   "created_at": "2026-12-22T02:53:01.962129+00:00",
    "comments": 1,
    "likes": 1,
    "photo_url": null,
@@ -7063,12 +7091,12 @@
      "id": 9,
      "deleted": false,
      "author": "21학번",
-     "nickname": "수줍은 두루미",
+     "nickname": "진지한 올빼미",
      "avatar_url": null,
      "by_writer": false,
      "mine": false,
      "body": "공공데이터포털이 정리가 잘 돼 있어서 시작하기 좋아요",
-     "created_at": "2026-12-19T11:31:48.820815+00:00",
+     "created_at": "2026-12-22T03:13:01.962129+00:00",
      "likes": 0,
      "liked": false,
      "replies": []
@@ -7084,8 +7112,8 @@
    "title": "캡스톤 팀원 구해요",
    "excerpt": "모바일 앱 주제로 같이 할 분 찾아요.",
    "author": "24학번",
-   "nickname": "배고픈 나무늘보",
-   "created_at": "2026-12-19T14:11:49.167175+00:00",
+   "nickname": "노련한 미어캣",
+   "created_at": "2026-12-22T05:53:02.306912+00:00",
    "comments": 0,
    "likes": 0,
    "photo_url": null,
@@ -7110,8 +7138,8 @@
      "title": "캡스톤 팀원 구해요",
      "excerpt": "모바일 앱 주제로 같이 할 분 찾아요.",
      "author": "24학번",
-     "nickname": "배고픈 나무늘보",
-     "created_at": "2026-12-19T14:11:49.167175+00:00",
+     "nickname": "노련한 미어캣",
+     "created_at": "2026-12-22T05:53:02.306912+00:00",
      "comments": 0,
      "likes": 0,
      "photo_url": null,
@@ -7133,7 +7161,7 @@
      "excerpt": "공공데이터로 할지 크롤링으로 할지 고민 중이에요. 다들 어떤 주제로 하셨나요?",
      "author": "22학번",
      "nickname": null,
-     "created_at": "2026-12-19T11:11:48.820815+00:00",
+     "created_at": "2026-12-22T02:53:01.962129+00:00",
      "comments": 2,
      "likes": 2,
      "photo_url": null,
@@ -7155,7 +7183,7 @@
      "excerpt": "공공데이터로 할지 크롤링으로 할지 고민 중이에요. 다들 어떤 주제로 하셨나요?",
      "author": "22학번",
      "nickname": null,
-     "created_at": "2026-12-19T11:11:48.820815+00:00",
+     "created_at": "2026-12-22T02:53:01.962129+00:00",
      "comments": 2,
      "likes": 2,
      "photo_url": null,
@@ -7165,12 +7193,221 @@
     }
    ]
   },
+  "GET /chat/me": {
+   "live": false,
+   "socket": null,
+   "unread": 2
+  },
+  "GET /chat/rooms": {
+   "items": [
+    {
+     "id": 1,
+     "partner": {
+      "role": "senior",
+      "card": {
+       "id": 15,
+       "cohort": "20학번",
+       "result": "취업",
+       "job": "UX 디자이너",
+       "place": "가상오렌지스튜디오",
+       "tracks": [
+        "UX/UI디자인트랙",
+        "시각디자인트랙"
+       ]
+      }
+     },
+     "last": {
+      "id": 11,
+      "mine": false,
+      "text": "학부 게시판에 올라온 모집 글을 보고 들어갔어요.",
+      "at": "2026-12-22T05:53:02.387174+00:00"
+     },
+     "unread": 1
+    },
+    {
+     "id": 2,
+     "partner": {
+      "role": "senior",
+      "card": {
+       "id": 1,
+       "cohort": "20학번",
+       "result": "취업",
+       "job": "백엔드 개발자",
+       "place": "가상모아페이",
+       "tracks": [
+        "웹공학트랙",
+        "빅데이터트랙"
+       ]
+      }
+     },
+     "last": {
+      "id": 6,
+      "mine": true,
+      "text": "저도 과제부터 정리해 볼게요.",
+      "at": "2026-12-22T05:53:02.378976+00:00",
+      "key": "story-2"
+     },
+     "unread": 0
+    },
+    {
+     "id": 3,
+     "partner": {
+      "role": "junior",
+      "cohort": "22학번",
+      "tracks": [
+       "빅데이터트랙",
+       "웹공학트랙"
+      ]
+     },
+     "last": {
+      "id": 3,
+      "mine": false,
+      "text": "저도 해 볼게요. 고맙습니다!",
+      "at": "2026-12-22T05:53:02.373251+00:00"
+     },
+     "unread": 1
+    }
+   ]
+  },
+  "GET /chat/rooms/1": {
+   "id": 1,
+   "partner": {
+    "role": "senior",
+    "card": {
+     "id": 15,
+     "cohort": "20학번",
+     "result": "취업",
+     "job": "UX 디자이너",
+     "place": "가상오렌지스튜디오",
+     "tracks": [
+      "UX/UI디자인트랙",
+      "시각디자인트랙"
+     ]
+    }
+   },
+   "blocked": false,
+   "closed": false,
+   "messages": [
+    {
+     "id": 7,
+     "mine": true,
+     "text": "안녕하세요! 로드맵 잘 봤어요.\n공모전은 언제 처음 나가셨어요?",
+     "at": "2026-12-22T05:53:02.381306+00:00",
+     "key": "story-0"
+    },
+    {
+     "id": 8,
+     "mine": false,
+     "text": "3학년 여름방학이요.",
+     "at": "2026-12-22T05:53:02.382798+00:00"
+    },
+    {
+     "id": 9,
+     "mine": false,
+     "text": "그때 만든 걸 졸업할 때까지 계속 고쳤어요.",
+     "at": "2026-12-22T05:53:02.384284+00:00"
+    },
+    {
+     "id": 10,
+     "mine": true,
+     "text": "팀은 어떻게 구하셨어요?",
+     "at": "2026-12-22T05:53:02.385705+00:00",
+     "key": "story-3"
+    },
+    {
+     "id": 11,
+     "mine": false,
+     "text": "학부 게시판에 올라온 모집 글을 보고 들어갔어요.",
+     "at": "2026-12-22T05:53:02.387174+00:00"
+    }
+   ],
+   "more": false
+  },
+  "GET /chat/rooms/2": {
+   "id": 2,
+   "partner": {
+    "role": "senior",
+    "card": {
+     "id": 1,
+     "cohort": "20학번",
+     "result": "취업",
+     "job": "백엔드 개발자",
+     "place": "가상모아페이",
+     "tracks": [
+      "웹공학트랙",
+      "빅데이터트랙"
+     ]
+    }
+   },
+   "blocked": false,
+   "closed": false,
+   "messages": [
+    {
+     "id": 4,
+     "mine": true,
+     "text": "포트폴리오에 수업 과제도 넣으셨나요?",
+     "at": "2026-12-22T05:53:02.375793+00:00",
+     "key": "story-0"
+    },
+    {
+     "id": 5,
+     "mine": false,
+     "text": "네, 캡스톤 하나랑 과제 두 개를 넣었어요.",
+     "at": "2026-12-22T05:53:02.377383+00:00"
+    },
+    {
+     "id": 6,
+     "mine": true,
+     "text": "저도 과제부터 정리해 볼게요.",
+     "at": "2026-12-22T05:53:02.378976+00:00",
+     "key": "story-2"
+    }
+   ],
+   "more": false
+  },
+  "GET /chat/rooms/3": {
+   "id": 3,
+   "partner": {
+    "role": "junior",
+    "cohort": "22학번",
+    "tracks": [
+     "빅데이터트랙",
+     "웹공학트랙"
+    ]
+   },
+   "blocked": false,
+   "closed": false,
+   "messages": [
+    {
+     "id": 1,
+     "mine": false,
+     "text": "안녕하세요. 2학년 겨울방학에는 뭘 하셨는지 궁금해요.",
+     "at": "2026-12-22T05:53:02.369440+00:00"
+    },
+    {
+     "id": 2,
+     "mine": true,
+     "text": "앱을 하나 만들어서 스토어에 올려 봤어요.",
+     "at": "2026-12-22T05:53:02.371550+00:00",
+     "key": "story-1"
+    },
+    {
+     "id": 3,
+     "mine": false,
+     "text": "저도 해 볼게요. 고맙습니다!",
+     "at": "2026-12-22T05:53:02.373251+00:00"
+    }
+   ],
+   "more": false
+  },
   "ids": {
    "roadmap": 1,
    "program": 1,
    "senior": 15,
    "post": 5,
-   "my_post": 7
+   "my_post": 7,
+   "chat": 1,
+   "junior_chat": 3
   }
  },
  "freshman": {
@@ -8827,7 +9064,12 @@
    ],
    "current": null,
    "completed": true,
-   "completed_at": "2026-12-19T14:11:49+00:00"
+   "completed_at": "2026-12-22T05:53:02+00:00"
+  },
+  "GET /chat/me": {
+   "live": false,
+   "socket": null,
+   "unread": 0
   }
  },
  "freshman_career": {
@@ -8897,7 +9139,7 @@
     ],
     "current": null,
     "completed": true,
-    "completed_at": "2026-12-19T14:11:49+00:00"
+    "completed_at": "2026-12-22T05:53:02+00:00"
    },
    "roadmaps": [
     {
@@ -9180,7 +9422,7 @@
    ],
    "current": null,
    "completed": true,
-   "completed_at": "2026-12-19T14:11:49+00:00"
+   "completed_at": "2026-12-22T05:53:02+00:00"
   },
   "GET /onboarding/steps/rules": {
    "admission_unit": {
@@ -9218,7 +9460,7 @@
    ],
    "current": "career",
    "completed": true,
-   "completed_at": "2026-12-19T14:11:49+00:00"
+   "completed_at": "2026-12-22T05:53:02+00:00"
   },
   "GET /onboarding/steps/career": {
    "fields": [
@@ -9277,7 +9519,7 @@
    ],
    "current": "job",
    "completed": true,
-   "completed_at": "2026-12-19T14:11:49+00:00"
+   "completed_at": "2026-12-22T05:53:02+00:00"
   },
   "GET /onboarding/steps/job": {
    "field": "경영·마케팅",
@@ -9346,7 +9588,7 @@
    ],
    "current": "track1",
    "completed": true,
-   "completed_at": "2026-12-19T14:11:49+00:00"
+   "completed_at": "2026-12-22T05:53:02+00:00"
   },
   "GET /onboarding/steps/track1": {
    "mode": "career",
@@ -9606,7 +9848,7 @@
    ],
    "current": null,
    "completed": true,
-   "completed_at": "2026-12-19T14:11:49+00:00"
+   "completed_at": "2026-12-22T05:53:02+00:00"
   },
   "GET /onboarding/steps/track2": {
    "track1": {

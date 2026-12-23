@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { CountBadge } from "@/components/ui/CountBadge";
 import { cn } from "@/utils/cn";
 
 /**
@@ -31,11 +32,21 @@ export function SettingsCard({ title, children }: { title: string; children: Rea
 }
 
 /** 다른 화면으로 가는 줄. */
-export function LinkRow({ href, label }: { href: string; label: string }) {
+export function LinkRow({
+  href,
+  label,
+  unread = 0,
+}: {
+  href: string;
+  label: string;
+  /** 그 화면에 있는 안 읽은 메시지 수 */
+  unread?: number;
+}) {
   return (
     <li className={ITEM}>
       <Link href={href} className={cn(ROW, PRESS, "min-h-[52px]")}>
         <span className={LABEL}>{label}</span>
+        <CountBadge count={unread} />
         {chevron}
       </Link>
     </li>
