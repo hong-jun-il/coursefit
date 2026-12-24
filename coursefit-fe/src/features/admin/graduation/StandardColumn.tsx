@@ -7,306 +7,286 @@ import { RightIcon } from "../components/icons";
 import { TextButton } from "../components/parts";
 import { peopleLabel } from "../format";
 import { NumberField } from "./NumberField";
-import { entryName, liberalTotal, majorTotal, rangeName } from "./standard";
+import { entryName, liberalTotal, majorTotal, rangeName, sameCourses } from "./standard";
 
 /** 칸에 적을 수 있는 가장 큰 수. 서버도 같은 수로 막는다 */
 const MOST = { credits: 200, areas: 5, points: 5000, gpa: 4.5 };
 
-const HEIGHT = { head: "h-[98px]", big: "h-[54px]", group: "h-[50px]", row: "h-10" };
-type Height = keyof typeof HEIGHT;
+/** 기준마다의 단추 둘. 바꾼 것이 없으면 누를 수 없다 */
+const ACTION =
+  "press disabled:bg-track-soft disabled:text-muted h-10 flex-1 rounded-[10px] text-sm font-bold whitespace-nowrap disabled:border-transparent disabled:scale-100!";
 
-/** 왼쪽에 적는 이름과 줄의 높이. 옆의 칸들도 이 순서와 높이를 따른다 */
-const ROWS: [string, Height][] = [
-  ["졸업학점", "big"],
-  ["전공", "group"],
-  ["융합전공Ⅰ", "row"],
-  ["융합전공Ⅱ", "row"],
-  ["심화전공", "row"],
-  ["전공기초", "row"],
-  ["전공필수", "row"],
-  ["교양", "group"],
-  ["교양필수", "row"],
-  ["선택필수교양", "row"],
-  ["자율", "row"],
-  ["비교과", "big"],
-  ["평점", "big"],
-];
-
-/** 왼쪽의 이름 줄. 칸마다 이름을 따로 읽어 주므로 화면 낭독기에는 숨긴다. */
-export function RowNames() {
+/** 이름 위, 값 아래의 한 칸. was는 임시 저장한 값과 다를 때 학생에게 적용 중인 값이다. */
+function Field({
+  name,
+  was = null,
+  wide = false,
+  children,
+}: {
+  name: string;
+  was?: string | null;
+  /** 두 칸 너비를 다 쓸지 */
+  wide?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <div aria-hidden="true" className="w-24 flex-none sm:w-[150px]">
-      <div className={HEIGHT.head} />
-      {ROWS.map(([name, height]) => (
-        <div
-          key={name}
-          className={cn(
-            "flex items-center",
-            HEIGHT[height],
-            height === "row"
-              ? "text-body pl-2 text-[13.5px] font-semibold sm:pl-5 sm:text-[14.5px]"
-              : "border-line border-t pl-1 text-base font-extrabold",
-          )}
-        >
-          {name}
-        </div>
-      ))}
+    <div className={cn("flex min-w-0 flex-col gap-1.5", wide && "col-span-2")}>
+      <span className="text-body flex items-baseline gap-1.5 text-[13px] font-semibold whitespace-nowrap">
+        {name}
+        {was !== null && (
+          <s className="text-muted font-medium tabular-nums">
+            <span className="sr-only">적용 중 </span>
+            {was}
+          </s>
+        )}
+      </span>
+      <div className="flex min-h-[34px] items-center gap-1.5">{children}</div>
     </div>
   );
 }
 
-/** 큰 수나 작은 수와 단위. 비어 있으면 줄 하나를 긋는다. */
-function Value({
-  big = false,
-  unit,
-  children,
-}: {
-  big?: boolean;
-  unit: string;
-  children: ReactNode;
-}) {
+/** 볼 수만 있을 때의 수와 단위. 비어 있으면 줄 하나를 긋는다. */
+function Value({ unit, children }: { unit: string; children: string | null }) {
   if (children === null) {
     return <span role="img" aria-label="아직 없음" className="bg-icon h-0.5 w-3.5 rounded-full" />;
   }
   return (
-    <span
-      className={cn(
-        "text-ink whitespace-nowrap tabular-nums",
-        big ? "text-[19px] font-extrabold tracking-[-0.02em]" : "text-[15px] font-semibold",
-      )}
-    >
+    <span className="text-ink text-[17px] font-bold whitespace-nowrap tabular-nums">
       {children}
-      <span className="text-muted text-[13.5px] font-semibold tracking-normal"> {unit}</span>
+      <span className="text-muted text-[13px] font-semibold"> {unit}</span>
     </span>
   );
 }
 
-const pair = (values: [number | null, number | null]) =>
-  values.includes(null) ? null : values.join(" + ");
+/** 전공·교양처럼 여러 칸을 묶은 것. 오른쪽에 합계를 적는다. */
+function Group({
+  name,
+  total,
+  children,
+}: {
+  name?: string;
+  total?: string | null;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      role={name ? "group" : undefined}
+      aria-label={name}
+      className="border-line grid grid-cols-2 gap-x-2.5 gap-y-3.5 border-t py-[18px]"
+    >
+      {name && (
+        <div className="col-span-2 flex items-baseline justify-between">
+          <h3 className="text-base font-extrabold">{name}</h3>
+          <span className="text-body text-[15px] font-bold tabular-nums">{total ?? "–"}</span>
+        </div>
+      )}
+      {children}
+    </div>
+  );
+}
 
-const Divider = () => <span aria-hidden="true" className="bg-line-strong h-3 w-px flex-none" />;
+type NumberKey = Exclude<keyof Graduation, "conv1" | "conv2" | "courses">;
+type PairKey = "conv1" | "conv2";
 
-/** 학번 묶음 하나의 기준. edit을 주면 숫자를 고칠 수 있다 (시안 A1, A1-2). */
+const text = (value: number | null, decimal: boolean) =>
+  value === null ? null : decimal ? value.toFixed(1) : value.toLocaleString();
+
+/**
+ * 학번 묶음 하나의 기준 (시안 A1). 고칠 수 있는 관리자에게는 칸이 늘 열려 있고, 볼 수만 있으면 수만 보인다.
+ * 임시 저장한 것이 있으면 그 값을 보이고, 달라진 칸의 이름 옆에 학생에게 적용 중인 값을 줄 그어 적는다.
+ */
 export function StandardColumn({
   standard,
+  value: g,
   latest,
-  action,
   edit,
   onCourses,
 }: {
   standard: GraduationStandard;
+  /** 칸에 보일 값 */
+  value: Graduation;
   /** 가장 최근 학번의 기준인지. 바탕을 옅게 칠한다 */
   latest: boolean;
-  /** 이름 옆의 단추 */
-  action?: ReactNode;
-  edit?: { value: Graduation; checked: boolean; onChange: (value: Graduation) => void };
+  edit?: {
+    /** 저장하지 않은 것이 있는지 */
+    dirty: boolean;
+    /** 비어 있는 칸을 알릴지 */
+    checked: boolean;
+    onChange: (value: Graduation) => void;
+    onUndo: () => void;
+    onSave: () => void;
+    onDiscard: () => void;
+    onApply: () => void;
+  };
   /** 교양필수 과목을 연다 */
   onCourses: () => void;
 }) {
-  const g = edit?.value ?? standard.active ?? standard.draft;
-  if (!g) return null;
+  const { active, draft } = standard;
   const set = (changes: Partial<Graduation>) => edit?.onChange({ ...g, ...changes });
-  const field = (
-    label: string,
+
+  const single = (
+    key: NumberKey,
+    name: string,
     unit: string,
-    value: number | null,
-    onChange: (value: number | null) => void,
-    max: keyof typeof MOST = "credits",
-  ) => (
-    <NumberField
-      label={label}
-      unit={unit}
-      value={value}
-      onChange={onChange}
-      max={MOST[max]}
-      decimal={max === "gpa"}
-      checked={edit?.checked ?? false}
-    />
-  );
-  const cells: Record<string, ReactNode> = {
-    졸업학점: edit ? (
-      field("졸업학점", "학점", g.total, (total) => set({ total }))
-    ) : (
-      <Value big unit="학점">
-        {g.total}
-      </Value>
-    ),
-    전공: (
-      <Value big unit="학점">
-        {majorTotal(g)}
-      </Value>
-    ),
-    융합전공Ⅰ: edit ? (
-      <>
-        {field("융합전공Ⅰ 1트랙", "1트랙", g.conv1[0], (n) => set({ conv1: [n, g.conv1[1]] }))}
-        {field("융합전공Ⅰ 2트랙", "2트랙", g.conv1[1], (n) => set({ conv1: [g.conv1[0], n] }))}
-      </>
-    ) : (
-      <Value unit="학점">{pair(g.conv1)}</Value>
-    ),
-    융합전공Ⅱ: edit ? (
-      <>
-        {field("융합전공Ⅱ 주전공", "주전공", g.conv2[0], (n) => set({ conv2: [n, g.conv2[1]] }))}
-        {field("융합전공Ⅱ 부전공", "부전공", g.conv2[1], (n) => set({ conv2: [g.conv2[0], n] }))}
-      </>
-    ) : (
-      <Value unit="학점">{pair(g.conv2)}</Value>
-    ),
-    심화전공: edit ? (
-      field("심화전공", "학점", g.intensive, (intensive) => set({ intensive }))
-    ) : (
-      <Value unit="학점">{g.intensive}</Value>
-    ),
-    전공기초: edit ? (
-      field("전공기초", "학점", g.basic, (basic) => set({ basic }))
-    ) : (
-      <Value unit="학점">{g.basic}</Value>
-    ),
-    전공필수: edit ? (
-      <>
-        {field("전공필수", "학점", g.required, (required) => set({ required }))}
-        {field("부전공 전공필수", "부전공", g.minor_required, (n) => set({ minor_required: n }))}
-      </>
-    ) : (
-      <>
-        <Value unit="학점">{g.required}</Value>
-        {g.minor_required !== null && (
-          <>
-            <Divider />
-            <span className="text-muted text-[13.5px] font-semibold whitespace-nowrap">
-              부전공 <Value unit="학점">{g.minor_required}</Value>
-            </span>
-          </>
+    { max = "credits", wide }: { max?: keyof typeof MOST; wide?: boolean } = {},
+  ) => {
+    const decimal = max === "gpa";
+    const was = active && active[key] !== g[key] ? text(active[key], decimal) : null;
+    return (
+      <Field name={name} was={was} wide={wide}>
+        {edit ? (
+          <NumberField
+            label={name}
+            unit={unit}
+            value={g[key]}
+            onChange={(value) => set({ [key]: value })}
+            max={MOST[max]}
+            decimal={decimal}
+            checked={edit.checked}
+          />
+        ) : (
+          <Value unit={unit}>{text(g[key], decimal)}</Value>
         )}
-      </>
-    ),
-    교양: (
-      <Value big unit="학점 이상">
-        {liberalTotal(g)}
-      </Value>
-    ),
-    교양필수: edit ? (
-      <>
-        {field("교양필수", "학점", g.liberal_basic, (n) => set({ liberal_basic: n }))}
-        <button
-          type="button"
-          onClick={onCourses}
-          className="border-line-chip text-primary-strong press h-[34px] min-w-0 flex-1 rounded-lg border bg-white text-[13.5px] font-bold"
-        >
-          {g.courses.length > 0 ? `${g.courses.length}과목` : "+ 과목 추가"}
-        </button>
-      </>
-    ) : (
-      <>
-        <Value unit="학점">{g.liberal_basic}</Value>
-        {g.courses.length > 0 && (
-          <>
-            <Divider />
-            <TextButton onClick={onCourses} className="flex items-center gap-0.5">
-              {g.courses.length}과목
-              <RightIcon />
-            </TextButton>
-          </>
-        )}
-      </>
-    ),
-    선택필수교양: edit ? (
-      <>
-        {field("선택필수교양", "학점", g.liberal_selective, (n) => set({ liberal_selective: n }))}
-        {field(
-          "선택필수교양 영역",
-          "영역",
-          g.liberal_areas,
-          (n) => set({ liberal_areas: n }),
-          "areas",
-        )}
-      </>
-    ) : (
-      <>
-        <Value unit="학점">{g.liberal_selective}</Value>
-        {g.liberal_areas !== null && g.liberal_areas > 0 && (
-          <>
-            <Divider />
-            <Value unit="영역 이상">{`${g.liberal_areas}개`}</Value>
-          </>
-        )}
-      </>
-    ),
-    자율: edit ? (
-      field("자율", "학점", g.liberal_free, (n) => set({ liberal_free: n }))
-    ) : (
-      <Value unit="학점 이상">{g.liberal_free}</Value>
-    ),
-    비교과: edit ? (
-      field("비교과", "포인트", g.points, (points) => set({ points }), "points")
-    ) : (
-      <Value big unit="포인트">
-        {g.points?.toLocaleString() ?? null}
-      </Value>
-    ),
-    평점: edit ? (
-      field("평점", "이상", g.gpa, (gpa) => set({ gpa }), "gpa")
-    ) : (
-      <Value big unit="이상">
-        {g.gpa?.toFixed(1) ?? null}
-      </Value>
-    ),
+      </Field>
+    );
   };
+  const pair = (key: PairKey, name: string, units: [string, string]) => {
+    const [a, b] = g[key];
+    const old = active?.[key];
+    const was = old && (old[0] !== a || old[1] !== b) ? old.join(" + ") : null;
+    return (
+      <Field name={name} was={was} wide>
+        {units.map((unit, i) =>
+          edit ? (
+            <NumberField
+              key={unit}
+              label={`${name} ${unit}`}
+              unit={unit}
+              value={g[key][i]}
+              onChange={(value) => set({ [key]: i === 0 ? [value, b] : [a, value] })}
+              max={MOST.credits}
+              checked={edit.checked}
+            />
+          ) : (
+            <span key={unit} className="flex-1">
+              <Value unit={unit}>{text(g[key][i], false)}</Value>
+            </span>
+          ),
+        )}
+      </Field>
+    );
+  };
+
+  const major = majorTotal(g);
+  const liberal = liberalTotal(g);
+  const courses = g.courses.length;
+  const wasCourses =
+    active && !sameCourses(active.courses, g.courses) ? `${active.courses.length}과목` : null;
+  const pending = edit ? edit.dirty || draft !== null : false;
 
   return (
     <section
       aria-label={rangeName(standard)}
       className={cn(
         // 너비에 따라 한 번에 한 칸, 두 칸, 세 칸이 딱 맞게 들어온다. 옆 칸이 잘려 보이지 않는다
-        "min-w-0 flex-[1_0_100%] rounded-xl @min-[512px]:flex-[1_0_50%] @min-[768px]:flex-[1_0_33.333%]",
-        edit
+        "min-w-0 flex-[1_0_100%] rounded-xl px-3 pt-[18px] sm:px-5 @min-[560px]:flex-[1_0_50%] @min-[900px]:flex-[1_0_33.333%]",
+        edit?.dirty
           ? "bg-primary-faint shadow-[inset_0_0_0_2px_var(--color-primary)]"
           : latest && "bg-latest",
       )}
     >
-      <div className={cn(HEIGHT.head, "flex flex-col gap-[3px] px-3 pt-[18px] sm:px-5")}>
+      <div className="flex flex-col gap-[3px] pb-[18px]">
         <div className="flex h-6 items-center justify-between gap-2">
           <h2 className="text-base font-extrabold tracking-[-0.02em] whitespace-nowrap sm:text-[17px]">
             {rangeName(standard)}
           </h2>
-          {action}
+          {edit?.dirty ? (
+            <TextButton onClick={edit.onUndo}>되돌리기</TextButton>
+          ) : (
+            edit &&
+            draft && (
+              <TextButton tone="danger" onClick={edit.onDiscard}>
+                임시 저장 삭제
+              </TextButton>
+            )
+          )}
         </div>
         <span className="text-body text-[13.5px] whitespace-nowrap tabular-nums">
           {entryName(standard)}
         </span>
         <span className="text-muted text-[13.5px] whitespace-nowrap tabular-nums">
           {peopleLabel(standard.students)}
-          {standard.active && !edit && (
+          {active && (
             <>
               {" · "}
               <b className="text-success-deep font-bold">적용 중</b>
             </>
           )}
-          {(standard.draft || edit) && (
+          {draft && (
             <>
               {" · "}
-              <b className="text-warn font-bold">작성 중</b>
+              <b className="text-warn font-bold">임시 저장</b>
             </>
           )}
         </span>
-      </div>
-      <dl>
-        {ROWS.map(([name, height]) => (
-          <div
-            key={name}
-            className={cn(
-              "px-3 sm:px-5",
-              HEIGHT[height],
-              height !== "row" && "border-line border-t",
-            )}
-          >
-            <dt className="sr-only">{name}</dt>
-            <dd className={cn("flex h-full items-center", edit ? "gap-1.5" : "gap-2.5")}>
-              {cells[name]}
-            </dd>
+        {edit && (
+          <div className="flex gap-1.5 pt-3">
+            <button
+              type="button"
+              disabled={!edit.dirty}
+              onClick={edit.onSave}
+              className={cn(ACTION, "border-line border bg-white")}
+            >
+              임시 저장
+            </button>
+            <button
+              type="button"
+              disabled={!pending}
+              onClick={edit.onApply}
+              className={cn(ACTION, "bg-primary text-white")}
+            >
+              적용하기
+            </button>
           </div>
-        ))}
-      </dl>
+        )}
+      </div>
+      <Group>{single("total", "졸업학점", "학점", { wide: true })}</Group>
+      <Group name="전공" total={major === null ? null : `${major}학점`}>
+        {pair("conv1", "융합전공Ⅰ", ["1트랙", "2트랙"])}
+        {pair("conv2", "융합전공Ⅱ", ["주전공", "부전공"])}
+        {single("intensive", "심화전공", "학점")}
+        {single("basic", "전공기초", "학점")}
+        {single("required", "전공필수", "학점")}
+        {single("minor_required", "부전공 전공필수", "학점")}
+      </Group>
+      <Group name="교양" total={liberal === null ? null : `${liberal}학점 이상`}>
+        {single("liberal_basic", "교양필수", "학점")}
+        <Field name="교양필수 과목" was={wasCourses}>
+          {edit ? (
+            <button
+              type="button"
+              onClick={onCourses}
+              className="border-line-chip text-primary-strong press h-[34px] min-w-0 flex-1 rounded-lg border bg-white text-[13.5px] font-bold"
+            >
+              {courses > 0 ? `${courses}과목` : "+ 과목 추가"}
+            </button>
+          ) : courses > 0 ? (
+            <TextButton onClick={onCourses} className="flex items-center gap-0.5 text-[15px]">
+              {courses}과목
+              <RightIcon />
+            </TextButton>
+          ) : (
+            <Value unit="">{null}</Value>
+          )}
+        </Field>
+        {single("liberal_selective", "선택필수교양", "학점")}
+        {single("liberal_areas", "선택필수 영역", "영역", { max: "areas" })}
+        {single("liberal_free", "자율", "학점", { wide: true })}
+      </Group>
+      <Group>
+        {single("points", "비교과", "포인트", { max: "points" })}
+        {single("gpa", "평점", "이상", { max: "gpa" })}
+      </Group>
     </section>
   );
 }

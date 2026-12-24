@@ -301,8 +301,8 @@
      "college": null,
      "mine": true,
      "joined": true,
-     "invited_at": "2026-12-21T08:21:14.341801+00:00",
-     "seen_at": "2026-12-21T08:21:14.433258+00:00"
+     "invited_at": "2026-12-24T09:21:45.237960+00:00",
+     "seen_at": "2026-12-24T09:21:45.371851+00:00"
     },
     {
      "id": 2,
@@ -312,8 +312,8 @@
      "college": "IT공과대학",
      "mine": false,
      "joined": true,
-     "invited_at": "2026-12-21T08:21:14.442610+00:00",
-     "seen_at": "2026-12-21T08:21:14.537383+00:00"
+     "invited_at": "2026-12-24T09:21:45.378412+00:00",
+     "seen_at": "2026-12-24T09:21:45.486699+00:00"
     },
     {
      "id": 4,
@@ -323,7 +323,7 @@
      "college": "디자인대학",
      "mine": false,
      "joined": false,
-     "invited_at": "2026-12-21T08:21:14.656048+00:00",
+     "invited_at": "2026-12-24T09:21:45.608996+00:00",
      "seen_at": null
     },
     {
@@ -334,8 +334,8 @@
      "college": null,
      "mine": false,
      "joined": true,
-     "invited_at": "2026-12-21T08:21:14.547230+00:00",
-     "seen_at": "2026-12-21T08:21:14.643319+00:00"
+     "invited_at": "2026-12-24T09:21:45.495645+00:00",
+     "seen_at": "2026-12-24T09:21:45.602610+00:00"
     }
    ],
    "colleges": [
@@ -382,8 +382,7 @@
      "cohort_from": 2017,
      "cohort_to": 2018,
      "students": 0,
-     "active": null,
-     "draft": {
+     "active": {
       "total": 130,
       "conv1": [
        39,
@@ -454,12 +453,13 @@
        }
       ]
      },
+     "draft": null,
      "version": 0
     },
     {
      "cohort_from": 2019,
      "cohort_to": 2023,
-     "students": 53,
+     "students": 54,
      "active": {
       "total": 130,
       "conv1": [
@@ -488,7 +488,7 @@
     {
      "cohort_from": 2024,
      "cohort_to": null,
-     "students": 84,
+     "students": 83,
      "active": {
       "total": 130,
       "conv1": [
@@ -585,26 +585,7 @@
     "min": null
    },
    "draft": {
-    "required": [],
-    "optional": [
-     {
-      "text": "졸업논문 발표",
-      "detail": "",
-      "kind": "thesis",
-      "cohort_from": null
-     },
-     {
-      "text": "전공 자격증",
-      "detail": "정보처리기사 등",
-      "kind": "certificate",
-      "cohort_from": null
-     },
-     {
-      "text": "교내외 공모전 입상",
-      "detail": "",
-      "kind": "contest",
-      "cohort_from": null
-     },
+    "required": [
      {
       "text": "캡스톤디자인 발표회 작품 출품",
       "detail": "",
@@ -612,7 +593,8 @@
       "cohort_from": null
      }
     ],
-    "min": 1
+    "optional": [],
+    "min": 0
    },
    "version": 0
   },
@@ -2150,7 +2132,7 @@
     {
      "id": 2,
      "key": "eng-4896:2026",
-     "at": "2026-12-21T08:21:14.728172+00:00",
+     "at": "2026-12-24T09:21:45.680138+00:00",
      "admin": "학사운영팀",
      "changes": [
       {
@@ -2163,7 +2145,7 @@
     {
      "id": 1,
      "key": "eng-4896:2026",
-     "at": "2026-12-21T08:21:14.718151+00:00",
+     "at": "2026-12-24T09:21:45.671488+00:00",
      "admin": "학사운영팀",
      "changes": [
       {
@@ -5541,7 +5523,7 @@
      "reason": "광고 · 홍보",
      "text": "전공 시험 족보 팝니다. 과목별로 다 있어요",
      "count": 4,
-     "at": "2026-12-21T07:21:13.956726+00:00"
+     "at": "2026-12-24T08:21:44.760072+00:00"
     },
     {
      "kind": "comment",
@@ -5549,7 +5531,7 @@
      "reason": "개인정보 노출",
      "text": "그 조장 번호 이거예요. 010-0000-0000",
      "count": 3,
-     "at": "2026-12-21T05:21:13.956726+00:00"
+     "at": "2026-12-24T06:21:44.760072+00:00"
     },
     {
      "kind": "comment",
@@ -5557,7 +5539,7 @@
      "reason": "욕설 · 비하",
      "text": "이런 것도 모르면서 전공은 왜 하는 거예요",
      "count": 2,
-     "at": "2026-12-21T04:21:13.956726+00:00"
+     "at": "2026-12-24T05:21:44.760072+00:00"
     },
     {
      "kind": "post",
@@ -5565,7 +5547,7 @@
      "reason": "욕설 · 비하",
      "text": "팀플 무임승차한 사람 공개합니다",
      "count": 1,
-     "at": "2026-12-21T03:21:13.956726+00:00"
+     "at": "2026-12-24T04:21:44.760072+00:00"
     },
     {
      "kind": "post",
@@ -5573,14 +5555,14 @@
      "reason": "광고 · 홍보",
      "text": "취업 컨설팅 해 드려요",
      "count": 1,
-     "at": "2026-12-21T02:21:13.956726+00:00"
+     "at": "2026-12-24T03:21:44.760072+00:00"
     }
    ]
   },
   "GET /admin/reports/post/8": {
    "kind": "post",
    "id": 8,
-   "created_at": "2026-12-21T04:21:13.956726+00:00",
+   "created_at": "2026-12-24T05:21:44.760072+00:00",
    "title": "전공 시험 족보 팝니다. 과목별로 다 있어요",
    "body": "작년 중간, 기말 다 모아 놨어요. 과목당 5천 원이고 세 과목 이상이면 깎아 드려요.\n필요한 분은 댓글에 연락처 남겨 주세요.",
    "photos": [],
@@ -5608,7 +5590,7 @@
   "GET /admin/reports/comment/2": {
    "kind": "comment",
    "id": 2,
-   "created_at": "2026-12-20T13:21:13.956726+00:00",
+   "created_at": "2026-12-23T14:21:44.760072+00:00",
    "title": null,
    "body": "그 조장 번호 이거예요. 010-0000-0000",
    "photos": [],
@@ -5625,14 +5607,14 @@
     }
    ],
    "count": 3,
-   "nickname": "당당한 미꾸라지",
+   "nickname": "느긋한 복어",
    "removed": 0,
    "track": "모바일소프트웨어트랙"
   },
   "GET /admin/reports/comment/3": {
    "kind": "comment",
    "id": 3,
-   "created_at": "2026-12-20T06:51:13.956726+00:00",
+   "created_at": "2026-12-23T07:51:44.760072+00:00",
    "title": null,
    "body": "이런 것도 모르면서 전공은 왜 하는 거예요",
    "photos": [],
@@ -5649,29 +5631,29 @@
     }
    ],
    "count": 2,
-   "nickname": "다정한 해마",
+   "nickname": "배고픈 오리너구리",
    "removed": 0,
    "track": "모바일소프트웨어트랙"
   },
   "GET /admin/reports/post/9": {
    "kind": "post",
    "id": 9,
-   "created_at": "2026-12-20T06:21:13.956726+00:00",
+   "created_at": "2026-12-23T07:21:44.760072+00:00",
    "title": "팀플 무임승차한 사람 공개합니다",
    "body": "4주 동안 연락이 한 번도 안 됐어요. 대화 내용이랑 역할 분담표 올려요.",
    "photos": [
     {
-     "url": "/api/admin/reports/photos/6cde684cb1354d3880de64242a45699c.webp",
+     "url": "/api/admin/reports/photos/5e6aa938aca643daaae51ed43fbf1cc7.webp",
      "width": 700,
      "height": 620
     },
     {
-     "url": "/api/admin/reports/photos/b908d69ed8554c888badaef40186a1e6.webp",
+     "url": "/api/admin/reports/photos/0899438503d947ee8c0adf1c345d3622.webp",
      "width": 700,
      "height": 620
     },
     {
-     "url": "/api/admin/reports/photos/c72a397a811e43f9b7cac6d459614f94.webp",
+     "url": "/api/admin/reports/photos/b12729bcbf514df6bb0b9480b835bd9a.webp",
      "width": 700,
      "height": 620
     }
@@ -5686,14 +5668,14 @@
     }
    ],
    "count": 1,
-   "nickname": "바쁜 나무늘보",
+   "nickname": "우아한 다람쥐",
    "removed": 0,
    "track": "모바일소프트웨어트랙"
   },
   "GET /admin/reports/post/10": {
    "kind": "post",
    "id": 10,
-   "created_at": "2026-12-19T06:21:13.956726+00:00",
+   "created_at": "2026-12-22T07:21:44.760072+00:00",
    "title": "취업 컨설팅 해 드려요",
    "body": "합격 자소서 첨삭까지 다 해 드려요. 채팅 주세요.",
    "photos": [],
@@ -5707,7 +5689,7 @@
     }
    ],
    "count": 1,
-   "nickname": "늠름한 올빼미",
+   "nickname": "몽롱한 거위",
    "removed": 0,
    "track": "웹공학트랙"
   },
@@ -5724,7 +5706,7 @@
      "reason": "광고 · 홍보",
      "result": "removed",
      "admin": "커뮤니티 운영",
-     "at": "2026-12-16T06:56:13.956726+00:00",
+     "at": "2026-12-19T07:56:44.760072+00:00",
      "restorable": true
     },
     {
@@ -5734,7 +5716,7 @@
      "reason": "기타",
      "result": "removed",
      "admin": "학사운영팀",
-     "at": "2026-12-15T06:39:13.956726+00:00",
+     "at": "2026-12-18T07:39:44.760072+00:00",
      "restorable": true
     },
     {
@@ -5744,7 +5726,7 @@
      "reason": "개인정보 노출",
      "result": "removed",
      "admin": "학사운영팀",
-     "at": "2026-12-13T06:05:13.956726+00:00",
+     "at": "2026-12-16T07:05:44.760072+00:00",
      "restorable": true
     },
     {
@@ -5754,7 +5736,7 @@
      "reason": "광고 · 홍보",
      "result": "restored",
      "admin": "커뮤니티 운영",
-     "at": "2026-12-12T05:48:13.956726+00:00",
+     "at": "2026-12-15T06:48:44.760072+00:00",
      "restorable": false
     },
     {
@@ -5764,7 +5746,7 @@
      "reason": "기타",
      "result": "removed",
      "admin": "커뮤니티 운영",
-     "at": "2026-12-10T05:14:13.956726+00:00",
+     "at": "2026-12-13T06:14:44.760072+00:00",
      "restorable": true
     },
     {
@@ -5774,7 +5756,7 @@
      "reason": "광고 · 홍보",
      "result": "kept",
      "admin": "커뮤니티 운영",
-     "at": "2026-12-08T04:40:13.956726+00:00",
+     "at": "2026-12-11T05:40:44.760072+00:00",
      "restorable": false
     }
    ]
@@ -5811,10 +5793,10 @@
    ],
    "runs": [
     {
-     "id": "programs 2026-12-21T12:00:00+09:00",
+     "id": "programs 2026-12-24T12:00:00+09:00",
      "job": "programs",
      "label": "비교과 수집",
-     "at": "2026-12-21T12:00:00+09:00",
+     "at": "2026-12-24T12:00:00+09:00",
      "status": "ok",
      "seconds": 16,
      "saved": 26,
@@ -5825,10 +5807,10 @@
      "note": null
     },
     {
-     "id": "lectures 2026-12-21T06:30:00+09:00",
+     "id": "lectures 2026-12-24T06:30:00+09:00",
      "job": "lectures",
      "label": "강의 수집",
-     "at": "2026-12-21T06:30:00+09:00",
+     "at": "2026-12-24T06:30:00+09:00",
      "status": "failed",
      "seconds": 224,
      "saved": null,
@@ -5850,10 +5832,10 @@
      "note": "강의가 있던 전공이 비었습니다."
     },
     {
-     "id": "programs 2026-12-21T05:00:00+09:00",
+     "id": "programs 2026-12-24T05:00:00+09:00",
      "job": "programs",
      "label": "비교과 수집",
-     "at": "2026-12-21T05:00:00+09:00",
+     "at": "2026-12-24T05:00:00+09:00",
      "status": "ok",
      "seconds": 14,
      "saved": 27,
@@ -5864,10 +5846,10 @@
      "note": null
     },
     {
-     "id": "photos 2026-12-21T04:30:00+09:00",
+     "id": "photos 2026-12-24T04:30:00+09:00",
      "job": "photos",
      "label": "사진 정리",
-     "at": "2026-12-21T04:30:00+09:00",
+     "at": "2026-12-24T04:30:00+09:00",
      "status": "ok",
      "seconds": 1,
      "saved": null,
@@ -5878,10 +5860,10 @@
      "note": null
     },
     {
-     "id": "programs 2026-12-20T12:00:00+09:00",
+     "id": "programs 2026-12-23T12:00:00+09:00",
      "job": "programs",
      "label": "비교과 수집",
-     "at": "2026-12-20T12:00:00+09:00",
+     "at": "2026-12-23T12:00:00+09:00",
      "status": "ok",
      "seconds": 16,
      "saved": 27,
@@ -5892,10 +5874,10 @@
      "note": null
     },
     {
-     "id": "lectures 2026-12-20T04:30:00+09:00",
+     "id": "lectures 2026-12-23T04:30:00+09:00",
      "job": "lectures",
      "label": "강의 수집",
-     "at": "2026-12-20T04:30:00+09:00",
+     "at": "2026-12-23T04:30:00+09:00",
      "status": "check",
      "seconds": 222,
      "saved": 1489,
@@ -5912,10 +5894,10 @@
      "note": null
     },
     {
-     "id": "photos 2026-12-20T04:30:00+09:00",
+     "id": "photos 2026-12-23T04:30:00+09:00",
      "job": "photos",
      "label": "사진 정리",
-     "at": "2026-12-20T04:30:00+09:00",
+     "at": "2026-12-23T04:30:00+09:00",
      "status": "ok",
      "seconds": 2,
      "saved": null,
@@ -5926,10 +5908,10 @@
      "note": null
     },
     {
-     "id": "lectures 2026-12-19T04:30:00+09:00",
+     "id": "lectures 2026-12-22T04:30:00+09:00",
      "job": "lectures",
      "label": "강의 수집",
-     "at": "2026-12-19T04:30:00+09:00",
+     "at": "2026-12-22T04:30:00+09:00",
      "status": "blocked",
      "seconds": 6,
      "saved": null,
@@ -5940,10 +5922,10 @@
      "note": "학교가 요청을 막았습니다. (HTTP 403)"
     },
     {
-     "id": "lectures 2026-12-18T04:30:00+09:00",
+     "id": "lectures 2026-12-21T04:30:00+09:00",
      "job": "lectures",
      "label": "강의 수집",
-     "at": "2026-12-18T04:30:00+09:00",
+     "at": "2026-12-21T04:30:00+09:00",
      "status": "ok",
      "seconds": 221,
      "saved": 1497,
@@ -6041,8 +6023,7 @@
      "cohort_from": 2017,
      "cohort_to": 2018,
      "students": 0,
-     "active": null,
-     "draft": {
+     "active": {
       "total": 130,
       "conv1": [
        39,
@@ -6113,12 +6094,13 @@
        }
       ]
      },
+     "draft": null,
      "version": 0
     },
     {
      "cohort_from": 2019,
      "cohort_to": 2023,
-     "students": 53,
+     "students": 54,
      "active": {
       "total": 130,
       "conv1": [
@@ -6147,7 +6129,7 @@
     {
      "cohort_from": 2024,
      "cohort_to": null,
-     "students": 84,
+     "students": 83,
      "active": {
       "total": 130,
       "conv1": [
@@ -6244,26 +6226,7 @@
     "min": null
    },
    "draft": {
-    "required": [],
-    "optional": [
-     {
-      "text": "졸업논문 발표",
-      "detail": "",
-      "kind": "thesis",
-      "cohort_from": null
-     },
-     {
-      "text": "전공 자격증",
-      "detail": "정보처리기사 등",
-      "kind": "certificate",
-      "cohort_from": null
-     },
-     {
-      "text": "교내외 공모전 입상",
-      "detail": "",
-      "kind": "contest",
-      "cohort_from": null
-     },
+    "required": [
      {
       "text": "캡스톤디자인 발표회 작품 출품",
       "detail": "",
@@ -6271,7 +6234,8 @@
       "cohort_from": null
      }
     ],
-    "min": 1
+    "optional": [],
+    "min": 0
    },
    "version": 0
   },

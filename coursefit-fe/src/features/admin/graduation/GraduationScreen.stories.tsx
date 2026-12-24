@@ -22,8 +22,8 @@ export const 학부별요건: Story = {
   parameters: adminRoute("/admin/graduation", { query: { tab: "units", unit: "eng-4896" } }),
 };
 
-export const 필수가있는학과: Story = {
-  name: "필수가 있는 학과",
+export const 꼭할항목이있는학과: Story = {
+  name: "꼭 할 항목이 있는 학과",
   parameters: adminRoute("/admin/graduation", { query: { tab: "units", unit: "crecon-2779" } }),
 };
 

@@ -121,7 +121,7 @@ export type GraduationStandard = {
   students: number | null;
   /** 학생에게 적용 중인 기준 */
   active: Graduation | null;
-  /** 아직 적용하지 않은, 작성 중인 기준 */
+  /** 아직 적용하지 않은, 임시 저장한 기준 */
   draft: Graduation | null;
   /** 저장한 횟수. 고칠 때 함께 보내, 그 사이에 다른 관리자가 저장했는지 알아낸다 */
   version: number;
