@@ -11,7 +11,7 @@ from app.api.admin.deps import COOKIE, AdminDep, open_browser
 
 router = APIRouter()
 
-LOGIN_FAILED = "이메일 또는 비밀번호가 맞지 않아요. 다시 입력해 주세요."
+LOGIN_FAILED = "아이디 또는 비밀번호가 맞지 않아요. 다시 입력해 주세요."
 LOGIN_LOCKED = "로그인에 여러 번 실패했어요. 10분 뒤에 다시 시도해 주세요."
 BUSY = HTTPException(status_code=503, detail="로그인 요청이 많아요. 잠시 뒤에 다시 시도해 주세요.")
 LINK_INVALID = HTTPException(status_code=404, detail="이 링크는 쓸 수 없어요. 새 링크를 받아 주세요.")

@@ -1,5 +1,6 @@
 """관리자의 로그인, 계정, 역할마다 열 수 있는 화면."""
 
+import re
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 
@@ -7,7 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
-from app import admin, db
+from app import admin, create_admin, db
 from app.main import app
 from app.store import store
 from tests.admins import PASSWORD, enter
@@ -79,7 +80,7 @@ def test_어느_쪽이_틀렸는지_알려_주지_않고_여러_번_틀리면_�
         seen = [login(email, "틀린 비밀번호") for _ in range(6)]
         # 있는 이메일과 없는 이메일의 답이 똑같다
         assert [r.status_code for r in seen] == [401] * 5 + [429]
-        assert seen[0].json()["detail"] == "이메일 또는 비밀번호가 맞지 않아요. 다시 입력해 주세요."
+        assert seen[0].json()["detail"] == "아이디 또는 비밀번호가 맞지 않아요. 다시 입력해 주세요."
     assert login("all@example.com").status_code == 429  # 맞는 비밀번호도 막힌 동안에는 받지 않는다
     # 막힌 동안 더 시도해도 막힌 시간이 늘어나지 않는다
     real = admin._now
@@ -222,6 +223,25 @@ def test_같은_이메일이나_이메일이_아닌_것으로는_초대할_수_�
     assert (again.status_code, again.json()["detail"]) == (409, "이미 관리자로 등록된 이메일이에요.")
     for email in ("", "이메일", "a b@example.com", "a@b"):
         assert master.post("/api/admin/accounts", json={"email": email, "role": "community"}).status_code == 422
+
+
+def test_명령으로_admin_계정을_만들고_비밀번호를_무작위_hex로_정한다(monkeypatch, capsys):
+    def run() -> tuple[str, str]:
+        monkeypatch.setattr("sys.argv", ["create_admin", "admin", "--hex"])
+        assert create_admin.main() == 0
+        who, password = capsys.readouterr().out.splitlines()
+        return who, password
+
+    who, first = run()
+    assert who == "학사운영팀 (admin)" and re.fullmatch(r"[0-9a-f]{32}", first)
+    browser = TestClient(app)
+    assert login("admin", first, browser).status_code == 200
+    assert browser.get("/api/admin/me").json()["role"] == "all"
+    # 다시 돌리면 계정은 하나 그대로이고, 전 비밀번호와 로그인은 풀린다
+    _, second = run()
+    assert first != second and [a["email"] for a in admin.accounts()] == ["admin"]
+    assert browser.get("/api/admin/me").status_code == 401
+    assert (login("admin", first).status_code, login("admin", second).status_code) == (401, 200)
 
 
 @pytest.mark.parametrize("role,college", [("college", IT), ("community", None)])

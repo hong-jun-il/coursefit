@@ -1,6 +1,6 @@
 """졸업요건 (시안 A1): 학번별 공통 요건과 학부별 요건(트랙 졸업 인증).
 
-둘 다 "작성 중"으로 저장해 두었다가 "적용하기"를 눌러야 학생에게 쓰인다.
+둘 다 "임시 저장"해 두었다가 "적용하기"를 눌러야 학생에게 쓰인다.
 공통 요건은 전체 관리자만 고친다. 단과대 관리자는 공통 요건을 보기만 하고, 맡은 단과대의 트랙만 고친다.
 고치는 요청에는 화면이 읽은 version을 함께 보낸다. 그 뒤에 다른 관리자가 저장했으면 409가 간다 (app/main.py).
 """
@@ -13,8 +13,7 @@ from pydantic import BaseModel, Field
 
 from app import people, standards
 from app.admin import Admin
-from app.api.admin.deps import allow, colleges, own_unit
-from app.api.deps import CatalogDep
+from app.api.admin.deps import CatalogDep, allow, colleges, own_unit
 from app.catalog import Catalog
 from app.rules import standards as rules
 from app.rules.standards import Certification, Graduation
@@ -129,7 +128,7 @@ def apply_graduation(cohort: int, body: Graduation, me: MasterDep, seen: SeenQue
 
 @router.post("/graduation/{cohort}/discard")
 def discard_graduation(cohort: int, _: MasterDep, seen: SeenQuery) -> dict[str, bool]:
-    """작성 중인 것을 버린다. 적용한 적이 없는 기준이면 그 학번 묶음이 사라진다."""
+    """임시 저장한 것을 버린다. 적용한 적이 없는 기준이면 그 학번 묶음이 사라진다."""
     _known(cohort)
     standards.discard("graduation", str(cohort), seen)
     return {"ok": True}
@@ -175,11 +174,11 @@ def save_certification(
 
 @router.post("/certification/{unit_id}/apply")
 def apply_certification(unit_id: str, me: EditorDep, catalog: CatalogDep, seen: SeenQuery) -> dict[str, bool]:
-    """작성 중인 것을 학생에게 적용한다."""
+    """임시 저장한 것을 학생에게 적용한다."""
     own_unit(me, unit_id, catalog)
     draft = standards.get("certification", unit_id).draft
     if draft is None:
-        raise HTTPException(status_code=409, detail="작성 중인 내용이 없어요.")
+        raise HTTPException(status_code=409, detail="임시 저장한 내용이 없어요.")
     standards.apply("certification", unit_id, draft, me.name, seen)
     return {"ok": True}
 

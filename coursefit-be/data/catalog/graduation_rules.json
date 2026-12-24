@@ -132,6 +132,54 @@
       "areas": 3,
       "total": 28,
       "assumed": "홈페이지 표의 교양필수 8~10, 선택필수 7~9학점 중 최솟값을 기준으로 썼어요."
+    },
+    {
+      "cohort_from": 2017,
+      "cohort_to": 2018,
+      "basic": 16,
+      "selective": 0,
+      "areas": 0,
+      "total": 22,
+      "source": [
+        "https://www.hansung.ac.kr/hansung/6219/subview.do",
+        "https://www.hansung.ac.kr/hansung/6218/subview.do",
+        "https://www.hansung.ac.kr/hansung/6217/subview.do"
+      ],
+      "note": "홈페이지의 \"17~18학번 최소 이수 학점\"(교양필수 8과목 16학점, 합계 22학점 이상)과 \"17학번 이후 최소 이수 학점\"(전공), \"16학번 이후\"(130학점, 800포인트)에서 옮겼다.",
+      "basic_courses": [
+        {
+          "name": "상상력 이노베이터",
+          "credits": 2
+        },
+        {
+          "name": "사고와 표현1",
+          "credits": 2
+        },
+        {
+          "name": "사고와 표현2",
+          "credits": 2
+        },
+        {
+          "name": "영어커뮤니케이션 독해/작문",
+          "credits": 2
+        },
+        {
+          "name": "영어커뮤니케이션 청취/회화",
+          "credits": 2
+        },
+        {
+          "name": "문제해결을 위한 코딩 첫 걸음",
+          "credits": 2
+        },
+        {
+          "name": "디자인 Thinking",
+          "credits": 2
+        },
+        {
+          "name": "삶과 꿈",
+          "credits": 2
+        }
+      ]
     }
   ],
   "liberal_areas": [

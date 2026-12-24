@@ -1,10 +1,10 @@
 """관리자가 고친 기준을 DB에 두고, 기준 데이터(Catalog)에 얹는다.
 
 - 파일(data/catalog)의 값이 기본이다. 관리자가 고친 것만 DB에 있고, 있으면 파일보다 먼저 쓴다.
-- 졸업요건과 졸업 인증은 "작성 중"과 "적용 중"을 나눈다. 작성 중인 값은 학생에게 쓰이지 않는다.
-  학교 자료를 읽고 정리한 초안(standard_drafts.json)이 처음의 작성 중인 값이다.
+- 졸업요건과 졸업 인증은 "임시 저장"과 "적용 중"을 나눈다. 임시 저장한 값은 학생에게 쓰이지 않는다.
+  학교 자료를 읽고 정리한 초안(standard_drafts.json)이 처음의 임시 저장한 값이다.
 - 추천 과목은 저장하면 바로 적용된다.
-- 적용할 때마다 무엇이 바뀌었는지와 그때의 값을 남겨서, 그때로 되돌릴 수 있다. 되돌려도 작성 중인 값은 그대로 둔다.
+- 적용할 때마다 무엇이 바뀌었는지와 그때의 값을 남겨서, 그때로 되돌릴 수 있다. 되돌려도 임시 저장한 값은 그대로 둔다.
 - 화면이 읽은 뒤에 다른 관리자가 먼저 저장했으면 저장하지 않는다 (version, Changed).
 
 백엔드가 여러 개 떠 있어도 저장한 쪽은 바로, 다른 쪽은 HOLD초 안에 새 기준을 쓴다.
@@ -40,7 +40,7 @@ class Changed(Exception):
 
 @dataclass(frozen=True)
 class State:
-    """한 기준의 지금 값. 적용한 적이 없으면 active가, 작성 중인 것이 없으면 draft가 비어 있다."""
+    """한 기준의 지금 값. 적용한 적이 없으면 active가, 임시 저장한 것이 없으면 draft가 비어 있다."""
 
     active: Any
     draft: Any
@@ -114,7 +114,7 @@ CHANGES: dict[str, Callable[[Any, Any], list[Change]]] = {
 
 
 def _put(conn: Any, kind: str, key: str, seen: int, **values: Any) -> None:
-    """준 칸만 바꾼다. 작성 중인 값만 저장할 때는 적용 중인 값을 건드리지 않는다.
+    """준 칸만 바꾼다. 임시 저장한 값만 저장할 때는 적용 중인 값을 건드리지 않는다.
 
     seen은 화면이 읽었을 때의 version이다. 그 뒤에 누가 저장했으면 아무것도 바꾸지 않고 Changed를 낸다.
     """
@@ -129,14 +129,14 @@ def _put(conn: Any, kind: str, key: str, seen: int, **values: Any) -> None:
 
 
 def save_draft(kind: Kind, key: str, data: Any, seen: int) -> None:
-    """작성 중인 값을 저장한다. 학생에게는 아직 쓰이지 않는다."""
+    """임시 저장한 값을 저장한다. 학생에게는 아직 쓰이지 않는다."""
     same = data == get(kind, key).active
     with store.engine.begin() as conn:
         _put(conn, kind, key, seen, draft=None if same else data)
 
 
 def discard(kind: Kind, key: str, seen: int) -> None:
-    """작성 중인 값을 버린다."""
+    """임시 저장한 값을 버린다."""
     with store.engine.begin() as conn:
         _put(conn, kind, key, seen, draft=None)
 
@@ -181,7 +181,7 @@ def history(kind: Kind, key: str | None = None) -> list[dict[str, Any]]:
 
 
 def restore(kind: Kind, key: str, log_id: int, admin_name: str, seen: int) -> bool:
-    """이력에 남은 값으로 되돌린다. 작성 중인 값은 그대로 둔다. 없는 이력이면 False."""
+    """이력에 남은 값으로 되돌린다. 임시 저장한 값은 그대로 둔다. 없는 이력이면 False."""
     if log_id == 0:
         data = _file_active(kind, key)
     else:

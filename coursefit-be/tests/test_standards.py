@@ -42,11 +42,12 @@ def test_파일의_기준을_나눴다가_합쳐도_판정에_쓰는_값이_같�
         names = [c["name"] for c in row["basic_courses"]] if "basic_courses" in row else []
         assert [c["name"] for c in rules["liberal"]["basic_courses"]] == names
     assert catalog.rules_for(2023) == catalog.rules_for(2019) and catalog.rules_for(2030) == catalog.rules_for(2024)
-    assert catalog.rules_for(2018)["liberal"] is None  # 아직 적용하지 않은 학번
+    assert catalog.rules_for(2018) == catalog.rules_for(2017)
+    assert catalog.rules_for(2016)["liberal"] is None  # 기준을 모르는 학번
 
 
-def test_17학번_초안은_학교_표대로이고_그대로_적용할_수_있다():
-    g = saved._drafts()["graduation"]["2017"]
+def test_17학번_기준은_학교_표대로다(catalog):
+    g = catalog.graduation[2017]
     assert standards.missing(g) == [] and standards.graduation_problem(g) is None
     assert (g["liberal_basic"], standards.liberal_total(g), g["total"]) == (16, 22, 130)
     assert len(g["courses"]) == 8 and sum(c["credits"] for c in g["courses"]) == 16
@@ -83,7 +84,7 @@ def test_적용한_기준으로_그_학번만_판정한다(db):
     data["liberal_free"] = 6
     assert standards.graduation_problem(data) is None
     saved.save_draft("graduation", "2024", data, 0)
-    assert check(newer, saved.current_catalog())["total"]["required"] == 130  # 작성 중인 값은 쓰이지 않는다
+    assert check(newer, saved.current_catalog())["total"]["required"] == 130  # 임시 저장한 값은 쓰이지 않는다
     put("graduation", "2024", data)
     result = check(newer, saved.current_catalog())
     assert (result["total"]["required"], result["liberal"]["total"]["required"]) == (133, 34)
@@ -91,10 +92,8 @@ def test_적용한_기준으로_그_학번만_판정한다(db):
     assert check(older, saved.current_catalog()) == check(older, get_catalog())
 
 
-def test_17학번_기준을_적용하면_18학번의_교양을_판정한다(db):
+def test_18학번의_교양은_17학번_기준으로_판정한다(db):
     student = load()["2171001"].model_copy(update={"cohort": 2018})
-    assert check(student, saved.current_catalog())["liberal"] is None
-    put("graduation", "2017", saved.get("graduation", "2017").draft)
     liberal = check(student, saved.current_catalog())["liberal"]
     assert (liberal["basic"]["required"], liberal["total"]["required"]) == (16, 22)
     assert liberal["selective"]["met"] and liberal["areas"]["met"]
@@ -140,7 +139,8 @@ def test_트랙마다의_초안은_근거가_있고_그대로_적용할_수_있�
     for unit_id in set(catalog.selectable_units()) - set(drafts):
         data = saved._file_active("certification", unit_id)
         assert standards.certification_problem(data) is None, unit_id
-    assert WEB not in drafts and BIG in drafts  # 지금 값과 같은 초안은 두지 않는다
+    # 지금 값과 같은 초안은 두지 않는다
+    assert all(draft != saved._file_active("certification", unit_id) for unit_id, draft in drafts.items())
 
 
 def test_학번에_따라_해당하는_항목만_보인다():
@@ -159,7 +159,7 @@ def test_적용한_인증기준이_학생에게_보인다(db):
     put("certification", BIG, saved.get("certification", BIG).draft)
     after = certification.tracks(student, None, saved.current_catalog())
     assert after[0] == before[0] and after[1]["min"] == 1
-    assert [o["text"] for o in after[1]["options"]][1] == "전공 자격증 (정보처리기사 등)"
+    assert [o["text"] for o in after[1]["options"]] == ["캡스톤디자인 발표회 작품 출품"]
 
 
 def test_인증기준에서_무엇이_바뀌었는지_적는다():
@@ -174,12 +174,12 @@ def test_인증기준에서_무엇이_바뀌었는지_적는다():
         "min": 2,
     }
     assert standards.certification_changes(old, new) == [
-        {"name": "나", "note": "선택 → 필수"},
-        {"name": "다", "note": "선택에 넣음"},
-        {"name": "가", "note": "필수 → 선택"},
-        {"name": "선택", "note": "2개 이상"},
+        {"name": "나", "note": "고를 항목 → 꼭 할 항목"},
+        {"name": "다", "note": "고를 항목에 넣음"},
+        {"name": "가", "note": "꼭 할 항목 → 고를 항목"},
+        {"name": "고를 항목", "note": "2개 이상"},
     ]
-    assert standards.certification_changes(new, {**new, "min": None}) == [{"name": "선택", "note": "개수 비움"}]
+    assert standards.certification_changes(new, {**new, "min": None}) == [{"name": "고를 항목", "note": "개수 비움"}]
 
 
 def test_인증기준이_잘못되면_적용할_수_없다():
@@ -342,7 +342,7 @@ def test_추천_과목에서_무엇이_바뀌었는지_적는다():
 # ---------- 저장과 이력 ----------
 def test_고친_적이_없으면_파일의_값과_초안을_준다(db):
     assert saved.get("graduation", "2024").draft is None
-    assert saved.get("graduation", "2017").active is None
+    assert saved._drafts()["graduation"] == {}  # 공통 요건은 모두 적용 중이다
     assert sorted(saved.every("graduation")) == ["2017", "2019", "2024"]
     assert len(saved.every("certification")) == len(get_catalog().selectable_units())
     assert saved.every("curriculum") == {} and saved.history("graduation") == []
@@ -369,7 +369,7 @@ def test_이력에_남은_때로_되돌린다(db):
     assert restore("2024", 0)
     assert saved.get("graduation", "2024").active == first
     assert not restore("2019", rows[1]["id"])  # 다른 학번의 이력이다
-    assert not restore("2017", 0)  # 적용한 적이 없어 처음 값이 없다
+    assert not restore("2016", 0)  # 처음 값이 없는 학번이다
 
 
 def test_되돌려도_작성_중인_값은_그대로다(db):
@@ -381,7 +381,7 @@ def test_되돌려도_작성_중인_값은_그대로다(db):
     assert saved.get("graduation", "2024") == saved.State(first, writing, 3)
     put("graduation", "2024", writing)
     saved.save_draft("graduation", "2024", first, 4)
-    restore("2024", 0)  # 작성 중이던 값과 같은 때로 되돌리면 작성 중인 것이 없어진다
+    restore("2024", 0)  # 임시 저장한 값과 같은 때로 되돌리면 임시 저장한 것이 없어진다
     assert saved.get("graduation", "2024").draft is None
 
 
