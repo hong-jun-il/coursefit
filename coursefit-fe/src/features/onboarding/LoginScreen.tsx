@@ -135,6 +135,15 @@ export function LoginScreen() {
           onSelect={() => setAgreed(!agreed)}
           title="(필수) 성적·이수내역 수집·이용 동의"
         />
+        {/* 온보딩으로 돌아올 때 처음부터 다시 하지 않게 새 창으로 연다 */}
+        <a
+          href="/my/privacy"
+          target="_blank"
+          rel="noopener"
+          className="text-muted self-center py-2 text-sm font-semibold underline underline-offset-2"
+        >
+          개인정보 처리방침
+        </a>
       </StepLayout>
     );
   }
