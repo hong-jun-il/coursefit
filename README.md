@@ -40,7 +40,7 @@ http://localhost:3000 을 열고 종합정보시스템 학번과 비밀번호로
 
 ## 테스트용 가상 학생
 
-앱에는 가상 학생으로 들어가는 길이 없다. 갈래별 온보딩과 판정은 테스트가 가상 학생으로 확인한다 (`coursefit-be/tests/fixtures/students.json`, 일곱 명). 테스트는 종정시에 가지 않고 세션을 직접 만든다 (`coursefit-be/tests/students.py`). 학생을 바꾸려면 `scripts/build_test_students.py`를 고치고 `uv run python scripts/build_test_students.py`를 돌린다.
+앱에 가상 학생으로 들어가는 길은 데모(`.env`의 `DEMO_LOGIN=on`)뿐이다. 갈래별 온보딩과 판정은 테스트가 가상 학생으로 확인한다 (`coursefit-be/tests/fixtures/students.json`, 일곱 명). 테스트는 종정시에 가지 않고 세션을 직접 만든다 (`coursefit-be/tests/students.py`). 학생을 바꾸려면 `scripts/build_test_students.py`를 고치고 `uv run python scripts/build_test_students.py`를 돌린다.
 
 ## 검사
 

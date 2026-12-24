@@ -3,7 +3,7 @@
 from app.catalog import Catalog
 from app.models import Student
 from app.rules.graduation import gpa
-from app.rules.progress import taken_term_index
+from app.rules.progress import failed_terms, taken_term_index
 
 
 def term_cap(student: Student, catalog: Catalog, index: int) -> int:
@@ -17,7 +17,7 @@ def term_cap(student: Student, catalog: Catalog, index: int) -> int:
     base: int = common["max_credits_per_term"]
     honor = common["honor_extra"]
     graded = {(c.taken_year, c.taken_term) for c in student.courses if c.state == "done"}
-    failed = {(int(year), int(term)) for year, term in (key.split("-") for key in student.failed_credits)}
+    failed = failed_terms(student)
     if not graded | failed:
         return base
     last = max(graded | failed)

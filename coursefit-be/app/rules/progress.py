@@ -30,14 +30,20 @@ def program_term_index(student: Student, program: dict[str, Any]) -> int | None:
     return index if index >= 0 else None
 
 
+def failed_terms(student: Student) -> set[tuple[int, int]]:
+    """학점을 받지 못한(F, NP) 과목이 있는 달력 학기."""
+    return {(int(year), int(term)) for year, term in (key.split("-") for key in student.failed_credits)}
+
+
 def taken_term_index(student: Student) -> dict[tuple[int, int], int]:
     """수강한 달력 학기(연도, 학기)가 몇 번째 학기인지.
 
     달력 연도가 아니라 순서로 붙인다. 휴학을 하면 달력과 학년이 어긋나기 때문이다.
     가장 최근에 들은 학기는 지금 학기(수강 중)이거나 바로 앞 학기다.
+    모두 F를 받아 이수 과목이 없는 학기도 다닌 학기다. 빼고 세면 앞의 학기들이 한 칸씩 밀린다.
     """
     current = term_index(student.year, student.term)
-    taken_terms = sorted({(c.taken_year, c.taken_term) for c in student.courses})
+    taken_terms = sorted({(c.taken_year, c.taken_term) for c in student.courses} | failed_terms(student))
     studying = any(c.state == "in_progress" for c in student.courses)
     last = current if studying else current - 1
     return {t: max(0, last - (len(taken_terms) - 1 - i)) for i, t in enumerate(taken_terms)}

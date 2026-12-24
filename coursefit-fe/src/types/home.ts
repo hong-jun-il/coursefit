@@ -11,6 +11,11 @@ export type BreakdownRow = {
   /** 이번 학기에 듣고 있는 학점 */
   in_progress: number;
   required: number;
+  /**
+   * 앞으로 더 들어야 할 학점. 합계가 차도 필수나 선택필수 분야가 모자라면 그만큼 남는다.
+   * 화면이 서버보다 먼저 배포되는 몇 분 동안은 없어서, 그때는 합계로 센다.
+   */
+  left?: number;
   parts: BreakdownPart[];
 };
 
@@ -39,7 +44,8 @@ export type HomeRoadmap =
 export type HomeView = {
   student: StudentBrief;
   requirements: {
-    credits: { earned: number; required: number };
+    /** left: 앞으로 더 들어야 할 학점 (BreakdownRow의 left와 같다) */
+    credits: { earned: number; required: number; left?: number };
     /** saved: 담아 둔 비교과 프로그램을 마치면 받을 포인트 */
     points: { earned: number; required: number; saved: number };
     gpa: { value: number | null; required: number; met: boolean };

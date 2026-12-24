@@ -121,7 +121,7 @@ export function HomeScreen() {
               <section className="bg-warn-soft text-warn flex items-center gap-3 rounded-[20px] px-5 py-4">
                 <div className="flex flex-1 flex-col gap-[3px]">
                   <h2 className="text-[15px] font-bold">{data.alert.title}</h2>
-                  <p className="text-[13px]">{data.alert.body}</p>
+                  <p className="text-[13px] wrap-anywhere break-keep">{data.alert.body}</p>
                 </div>
                 {data.alert.action && (
                   <Link

@@ -9,6 +9,7 @@ from sqlalchemy import cast, func, insert, select
 from sqlalchemy.types import Text
 
 from app import clean_photos, community, db
+from app.demo import new_student
 from app.main import app
 from app.photos import PhotosUnavailable, photos
 from app.sessions import RedisSessions
@@ -96,7 +97,7 @@ def test_내_답글만_남아_있던_지운_댓글의_자리도_함께_지운다
     comment(client, other, post, "지울 댓글")
     first = detail(client, other, post)["thread"][0]["id"]
     comment(client, me, post, "내 답글", parent_id=first)
-    community.delete_comment(community.comment(first))
+    community.delete_comment(community.comment(SENIOR, first))
     assert len(detail(client, other, post)["thread"]) == 1
 
     leave(client, me)
@@ -145,6 +146,10 @@ def test_Redis에서도_그_학생의_세션만_모두_지운다():
     students = load()
     mine = [box.create(students[WRITER]), box.create(students[WRITER])]
     other = box.create(students[SENIOR])
+    demos = [new_student("first"), new_student("first")]
+    visits = [box.create(student) for student in demos]
     box.drop_student(WRITER)
     assert [box.get(token) for token in mine] == [None, None]
     assert box.get(other) is not None
+    box.drop_student(demos[0].id)
+    assert [box.get(token) for token in (*visits, other)] == [None, demos[1], load()[SENIOR]]

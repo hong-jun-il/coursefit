@@ -5,7 +5,7 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from app.api.home import _breakdown, home_view
+from app.api.home import home_view
 from app.catalog import get_catalog
 from app.main import app
 from app.models import Student, TakenCourse
@@ -96,10 +96,9 @@ def test_수강_중인_학기에_신청하지_않은_과목도_못_들은_것으
 def test_못_들은_과목은_앞으로_들을_학점으로_세지_않는다():
     student, plan = passed(None)
     short_student, _ = passed()
-    result, short_result = check(student, catalog), check(short_student, catalog)
-    for who, res in ((student, result), (short_student, short_result)):
-        rows = _breakdown(res, ahead(who, plan))
-        assert sum(r["planned"] for r in rows) == 15  # 4학년 2학기의 자유선택 다섯 자리뿐이다
+    for who in (student, short_student):
+        later = plan_requirements.with_plan(who, ahead(who, plan), catalog)
+        assert later["total"]["in_progress"] == 15  # 4학년 2학기의 자유선택 다섯 자리뿐이다
         groups = plan_requirements.requirements(who, plan, catalog, {"earned": 0, "required": 800, "saved": 0})
         assert all(r["planned"] == 0 for g in groups if g["title"] and "트랙" in g["title"] for r in g["rows"])
 

@@ -1,8 +1,13 @@
 """로드맵 여러 개와 지난 활동 (시안 3c, 3a-5). 학생은 모두 가상이다 (tests/fixtures/students.json)."""
 
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
+
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import func, insert, select
 
+from app import db
 from app.catalog import get_catalog
 from app.main import app
 from app.models import Program
@@ -311,3 +316,59 @@ def test_예전_이유_글자를_구분값으로_바꾼다(name, reason, mark):
     old = {"lane": "교과", "code": None, "name": name, "credits": 3, "reason": reason, "offered": None}
     data = _roadmap_from_row({"plan": {"terms": [{"items": [old]}]}})
     assert data["plan"]["terms"][0]["items"][0] == {"lane": "교과", "code": None, "name": name, "credits": 3, **mark}
+
+
+# ---------- 지난 활동을 거의 동시에 바꾸기 ----------
+def together(client, h, path, bodies):
+    """요청을 같은 순간에 보낸다 (연달아 누르기, 두 기기). 응답 코드를 돌려준다."""
+    gate = Barrier(len(bodies))
+
+    def send(body):
+        gate.wait()
+        return client.post(path, headers=h, json=body).status_code
+
+    with ThreadPoolExecutor(len(bodies)) as pool:
+        return list(pool.map(send, bodies))
+
+
+def past_rows(student_id):
+    t = db.roadmap
+    with store.engine.connect() as conn:
+        return conn.scalar(select(func.count()).where((t.c.student_id == student_id) & (t.c.kind == "past")))
+
+
+def test_지난_활동을_동시에_바꿔도_모두_남고_계정이_막히지_않는다(client):
+    h = finish_confirmed(client, SENIOR)
+    for turn in range(5):
+        names = [f"캠프 {turn}", f"특강 {turn}", f"상담 {turn}"]
+        adds = [{"year": 1, "term": 1, "lane": "비교과", "name": name} for name in names]
+        assert together(client, h, "/api/roadmap/past", adds) == [200] * 3
+        assert {a.name for a in store.past_activities(SENIOR)} == set(names)
+        assert past_rows(SENIOR) == 1
+        # 같은 삭제를 두 번 보내면 한 번만 지워진다
+        first = store.past_activities(SENIOR)[0].name
+        assert sorted(together(client, h, "/api/roadmap/past/remove", [{"index": 0, "name": first}] * 2)) == [200, 409]
+        left = [a.name for a in store.past_activities(SENIOR)]
+        assert set(left) == set(names) - {first}
+        # 서로 다른 활동을 동시에 지운다. 뒤에 처리된 쪽은 순번이 밀려 다시 하라고 할 수 있다
+        codes = together(client, h, "/api/roadmap/past/remove", [{"index": i, "name": n} for i, n in enumerate(left)])
+        assert set(codes) <= {200, 409} and codes.count(200) == 2 - len(store.past_activities(SENIOR))
+        for activity in store.past_activities(SENIOR):
+            body = {"index": 0, "name": activity.name}
+            assert client.post("/api/roadmap/past/remove", headers=h, json=body).status_code == 200
+        assert past_rows(SENIOR) == 0
+
+
+def test_이미_두_줄이_된_학생도_화면이_열린다(client):
+    h = finish_confirmed(client, SENIOR)
+    with store.engine.begin() as conn:
+        for name in ("먼저 저장", "나중 저장"):
+            item = {"year": 1, "term": 1, "lane": "비교과", "name": name, "activity": None}
+            conn.execute(insert(db.roadmap).values(student_id=SENIOR, kind="past", data={"items": [item]}))
+    for path in ("/home", "/roadmap", "/timetable", "/seniors/ranking"):
+        assert client.get(f"/api{path}", headers=h).status_code == 200, path
+    assert [a.name for a in store.past_activities(SENIOR)] == ["나중 저장"]
+    # 다음에 고칠 때 한 줄로 정리된다
+    body = {"year": 1, "term": 2, "lane": "비교과", "name": "새 활동"}
+    assert client.post("/api/roadmap/past", headers=h, json=body).status_code == 200
+    assert [a.name for a in store.past_activities(SENIOR)] == ["나중 저장", "새 활동"] and past_rows(SENIOR) == 1

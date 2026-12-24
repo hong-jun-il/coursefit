@@ -23,6 +23,7 @@ from redis.backoff import ConstantBackoff
 from redis.retry import Retry
 
 from app import db  # noqa: F401  .env를 읽는다. 아래 build()가 그 값을 본다.
+from app.demo import is_demo
 from app.models import Student
 
 
@@ -42,6 +43,12 @@ def _ttl() -> timedelta:
     return timedelta(days=int(os.environ.get("SESSION_DAYS") or 7))
 
 
+def _token(student: Student) -> str:
+    """그 학생만 아는 토큰. 데모 학생은 자주 지우므로, 세션을 다 읽지 않고 찾게 가상 학번을 앞에 붙인다."""
+    secret = secrets.token_urlsafe(32)
+    return f"{student.id}.{secret}" if is_demo(student.id) else secret
+
+
 class Sessions:
     """메모리에 둔다."""
 
@@ -53,7 +60,7 @@ class Sessions:
     def create(self, student: Student, now: datetime | None = None) -> str:
         """학생을 넣고 그 학생만 아는 토큰을 돌려준다. 기한이 지난 것은 이때 치운다."""
         now = now or datetime.now(UTC)
-        token = secrets.token_urlsafe(32)
+        token = _token(student)
         with self._lock:
             for old in [key for key, (_, until) in self._items.items() if until <= now]:
                 del self._items[old]
@@ -98,7 +105,7 @@ class RedisSessions:
 
     def create(self, student: Student) -> str:
         """학생을 넣고 그 학생만 아는 토큰을 돌려준다."""
-        token = secrets.token_urlsafe(32)
+        token = _token(student)
         try:
             self._client.set(self.PREFIX + token, student.model_dump_json(), ex=self.ttl)
         except redis.RedisError as error:
@@ -130,9 +137,11 @@ class RedisSessions:
         """그 학생의 세션을 모두 지운다 (탈퇴할 때). 다른 기기의 로그인도 풀린다.
 
         학번으로 찾는 목록을 따로 두지 않아 세션을 모두 훑는다. 탈퇴는 드물고 세션은 로그인한 학생 수만큼뿐이다.
+        데모 학생은 토큰에 학번이 있어 그 세션만 읽는다.
         """
+        match = self.PREFIX + (f"{student_id}.*" if is_demo(student_id) else "*")
         try:
-            for key in self._client.scan_iter(match=self.PREFIX + "*", count=500):
+            for key in self._client.scan_iter(match=match, count=500):
                 raw = self._client.get(key)
                 if raw and json.loads(raw).get("id") == student_id:  # type: ignore[arg-type]
                     self._client.delete(key)

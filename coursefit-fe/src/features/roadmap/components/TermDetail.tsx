@@ -46,8 +46,9 @@ export function TermDetail({
   const settle = {
     onSuccess: () => {
       setError(null);
-      client.invalidateQueries({ queryKey: queryKeys.roadmap });
       client.invalidateQueries({ queryKey: queryKeys.home });
+      // 무엇을 뺄지 목록의 차례로 알리므로, 새 목록을 받을 때까지 다시 누르지 못하게 한다
+      return client.invalidateQueries({ queryKey: queryKeys.roadmap });
     },
     onError: (e: unknown) => setError(errorMessage(e)),
   };
@@ -112,7 +113,9 @@ export function TermDetail({
           </div>
           <TakenCourses courses={courses} />
           <h3 className="text-muted pt-2.5 pb-1.5 text-[13.5px] font-bold">활동</h3>
-          {activities.length > 0 && <PastActivities items={activities} onRemove={remove} />}
+          {activities.length > 0 && (
+            <PastActivities items={activities} pending={removePast.isPending} onRemove={remove} />
+          )}
           <button
             type="button"
             onClick={onAdd}
@@ -245,9 +248,11 @@ function TakenCourses({ courses }: { courses: RoadmapItem[] }) {
 /** 지난 학기에 한 활동. ⋯을 눌러 지운다. */
 function PastActivities({
   items,
+  pending,
   onRemove,
 }: {
   items: RoadmapItem[];
+  pending: boolean;
   onRemove: (item: RoadmapItem) => void;
 }) {
   return (
@@ -262,6 +267,7 @@ function PastActivities({
             <PopMenu
               label={`${item.name} 메뉴`}
               up
+              disabled={pending}
               items={[{ label: "삭제", danger: true, onClick: () => onRemove(item) }]}
             />
           )}
