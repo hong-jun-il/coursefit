@@ -102,7 +102,7 @@ Table standard {
   kind varchar(20) [note: 'graduation(학번별 졸업요건) | certification(트랙 졸업 인증) | curriculum(추천 과목)']
   key varchar(60) [note: 'graduation은 시작 학번, certification은 트랙, curriculum은 트랙:학번']
   active jsonb [note: '학생에게 적용 중인 값. 비어 있으면 파일의 값을 쓴다']
-  draft jsonb [note: '작성 중인 값. 학생에게는 쓰이지 않는다']
+  draft jsonb [note: '임시 저장한 값. 학생에게는 쓰이지 않는다']
   version integer [not null, note: '저장할 때마다 1씩 는다. 두 관리자가 서로의 것을 덮어쓰지 않게 하는 데 쓴다']
 
   indexes {

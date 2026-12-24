@@ -7,8 +7,7 @@ from pydantic import BaseModel, StringConstraints
 
 from app import admin
 from app.admin import Admin, Role
-from app.api.admin.deps import allow, colleges
-from app.api.deps import CatalogDep
+from app.api.admin.deps import CatalogDep, allow, colleges
 from app.catalog import Catalog
 
 router = APIRouter(prefix="/accounts")

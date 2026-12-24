@@ -234,9 +234,9 @@ def certification_problem(c: dict[str, Any]) -> str | None:
     if not c["required"] and not c["optional"]:
         return "항목을 하나 이상 넣어 주세요."
     if c["optional"] and not 1 <= (c["min"] or 0) <= len(c["optional"]):
-        return "선택 항목에서 몇 개를 채워야 하는지 정해 주세요."
+        return "고를 항목에서 몇 개를 채워야 하는지 정해 주세요."
     if {i["text"] for i in c["required"]} & {i["text"] for i in c["optional"]}:
-        return "필수와 선택에 같은 항목이 들어 있어요."
+        return "꼭 할 항목과 고를 항목에 같은 것이 들어 있어요."
     return None
 
 
@@ -276,7 +276,7 @@ def certification_entry(c: dict[str, Any], cohort: int) -> dict[str, Any]:
 
 def certification_changes(old: dict[str, Any] | None, new: dict[str, Any]) -> list[Change]:
     def placed(c: dict[str, Any] | None) -> dict[str, tuple[str, dict[str, Any]]]:
-        sides = (("필수", "required"), ("선택", "optional"))
+        sides = (("꼭 할 항목", "required"), ("고를 항목", "optional"))
         return {i["text"]: (name, i) for name, key in sides for i in (c or {}).get(key, [])}
 
     before, after = placed(old), placed(new)
@@ -291,7 +291,7 @@ def certification_changes(old: dict[str, Any] | None, new: dict[str, Any]) -> li
             out.append({"name": text, "note": "수정"})
     out += [{"name": text, "note": "뺌"} for text in before if text not in after]
     if new["optional"] and (old or {}).get("min") != new["min"]:
-        out.append({"name": "선택", "note": "개수 비움" if new["min"] is None else f"{new['min']}개 이상"})
+        out.append({"name": "고를 항목", "note": "개수 비움" if new["min"] is None else f"{new['min']}개 이상"})
     return out
 
 

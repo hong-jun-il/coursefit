@@ -1,4 +1,4 @@
-import type { Graduation, GraduationStandard } from "@/types/admin";
+import type { Graduation, GraduationStandard, LiberalCourse } from "@/types/admin";
 
 type Range = Pick<GraduationStandard, "cohort_from" | "cohort_to">;
 
@@ -28,4 +28,25 @@ export const liberalTotal = (g: Graduation) =>
 export const hasBlank = (g: Graduation) =>
   Object.values(g).some(
     (value) => value === null || (Array.isArray(value) && value.includes(null as never)),
+  );
+
+/** 과목이 모두 같은지. 저장했다가 받으면 객체 안의 순서가 달라지므로 칸마다 본다 */
+export const sameCourses = (a: LiberalCourse[], b: LiberalCourse[]) =>
+  a.length === b.length &&
+  a.every((course, i) => {
+    const other = b[i];
+    return (
+      course.name === other.name &&
+      course.credits === other.credits &&
+      course.bulk === other.bulk &&
+      course.alt === other.alt
+    );
+  });
+
+/** 두 기준이 같은지 */
+export const sameGraduation = (a: Graduation, b: Graduation) =>
+  (Object.keys(a) as (keyof Graduation)[]).every((key) =>
+    key === "courses"
+      ? sameCourses(a.courses, b.courses)
+      : JSON.stringify(a[key]) === JSON.stringify(b[key]),
   );

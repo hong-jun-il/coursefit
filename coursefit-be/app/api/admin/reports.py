@@ -8,9 +8,8 @@ from pydantic import BaseModel
 
 from app import moderation
 from app.admin import Admin
-from app.api.admin.deps import allow
+from app.api.admin.deps import CatalogDep, allow
 from app.api.community import Reason
-from app.api.deps import CatalogDep
 from app.moderation import Kind
 from app.photos import photos
 

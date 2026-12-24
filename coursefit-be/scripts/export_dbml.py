@@ -66,7 +66,7 @@ NOTES = {
     "standard.kind": "graduation(학번별 졸업요건) | certification(트랙 졸업 인증) | curriculum(추천 과목)",
     "standard.key": "graduation은 시작 학번, certification은 트랙, curriculum은 트랙:학번",
     "standard.active": "학생에게 적용 중인 값. 비어 있으면 파일의 값을 쓴다",
-    "standard.draft": "작성 중인 값. 학생에게는 쓰이지 않는다",
+    "standard.draft": "임시 저장한 값. 학생에게는 쓰이지 않는다",
     "standard.version": "저장할 때마다 1씩 는다. 두 관리자가 서로의 것을 덮어쓰지 않게 하는 데 쓴다",
     "standard_log.changes": "[{name, note}] 무엇이 어떻게 바뀌었는지",
     "standard_log.data": "적용한 값",

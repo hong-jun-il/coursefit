@@ -11,9 +11,8 @@ from pydantic import BaseModel, Field
 
 from app import people, standards
 from app.admin import Admin
-from app.api.admin.deps import allow, own_unit
+from app.api.admin.deps import CatalogDep, allow, own_unit
 from app.api.admin.standards import NO_LOG, RestoreIn, SeenQuery
-from app.api.deps import CatalogDep
 from app.catalog import Catalog
 from app.rules import course_plan
 from app.rules.standards import PlanItem, plan_changes, plan_key
@@ -35,14 +34,15 @@ def _key(unit_id: str, cohort: int) -> str:
     return f"{unit_id}:{cohort}"
 
 
-def _opened() -> dict[int, set[str]]:
-    """1학기와 2학기마다, 가장 최근에 열린 과목."""
-    out: dict[int, set[str]] = {}
+def _opened() -> tuple[course_plan.Opened, course_plan.Years]:
+    """1학기와 2학기마다, 가장 최근에 열린 과목과 그 해."""
+    opened: course_plan.Opened = {}
+    years: course_plan.Years = {}
     for term in store.lecture_terms():
-        half = int(term.split("-")[1])
-        if half not in out:
-            out[half] = course_plan.offered(store.lectures(term))
-    return out
+        year, half = map(int, term.split("-"))
+        if half not in opened:
+            opened[half], years[half] = course_plan.offered(store.lectures(term)), year
+    return opened, years
 
 
 def _before(unit_id: str, cohort: int) -> dict[str, Any] | None:
@@ -58,7 +58,7 @@ def _before(unit_id: str, cohort: int) -> dict[str, Any] | None:
 
 @router.get("/{unit_id}")
 def curriculum(unit_id: str, cohort: CohortQuery, me: PlannerDep, catalog: CatalogDep) -> dict[str, Any]:
-    unit, opened = own_unit(me, unit_id, catalog), _opened()
+    unit, listed, (opened, years) = own_unit(me, unit_id, catalog), catalog.for_cohort(cohort), _opened()
     saved = standards.get("curriculum", _key(unit_id, cohort))
     return {
         "unit": {"id": unit_id, "name": unit["name"], "college": unit["college"]},
@@ -66,10 +66,10 @@ def curriculum(unit_id: str, cohort: CohortQuery, me: PlannerDep, catalog: Catal
         "cohorts": _cohorts(),
         "items": saved.active or [],
         "version": saved.version,
-        "courses": course_plan.courses(unit_id, catalog, opened),
+        "courses": course_plan.courses(unit_id, listed, opened, years),
         # 아직 놓은 과목이 없을 때 한 번에 채우는 것
         "before": _before(unit_id, cohort),
-        "by_curriculum": course_plan.by_curriculum(unit_id, cohort, catalog, opened),
+        "by_curriculum": course_plan.by_curriculum(unit_id, cohort, listed, opened, years),
     }
 
 
@@ -93,7 +93,7 @@ def preview(unit_id: str, cohort: CohortQuery, body: PlanIn, me: PlannerDep, cat
     own_unit(me, unit_id, catalog)
     saved = standards.get("curriculum", _key(unit_id, cohort)).active
     return {
-        "changes": plan_changes(saved or [], _clean(body, unit_id, catalog)),
+        "changes": plan_changes(saved or [], _clean(body, unit_id, catalog.for_cohort(cohort))),
         "students": shown(people.of_unit(unit_id, cohort)),
     }
 
@@ -103,7 +103,9 @@ def save(
     unit_id: str, cohort: CohortQuery, body: PlanIn, me: PlannerDep, catalog: CatalogDep, seen: SeenQuery
 ) -> dict[str, bool]:
     own_unit(me, unit_id, catalog)
-    standards.apply("curriculum", _key(unit_id, cohort), _clean(body, unit_id, catalog), me.name, seen)
+    standards.apply(
+        "curriculum", _key(unit_id, cohort), _clean(body, unit_id, catalog.for_cohort(cohort)), me.name, seen
+    )
     return {"ok": True}
 
 

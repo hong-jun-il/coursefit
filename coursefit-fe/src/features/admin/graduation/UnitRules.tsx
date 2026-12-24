@@ -19,6 +19,7 @@ import { useAddress } from "../components/useAddress";
 import { placeOf, unitGroups, unitsOf, useUnits } from "../components/useUnits";
 import { peopleLabel } from "../format";
 import { CertDialog } from "./CertDialog";
+import { StepNumber } from "./StepNumber";
 
 type Side = "active" | "draft";
 type Open = "edit" | "apply" | "history" | null;
@@ -79,7 +80,7 @@ function Rules({
   const key = queryKeys.adminCertification(unitId);
   const view = useQuery({ queryKey: key, queryFn: () => adminApi.certification(unitId) });
   const [open, setOpen] = useState<Open>(null);
-  /** 적용 중인 것과 작성 중인 것이 다 있을 때 "적용 중"을 고른 트랙. 다른 트랙을 고르면 작성 중인 것부터 보인다 */
+  /** 적용 중인 것과 임시 저장한 것이 다 있을 때 "적용 중"을 고른 트랙. 다른 트랙을 고르면 임시 저장한 것부터 보인다 */
   const [seeing, setSeeing] = useState<string | null>(null);
   const { active, draft, version } = view.data ?? { active: null, draft: null, version: 0 };
   const side: Side = draft && !(active && seeing === unitId) ? "draft" : "active";
@@ -131,27 +132,18 @@ function Rules({
                 onChange={(next) => setSeeing(next === "active" ? unitId : null)}
                 options={[
                   { value: "active", label: "적용 중" },
-                  { value: "draft", label: "작성 중" },
+                  { value: "draft", label: "임시 저장" },
                 ]}
               />
             ) : (
-              <span className="text-warn px-1 text-[15px] font-bold">작성 중</span>
+              <span className="text-warn px-1 text-[15px] font-bold">임시 저장</span>
             )}
           </span>
         )}
       </div>
       {view.isError && <LoadError error={view.error} />}
       {view.isPending && <Spinner />}
-      {view.data && (
-        <div className="grid items-start gap-4 lg:grid-cols-2">
-          <ItemList title="필수" items={shown?.required ?? []} />
-          <ItemList
-            title="선택"
-            items={shown?.optional ?? []}
-            need={shown?.optional.length ? shown.min : null}
-          />
-        </div>
-      )}
+      {view.data && <Requirements {...(shown ?? NOTHING)} />}
       <AnimatePresence>
         {open === "edit" && (
           <CertDialog
@@ -178,11 +170,11 @@ function Rules({
               rows={[
                 { name: "적용할 학생", value: peopleLabel(view.data.students) },
                 {
-                  name: "필수",
+                  name: "꼭 할 항목",
                   value: draft.required.length > 0 ? `${draft.required.length}개` : "없음",
                 },
                 {
-                  name: "선택",
+                  name: "고를 항목",
                   value:
                     draft.optional.length > 0
                       ? `${draft.optional.length}개 중 ${draft.min}개 이상`
@@ -206,50 +198,59 @@ function Rules({
   );
 }
 
-function ItemList({
-  title,
-  items,
-  need,
-}: {
-  title: string;
-  items: CertItem[];
-  /** 몇 개를 채워야 하는지 */
-  need?: number | null;
-}) {
+/** 채울 것을 번호 붙은 칸으로 늘어놓는다. 고르는 항목은 모두 한 칸에 들어가고, 그 안에서만 고른다. */
+function Requirements({ required, optional, min }: Certification) {
+  if (required.length === 0 && optional.length === 0) {
+    return <Panel className="text-muted flex min-h-16 items-center px-6 text-[15px]">없음</Panel>;
+  }
   return (
-    <Panel className="flex flex-col px-6 pt-5 pb-2.5">
-      <div className="flex min-h-7 items-center justify-between gap-3 pb-4">
-        <h2 className="text-lg font-extrabold tracking-[-0.02em]">{title}</h2>
-        {need != null && (
-          <span className="text-primary-strong text-[15px] font-bold tabular-nums">
-            {need}개 이상
-          </span>
-        )}
-      </div>
-      {items.length === 0 ? (
-        <p className="text-muted border-surface-2 flex min-h-[60px] items-center border-t text-[15px]">
-          없음
-        </p>
-      ) : (
-        <ul>
-          {items.map((item) => (
-            <li
-              key={item.text}
-              className="border-surface-2 flex min-h-[60px] items-center justify-between gap-4 border-t py-3"
-            >
-              <span className="flex min-w-0 flex-col gap-0.5 leading-[1.45] break-keep">
-                <span className="text-base font-semibold">{item.text}</span>
-                {item.detail && <span className="text-muted text-sm">{item.detail}</span>}
-              </span>
-              {item.cohort_from !== null && (
-                <span className="text-body flex-none text-sm font-bold tabular-nums">
-                  {item.cohort_from % 100}학번부터
-                </span>
-              )}
-            </li>
-          ))}
-        </ul>
+    <ol className="flex flex-col gap-2.5">
+      {required.map((item, i) => (
+        <li key={item.text}>
+          <Panel className="flex min-h-16 items-center gap-3.5 px-6 py-4">
+            <StepNumber value={i + 1} />
+            <ItemText item={item} />
+          </Panel>
+        </li>
+      ))}
+      {optional.length > 0 && (
+        <li>
+          <Panel className="flex items-start gap-3.5 px-6 pt-4 pb-5">
+            {required.length > 0 && <StepNumber value={required.length + 1} />}
+            <div className="flex min-w-0 flex-1 flex-col gap-3">
+              <h2 className="text-primary-strong flex min-h-7 items-center text-base font-extrabold tabular-nums">
+                {min === null ? "고를 항목" : `${min}개 이상`}
+              </h2>
+              <ul className="grid gap-2 lg:grid-cols-2">
+                {optional.map((item) => (
+                  <li
+                    key={item.text}
+                    className="bg-surface flex min-h-16 items-center rounded-[10px] px-4 py-2.5"
+                  >
+                    <ItemText item={item} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </Panel>
+        </li>
       )}
-    </Panel>
+    </ol>
+  );
+}
+
+function ItemText({ item }: { item: CertItem }) {
+  return (
+    <span className="flex min-w-0 flex-1 items-center justify-between gap-4">
+      <span className="flex min-w-0 flex-col gap-0.5 leading-[1.45] break-keep">
+        <span className="text-base font-semibold">{item.text}</span>
+        {item.detail && <span className="text-muted text-sm">{item.detail}</span>}
+      </span>
+      {item.cohort_from !== null && (
+        <span className="text-body flex-none text-sm font-bold tabular-nums">
+          {item.cohort_from % 100}학번부터
+        </span>
+      )}
+    </span>
   );
 }

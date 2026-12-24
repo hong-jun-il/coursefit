@@ -3,41 +3,7 @@
     "note": "학교 자료를 읽고 정리한 초안. 관리자가 확인하고 적용하기 전에는 학생에게 쓰이지 않는다 (app/standards.py). sources는 근거, note는 자료끼리 다르거나 가정으로 둔 것이다.",
     "collectedOn": "2026-12-21"
   },
-  "graduation": {
-    "2017": {
-      "data": {
-        "total": 130,
-        "conv1": [39, 39],
-        "conv2": [57, 21],
-        "intensive": 78,
-        "basic": 3,
-        "required": 15,
-        "minor_required": 12,
-        "liberal_basic": 16,
-        "liberal_selective": 0,
-        "liberal_areas": 0,
-        "liberal_free": 6,
-        "points": 800,
-        "gpa": 2.0,
-        "courses": [
-          {"name": "상상력 이노베이터", "credits": 2},
-          {"name": "사고와 표현1", "credits": 2},
-          {"name": "사고와 표현2", "credits": 2},
-          {"name": "영어커뮤니케이션 독해/작문", "credits": 2},
-          {"name": "영어커뮤니케이션 청취/회화", "credits": 2},
-          {"name": "문제해결을 위한 코딩 첫 걸음", "credits": 2},
-          {"name": "디자인 Thinking", "credits": 2},
-          {"name": "삶과 꿈", "credits": 2}
-        ]
-      },
-      "sources": [
-        "https://www.hansung.ac.kr/hansung/6219/subview.do",
-        "https://www.hansung.ac.kr/hansung/6218/subview.do",
-        "https://www.hansung.ac.kr/hansung/6217/subview.do"
-      ],
-      "note": "홈페이지의 \"17~18학번 최소 이수 학점\"(교양필수 8과목 16학점, 합계 22학점 이상)과 \"17학번 이후 최소 이수 학점\"(전공), \"16학번 이후\"(130학점, 800포인트)에서 옮겼다."
-    }
-  },
+  "graduation": {},
   "certification": {
     "hmnart-5579": {
       "required": [
@@ -335,64 +301,56 @@
       "note": "2트랙은 졸업전시회만 채운다. 외국인 학생은 자격증과 대회 중 하나만 채운다."
     },
     "eng-4889": {
-      "required": [],
-      "optional": [
-        {"text": "졸업논문 발표", "kind": "thesis"},
-        {"text": "전공 자격증", "detail": "정보처리기사 등", "kind": "certificate"},
-        {"text": "교내외 공모전 입상", "kind": "contest"},
+      "required": [
         {"text": "캡스톤디자인 발표회 작품 출품", "kind": "capstone"}
       ],
-      "min": 1,
+      "optional": [],
+      "min": 0,
       "sources": [
         "2026 트랙가이드북 104쪽",
-        "https://www.hansung.ac.kr/bbs/Engineering/1537/1576/artclView.do"
+        "https://www.hansung.ac.kr/bbs/Engineering/1537/1576/artclView.do",
+        "https://hansung.ac.kr/CSE/1571/subview.do?enc=Zm5jdDF8QEB8JTJGYmJzJTJGQ1NFJTJGMTk3NCUyRjIyNjU0MiUyRmFydGNsVmlldy5kbyUzRg%3D%3D"
       ],
-      "note": "컴퓨터공학부 졸업내규 제5조 \"다음 중 1개 이상의 조건을 충족\". 같은 조에 \"단, 17학번부터 제2항(캡스톤디자인 작품 출품)을 졸업 요건으로 한다\"가 있어 2026 가이드북(모바일소프트웨어·웹공학트랙은 \"1개 이상 충족\")과 다르다. 새 자료인 가이드북을 따랐다. 컴퓨터공학부 사무실에 확인이 필요하다."
+      "note": "학부 공지 \"17학번부터는 필수로 캡스톤디자인 작품을 출품해야 함\"(2026.06.08, 2026.12.04). 졸업내규 제5조도 같다. 2026 가이드북에는 논문, 자격증, 공모전, 캡스톤디자인 가운데 1개 이상이라고 적혀 있지만, 더 새로운 학부 공지를 따랐다."
     },
     "eng-4896": {
-      "required": [],
-      "optional": [
-        {"text": "졸업논문 발표", "kind": "thesis"},
-        {"text": "전공 자격증", "detail": "정보처리기사 등", "kind": "certificate"},
-        {"text": "교내외 공모전 입상", "kind": "contest"},
+      "required": [
         {"text": "캡스톤디자인 발표회 작품 출품", "kind": "capstone"}
       ],
-      "min": 1,
+      "optional": [],
+      "min": 0,
       "sources": [
         "2026 트랙가이드북 106쪽",
-        "https://www.hansung.ac.kr/bbs/Engineering/1537/1576/artclView.do"
+        "https://www.hansung.ac.kr/bbs/Engineering/1537/1576/artclView.do",
+        "https://hansung.ac.kr/CSE/1571/subview.do?enc=Zm5jdDF8QEB8JTJGYmJzJTJGQ1NFJTJGMTk3NCUyRjIyNjU0MiUyRmFydGNsVmlldy5kbyUzRg%3D%3D"
       ],
-      "note": "컴퓨터공학부 졸업내규 제5조 \"다음 중 1개 이상의 조건을 충족\". 같은 조에 \"단, 17학번부터 제2항(캡스톤디자인 작품 출품)을 졸업 요건으로 한다\"가 있어 2026 가이드북(모바일소프트웨어·웹공학트랙은 \"1개 이상 충족\")과 다르다. 새 자료인 가이드북을 따랐다. 컴퓨터공학부 사무실에 확인이 필요하다."
+      "note": "학부 공지 \"17학번부터는 필수로 캡스톤디자인 작품을 출품해야 함\"(2026.06.08, 2026.12.04). 졸업내규 제5조도 같다. 2026 가이드북에는 논문, 자격증, 공모전, 캡스톤디자인 가운데 1개 이상이라고 적혀 있지만, 더 새로운 학부 공지를 따랐다."
     },
     "eng-4903": {
-      "required": [],
-      "optional": [
-        {"text": "졸업논문 발표", "kind": "thesis"},
-        {"text": "전공 자격증", "detail": "정보처리기사 등", "kind": "certificate"},
-        {"text": "교내외 공모전 입상", "kind": "contest"},
+      "required": [
         {"text": "캡스톤디자인 발표회 작품 출품", "kind": "capstone"}
       ],
-      "min": 1,
+      "optional": [],
+      "min": 0,
       "sources": [
         "2026 트랙가이드북 108쪽",
-        "https://www.hansung.ac.kr/bbs/Engineering/1537/1576/artclView.do"
+        "https://www.hansung.ac.kr/bbs/Engineering/1537/1576/artclView.do",
+        "https://hansung.ac.kr/CSE/1571/subview.do?enc=Zm5jdDF8QEB8JTJGYmJzJTJGQ1NFJTJGMTk3NCUyRjIyNjU0MiUyRmFydGNsVmlldy5kbyUzRg%3D%3D"
       ],
-      "note": "컴퓨터공학부 졸업내규 제5조 \"다음 중 1개 이상의 조건을 충족\". 같은 조에 \"단, 17학번부터 제2항(캡스톤디자인 작품 출품)을 졸업 요건으로 한다\"가 있어 2026 가이드북(모바일소프트웨어·웹공학트랙은 \"1개 이상 충족\")과 다르다. 새 자료인 가이드북을 따랐다. 컴퓨터공학부 사무실에 확인이 필요하다."
+      "note": "학부 공지 \"17학번부터는 필수로 캡스톤디자인 작품을 출품해야 함\"(2026.06.08, 2026.12.04). 졸업내규 제5조도 같다. 2026 가이드북에는 논문, 자격증, 공모전, 캡스톤디자인 가운데 1개 이상이라고 적혀 있지만, 더 새로운 학부 공지를 따랐다."
     },
     "eng-4910": {
-      "required": [],
-      "optional": [
-        {"text": "졸업논문 발표", "kind": "thesis"},
-        {"text": "전공 자격증", "detail": "정보처리기사 등", "kind": "certificate"},
-        {"text": "교내외 공모전 입상", "kind": "contest"},
+      "required": [
         {"text": "캡스톤디자인 발표회 작품 출품", "kind": "capstone"}
       ],
-      "min": 1,
+      "optional": [],
+      "min": 0,
       "sources": [
         "2026 트랙가이드북 110쪽",
-        "https://www.hansung.ac.kr/bbs/Engineering/1537/1576/artclView.do"
+        "https://www.hansung.ac.kr/bbs/Engineering/1537/1576/artclView.do",
+        "https://hansung.ac.kr/CSE/1571/subview.do?enc=Zm5jdDF8QEB8JTJGYmJzJTJGQ1NFJTJGMTk3NCUyRjIyNjU0MiUyRmFydGNsVmlldy5kbyUzRg%3D%3D"
       ],
-      "note": "컴퓨터공학부 졸업내규 제5조 \"다음 중 1개 이상의 조건을 충족\". 같은 조에 \"단, 17학번부터 제2항(캡스톤디자인 작품 출품)을 졸업 요건으로 한다\"가 있어 2026 가이드북(모바일소프트웨어·웹공학트랙은 \"1개 이상 충족\")과 다르다. 새 자료인 가이드북을 따랐다. 컴퓨터공학부 사무실에 확인이 필요하다."
+      "note": "학부 공지 \"17학번부터는 필수로 캡스톤디자인 작품을 출품해야 함\"(2026.06.08, 2026.12.04). 졸업내규 제5조도 같다. 2026 가이드북에는 논문, 자격증, 공모전, 캡스톤디자인 가운데 1개 이상이라고 적혀 있지만, 더 새로운 학부 공지를 따랐다."
     },
     "eng-4917": {
       "required": [],
@@ -509,17 +467,17 @@
       "note": "홈페이지에는 \"종합설계프로젝트 I, II 이수\"로 적혀 있다. 새 자료인 가이드북을 따랐다."
     },
     "crecon-7500": {
-      "required": [],
-      "optional": [
+      "required": [
         {"text": "사업계획서 작성 1건"},
         {"text": "창업지원프로그램 신청 1건"},
         {"text": "AI Solution 개발 1건"}
       ],
-      "min": 1,
+      "optional": [],
+      "min": 0,
       "sources": [
         "2026 트랙가이드북 134쪽"
       ],
-      "note": "가이드북에 몇 개를 채워야 하는지 적혀 있지 않다. 1개 이상으로 둔 것은 가정이다. 학과에 확인이 필요하다."
+      "note": "가이드북에 몇 개를 채워야 하는지 적혀 있지 않다. 셋 다 \"1건\"이라 모두 채우는 것으로 봤다. 2026년에 생긴 트랙이라 학교가 기준을 더 알리면 고친다."
     }
   }
 }

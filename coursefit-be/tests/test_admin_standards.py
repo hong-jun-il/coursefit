@@ -69,7 +69,7 @@ def test_학번마다의_기준과_학생_수를_준다():
         (2024, None, None),
     ]
     assert [(s["active"] is None, s["draft"] is None) for s in page["standards"]] == [
-        (True, False),
+        (False, True),
         (False, True),
         (False, True),
     ]
@@ -92,14 +92,14 @@ def test_새_학번의_기준을_만들면_앞의_기준을_옮겨_놓고_앞의
 
 def test_임시_저장은_빈칸이_있어도_되고_적용은_다_적어야_한다():
     master = enter()
-    draft = {**column(master, 2017)["draft"], "points": None}
+    draft = {**column(master, 2017)["active"], "gpa": 2.5, "points": None}
     assert grad(master, 2017, json=draft).status_code == 200
     assert column(master, 2017)["draft"]["points"] is None
     failed = grad(master, 2017, "/apply", draft)
     assert (failed.status_code, failed.json()["detail"]) == (422, "비교과 칸을 채워 주세요.")
     assert grad(master, 2017, "/apply", {**draft, "points": 800}).status_code == 200
     done = column(master, 2017)
-    assert done["active"]["points"] == 800 and done["draft"] is None
+    assert (done["active"]["points"], done["active"]["gpa"], done["draft"]) == (800, 2.5, None)
 
 
 def test_적용하면_그_학번_학생의_화면이_바뀌고_이력으로_되돌린다():
@@ -187,18 +187,18 @@ def test_초안을_적용하고_고쳐서_다시_적용한다():
     page = college.get(f"{C}/{BIG}").json()
     assert (page["unit"]["name"], page["students"], page["active"]["min"]) == ("빅데이터트랙", None, None)
     draft = page["draft"]
-    assert draft["min"] == 1 and len(draft["optional"]) == 4
+    assert [i["text"] for i in draft["required"]] == ["캡스톤디자인 발표회 작품 출품"] and not draft["optional"]
     assert cert(college, "/apply").status_code == 200
     again = cert(college, "/apply")
-    assert (again.status_code, again.json()["detail"]) == (409, "작성 중인 내용이 없어요.")
+    assert (again.status_code, again.json()["detail"]) == (409, "임시 저장한 내용이 없어요.")
 
-    changed = {**draft, "required": [{"text": "캡스톤디자인 이수", "cohort_from": 2025}]}
+    changed = {**draft, "required": [*draft["required"], {"text": "캡스톤디자인 이수", "cohort_from": 2025}]}
     assert cert(college, json=changed).status_code == 200
     page = college.get(f"{C}/{BIG}").json()
-    assert page["active"] == draft and page["draft"]["required"][0]["cohort_from"] == 2025
+    assert page["active"] == draft and page["draft"]["required"][1]["cohort_from"] == 2025
     cert(college, "/apply")
     rows = college.get(f"{C}/{BIG}/history").json()["items"]
-    assert rows[0]["changes"] == [{"name": "캡스톤디자인 이수", "note": "필수에 넣음"}]
+    assert rows[0]["changes"] == [{"name": "캡스톤디자인 이수", "note": "꼭 할 항목에 넣음"}]
     assert (rows[0]["admin"], len(rows)) == (IT, 3)
     cert(college, "/restore", {"id": rows[1]["id"]})
     assert college.get(f"{C}/{BIG}").json()["active"] == draft

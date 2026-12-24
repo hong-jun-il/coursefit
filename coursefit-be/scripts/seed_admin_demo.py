@@ -237,7 +237,7 @@ def add_students(rng: random.Random) -> list[Student]:
             for at, lane, name, activity, rate in ACTIVITIES
             if at <= index and rng.random() < rate
         ]
-        store.put_past_activities(s.id, past)
+        store.change_past_activities(s.id, lambda _, mine=past: mine)
         # 이번 학기는 듣는 과목을, 다음 학기는 로드맵에 넣은 과목의 대부분을 시간표에 담는다
         first = plan["terms"][0]["items"] if plan["terms"] else []
         planned = {i["code"] for i in first if i.get("code") and rng.random() < 0.85}

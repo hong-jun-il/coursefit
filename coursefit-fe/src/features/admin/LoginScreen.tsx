@@ -28,7 +28,7 @@ export function LoginScreen() {
     onError: () => setPassword(""),
   });
   const error = blank
-    ? "이메일과 비밀번호를 입력해 주세요."
+    ? "아이디와 비밀번호를 입력해 주세요."
     : login.isError
       ? errorMessage(login.error)
       : null;
@@ -49,8 +49,7 @@ export function LoginScreen() {
       <form onSubmit={submit} noValidate className="flex flex-col gap-7">
         <div className="flex flex-col gap-4">
           <TextField
-            label="이메일"
-            type="email"
+            label="아이디"
             autoComplete="username"
             autoCapitalize="none"
             spellCheck={false}

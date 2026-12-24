@@ -14,6 +14,7 @@ import { TextButton } from "../components/parts";
 import { Picker } from "../components/Picker";
 import { useDragLists, type Spot } from "../components/useDragLists";
 import { useLeave, useUnsaved } from "../components/useUnsaved";
+import { StepNumber } from "./StepNumber";
 
 const KINDS: { value: CertKind | null; label: string }[] = [
   { value: "certificate", label: "자격증" },
@@ -39,9 +40,9 @@ type Side = "required" | "optional";
 /** 줄마다 붙이는 번호. 이름을 고치거나 자리를 옮겨도 같은 줄로 알아보게 한다 */
 type Row = CertItem & { id: string };
 type Rows = Record<Side, Row[]>;
-const SIDES: { side: Side; title: string }[] = [
-  { side: "required", title: "필수" },
-  { side: "optional", title: "선택" },
+const SIDES: { side: Side; title: string; more: string }[] = [
+  { side: "required", title: "꼭 할 항목", more: "+ 요건 추가" },
+  { side: "optional", title: "고를 항목", more: "+ 고를 항목 추가" },
 ];
 
 const sideOf = (rows: Rows, id: string): Side =>
@@ -58,7 +59,7 @@ function moved(rows: Rows, id: string, to: Spot): Rows {
   return next;
 }
 
-/** 졸업 인증 수정 (시안 A1-4). 저장하면 작성 중인 기준이 되고, 적용하기를 눌러야 학생에게 쓰인다. */
+/** 졸업 인증 수정 (시안 A1-4). 임시로 저장되고, 적용하기를 눌러야 학생에게 쓰인다. */
 export function CertDialog({
   unitId,
   version,
@@ -93,7 +94,7 @@ export function CertDialog({
   const close = () => leave(onClose);
   const { drag, start: grab } = useDragLists((id, to) => setRows((now) => moved(now, id, to)));
 
-  // 선택 항목을 빼서 채울 수 있는 것보다 많아지면 줄인다
+  // 고를 항목을 빼서 채울 수 있는 것보다 많아지면 줄인다
   const need = Math.min(Math.max(min, 1), Math.max(rows.optional.length, 1));
   const names = [...rows.required, ...rows.optional].map((row) => row.text.trim());
   const wrong = (row: Row) =>
@@ -113,11 +114,11 @@ export function CertDialog({
         min: rows.optional.length > 0 ? need : 0,
       });
     },
-    onSuccess: () => onDone("저장했어요"),
+    onSuccess: () => onDone("임시 저장했어요"),
   });
   const discard = useMutation({
     mutationFn: () => adminApi.discardCertification(unitId, from),
-    onSuccess: () => onDone("작성 중인 기준을 삭제했어요"),
+    onSuccess: () => onDone("임시 저장한 기준을 삭제했어요"),
     onError: () => setDiscarding(false),
   });
   const busy = save.isPending || discard.isPending;
@@ -141,7 +142,7 @@ export function CertDialog({
     setRows({ ...rows, [side]: [...rows[side], row] });
     setNextId(nextId + 1);
   };
-  // 필수와 선택 사이를 넘어가면 줄이 새로 그려져 손잡이가 초점을 잃는다
+  // 꼭 할 항목과 고를 항목 사이를 넘어가면 줄이 새로 그려져 손잡이가 초점을 잃는다
   const grips = useRef<HTMLDivElement>(null);
   const nudged = useRef<string | null>(null);
   useEffect(() => {
@@ -149,7 +150,7 @@ export function CertDialog({
     grips.current?.querySelector<HTMLElement>(`[data-grip="${nudged.current}"]`)?.focus();
     nudged.current = null;
   }, [rows]);
-  /** 손잡이에 초점을 두고 위아래 키로 옮긴다. 필수의 맨 아래에서 더 내리면 선택으로 간다 */
+  /** 손잡이에 초점을 두고 위아래 키로 옮긴다. 꼭 할 항목의 맨 아래에서 더 내리면 고를 항목으로 간다 */
   const nudge = (side: Side, index: number) => (event: KeyboardEvent) => {
     const step = event.key === "ArrowUp" ? -1 : event.key === "ArrowDown" ? 1 : 0;
     if (!step) return;
@@ -178,32 +179,35 @@ export function CertDialog({
       aside={
         hasDraft && (
           <TextButton tone="danger" onClick={() => setDiscarding(true)} disabled={busy}>
-            작성 중인 기준 삭제
+            임시 저장 삭제
           </TextButton>
         )
       }
     >
       <div ref={grips} inert={busy} className="flex flex-col gap-[18px]">
-        {SIDES.map(({ side, title: name }) => (
+        {SIDES.map(({ side, title: name, more }) => (
           <section
             key={side}
             aria-label={name}
             data-drop-list={side}
-            className="bg-surface flex flex-col gap-2 rounded-[14px] py-3.5 pr-3 pl-1.5"
+            className={cn(
+              "flex flex-col gap-2 rounded-[14px] pr-3 pl-1.5",
+              side === "optional" && "bg-surface py-3.5",
+            )}
           >
-            <div className="flex min-h-[34px] items-center justify-between pr-1 pl-2">
-              <h3 className="text-base font-extrabold">{name}</h3>
-              {side === "optional" && rows.optional.length > 0 && (
+            {side === "optional" && rows.optional.length > 0 && (
+              <div className="flex min-h-[34px] items-center gap-2.5 pl-[30px] sm:pl-[34px]">
+                {rows.required.length > 0 && <StepNumber value={rows.required.length + 1} />}
                 <Stepper value={need} max={rows.optional.length} onChange={setMin} />
-              )}
-            </div>
+              </div>
+            )}
             {rows[side].map((row, i) => (
               <div key={row.id} className="flex flex-col">
                 <DropLine on={isHere(drag?.to, side, i, rows[side], drag?.id)} />
                 <div
                   data-drag-id={row.id}
                   className={cn(
-                    "flex items-center gap-1.5 sm:gap-2.5",
+                    "flex flex-wrap items-center gap-1.5 sm:flex-nowrap sm:gap-2.5",
                     drag?.id === row.id && "opacity-35",
                   )}
                 >
@@ -217,6 +221,7 @@ export function CertDialog({
                   >
                     <GripIcon />
                   </button>
+                  {side === "required" && <StepNumber value={i + 1} />}
                   <span
                     className={cn(
                       "focus-within:border-primary flex min-h-[46px] min-w-0 flex-1 flex-wrap items-center gap-x-1.5 rounded-[10px] border bg-white px-[11px] py-1 transition-colors duration-200",
@@ -249,22 +254,30 @@ export function CertDialog({
                       className="placeholder:text-hint text-muted [field-sizing:content] max-w-full min-w-[120px] flex-auto resize-none bg-transparent text-base leading-[1.45] outline-none sm:text-[13.5px]"
                     />
                   </span>
-                  <Picker
-                    label={`${row.text || "항목"} 종류`}
-                    size="field"
-                    className="w-[108px]"
-                    value={row.kind}
-                    groups={[{ items: KINDS }]}
-                    onChange={(kind) => edit(side, row.id, { kind })}
-                  />
-                  <Picker
-                    label={`${row.text || "항목"} 학번`}
-                    size="field"
-                    className="w-[108px]"
-                    value={row.cohort_from}
-                    groups={[{ items: cohortChoices(row.cohort_from) }]}
-                    onChange={(cohort_from) => edit(side, row.id, { cohort_from })}
-                  />
+                  {/* 휴대폰에서는 종류와 학번이 아래 줄로 내려간다 */}
+                  <div
+                    className={cn(
+                      "order-last flex basis-full gap-1.5 sm:contents",
+                      side === "required" ? "pl-16" : "pl-[30px]",
+                    )}
+                  >
+                    <Picker
+                      label={`${row.text || "항목"} 종류`}
+                      size="field"
+                      className="min-w-0 flex-1 sm:w-[108px] sm:flex-none"
+                      value={row.kind}
+                      groups={[{ items: KINDS }]}
+                      onChange={(kind) => edit(side, row.id, { kind })}
+                    />
+                    <Picker
+                      label={`${row.text || "항목"} 학번`}
+                      size="field"
+                      className="min-w-0 flex-1 sm:w-[108px] sm:flex-none"
+                      value={row.cohort_from}
+                      groups={[{ items: cohortChoices(row.cohort_from) }]}
+                      onChange={(cohort_from) => edit(side, row.id, { cohort_from })}
+                    />
+                  </div>
                   <button
                     type="button"
                     aria-label={`${row.text || "항목"} 빼기`}
@@ -280,8 +293,16 @@ export function CertDialog({
             ))}
             <DropLine on={isHere(drag?.to, side, rows[side].length, rows[side], drag?.id)} />
             {rows[side].length < MOST && (
-              <TextButton className="ml-8 self-start py-1 text-sm" onClick={() => add(side)}>
-                + 항목 추가
+              <TextButton
+                className={cn(
+                  "self-start py-1 text-sm",
+                  side === "required" && rows.required.length > 0
+                    ? "ml-[66px] sm:ml-[72px]"
+                    : "ml-8",
+                )}
+                onClick={() => add(side)}
+              >
+                {more}
               </TextButton>
             )}
           </section>
@@ -292,12 +313,12 @@ export function CertDialog({
           {problem}
         </p>
       )}
-      <ModalButtons confirm="저장" pending={busy} onConfirm={submit} onCancel={close} />
+      <ModalButtons confirm="임시 저장" pending={busy} onConfirm={submit} onCancel={close} />
       <AnimatePresence>
         {discarding && (
           <Ask
             key="discard"
-            title={`작성 중인 ${title}을 삭제할까요?`}
+            title={`임시 저장한 ${title}을 삭제할까요?`}
             confirm="삭제"
             tone="danger"
             pending={discard.isPending}
@@ -342,7 +363,7 @@ function DropLine({ on }: { on: boolean }) {
   );
 }
 
-/** 선택 항목에서 몇 개를 채워야 하는지. */
+/** 고를 항목에서 몇 개를 채워야 하는지. */
 function Stepper({
   value,
   max,

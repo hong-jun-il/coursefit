@@ -236,6 +236,19 @@ def renew_link(admin_id: int) -> str:
     return token
 
 
+def give_password(admin_id: int) -> str:
+    """비밀번호를 무작위 hex로 정하고 돌려준다. 값은 이때만 알 수 있다. 전에 준 링크와 로그인은 모두 풀린다."""
+    password = secrets.token_hex(16)
+    hashed = hash_password(password)
+    with store.engine.begin() as conn:
+        done = update(ACCOUNT).where(ACCOUNT.c.id == admin_id)
+        done = done.values(password_hash=hashed, link_hash=None, link_until=None)
+        email = conn.execute(done.returning(ACCOUNT.c.email)).scalar_one()
+        conn.execute(delete(SESSION).where(SESSION.c.admin_id == admin_id))
+        conn.execute(delete(ATTEMPT).where(ATTEMPT.c.email == email))
+    return password
+
+
 def change(admin_id: int, role: Role, college: str | None) -> None:
     with store.engine.begin() as conn:
         conn.execute(update(ACCOUNT).where(ACCOUNT.c.id == admin_id).values(role=role, college=college))

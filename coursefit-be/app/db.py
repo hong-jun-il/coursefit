@@ -459,7 +459,7 @@ standard = Table(
     Column("kind", String(20), primary_key=True),
     Column("key", String(60), primary_key=True),  # 시작 학번 | 트랙 | "트랙:학번"
     Column("active", JSONB(none_as_null=True)),  # 학생에게 적용 중인 값. 적용한 적이 없으면 비어 있다
-    Column("draft", JSONB(none_as_null=True)),  # 작성 중인 값
+    Column("draft", JSONB(none_as_null=True)),  # 임시 저장한 값
     # 저장할 때마다 1씩 는다. 두 관리자가 서로의 것을 덮어쓰지 않게 하고, 백엔드가 바뀐 것을 알아채는 데 쓴다
     Column("version", Integer, nullable=False),
 )

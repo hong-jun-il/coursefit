@@ -11,9 +11,8 @@ from sqlalchemy.dialects.postgresql import JSONB
 
 from app import db, people, xlsx
 from app.admin import Admin
-from app.api.admin.deps import allow
+from app.api.admin.deps import CatalogDep, allow
 from app.api.admin.standards import unit_groups
-from app.api.deps import CatalogDep
 from app.catalog import Catalog
 from app.rules import demand as rules
 from app.rules.timetable import term_label
@@ -127,7 +126,7 @@ def _demand(me: Admin, catalog: Catalog, term: str | None, division: str | None,
         "unit": unit,
         "released": bool(lectures),  # 강의시간표가 나온 학기인지
         "opened": rules.opened(lectures, unit_ids, _picks(term), plans),
-        "not_opened": rules.not_opened(lectures, unit_ids, int(term[-1]), plans, catalog),
+        "not_opened": rules.not_opened(lectures, unit_ids, term, plans, catalog),
     }
 
 

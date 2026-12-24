@@ -10,13 +10,20 @@ from app.standards import current_catalog
 from app.store import store
 
 
-def current_student(x_student_id: Annotated[str | None, Header()] = None) -> Student:
+def snapshot(x_student_id: Annotated[str | None, Header()] = None) -> Student | None:
+    """로그인할 때 읽어 세션에 둔 학생. 로그인하지 않았으면 None."""
+    return sessions.get(x_student_id) if x_student_id else None
+
+
+SnapshotDep = Annotated[Student | None, Depends(snapshot)]
+
+
+def current_student(snapshot: SnapshotDep) -> Student:
     """헤더의 세션 토큰으로 학생을 찾는다. 학번만으로는 들어올 수 없다.
 
     이름, 이수 과목, 성적은 로그인할 때 종정시에서 읽어 세션에 둔 것이고,
     온보딩에서 정한 이수 유형과 트랙은 DB에서 가져와 합친다.
     """
-    snapshot = sessions.get(x_student_id) if x_student_id else None
     program = store.get_program(snapshot.id) if snapshot else None
     if snapshot is None or program is None:
         raise HTTPException(status_code=401, detail="로그인이 필요해요.")
@@ -30,10 +37,15 @@ def current_onboarding(student: Annotated[Student, Depends(current_student)]) ->
     return ob
 
 
+def my_catalog(snapshot: SnapshotDep) -> Catalog:
+    """관리자가 적용한 졸업요건, 졸업 인증, 추천 과목까지 얹은 기준 데이터. 편성표는 학생의 학번에 맞춘다."""
+    catalog = current_catalog()
+    return catalog.for_cohort(snapshot.cohort) if snapshot else catalog
+
+
 StudentDep = Annotated[Student, Depends(current_student)]
 OnboardingDep = Annotated[Onboarding, Depends(current_onboarding)]
-# 관리자가 적용한 졸업요건, 졸업 인증, 추천 과목까지 얹은 기준 데이터
-CatalogDep = Annotated[Catalog, Depends(current_catalog)]
+CatalogDep = Annotated[Catalog, Depends(my_catalog)]
 
 
 def planned_student(student: StudentDep, catalog: CatalogDep) -> Student:
