@@ -4,6 +4,7 @@ export { Button } from "./Button";
 export { Card, Row } from "./Card";
 export { Chevron } from "./Chevron";
 export { Chip } from "./Chip";
+export { CountBadge } from "./CountBadge";
 export { FilterChips } from "./FilterChips";
 export { Fold, LaneBox, LANES, laneRow, type Lane } from "./Fold";
 export { Meter } from "./Meter";

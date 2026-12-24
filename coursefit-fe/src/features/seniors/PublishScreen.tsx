@@ -11,6 +11,7 @@ import { Button, Spinner } from "@/components/ui";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { BackIcon, CloseIcon } from "@/components/ui/icons";
 import { LoadError } from "@/components/ui/LoadError";
+import { refresh } from "@/features/chat/cache";
 import { roadmapApi } from "@/features/roadmap/api";
 import { MainTag } from "@/features/roadmap/components/parts";
 import { PickMainSheet } from "@/features/roadmap/components/RoadmapSheets";
@@ -102,6 +103,7 @@ function isChanged(form: ShareSettings, saved: ShareSettings): boolean {
     form.public !== saved.public ||
     form.outcome !== saved.outcome ||
     form.show.grades !== saved.show.grades ||
+    form.show.chat !== saved.show.chat ||
     FIELDS[form.outcome].some(({ key }) => text(form.career[key]) !== text(saved.career[key])) ||
     form.career.links.join("\n") !== saved.career.links.join("\n") ||
     text(form.career.word) !== text(saved.career.word) ||
@@ -199,6 +201,7 @@ function SettingsForm({
       setLinks(saved.career.links.map((url, id) => ({ id, url })));
       client.invalidateQueries({ queryKey: queryKeys.seniors });
       client.invalidateQueries({ queryKey: queryKeys.roadmap }); // 내 로드맵의 공개 표시
+      void refresh(client, queryKeys.chatMe); // 후배 채팅을 받기 시작하면 웹소켓을 연다
       toast(
         saved.public === view.public
           ? saved.public
@@ -234,8 +237,15 @@ function SettingsForm({
       <SwitchRow
         label="과목별 성적"
         on={form.show.grades}
-        onClick={() => setForm((f) => ({ ...f, show: { grades: !f.show.grades } }))}
+        onClick={() => setForm((f) => ({ ...f, show: { ...f.show, grades: !f.show.grades } }))}
       />
+      <div className="border-surface-2 flex flex-col border-t">
+        <SwitchRow
+          label="후배 채팅 받기"
+          on={form.show.chat}
+          onClick={() => setForm((f) => ({ ...f, show: { ...f.show, chat: !f.show.chat } }))}
+        />
+      </div>
     </Group>
   );
 

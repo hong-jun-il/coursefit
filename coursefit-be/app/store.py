@@ -620,6 +620,15 @@ class Store:
             row = conn.execute(self._shared_query().where((table.c.id == shared_id) & shown)).mappings().first()
         return self._shared(row) if row else None
 
+    def shared_roadmaps_of(self, student_ids: set[str]) -> dict[str, dict[str, Any]]:
+        """이 학생들이 공개 중인 로드맵을 학번으로 찾는다. 공개하지 않은 학생은 빠진다."""
+        if not student_ids:
+            return {}
+        table = db.shared_roadmap
+        query = self._shared_query().where(table.c.student_id.in_(student_ids) & table.c.public.is_(True))
+        with self.engine.connect() as conn:
+            return {r["student_id"]: self._shared(r) for r in conn.execute(query).mappings()}
+
     def roadmap_saves(self, viewer: str) -> list[tuple[int, datetime]]:
         """모든 저장 (로드맵 번호, 저장한 때). 랭킹을 셀 때 쓴다."""
         save = db.roadmap_save

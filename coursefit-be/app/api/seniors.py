@@ -9,6 +9,7 @@ from typing import Annotated, Any, Literal
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
+from app import chat
 from app.api.deps import CatalogDep, PlannedDep, StudentDep
 from app.api.routes import AddItemIn, add_to_roadmap
 from app.api.sharing import my_view, planned, refresh_shared, roadmap_list
@@ -26,7 +27,7 @@ def _tracks(row: dict[str, Any], catalog: Catalog) -> list[str]:
     return [name for name in (catalog.unit_name(row["track1_id"]), catalog.unit_name(row["track2_id"])) if name]
 
 
-def _card(row: dict[str, Any], catalog: Catalog) -> dict[str, Any]:
+def card_view(row: dict[str, Any], catalog: Catalog) -> dict[str, Any]:
     """로드맵 하나의 머리말: 누구인지, 배지, 진로, 트랙."""
     head = seniors.card(row["cohort"], row["outcome"], row["career"], row["show"], row["year"], row["term"])
     return {"id": row["id"], **head, "tracks": _tracks(row, catalog)}
@@ -58,7 +59,7 @@ def ranking(
         items.append(
             {
                 **entry,
-                **_card(row, catalog),
+                **card_view(row, catalog),
                 "own": row["student_id"] == student.id,
                 "mine": seniors.same_combo(row, me),
                 "activities": seniors.activities(row["data"]),
@@ -158,7 +159,7 @@ def saved(student: PlannedDep, catalog: CatalogDep) -> dict[str, Any]:
             continue
         items.append(
             {
-                **_card(row, catalog),
+                **card_view(row, catalog),
                 "takeable": seniors.takeable_count(row["data"], have, takeable),
                 "saved_at": at.astimezone(seniors.KST).date().isoformat(),
             }
@@ -186,6 +187,7 @@ class Career(BaseModel):
 
 class Show(BaseModel):
     grades: bool = False
+    chat: bool = False  # 후배 채팅 받기
 
 
 class ShareIn(BaseModel):
@@ -207,11 +209,17 @@ def _candidates(student: Student, catalog: Catalog) -> list[dict[str, Any]]:
 def _settings_view(student: Student, catalog: Catalog) -> dict[str, Any]:
     settings = store.share_settings(student.id)
     outcome, career = seniors.editable_settings(settings)
+    show = settings["show"] if settings else {}
+    public = bool(settings and settings["public"])
     return {
-        "public": bool(settings and settings["public"]),
+        "public": public,
         "outcome": outcome,
         "career": {**Career().model_dump(), **{k: v for k, v in career.items() if k in Career.model_fields}},
-        "show": {"grades": bool(settings and settings["show"].get("grades"))},
+        "show": {
+            "grades": bool(show.get("grades")),
+            # 처음 공개할 때는 켜진 채로 보여준다. 채팅이 생기기 전에 공개한 학생은 스스로 켤 때까지 꺼져 있다
+            "chat": bool(show.get("chat", not public)),
+        },
         # 공개할 수 있는 내 로드맵. 공개되는 것은 늘 대표 로드맵이다
         "roadmaps": roadmap_list(student, catalog),
         # 미리보기를 그릴 값
@@ -258,8 +266,9 @@ def detail(shared_id: int, student: PlannedDep, catalog: CatalogDep) -> dict[str
     have = seniors.holdings(student, view)
     takeable = _takeable(student, catalog, view)
     return {
-        **_card(row, catalog),
+        **card_view(row, catalog),
         "mine": row["student_id"] == student.id,
+        "chat": chat.can_start(row, student.id),
         "me": {"year": student.year, "term": student.term},
         **seniors.compare(row["data"], have, (student.year, student.term), takeable),
         **store.save_status(student.id, shared_id),

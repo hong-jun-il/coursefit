@@ -198,7 +198,7 @@ def add() -> int:
                     public=True,
                     outcome=outcome,
                     career={**career, **word},
-                    show={"grades": False},
+                    show={"grades": False, "chat": True},
                     data=data,
                     year=year,
                     term=term,

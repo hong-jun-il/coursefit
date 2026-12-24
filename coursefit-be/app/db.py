@@ -271,6 +271,58 @@ community_report = Table(
     UniqueConstraint("student_id", "kind", "target_id"),  # 같은 것을 두 번 신고하지 않는다
 )
 
+# --- 채팅 ---
+# 선배 로드맵에서 시작하는 1:1 채팅방. 로드맵을 공개한 쪽이 선배(senior), 먼저 말을 건 쪽이 후배(junior)다.
+# 학번은 이 표에만 있고 밖으로는 보내지 않는다. 메시지에는 어느 쪽이 보냈는지만 적는다.
+chat_room = Table(
+    "chat_room",
+    metadata,
+    Column("id", Integer, primary_key=True, autoincrement=True),
+    Column("senior_id", String(20), ForeignKey("student.id", ondelete="CASCADE"), nullable=False),
+    Column("junior_id", String(20), ForeignKey("student.id", ondelete="CASCADE"), index=True, nullable=False),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+    # 어느 메시지까지 읽었는지 (chat_message.id)
+    Column("senior_read", Integer, nullable=False, default=0),
+    Column("junior_read", Integer, nullable=False, default=0),
+    # 채팅방을 나갔을 때의 마지막 메시지. 이 번호까지는 그 학생에게 보이지 않는다
+    Column("senior_left", Integer, nullable=False, default=0),
+    Column("junior_left", Integer, nullable=False, default=0),
+    # 그 학생이 상대를 차단한 때. 한쪽이라도 차단하면 서로 보낼 수 없다
+    Column("senior_blocked_at", DateTime(timezone=True)),
+    Column("junior_blocked_at", DateTime(timezone=True)),
+    UniqueConstraint("senior_id", "junior_id"),
+)
+
+chat_message = Table(
+    "chat_message",
+    metadata,
+    Column("id", Integer, primary_key=True, autoincrement=True),
+    Column("room_id", Integer, ForeignKey("chat_room.id", ondelete="CASCADE"), nullable=False),
+    Column("side", String(6), nullable=False),  # 보낸 쪽: senior | junior
+    Column("text", String(1000), nullable=False),
+    # 보낸 화면이 붙인 이름. 연결이 끊겨 같은 메시지를 다시 보내도 한 번만 들어간다
+    Column("key", String(36), nullable=False),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+    UniqueConstraint("room_id", "side", "key"),
+)
+Index("chat_message_room_id_id", chat_message.c.room_id, chat_message.c.id)
+
+# 채팅 신고. 채팅방이 사라져도 남도록 신고한 때의 대화를 함께 적어 둔다.
+chat_report = Table(
+    "chat_report",
+    metadata,
+    Column("id", Integer, primary_key=True, autoincrement=True),
+    Column("student_id", String(20), ForeignKey("student.id", ondelete="CASCADE"), nullable=False),  # 신고한 학생
+    Column("room_id", Integer, nullable=False),
+    Column("last_id", Integer, nullable=False),  # 신고한 때의 마지막 메시지
+    Column("author_id", String(20), nullable=False),  # 신고당한 학생
+    Column("reason", String(20), nullable=False),
+    Column("detail", String(200)),
+    Column("snapshot", Text, nullable=False),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+    UniqueConstraint("student_id", "room_id", "last_id"),  # 그 뒤로 오간 말이 없으면 두 번 신고하지 않는다
+)
+
 # 정해진 시각에 도는 작업의 실행 기록. (이름, 회차)가 같은 줄은 하나만 들어가므로,
 # 백엔드가 여러 개 떠 있어도 한 회차는 한 번만 돈다.
 job_run = Table(

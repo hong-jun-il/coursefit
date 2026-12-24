@@ -1,6 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { clearStudentId } from "@/lib/session";
+import { useChatStore } from "@/stores/chatStore";
 import { useRoadmapStore } from "@/stores/roadmapStore";
 import { useSeniorsTabStore } from "@/stores/seniorsTabStore";
 
@@ -14,6 +15,7 @@ export function useSignOut(): () => void {
     client.clear();
     useRoadmapStore.getState().reset();
     useSeniorsTabStore.getState().reset();
+    useChatStore.getState().reset();
     router.replace("/onboarding");
   };
 }

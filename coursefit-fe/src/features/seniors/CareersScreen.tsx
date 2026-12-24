@@ -8,6 +8,7 @@ import { SubHeader } from "@/components/layout/SubHeader";
 import { WideHead } from "@/components/layout/WideHead";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { FilterChips, Spinner } from "@/components/ui";
+import { EmptyState, emptyAction } from "@/components/ui/EmptyState";
 import { LoadError } from "@/components/ui/LoadError";
 import { useRequireStudent } from "@/hooks/useRequireStudent";
 import { queryKeys } from "@/lib/queryKeys";
@@ -16,7 +17,6 @@ import type { CareersGroup, CareersView } from "@/types/seniors";
 import { cn } from "@/utils/cn";
 import { shortUnitName } from "@/utils/korean";
 import { seniorsApi } from "./api";
-import { EmptyState, emptyAction } from "./components/EmptyState";
 import { comboOf } from "./components/parts";
 
 const groupOf = (value: string | null): CareersGroup =>

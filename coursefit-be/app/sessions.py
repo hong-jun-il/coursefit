@@ -34,6 +34,7 @@ class SessionsUnavailable(Exception):
 class SessionStore(Protocol):
     def create(self, student: Student) -> str: ...
     def get(self, token: str) -> Student | None: ...
+    def alive(self, token: str) -> bool: ...
     def drop(self, token: str) -> None: ...
     def drop_student(self, student_id: str) -> None: ...
     def ping(self) -> None: ...
@@ -80,6 +81,12 @@ class Sessions:
             self._items[token] = (item[0], now + self.ttl)
             return item[0]
 
+    def alive(self, token: str) -> bool:
+        """로그인이 아직 살아 있는지만 본다. 기한은 늘리지 않는다 (켜 두기만 한 화면이 로그인을 붙잡아 두지 않게)."""
+        with self._lock:
+            item = self._items.get(token)
+            return item is not None and item[1] > datetime.now(UTC)
+
     def drop(self, token: str) -> None:
         with self._lock:
             self._items.pop(token, None)
@@ -124,6 +131,13 @@ class RedisSessions:
                 # 배포로 학생 모양이 바뀌어 전에 넣어 둔 것을 읽을 수 없다. 지우고 다시 로그인하게 한다.
                 self._client.delete(self.PREFIX + token)
                 return None
+        except redis.RedisError as error:
+            raise SessionsUnavailable from error
+
+    def alive(self, token: str) -> bool:
+        """로그인이 아직 살아 있는지만 본다. 기한은 늘리지 않는다 (켜 두기만 한 화면이 로그인을 붙잡아 두지 않게)."""
+        try:
+            return bool(self._client.exists(self.PREFIX + token))
         except redis.RedisError as error:
             raise SessionsUnavailable from error
 

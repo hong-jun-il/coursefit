@@ -37,6 +37,9 @@ docker compose up -d db
 | `community_post_like`, `community_comment_like` | 좋아요                                                                                                                                                  |
 | `community_post_bookmark`                       | 글 북마크 (학번, 글 번호, 북마크한 때). 본인만 보고, 인기글에는 세지 않는다                                                                             |
 | `community_report`                              | 신고. 신고한 때의 글 내용을 함께 남긴다. 숨긴 글을 30일 뒤에 정말로 지울 때 내용은 비운다                                                               |
+| `chat_room`                                     | 1:1 채팅방. 로드맵을 공개한 선배와 말을 건 후배의 짝마다 하나. 누가 어디까지 읽었는지, 나갔는지, 차단했는지도 여기에 있다                               |
+| `chat_message`                                  | 채팅 메시지. 둘 다 나간 방의 메시지는 지운다                                                                                                            |
+| `chat_report`                                   | 채팅 신고. 신고한 때의 최근 대화를 함께 남긴다                                                                                                          |
 | `job_run`                                       | 정해진 시각에 도는 작업의 실행 기록. 한 회차가 한 번만 돌게 한다                                                                                        |
 | `admin_account`, `admin_session`                | 관리자 계정과 로그인한 브라우저. 비밀번호는 scrypt로, 쿠키와 초대 링크의 값은 SHA-256으로 바꿔 둔다                                                     |
 | `admin_attempt`                                 | 잇달아 틀린 관리자 로그인. 다섯 번 틀리면 10분 동안 막는다                                                                                              |
@@ -103,6 +106,18 @@ cd coursefit-be && uv run python -m app.create_admin <이메일>
 
 ```bash
 cd coursefit-be && uv run python scripts/seed_admin_demo.py
+```
+
+## 채팅
+
+- 메시지는 `chat_message`에 저장하고, 상대의 화면에는 웹소켓(WebSocket)으로 바로 보낸다. 백엔드가 여러 개 떠 있으면 상대가 다른 백엔드에 붙어 있을 수 있어서 Redis로 서로 알린다 (`app/hub.py`). Redis에는 지나가기만 하고 저장하지 않는다. 화면이 놓친 것은 다시 연결될 때 DB에서 받는다.
+- 한쪽이 나가면 그 학생에게만 지난 메시지를 가린다. 둘 다 나간 메시지는 바로 지운다.
+- 탈퇴하면 그 학생의 채팅방과 메시지를 모두 지운다. 그 학생이 신고당한 기록에서는 학번과 대화를 지우고 까닭과 때만 남긴다.
+- 백엔드가 뜰 때 없는 테이블을 만들므로, 이미 쓰던 DB도 따로 손댈 것이 없다.
+- 신고는 아직 볼 화면이 없다. 아래로 본다.
+
+```bash
+docker exec coursefit-db psql -U coursefit -d coursefit -c "select created_at, room_id, reason, detail, snapshot from chat_report order by id desc limit 20"
 ```
 
 ## 초기화

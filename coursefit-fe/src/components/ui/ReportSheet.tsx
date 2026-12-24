@@ -2,22 +2,29 @@
 
 import { useMutation } from "@tanstack/react-query";
 import { useId, useState } from "react";
-import { BottomSheet, SheetTitle } from "@/components/ui/BottomSheet";
 import { errorMessage } from "@/lib/api";
 import { toast } from "@/stores/toastStore";
-import type { ReportTarget } from "@/types/community";
 import { cn } from "@/utils/cn";
-import { communityApi } from "../api";
+import { BottomSheet, SheetTitle } from "./BottomSheet";
 
 const REASONS = ["욕설 · 비하", "광고 · 홍보", "개인정보 노출", "음란하거나 불쾌한 내용", "기타"];
 
-/** 6b-1 글이나 댓글 신고. */
-export function ReportSheet({ target, onClose }: { target: ReportTarget; onClose: () => void }) {
+/** 신고하는 까닭을 고르는 시트 (시안 6b-1). 글과 댓글, 채팅이 함께 쓴다. */
+export function ReportSheet({
+  title,
+  report,
+  onClose,
+}: {
+  /** 예: 이 글을 신고할까요? */
+  title: string;
+  report: (reason: string, detail: string) => Promise<unknown>;
+  onClose: () => void;
+}) {
   const group = useId();
   const [reason, setReason] = useState<string | null>(null);
   const [detail, setDetail] = useState("");
   const send = useMutation({
-    mutationFn: (picked: string) => communityApi.report(target, picked, detail),
+    mutationFn: (picked: string) => report(picked, detail),
     onSuccess: () => {
       onClose();
       toast("신고했어요");
@@ -27,7 +34,7 @@ export function ReportSheet({ target, onClose }: { target: ReportTarget; onClose
   const ready = reason !== null && (reason !== "기타" || detail.trim() !== "");
   return (
     <BottomSheet label="신고" onClose={onClose} className="flex flex-col gap-3 px-5 pt-1 pb-[30px]">
-      <SheetTitle>이 {target.kind === "post" ? "글" : "댓글"}을 신고할까요?</SheetTitle>
+      <SheetTitle>{title}</SheetTitle>
       <div role="radiogroup" aria-label="신고하는 까닭" className="flex flex-col">
         {REASONS.map((r) => (
           <label key={r} className="flex min-h-[52px] cursor-pointer items-center gap-3">

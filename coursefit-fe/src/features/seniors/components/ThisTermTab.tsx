@@ -4,6 +4,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
 import { AddButton, Spinner } from "@/components/ui";
+import { EmptyState, emptyAction, emptySubAction } from "@/components/ui/EmptyState";
 import { LANES } from "@/components/ui/Fold";
 import { LoadError } from "@/components/ui/LoadError";
 import { queryKeys } from "@/lib/queryKeys";
@@ -13,7 +14,6 @@ import { cn } from "@/utils/cn";
 import { shortUnitName } from "@/utils/korean";
 import { seniorsApi } from "../api";
 import { useTake } from "../useTake";
-import { EmptyState, emptyAction, emptySubAction } from "./EmptyState";
 
 const keyOf = (at: TermAt) => `${at.year}-${at.term}`;
 

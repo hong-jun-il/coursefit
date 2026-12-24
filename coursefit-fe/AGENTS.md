@@ -32,6 +32,7 @@ coursefit-fe/src
 │  ├─ (sub)/home/programs/[id]/  비교과 상세 (포스터 전체 보기는 이 화면 위에 겹쳐 연다)
 │  ├─ (sub)/home/notices/   공지사항 전체
 │  ├─ (sub)/my/consent/     수집·이용 동의 내역
+│  ├─ (sub)/my/chats/       채팅 목록, [id]는 채팅방. 데스크톱에서 나란히 보이도록 목록은 layout.tsx에 있다
 │  ├─ (sub)/timetable/recommend/  시간표 추천 (옵션 → 계산 중 → 결과)
 │  ├─ (sub)/roadmap/track-change/  트랙 바꿔보기 (고르기 → 계산 중 → 결과)
 │  ├─ (sub)/roadmap/publish/  내 로드맵 공개
@@ -41,7 +42,7 @@ coursefit-fe/src
 │  ├─ admin/(panel)/        로그인한 관리자의 화면들. 왼쪽 메뉴가 layout에 있다: graduation, curriculum, demand, stats, reports, jobs, accounts
 │  └─ providers.tsx         TanStack Query, Motion 설정
 ├─ components/
-│  ├─ ui/                   공용 컴포넌트 (Button, OptionCard, icons, Notice, Chip, FilterChips, LoadError, Meter, Tabs, Card, TextField, PasswordField, Spinner, PhoneSkeleton, BottomSheet, ConfirmDialog, PopMenu, Logo, motion)
+│  ├─ ui/                   공용 컴포넌트 (Button, OptionCard, icons, Notice, Chip, FilterChips, LoadError, Meter, Tabs, Card, TextField, PasswordField, Spinner, PhoneSkeleton, BottomSheet, ConfirmDialog, ReportSheet, PopMenu, EmptyState, CountBadge, Logo, motion)
 │  └─ layout/               PhoneFrame, SideNav(데스크톱의 왼쪽 메뉴), OnboardingHeader, BottomNav, BottomBar, SubHeader, StepLayout, PagePlaceholder
 ├─ features/onboarding/     온보딩 화면 (steps/, components/, api.ts, LoginScreen, OnboardingFlow)
 ├─ features/home/           홈 화면과 그 아래 화면 (HomeScreen, ProgramsScreen, NoticesScreen, components/, api.ts). 데스크톱의 길과 졸업요건은 components/RoadHero·RequirementBoard
@@ -49,11 +50,12 @@ coursefit-fe/src
 ├─ features/seniors/        선배 로드맵 화면 (SeniorsScreen, SeniorDetailScreen, CareersScreen, PublishScreen, components/, api.ts)
 ├─ features/timetable/      시간표 화면 (TimetableScreen, components/WeekGrid·FindPanel(강의 찾기의 내용)·FindSheet(휴대폰에서 그것을 담는 시트)·PickSheet·SectionRows·UntimedRow(시간 없는 강의 줄)·EmptyTimetable·TermPicker·TimetableActions, useFinding(강의 찾기를 여닫는 상태), api.ts). 시간표 추천은 recommend/ (RecommendScreen: 옵션 → 계산 중 → 결과)
 ├─ features/community/      커뮤니티 화면 (CommunityScreen, PostScreen, WriteScreen, EditScreen, MineScreen, components/, api.ts, shrink.ts: 사진 줄이기)
+├─ features/chat/           1:1 채팅 (ChatsScreen: 목록과 틀, ChatRoomScreen, components/, api.ts). ChatLink가 앱 전체에서 웹소켓 하나를 쥐고(socket.ts) 온 소식을 캐시에 넣는다(cache.ts)
 ├─ features/my/             MY 화면 (MyScreen, ConsentScreen, components/, api.ts). 탈퇴는 화면이 아니라 components/LeaveDialog 창이다
 ├─ features/admin/          관리자 화면. 메뉴마다 폴더 하나(graduation, curriculum, demand, stats, reports, jobs, accounts)이고, 함께 쓰는 것은 components/ (AdminFrame: 메뉴와 로그인 확인, parts: 제목·탭·검색, Picker: 고르는 칸, Modal: 창·옆 창, HistoryDrawer: 변경 이력, useDragLists: 끌어 옮기기, useAddress: 고른 것을 주소에 두기, useUnsaved: 저장하지 않고 떠날 때 묻기). api.ts
 ├─ stories/                스토리북 공통: 화면 틀(page.tsx), 가짜 API(mockApi.ts), 화면 데이터 예시(fixtures/api.json)
-├─ hooks/                   훅 (useFlowState, useStepData, useSubmitStep, useOnboardingHeader, useStudentId, useRequireStudent, usePrograms, useNotices, useMe, useSheet, useDebounced, useLeaveGuard, useVisit, useIsDesktop, useSideFolded, useSlide)
-├─ stores/                  zustand 스토어 (온보딩 헤더의 뒤로 가기와 테스트 문항 표시, 토스트, 보고 있는 로드맵, 선배 로드맵의 탭)
+├─ hooks/                   훅 (useFlowState, useStepData, useSubmitStep, useOnboardingHeader, useStudentId, useRequireStudent, usePrograms, useNotices, useMe, useChatMe, useSheet, useDebounced, useLeaveGuard, useVisit, useIsDesktop, useSideFolded, useSlide)
+├─ stores/                  zustand 스토어 (온보딩 헤더의 뒤로 가기와 테스트 문항 표시, 토스트, 보고 있는 로드맵, 선배 로드맵의 탭, 채팅의 보내는 중인 메시지와 쓰다 만 글)
 ├─ lib/                     바깥 것을 감싼 코드: fetch(api.ts), localStorage(session.ts), 캐시 키(queryKeys.ts)
 ├─ utils/                   입력만으로 결과가 정해지는 작은 함수 (cn, format, korean, hangulKeys, date)
 └─ types/                   백엔드 응답 타입
@@ -64,9 +66,10 @@ coursefit-fe/src
 - 새 기능은 `features/<이름>`을 만든다. 두 기능 이상에서 쓰는 컴포넌트만 `components/ui`로 올린다.
 - `app/`의 `page.tsx`는 화면 컴포넌트를 불러 그리기만 한다. 로직을 두지 않는다.
 - 서버에서 온 데이터는 전부 TanStack Query로 다룬다. 캐시 키는 `lib/queryKeys.ts`에 모은다.
+- 웹소켓으로 온 소식도 TanStack Query의 캐시에 넣는다 (`features/chat/cache.ts`). 마침 다시 받는 중이면 옛 응답이 덮어쓰므로, 고친 뒤 다시 받는다.
 - 누르자마자 바뀌어야 하는 동작(담기 등)은 화면을 먼저 바꾸고 실패하면 되돌린다 (`hooks/usePrograms.ts`의 `useSaveProgram` 참고).
 - 캐시 키에는 학번이 없다. 로그아웃할 때 캐시를 통째로 비운다 (`features/my/MyScreen.tsx`). 비우지 않으면 다음에 로그인한 학생에게 앞사람의 화면이 잠깐 보인다.
-- zustand는 화면끼리 주고받는 상태에만 쓴다. 온보딩 헤더, 토스트, 보고 있는 로드맵, 선배 로드맵의 탭이다. 학생마다 다른 것은 로그아웃할 때 함께 비운다.
+- zustand는 화면끼리 주고받는 상태에만 쓴다. 온보딩 헤더, 토스트, 보고 있는 로드맵, 선배 로드맵의 탭, 채팅의 보내는 중인 메시지와 쓰다 만 글이다. 학생마다 다른 것은 로그아웃할 때 함께 비운다.
 - 시트에서 다음 단계로 넘어갈 때 시트를 하나 더 띄우지 않는다. `BottomSheet`의 `view`만 바꿔 같은 시트 안에서 내용을 바꾸고, 왼쪽 위에 뒤로 가기를 둔다.
 - 잠깐 알리고 사라질 안내는 토스트로 띄운다 (`stores/toastStore.ts`의 `toast`). 토스트는 `components/ui/Toaster.tsx`가 앱 전체에 한 번만 그린다.
 - 시안에는 있지만 아직 만들지 않은 기능의 버튼은 넣지 않는다 (2026-12-16 결정). 무엇을 뺐는지는 문서에 적는다.

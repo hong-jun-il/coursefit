@@ -5,9 +5,11 @@ import { usePathname } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Avatar } from "@/components/ui/Avatar";
+import { CountBadge } from "@/components/ui/CountBadge";
 import { Logo } from "@/components/ui/Logo";
 import { communityApi } from "@/features/community/api";
 import { myApi } from "@/features/my/api";
+import { useChatMe } from "@/hooks/useChatMe";
 import { useSideFolded } from "@/hooks/useSideFolded";
 import { useSlide } from "@/hooks/useSlide";
 import { useStudentId } from "@/hooks/useStudentId";
@@ -31,6 +33,7 @@ export function SideNav() {
     enabled: on,
     retry: false,
   });
+  const unread = useChatMe()?.unread ?? 0;
   const [folded, setFolded] = useSideFolded();
   // 접어 둔 채로 다시 들어왔을 때, 펼친 모양에서 줄어드는 움직임이 보이지 않게 첫 화면이 그려진 뒤에만 전환을 켠다
   const [moving, setMoving] = useState(false);
@@ -165,6 +168,19 @@ export function SideNav() {
                 {tab.icon}
               </svg>
               <span className={cn("min-w-0 overflow-hidden", fade)}>{tab.label}</span>
+              {tab.href === "/my" && unread > 0 && (
+                <>
+                  <CountBadge count={unread} className={cn("relative ml-auto", fade)} />
+                  {/* 접으면 숫자를 둘 자리가 없어 아이콘 위의 점으로 알린다 */}
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "bg-danger absolute top-2 left-[27px] size-2 rounded-full transition-opacity duration-200",
+                      !folded && "opacity-0",
+                    )}
+                  />
+                </>
+              )}
             </Link>
           );
         })}

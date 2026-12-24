@@ -1,5 +1,6 @@
 import type { Decorator, Parameters } from "@storybook/nextjs-vite";
 import { Suspense, type ReactNode } from "react";
+import ChatsLayout from "@/app/(sub)/my/chats/layout";
 import AdminPanelLayout from "@/app/admin/(panel)/layout";
 import AdminLayout from "@/app/admin/layout";
 import OnboardingLayout from "@/app/onboarding/layout";
@@ -57,9 +58,10 @@ export function adminRoute(
 
 const OPEN_ADMIN = ["/admin/login", "/admin/join"];
 
-/** 주소에 맞는 레이아웃. 온보딩은 온보딩 헤더를, 관리자 화면은 왼쪽 메뉴를 얹는다. */
+/** 주소에 맞는 레이아웃. 온보딩은 온보딩 헤더를, 채팅은 채팅 목록을, 관리자 화면은 왼쪽 메뉴를 얹는다. */
 function layoutOf(pathname: string, screen: ReactNode): ReactNode {
   if (pathname.startsWith("/onboarding")) return <OnboardingLayout>{screen}</OnboardingLayout>;
+  if (pathname.startsWith("/my/chats")) return <ChatsLayout>{screen}</ChatsLayout>;
   if (!pathname.startsWith("/admin")) return screen;
   return (
     <AdminLayout>

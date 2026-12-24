@@ -49,6 +49,9 @@ spec:
               value: "on"
             - name: DEMO_LOGIN # 로그인 화면의 "데모로 둘러보기" (가상 학생, app/demo.py). 빼면 버튼이 사라진다
               value: "on"
+            # 채팅 웹소켓의 주소. 화면은 Vercel에 있고 Vercel은 /api를 넘겨줄 때 웹소켓은 넘기지 않아서, 브라우저가 여기로 바로 붙는다
+            - name: CHAT_SOCKET_URL
+              value: wss://somap.co.kr/api/chat/ws
             - name: PROGRAM_SCHEDULE # 비교과 수집은 CronJob이 한다 (60-collect.yaml)
               value: "off"
             - name: REDIS_URL # 종정시 세션을 두는 곳. Redis가 아직 안 떴으면 /ready가 503을 주며 기다린다
