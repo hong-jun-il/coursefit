@@ -45,6 +45,11 @@ def _curriculum() -> dict[str, list[dict[str, Any]]]:
     return rows
 
 
+def first_opens(row: dict[str, Any]) -> int:
+    """새 교육과정의 과목이 처음 열리는 해: 그 첫 학번이 그 학년이 되는 해. 교육과정이 바뀐 트랙이 아니면 0."""
+    return row["cohort_from"] + row["year"] - 1 if "cohort_from" in row else 0
+
+
 def _index(rows: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
     """과목코드와 이름으로 편성표의 과목을 찾는 표. 두 번 올라 있으면 앞의 것을 쓴다."""
     out: dict[str, dict[str, Any]] = {}

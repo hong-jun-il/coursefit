@@ -8,7 +8,7 @@ from app import standards as saved
 from app.api import home
 from app.catalog import DATA, get_catalog, norm
 from app.models import Program, TakenCourse
-from app.rules import certification, course_plan, draft, plan_requirements, standards
+from app.rules import certification, course_plan, demand, draft, plan_requirements, standards
 from app.rules.graduation import check
 from app.store import store
 from tests.students import load
@@ -225,6 +225,49 @@ def test_놓은_학기에_열리지_않은_과목을_알려준다():
     assert tag(None, "알고리즘", 2) is None  # 코드가 없으면 이름으로 찾는다
     assert tag("C3", "없는 과목", 1, {2: {"B2"}}) is None  # 그 학기의 강의를 모른다
     assert tag("A1", "자료구조", 2, {2: {"B2"}}) is None
+
+
+def test_아직_열릴_때가_되지_않은_과목은_폐강이라고_하지_않는다(catalog):
+    """기계시스템디자인트랙의 새 교육과정은 25학번부터라, 3학년 과목은 2027년에 처음 열린다."""
+    machine = catalog.for_cohort(2025)
+    rows = {r["name"]: r for r in machine.unit_courses("eng-4931")}
+    kept = [r for r in rows.values() if "cohort_from" not in r]
+    opened = {half: {r["name"].replace(" ", "") for r in kept} for half in (1, 2)}
+
+    def tags(years, opened=opened):
+        return {c["name"]: c["tags"] for c in course_plan.courses("eng-4931", machine, opened, years)}
+
+    assert tags({1: 2026, 2: 2026})["CAD응용"] == [None, None]
+    # 3학년 과목은 첫 학번이 3학년이 된 해부터, 4학년 과목은 그다음 해부터 본다
+    third = {half: {*names, "유체역학"} for half, names in opened.items()}
+    assert tags({1: 2027, 2: 2027}, third)["CAD응용"] == ["폐강", "폐강"]
+    assert tags({1: 2027, 2: 2026}, third)["CAD응용"] == ["폐강", None]
+    assert tags({1: 2027, 2: 2027}, third)["기계시스템디자인캡스톤디자인"] == [None, None]
+    # 편성대로 채울 때도 아직 열리지 않은 전공선택을 건너뛰지 않는다
+    filled = course_plan.by_curriculum("eng-4931", 2025, machine, opened, {1: 2026, 2: 2026})
+    assert filled == course_plan.by_curriculum("eng-4931", 2025, machine)
+
+
+def test_새로_생긴_학과의_위_학년_과목은_폐강이라고_하지_않는다(catalog):
+    """미래모빌리티학과는 아직 4학년이 없다. 3학년까지만 열렸으면 4학년 과목에는 표시를 달지 않는다."""
+    rows = catalog.unit_courses("crecon-2798")
+
+    def closed_years(names):
+        listed = course_plan.courses("crecon-2798", catalog, {1: names, 2: names}, {1: 2026, 2: 2026})
+        return {c["year"] for c in listed if c["tags"] == ["폐강", "폐강"]}
+
+    lower = {norm(r["name"]) for r in rows if r["year"] < 4}
+    one = norm(next(r["name"] for r in rows if r["year"] == 4))
+    assert closed_years(lower) == set()
+    assert closed_years(lower | {one}) == {4}  # 4학년이 있으면 나머지 4학년 과목은 폐강이다
+
+
+def test_수강_수요의_열리지_않은_과목에_아직_열릴_때가_아닌_것은_없다(catalog):
+    def names(term):
+        return {r["name"] for r in demand.not_opened([], {"eng-4931"}, term, {}, catalog)}
+
+    assert "CAD응용" not in names("2026-1") and "CAD응용" in names("2027-1")
+    assert "CAD2" in names("2026-1")
 
 
 def courses_of(plan):

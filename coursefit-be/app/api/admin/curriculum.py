@@ -34,14 +34,15 @@ def _key(unit_id: str, cohort: int) -> str:
     return f"{unit_id}:{cohort}"
 
 
-def _opened() -> dict[int, set[str]]:
-    """1학기와 2학기마다, 가장 최근에 열린 과목."""
-    out: dict[int, set[str]] = {}
+def _opened() -> tuple[course_plan.Opened, course_plan.Years]:
+    """1학기와 2학기마다, 가장 최근에 열린 과목과 그 해."""
+    opened: course_plan.Opened = {}
+    years: course_plan.Years = {}
     for term in store.lecture_terms():
-        half = int(term.split("-")[1])
-        if half not in out:
-            out[half] = course_plan.offered(store.lectures(term))
-    return out
+        year, half = map(int, term.split("-"))
+        if half not in opened:
+            opened[half], years[half] = course_plan.offered(store.lectures(term)), year
+    return opened, years
 
 
 def _before(unit_id: str, cohort: int) -> dict[str, Any] | None:
@@ -57,7 +58,7 @@ def _before(unit_id: str, cohort: int) -> dict[str, Any] | None:
 
 @router.get("/{unit_id}")
 def curriculum(unit_id: str, cohort: CohortQuery, me: PlannerDep, catalog: CatalogDep) -> dict[str, Any]:
-    unit, opened, listed = own_unit(me, unit_id, catalog), _opened(), catalog.for_cohort(cohort)
+    unit, listed, (opened, years) = own_unit(me, unit_id, catalog), catalog.for_cohort(cohort), _opened()
     saved = standards.get("curriculum", _key(unit_id, cohort))
     return {
         "unit": {"id": unit_id, "name": unit["name"], "college": unit["college"]},
@@ -65,10 +66,10 @@ def curriculum(unit_id: str, cohort: CohortQuery, me: PlannerDep, catalog: Catal
         "cohorts": _cohorts(),
         "items": saved.active or [],
         "version": saved.version,
-        "courses": course_plan.courses(unit_id, listed, opened),
+        "courses": course_plan.courses(unit_id, listed, opened, years),
         # 아직 놓은 과목이 없을 때 한 번에 채우는 것
         "before": _before(unit_id, cohort),
-        "by_curriculum": course_plan.by_curriculum(unit_id, cohort, listed, opened),
+        "by_curriculum": course_plan.by_curriculum(unit_id, cohort, listed, opened, years),
     }
 
 

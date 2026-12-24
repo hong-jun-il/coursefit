@@ -126,7 +126,7 @@ def _demand(me: Admin, catalog: Catalog, term: str | None, division: str | None,
         "unit": unit,
         "released": bool(lectures),  # 강의시간표가 나온 학기인지
         "opened": rules.opened(lectures, unit_ids, _picks(term), plans),
-        "not_opened": rules.not_opened(lectures, unit_ids, int(term[-1]), plans, catalog),
+        "not_opened": rules.not_opened(lectures, unit_ids, term, plans, catalog),
     }
 
 

@@ -4,7 +4,7 @@ from collections import Counter
 from collections.abc import Iterable
 from typing import Any
 
-from app.catalog import CATEGORY_KO, Catalog, norm
+from app.catalog import CATEGORY_KO, Catalog, first_opens, norm
 
 MAJOR = ("전기", "전필", "전선")  # 화면에 적는 순서이기도 하다
 
@@ -78,15 +78,16 @@ def opened(lectures: list[dict[str, Any]], unit_ids: set[str], picks: Picks, pla
 
 
 def not_opened(
-    lectures: list[dict[str, Any]], unit_ids: set[str], half: int, plans: Plans, catalog: Catalog
+    lectures: list[dict[str, Any]], unit_ids: set[str], term: str, plans: Plans, catalog: Catalog
 ) -> list[dict[str, Any]]:
     """그 학기에 편성됐지만 열리지 않은 과목. 로드맵에 넣은 학생이 많은 과목부터."""
+    year, half = map(int, term.split("-"))
     open_now = {key for row in lectures for key in (row["code"], norm(row["name"]))}
     rows: dict[str, dict[str, Any]] = {}
     for unit_id in sorted(unit_ids):
         for r in catalog.curriculum.get(unit_id, []):
             key = r["code"] or norm(r["name"])
-            if r["semester"] != half or {r["code"], norm(r["name"])} & open_now:
+            if r["semester"] != half or first_opens(r) > year or {r["code"], norm(r["name"])} & open_now:
                 continue
             row = rows.setdefault(
                 key,
