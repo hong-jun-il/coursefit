@@ -100,7 +100,11 @@ cd coursefit-be && uv run python -m app.create_admin <이메일>
 운영에서는 백엔드 파드 안에서 돌린다. `--base`에 앱 주소를 주면 그대로 열 수 있는 링크가 나온다.
 `kubectl -n coursefit exec deploy/backend -- python -m app.create_admin <이메일> --base https://<앱 주소>`
 
+- 운영에는 전체 관리자 계정 하나만 둔다 (2026-12-24 결정). 아이디는 `admin`이고 비밀번호는 무작위 hex로 정한다. 명령을 돌린 화면에 한 번만 보이고, 잊었으면 같은 명령을 다시 돌려 새로 정한다.
+  `kubectl -n coursefit exec deploy/backend -- python -m app.create_admin admin --hex`
 - 링크는 7일 안에 한 번만 쓸 수 있다. 비밀번호를 잊었을 때도 새 링크를 만든다 (이미 있는 계정에 같은 명령을 돌리거나 화면에서 "새 링크 만들기"를 누른다).
+- 비어 있는 추천 과목과 졸업 인증은 배포한 뒤에 한 번 채운다. 옵션 없이 돌리면 무엇을 넣을지 보여주기만 하고, `--apply`를 붙이면 넣는다. 여러 번 돌려도 관리자가 저장한 것은 그대로다.
+  `kubectl -n coursefit exec deploy/backend -- python -m app.seed_standards`
 - 관리자 테이블은 모두 새로 생긴 것이라 기존 테이블에는 `ALTER TABLE`이 필요 없다. 백엔드가 뜰 때 만들어진다.
 - 로컬에서 화면을 채워 보려면 가상 학생·신고·관리자 계정을 넣는다. 지울 때는 `--remove`를 붙인다.
 
