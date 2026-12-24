@@ -334,6 +334,19 @@ Table community_photo {
   Note: '글에 붙인 사진. 파일은 Object Storage에 있다. post_id가 비어 있으면 하루 뒤 지운다'
 }
 
+Table community_post_bookmark {
+  student_id varchar(20)
+  post_id integer
+  created_at timestamptz [not null]
+
+  indexes {
+    (student_id, post_id) [pk]
+    post_id
+  }
+
+  Note: '글 북마크. 본인만 본다. 최근에 북마크한 순서로 보여준다'
+}
+
 Table community_post_like {
   student_id varchar(20)
   post_id integer
@@ -400,6 +413,8 @@ Ref: community_comment.parent_id > community_comment.id [delete: cascade]
 Ref: community_comment.student_id > student.id [delete: cascade]
 Ref: community_photo.student_id > student.id [delete: set null]
 Ref: community_photo.post_id > community_post.id [delete: set null]
+Ref: community_post_bookmark.student_id > student.id [delete: cascade]
+Ref: community_post_bookmark.post_id > community_post.id [delete: cascade]
 Ref: community_post_like.student_id > student.id [delete: cascade]
 Ref: community_post_like.post_id > community_post.id [delete: cascade]
 Ref: roadmap_save.student_id > student.id [delete: cascade]

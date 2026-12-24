@@ -25,6 +25,7 @@ TABLE_NOTES = {
     "community_photo": "글에 붙인 사진. 파일은 Object Storage에 있다. post_id가 비어 있으면 하루 뒤 지운다",
     "community_comment": "댓글과 답글(parent_id). 답글이 달린 댓글을 지우면 자리만 남긴다",
     "community_post_like": "글 좋아요",
+    "community_post_bookmark": "글 북마크. 본인만 본다. 최근에 북마크한 순서로 보여준다",
     "community_comment_like": "댓글 좋아요",
     "community_report": "신고. 신고한 때의 내용을 함께 남긴다",
     "job_run": "정해진 시각에 도는 작업의 실행 기록. 한 회차가 한 번만 돌게 한다",

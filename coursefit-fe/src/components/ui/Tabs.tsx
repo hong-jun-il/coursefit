@@ -32,7 +32,7 @@ export function Tabs<T extends string>({
           aria-selected={tab.id === value}
           onClick={() => onChange(tab.id)}
           className={cn(
-            "relative h-10 flex-1 rounded-[10px] text-sm font-bold transition-colors duration-200",
+            "relative h-10 flex-1 rounded-[10px] text-sm font-bold whitespace-nowrap transition-colors duration-200",
             tab.id === value ? "text-ink" : "text-muted",
           )}
         >

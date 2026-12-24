@@ -32,6 +32,11 @@ export const communityApi = {
   remove: (id: number) => post(`/posts/${id}/remove`),
   like: (id: number, on: boolean) =>
     api<LikeResult>(`/community/posts/${id}/like`, { method: "PUT", body: { on } }),
+  bookmark: (id: number, on: boolean) =>
+    api<{ bookmarked: boolean }>(`/community/posts/${id}/bookmark`, {
+      method: "PUT",
+      body: { on },
+    }),
   comment: (postId: number, body: string, parentId: number | null, anonymous: boolean) =>
     post(`/posts/${postId}/comments`, { body, parent_id: parentId, anonymous }),
   editComment: (id: number, body: string) =>

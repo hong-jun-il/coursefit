@@ -1,32 +1,66 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Spinner, Tabs } from "@/components/ui";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { BookmarkIcon } from "@/components/ui/icons";
 import { LoadError } from "@/components/ui/LoadError";
 import { PopMenu } from "@/components/ui/PopMenu";
 import { useSlide } from "@/hooks/useSlide";
+import { errorMessage } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
+import { toast } from "@/stores/toastStore";
 import type { MineTab, MineView, PostCard } from "@/types/community";
 import { cn } from "@/utils/cn";
 import { agoLabel } from "@/utils/date";
 import { shortUnitName } from "@/utils/korean";
 import { communityApi } from "../api";
 import { removePostBody, useRemovePost } from "../useRemovePost";
-import { Counts, TrackBadge } from "./parts";
+import { Counts, TrackBadge, writerName } from "./parts";
 
 const TABS: { id: MineTab; label: string; empty: string }[] = [
   { id: "written", label: "내가 쓴 글", empty: "아직 쓴 글이 없어요" },
   { id: "commented", label: "댓글 단 글", empty: "아직 댓글 단 글이 없어요" },
   { id: "liked", label: "좋아요한 글", empty: "아직 좋아요한 글이 없어요" },
+  { id: "bookmarked", label: "북마크", empty: "아직 북마크한 글이 없어요" },
 ];
 
+/** 북마크 탭에서 글을 뺀다. 누르자마자 목록에서 빼고, 실패하면 되돌린다. */
+function useUnbookmark() {
+  const client = useQueryClient();
+  const key = queryKeys.communityMine("bookmarked");
+  const refresh = () => client.invalidateQueries({ queryKey: queryKeys.community });
+  const restore = useMutation({
+    mutationFn: (id: number) => communityApi.bookmark(id, true),
+    onError: (e) => toast(errorMessage(e)),
+    onSettled: refresh,
+  });
+  return useMutation({
+    mutationFn: (id: number) => communityApi.bookmark(id, false),
+    onMutate: async (id) => {
+      await client.cancelQueries({ queryKey: key });
+      const before = client.getQueryData<MineView>(key);
+      client.setQueryData<MineView>(key, (view) =>
+        view ? { items: view.items.filter((post) => post.id !== id) } : view,
+      );
+      return { before };
+    },
+    onSuccess: (_result, id) =>
+      toast("북마크에서 뺐어요", { label: "되돌리기", onClick: () => restore.mutate(id) }),
+    onError: (e, _id, context) => {
+      if (context?.before) client.setQueryData(key, context.before);
+      toast(errorMessage(e));
+    },
+    onSettled: refresh,
+  });
+}
+
 /**
- * 내가 쓴 글, 댓글 단 글, 좋아요한 글을 탭으로 나눠 보는 목록 (시안 6e).
+ * 내가 쓴 글, 댓글 단 글, 좋아요한 글, 북마크한 글을 탭으로 나눠 보는 목록 (시안 6e).
  * 데스크톱의 MY(wide)에서는 카드 안에 밑줄 탭과 넓은 줄로 나온다 (시안 8h).
  */
 export function MineList({ wide = false, enabled = true }: { wide?: boolean; enabled?: boolean }) {
@@ -42,8 +76,19 @@ export function MineList({ wide = false, enabled = true }: { wide?: boolean; ena
     staleTime: 0,
   });
   const remove = useRemovePost(() => setRemoving(null));
-  const menu = (post: MineView["items"][number]) =>
-    post.mine && (
+  const unbookmark = useUnbookmark();
+  // 줄 오른쪽의 단추: 북마크 탭에서는 북마크 빼기, 다른 탭에서는 내 글의 메뉴
+  const action = (post: MineView["items"][number]) =>
+    tab === "bookmarked" ? (
+      <button
+        type="button"
+        aria-label={`${post.title} 북마크 빼기`}
+        onClick={() => unbookmark.mutate(post.id)}
+        className="text-primary hover:bg-surface flex size-10 flex-none items-center justify-center rounded-[10px] transition-colors duration-200"
+      >
+        <BookmarkIcon size={20} filled />
+      </button>
+    ) : post.mine ? (
       <PopMenu
         label={`${post.title} 메뉴`}
         items={[
@@ -51,7 +96,12 @@ export function MineList({ wide = false, enabled = true }: { wide?: boolean; ena
           { label: "삭제", danger: true, onClick: () => setRemoving(post) },
         ]}
       />
-    );
+    ) : null;
+  // 북마크한 글은 누가 썼는지도 보여준다
+  const when = (post: PostCard) =>
+    tab === "bookmarked"
+      ? `${writerName(post.nickname)} · ${agoLabel(post.created_at)}`
+      : agoLabel(post.created_at);
   return (
     <>
       {wide ? (
@@ -128,9 +178,7 @@ export function MineList({ wide = false, enabled = true }: { wide?: boolean; ena
                         새 댓글
                       </span>
                     )}
-                    <span className="text-muted text-[13px] font-medium">
-                      {agoLabel(post.created_at)}
-                    </span>
+                    <span className="text-muted text-[13px] font-medium">{when(post)}</span>
                   </span>
                   <span className="truncate text-[16.5px] font-bold tracking-[-0.02em]">
                     {post.title}
@@ -140,7 +188,7 @@ export function MineList({ wide = false, enabled = true }: { wide?: boolean; ena
                   <Counts comments={post.comments} likes={post.likes} />
                 </span>
               </Link>
-              {menu(post)}
+              {action(post)}
             </li>
           ) : (
             <li
@@ -161,11 +209,11 @@ export function MineList({ wide = false, enabled = true }: { wide?: boolean; ena
                 </span>
                 <span className="truncate text-[15.5px] font-bold">{post.title}</span>
                 <span className="text-muted flex items-center gap-2 text-[12.5px]">
-                  <span>{agoLabel(post.created_at)}</span>
+                  <span>{when(post)}</span>
                   <Counts comments={post.comments} likes={post.likes} />
                 </span>
               </Link>
-              {menu(post)}
+              {action(post)}
             </li>
           ),
         )}

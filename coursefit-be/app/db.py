@@ -239,6 +239,15 @@ community_post_like = Table(
     Column("created_at", DateTime(timezone=True), nullable=False),
 )
 
+# 북마크. 본인만 보고, 글쓴이에게도 수를 알리지 않는다. 인기글에도 세지 않는다
+community_post_bookmark = Table(
+    "community_post_bookmark",
+    metadata,
+    Column("student_id", String(20), ForeignKey("student.id", ondelete="CASCADE"), primary_key=True),
+    Column("post_id", Integer, ForeignKey("community_post.id", ondelete="CASCADE"), primary_key=True, index=True),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+)
+
 community_comment_like = Table(
     "community_comment_like",
     metadata,

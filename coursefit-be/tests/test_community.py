@@ -433,6 +433,41 @@ def test_내_글과_새_댓글_표시(client):
     assert len(mine(other, "liked")) == 1 and mine(other, "written") == []
 
 
+def test_북마크는_최근에_한_글부터_모아_보고_좋아요와_따로_센다(client):
+    h, other = sign_in(WRITER), sign_in(SENIOR)
+    first, second = (write(client, h, title=t).json()["id"] for t in ("먼저 쓴 글", "나중에 쓴 글"))
+
+    def keep(who, post_id, on=True):
+        return client.put(f"/api/community/posts/{post_id}/bookmark", headers=who, json={"on": on})
+
+    def kept(who):
+        return [p["id"] for p in client.get("/api/community/mine?tab=bookmarked", headers=who).json()["items"]]
+
+    assert keep(other, second).json() == {"bookmarked": True}
+    keep(other, first)
+    keep(other, second)  # 이미 한 북마크를 또 보내도 순서가 바뀌지 않는다
+    assert kept(other) == [first, second]
+    view = detail(client, other, first)
+    assert (view["bookmarked"], view["liked"], view["likes"]) == (True, False, 0)
+    # 남이 한 북마크는 글쓴이에게 보이지 않는다. 내 글은 북마크할 수 있다
+    assert kept(h) == [] and detail(client, h, first)["bookmarked"] is False
+    assert keep(h, first).status_code == 200 and kept(h) == [first]
+    assert keep(other, first, on=False).json() == {"bookmarked": False}
+    assert kept(other) == [second] and kept(h) == [first]
+    # 지운 글은 보관함에서도 사라지고, 다시 북마크할 수 없다
+    client.post(f"/api/community/posts/{second}/remove", headers=h)
+    assert kept(other) == [] and keep(other, second).status_code == 404
+
+
+def test_신고된_글을_지우면_북마크에서도_보이지_않는다(client):
+    h, other = sign_in(WRITER), sign_in(SENIOR)
+    post_id = write(client, h).json()["id"]
+    client.put(f"/api/community/posts/{post_id}/bookmark", headers=other, json={"on": True})
+    client.post("/api/community/reports", headers=other, json={"kind": "post", "id": post_id, "reason": "기타"})
+    client.post(f"/api/community/posts/{post_id}/remove", headers=h)
+    assert community.my_posts(SENIOR, "bookmarked") == []
+
+
 def test_신고(client):
     h, other = sign_in(WRITER), sign_in(SENIOR)
     post_id = write(client, h).json()["id"]
