@@ -1,11 +1,12 @@
 "use client";
 
 import { keepPreviousData, useInfiniteQuery, type QueryKey } from "@tanstack/react-query";
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Chevron } from "@/components/ui/Chevron";
 import { CloseIcon } from "@/components/ui/icons";
 import { LoadError } from "@/components/ui/LoadError";
+import { AnimatePresence } from "@/components/ui/motion";
 import { Spinner } from "@/components/ui";
 import { useDebounced } from "@/hooks/useDebounced";
 import { queryKeys } from "@/lib/queryKeys";

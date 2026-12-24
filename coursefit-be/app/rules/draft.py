@@ -1,8 +1,10 @@
 """로드맵 초안. 부족한 요건을 남은 학기에 채워 넣는다.
 
 과목은 편성표의 학기(1학기·2학기)에 맞춰 놓는다. 편성 학기가 실제 개설 학기와 같다고 가정한 것이다.
+관리자가 학생의 학번에 추천 과목을 놓아 둔 트랙은, 그 과목을 먼저 골라 관리자가 놓은 학년·학기에 둔다.
 """
 
+from math import ceil
 from typing import Any
 
 from app.catalog import Catalog, ipp_only, norm
@@ -50,19 +52,28 @@ def _terms(student: Student) -> list[dict[str, Any]]:
     return out
 
 
+def _advice_order(advice: dict[str, Any] | None) -> tuple[int, int]:
+    """꼭 들어야 하는 것, 추천하는 것, 그 밖의 과목 순서. 같은 묶음에서는 관리자가 놓은 순서(학기, 그 안의 위아래)다."""
+    if advice is None:
+        return 2, 0
+    return (0 if advice["must"] else 1), advice["rank"]
+
+
 def plan(student: Student, catalog: Catalog, program: Program | None = None) -> dict[str, Any]:
     program = program or student.program
     result = check(student, catalog, program)
-    cap = catalog.rules["common"]["max_credits_per_term"]
+    common = catalog.rules_for(student.cohort)["common"]
+    cap = common["max_credits_per_term"]
     terms = _terms(student)
     first_year = terms[0]["year"] if terms else student.year
     unplaced = 0.0  # 채울 학기에 자리가 없어 넣지 못한 학점
+    beyond: list[tuple[dict[str, Any], int, int]] = []  # 학점을 채운 뒤에도 꼭 들어야 하는 과목 (과목, 학기, 학년)
     taken = {c.code or norm(c.name) for c in student.courses}
     taken_names = {norm(c.name) for c in student.courses}
     chosen: set[str] = set()
     warnings: list[str] = []
 
-    def place(item: dict[str, Any], semester: int | None, min_year: int = 0) -> None:
+    def place(item: dict[str, Any], semester: int | None, min_year: int = 0, needed: bool = True) -> None:
         nonlocal unplaced
         for strict in (True, False):
             for t in terms:
@@ -74,38 +85,55 @@ def plan(student: Student, catalog: Catalog, program: Program | None = None) -> 
                     t["items"].append(item)
                     t["credits"] += item["credits"]
                     return
-        unplaced += item["credits"]
+        if needed:
+            unplaced += item["credits"]
 
     # 1) 전공: 트랙마다 기초 → 필수 → 선택 순으로 부족분을 채운다.
     for tr in result["tracks"]:
         unit_id = tr["unit_id"]
+        advised = catalog.plan_for(unit_id, student.cohort)
         pool = [
-            r for r in catalog.unit_courses(unit_id) if (r["code"] or norm(r["name"])) not in taken and not ipp_only(r)
+            {**r, "advice": advised.get(key)}
+            for r in catalog.unit_courses(unit_id)
+            if (key := r["code"] or norm(r["name"])) not in taken and (key in advised or not ipp_only(r))
         ]
         # 이미 지난 학년의 전공선택은 뒤로 미룬다 (2학년에게 1학년 과목을 먼저 권하지 않는다).
-        pool.sort(key=lambda r: r["category"] == "elective" and (r["year"] or 0) < first_year)
+        # 관리자가 놓은 과목은 그보다 먼저 고른다
+        pool.sort(
+            key=lambda r: (
+                _advice_order(r["advice"]),
+                r["category"] == "elective" and (r["year"] or 0) < first_year,
+            )
+        )
         need = {"basic": tr["basic"]["short"], "required": tr["required"]["short"]}
         need["elective"] = max(0, tr["subtotal"]["short"] - need["basic"] - need["required"])
         for cat in ("basic", "required", "elective"):
             for r in pool:
                 key = r["code"] or norm(r["name"])
-                if need[cat] <= 0:
-                    break
+                advice = r["advice"]
                 if r["category"] != cat or key in chosen:
                     continue
+                full = need[cat] <= 0
+                if full and not (advice and advice["must"]):  # 꼭 들어야 하는 과목은 학점이 차도 넣는다
+                    continue
                 chosen.add(key)
-                need[cat] -= r["credits"]
+                item = {
+                    "lane": "교과",
+                    "code": r["code"],
+                    "name": r["name"],
+                    "credits": r["credits"],
+                    "category": MAJOR[cat],
+                    "slot": tr["slot"],
+                }
+                if advice and full and need["elective"] <= 0:
+                    beyond.append((item, advice["term"], advice["year"]))
+                    continue
+                # 기준보다 더 넣은 기초·필수 학점만큼 전공선택을 덜 넣는다
+                need["elective" if full else cat] -= r["credits"]
                 place(
-                    {
-                        "lane": "교과",
-                        "code": r["code"],
-                        "name": r["name"],
-                        "credits": r["credits"],
-                        "category": MAJOR[cat],
-                        "slot": tr["slot"],
-                    },
-                    r["semester"],
-                    r["year"] or 0,
+                    item,
+                    advice["term"] if advice else r["semester"],
+                    advice["year"] if advice else r["year"] or 0,
                 )
             if need[cat] > 0:
                 warnings.append(
@@ -122,7 +150,22 @@ def plan(student: Student, catalog: Catalog, program: Program | None = None) -> 
         term["credits"] += item["credits"]
         return True
 
-    # 2) 교양과 자유선택: 과목을 특정할 수 없어 학점 자리만 잡아 둔다.
+    # 2) 전공 학점을 채운 뒤에도 꼭 들어야 하는 과목은 자유선택 대신 넣는다.
+    # 졸업에 필요한 것이 들어갈 자리는 남겨 두고, 이미 지난 학기의 과목은 자유선택이 남아 있을 때만 넣는다.
+    lib = result["liberal"]
+    # 아직 안 들은 분야부터 채우고, 남는 학점은 분야와 상관없이 채운다
+    new_area = max(0, lib["areas"]["required"] - lib["areas"]["earned"]) * 3 if lib else 0
+    selective = max(lib["selective"]["short"], new_area) if lib else 0
+    liberal = selective + (lib["basic"]["short"] if lib else 0)
+    for item, semester, year in beyond:
+        free = result["total"]["short"] - sum(t["credits"] for t in terms) - unplaced - liberal
+        passed = bool(terms) and (year, semester) < (terms[0]["year"], terms[0]["term"])
+        seats = sum(int(cap - t["credits"]) // 3 for t in terms)
+        still = ceil((liberal + max(0, free - item["credits"])) / 3)
+        if seats > still and (free > 0 or not passed):
+            place(item, semester, year, needed=False)
+
+    # 3) 교양과 자유선택: 과목을 특정할 수 없어 학점 자리만 잡아 둔다.
     # new_area: 아직 안 들은 선필교 분야를 채울 자리 (rules/plan_requirements.py가 분야 수에 더한다)
     def placeholders(credits: float, name: str, category: str, new_area: bool = False) -> None:
         while credits > 0:
@@ -131,7 +174,6 @@ def plan(student: Student, catalog: Catalog, program: Program | None = None) -> 
             place({**item, "new_area": True} if new_area else item, None)
             credits -= chunk
 
-    lib = result["liberal"]
     if lib:
         rule = catalog.liberal_rule(student.cohort) or {}
         undeclared = catalog.admission_units[student.admission_unit_id]["kind"] == "undeclared"
@@ -149,16 +191,13 @@ def plan(student: Student, catalog: Catalog, program: Program | None = None) -> 
                 place(item, None)
             left -= course["credits"]
         placeholders(max(0, left), "교양필수", "교필")
-        # 선택필수교양: 아직 안 들은 분야부터 채우고, 남는 학점은 분야와 상관없이 채운다.
-        new_area = max(0, lib["areas"]["required"] - lib["areas"]["earned"]) * 3
-        sel_need = max(lib["selective"]["short"], new_area)
-        placeholders(min(sel_need, new_area), "선택필수교양", "선필교", new_area=True)
-        placeholders(max(0, sel_need - new_area), "선택필수교양", "선필교")
+        placeholders(new_area, "선택필수교양", "선필교", new_area=True)
+        placeholders(selective - new_area, "선택필수교양", "선필교")
     planned = sum(t["credits"] for t in terms) + unplaced
     placeholders(max(0, result["total"]["short"] - planned), "자유선택", "일선")
 
-    # 3) 비교과: 학기당 200포인트까지만 인정된다.
-    points_cap = catalog.rules["common"]["points_per_term_cap"]
+    # 4) 비교과: 학기당 200포인트까지만 인정된다.
+    points_cap = common["points_per_term_cap"]
     left = result["points"]["short"]
     for t in terms:
         if left <= 0:

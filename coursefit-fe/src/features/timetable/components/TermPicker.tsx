@@ -1,8 +1,9 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import { useState } from "react";
 import { Chevron } from "@/components/ui/Chevron";
+import { AnimatePresence } from "@/components/ui/motion";
 import type { TimetableView } from "@/types/timetable";
 import { cn } from "@/utils/cn";
 

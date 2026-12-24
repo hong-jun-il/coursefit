@@ -1,7 +1,6 @@
 "use client";
 
-import { motion } from "motion/react";
-import { useId } from "react";
+import { useSlide } from "@/hooks/useSlide";
 import { cn } from "@/utils/cn";
 
 type Tab<T extends string> = { id: T; label: string };
@@ -18,10 +17,13 @@ export function Tabs<T extends string>({
   onChange: (id: T) => void;
   label: string;
 }) {
-  // 한 화면에 탭 묶음이 여럿이어도 바탕이 서로 넘어가지 않게 묶음마다 이름을 따로 준다
-  const group = useId();
+  const slide = useSlide();
   return (
-    <div role="tablist" aria-label={label} className="bg-surface flex gap-1 rounded-[14px] p-1">
+    <div
+      role="tablist"
+      aria-label={label}
+      className="bg-surface isolate flex gap-1 rounded-[14px] p-1"
+    >
       {tabs.map((tab) => (
         <button
           key={tab.id}
@@ -35,14 +37,13 @@ export function Tabs<T extends string>({
           )}
         >
           {tab.id === value && (
-            <motion.span
-              layoutId={group}
+            <span
+              ref={slide}
               aria-hidden="true"
-              transition={{ duration: 0.22, ease: "easeOut" }}
-              className="absolute inset-0 rounded-[10px] bg-white shadow-sm"
+              className="absolute inset-0 -z-1 rounded-[10px] bg-white shadow-sm"
             />
           )}
-          <span className="relative">{tab.label}</span>
+          {tab.label}
         </button>
       ))}
     </div>

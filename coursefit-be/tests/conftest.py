@@ -42,3 +42,11 @@ os.environ["SENTRY_DSN"] = ""  # 테스트에서 난 에러를 Sentry로 보내�
 os.environ["PHOTO_BUCKET"] = ""
 os.environ["PHOTO_DIR"] = tempfile.mkdtemp(prefix="coursefit-photos-")
 atexit.register(shutil.rmtree, os.environ["PHOTO_DIR"], ignore_errors=True)
+
+
+@pytest.fixture(autouse=True)
+def fresh_standards():
+    """관리자가 고친 기준을 잠깐 들고 있는 것(app/standards.py)이 다음 테스트로 넘어가지 않게 한다."""
+    from app import standards
+
+    standards.forget()

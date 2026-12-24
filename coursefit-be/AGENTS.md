@@ -6,9 +6,16 @@ FastAPI 백엔드. 저장소 공통 규칙은 [../AGENTS.md](../AGENTS.md)에 �
 
 ```
 coursefit-be
-├─ app/rules/        규칙 엔진 (순수 함수): graduation, flow, interest, draft, progress, settle(지난 계획 정리: 들은 과목과 못 들은 과목), programs, roadmap, plan_edit(학기에 담기, 학기 추가·삭제), credit_cap(학기 최대 학점), timetable(시간표: 겹침, 주야 교차 표시, 불러올 분반 고르기), timetable_recommend(시간표 추천: CP-SAT으로 푼다), certification(트랙 졸업 인증), recognition(학점 인정 과정·K-MOOC), micro_degree(MD)
+├─ app/rules/        규칙 엔진 (순수 함수): graduation, flow, interest, draft, progress, settle(지난 계획 정리: 들은 과목과 못 들은 과목), programs, roadmap, plan_edit(학기에 담기, 학기 추가·삭제), credit_cap(학기 최대 학점), timetable(시간표: 겹침, 주야 교차 표시, 불러올 분반 고르기), timetable_recommend(시간표 추천: CP-SAT으로 푼다), certification(트랙 졸업 인증), recognition(학점 인정 과정·K-MOOC), micro_degree(MD), 관리자 화면의 standards(고치는 기준의 모양과 달라진 것), course_plan(추천 과목), demand(수강 수요), stats(학생 통계)
 ├─ app/api/          FastAPI 라우트와 화면용 데이터 조립 (routes, deps, views: 온보딩 단계, home: 홈, timetable: 시간표와 강의 찾기, timetable_recommend: 시간표 추천)
+├─ app/api/admin/    관리자 화면의 라우트: auth, accounts, reports, standards(졸업요건), curriculum(교육과정), demand(수강 수요), stats(학생 통계), jobs(자동 작업). 주소는 모두 /api/admin 아래다
 ├─ app/catalog.py    기준 데이터 읽기
+├─ app/standards.py  관리자가 고친 기준을 DB에 두고 기준 데이터에 얹기 (작성 중, 적용, 이력)
+├─ app/admin.py      관리자 계정과 로그인: 역할, 비밀번호, 초대 링크, 세션
+├─ app/create_admin.py  관리자 계정을 만드는 명령 (맨 처음의 전체 관리자)
+├─ app/moderation.py 신고 처리: 삭제, 이상 없음, 방금 한 처리 되돌리기, 복구
+├─ app/people.py     관리자 화면이 세는 학생 (탈퇴한 자리와 데모 학생은 뺀다)
+├─ app/xlsx.py       엑셀 파일 만들기 (라이브러리 없이)
 ├─ app/notices.py    학교 홈페이지 공지 게시판 읽기 (10분 캐시)
 ├─ app/kmooc.py      K-MOOC 강좌정보 API 읽기 (하루 캐시, KMOOC_API_KEY가 있을 때만)
 ├─ app/lectures_crawl.py  종정시의 공개 강의시간표 받기 (로그인 없이, 2초 간격. 막히면 멈춘다)
@@ -41,7 +48,9 @@ coursefit-be
 - **바깥 사이트를 읽을 때는 조심한다.** robots.txt가 허용하는 주소만 읽고, 결과를 캐시해 같은 요청을 반복하지 않는다. 테스트에서는 네트워크를 쓰지 않고 저장해 둔 HTML로 파싱만 확인한다.
 - **라우트는 읽고, 고치고, 저장한다.** 요청마다 `store`에서 학생과 온보딩 상태를 읽고, 고친 뒤 `store.save`나 `store.complete`로 되돌려 쓴다. 백엔드가 메모리에 들고 있는 상태는 없다. 종정시에서 읽은 이수내역은 성적을 DB에 넣지 않으려고 Redis에 둔다 (`app/sessions.py`). Redis는 디스크에 쓰지 않게 띄운다. Redis 설정이 없을 때만(테스트 포함) 백엔드 메모리에 둔다.
 - **기준 데이터는 파일에 있다.** `data/catalog`의 JSON을 `Catalog`가 읽는다. `units`, `curriculum`, `careers`, `linked`는 `scripts/build_catalog.py`가 만들고, 나머지는 손으로 관리한다. 학교 자료에서 온 값에는 출처를 같이 적는다.
-- **`X-Student-Id` 헤더로 학생을 찾는다** (`app/api/deps.py`의 `current_student`). 로그인할 때 받은 세션 토큰을 보내고, 학번만으로는 들어올 수 없다. 로그인은 종정시 계정으로 된다. 예외로 DEMO_LOGIN=on이면 `POST /api/auth/demo`로 가상 학생(누를 때마다 새 "demo…" 학번)이 들어올 수 있다. 로컬에서 데모를 볼 때는 `scripts/mock_seniors.py`, `scripts/seed_demo.py`로 선배 로드맵과 커뮤니티 글을 넣는다. 테스트는 종정시에 가지 않고 `tests/students.py`의 `sign_in`으로 가상 학생의 세션을 만든다.
+- **요청에서 쓰는 기준 데이터는 `CatalogDep`으로 받는다** (`app/standards.py`의 `current_catalog`). 관리자가 고친 기준이 얹혀 있다. `get_catalog()`는 파일의 값만 준다. 졸업요건을 읽을 때는 `catalog.rules`가 아니라 학번을 주는 `catalog.rules_for(cohort)`를 쓴다.
+- **관리자 라우트는 메뉴마다 막는다** (`app/api/admin/deps.py`의 `allow("메뉴")`). 단과대 관리자가 볼 트랙은 `own_unit`으로 확인한다. 학생의 학번은 관리자에게도 보내지 않는다. 통계에서 5명이 안 되는 수는 비워서 준다 (`app/rules/stats.py`). 기준을 고치는 요청은 화면이 읽은 `version`을 받아, 그 뒤에 저장한 관리자가 있으면 409를 준다 (`app/standards.py`).
+- **`X-Student-Id` 헤더로 학생을 찾는다** (`app/api/deps.py`의 `current_student`). 로그인할 때 받은 세션 토큰을 보내고, 학번만으로는 들어올 수 없다. 로그인은 종정시 계정으로 된다. 예외로 DEMO_LOGIN=on이면 `POST /api/auth/demo`로 가상 학생(누를 때마다 새 "demo…" 학번)이 들어올 수 있다. 로컬에서 데모를 볼 때는 `scripts/mock_seniors.py`, `scripts/seed_demo.py`로 선배 로드맵과 커뮤니티 글을 넣고, 관리자 화면을 볼 때는 `scripts/seed_admin_demo.py`를 돌린다. 관리자는 쿠키로 들어온다 (`app/api/admin/deps.py`의 `current_admin`). 테스트는 종정시에 가지 않고 `tests/students.py`의 `sign_in`으로 가상 학생의 세션을 만든다.
 - **데모 학생이 남긴 것은 데모 학생에게만 보인다.** 다른 학생이 남긴 것(글, 댓글, 좋아요, 공개한 로드맵, 담은 수)을 읽거나 세는 쿼리에는 `demo.visible(남긴 학생의 열, 보는 학생의 학번)`을 붙인다.
 - **학생의 이름, 이수 과목, 성적, 포인트는 DB에 넣지 않는다.** 학생 행에는 학번, 소속, 입학 연도, 학년, 트랙, 처음 로그인한 때만 둔다 (`store.upsert_student`). 비밀번호 열은 없다. 비밀번호는 종정시에 보내고 바로 버리며 로그에도 남기지 않는다.
 - **테이블을 바꾸면 알린다.** 마이그레이션 도구가 없다. 칼럼을 바꾸면 개발 DB 초기화나 `ALTER TABLE`이 필요하다는 것을 함께 알린다 ([../docs/database.md](../docs/database.md)).

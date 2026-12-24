@@ -6,8 +6,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
 
-from app import monitoring
-from app.api import community, seniors, timetable, timetable_recommend
+from app import monitoring, standards
+from app.api import admin, community, seniors, timetable, timetable_recommend
 from app.api.routes import router
 from app.kmooc import kmooc
 from app.photos import PhotosUnavailable
@@ -45,6 +45,7 @@ app.include_router(seniors.router)
 app.include_router(community.router)
 app.include_router(timetable.router)
 app.include_router(timetable_recommend.router)
+app.include_router(admin.router)
 
 
 @app.exception_handler(PhotosUnavailable)
@@ -58,6 +59,15 @@ def photos_unavailable(_: Request, __: PhotosUnavailable) -> JSONResponse:
 def sessions_unavailable(_: Request, __: SessionsUnavailable) -> JSONResponse:
     """세션을 두는 Redis에 닿지 못했다. 로그인이 풀린 것(401)과 가려서, 화면이 로그인으로 돌려보내지 않게 한다."""
     return JSONResponse(status_code=503, content={"detail": "잠시 뒤에 다시 시도해 주세요."})
+
+
+@app.exception_handler(standards.Changed)
+def standard_changed(_: Request, __: standards.Changed) -> JSONResponse:
+    """두 관리자가 같은 기준을 함께 고쳤다. 나중에 저장한 쪽이 앞의 것을 덮어쓰지 않게 한다."""
+    return JSONResponse(
+        status_code=409,
+        content={"detail": "다른 관리자가 먼저 저장했어요. 새로 고침한 뒤 다시 고쳐 주세요."},
+    )
 
 
 @app.get("/health")

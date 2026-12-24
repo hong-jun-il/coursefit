@@ -1,9 +1,10 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import { useEffect, useId, useRef, useState } from "react";
 import { Chevron } from "@/components/ui/Chevron";
 import { CloseIcon } from "@/components/ui/icons";
+import { AnimatePresence } from "@/components/ui/motion";
 import type { DockGroup, DockRow } from "@/types/roadmap";
 import { cn } from "@/utils/cn";
 import { shortUnitName } from "@/utils/korean";

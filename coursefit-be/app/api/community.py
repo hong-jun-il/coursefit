@@ -278,7 +278,7 @@ def detail(post_id: int, student: StudentDep, catalog: CatalogDep) -> dict[str, 
 
 
 def _thread(post: dict[str, Any], student: Student) -> list[dict[str, Any]]:
-    """댓글을 답글과 묶는다. 지운 댓글은 자리만 남긴다.
+    """댓글을 답글과 묶는다. 지운 댓글은 자리만 남긴다. 남은 답글이 없으면 자리도 남기지 않는다.
 
     익명으로 단 댓글과 익명 글에 글쓴이가 단 댓글은 닉네임과 프로필 사진을 숨긴다.
     닉네임이 보이는 글에 글쓴이가 익명으로 단 댓글은 "글쓴이" 표시도 숨긴다 (누구인지 드러나므로).
@@ -298,7 +298,7 @@ def _thread(post: dict[str, Any], student: Student) -> list[dict[str, Any]]:
             "avatar_url": None if hidden else _avatar_url(c["avatar"]),
             "by_writer": writer and (post["anonymous"] or not c["anonymous"]),
             "mine": not gone and c["student_id"] == student.id,
-            "body": c["body"],
+            "body": "" if gone else c["body"],  # 관리자가 숨긴 댓글은 되돌릴 수 있게 DB에 내용이 남아 있다
             "created_at": c["created_at"].isoformat(),
             "likes": c["likes"],
             "liked": c["liked"],
@@ -306,9 +306,9 @@ def _thread(post: dict[str, Any], student: Student) -> list[dict[str, Any]]:
         if c["parent_id"] is None:
             by_id[c["id"]] = {**item, "replies": []}
             out.append(by_id[c["id"]])
-        else:
+        elif not gone:
             by_id[c["parent_id"]]["replies"].append(item)
-    return out
+    return [c for c in out if c["replies"] or not c["deleted"]]
 
 
 @router.put("/posts/{post_id}")
@@ -393,10 +393,13 @@ def like_comment(comment_id: int, body: LikeIn, student: StudentDep) -> dict[str
 
 
 # ---------- 신고 ----------
+Reason = Literal["욕설 · 비하", "광고 · 홍보", "개인정보 노출", "음란하거나 불쾌한 내용", "기타"]
+
+
 class ReportIn(BaseModel):
     kind: Literal["post", "comment"]
     id: int
-    reason: Literal["욕설 · 비하", "광고 · 홍보", "개인정보 노출", "음란하거나 불쾌한 내용", "기타"]
+    reason: Reason
     detail: Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)] = ""
 
 

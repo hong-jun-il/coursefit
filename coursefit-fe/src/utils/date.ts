@@ -37,6 +37,20 @@ export function dateTimeLabel(iso: string): string {
   return `${pick(day, "year")}.${pick(day, "month")}.${pick(day, "day")} ${timeLabel(iso)}`;
 }
 
+/** 날짜를 "2026.12.12"로. 한국 시간 기준이다. */
+export function dateLabel(iso: string): string {
+  return dateTimeLabel(iso).slice(0, 10);
+}
+
+/** 오늘이면 "오늘", 어제면 "어제", 그 전이면 "2026.12.12". 한국 시간 기준이다. */
+export function dayWord(iso: string): string {
+  const day = dateLabel(iso);
+  const now = Date.now();
+  if (day === dateLabel(new Date(now).toISOString())) return "오늘";
+  if (day === dateLabel(new Date(now - 24 * 60 * 60_000).toISOString())) return "어제";
+  return day;
+}
+
 /** "2026-12-02"를 "2026.12.02"로. 학교 게시판의 표기와 같다. */
 export function dotDate(date: string): string {
   return date.replaceAll("-", ".");

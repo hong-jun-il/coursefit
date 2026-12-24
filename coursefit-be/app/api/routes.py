@@ -176,7 +176,7 @@ def home(student: PlannedDep, catalog: CatalogDep) -> dict[str, Any]:
 
 def _points(student: Student, catalog: Catalog, rows: list[dict[str, Any]], saved: set[int]) -> dict[str, int]:
     """비교과 포인트: 이수한 것, 필요한 것, 남은 것, 담아 둔 프로그램을 마치면 받을 것."""
-    common = catalog.rules["common"]
+    common = catalog.rules_for(student.cohort)["common"]
     pending = programs.saved_points(rows, saved, datetime.now(programs.KST), common["points_per_term_cap"])
     return {
         "earned": student.points,
@@ -849,11 +849,11 @@ def planned_first(student: StudentDep, ob: OnboardingDep) -> str:
 
 # ---------- 트랙 상세 (시안 1f-4) ----------
 @router.get("/tracks/{unit_id}")
-def track_detail(unit_id: str, _: StudentDep, catalog: CatalogDep) -> dict[str, Any]:
+def track_detail(unit_id: str, student: StudentDep, catalog: CatalogDep) -> dict[str, Any]:
     """트랙을 고르기 전에 보는 내용: 교육목표, 졸업 후 진로, 학기별 과목, 졸업 인증, 잘 맞는 2트랙."""
     if unit_id not in catalog.units or not catalog.units[unit_id]["selectable"]:
         raise HTTPException(status_code=404, detail="없는 트랙이에요.")
-    return careers.detail(unit_id, catalog)
+    return careers.detail(unit_id, catalog, student.cohort)
 
 
 # ---------- 흥미 탐색 ----------

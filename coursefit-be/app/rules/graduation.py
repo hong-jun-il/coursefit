@@ -78,7 +78,7 @@ def check(
     courses: list[TakenCourse] | None = None,
 ) -> dict[str, Any]:
     program = program or student.program
-    rules = catalog.rules
+    rules = catalog.rules_for(student.cohort)
     common = rules["common"]
     courses = assign_slots(courses if courses is not None else student.courses, program, catalog)
 
@@ -124,7 +124,7 @@ def check(
             )
 
     # 교양: 학번에 따라 기준이 다르다.
-    lib_rule = catalog.liberal_rule(student.cohort)
+    lib_rule = rules["liberal"]
     liberal: dict[str, Any] | None = None
     liberal_need = 0.0
     if lib_rule is not None:

@@ -1,6 +1,7 @@
 """트랙 졸업 인증: 트랙마다의 인증기준과, 로드맵에서 그 기준을 채울 것으로 보이는 항목.
 
-인증기준은 2026 트랙가이드북의 "트랙(전공) 역량 인증기준"이다 (data/catalog/track_certification.json).
+인증기준은 2026 트랙가이드북의 "트랙(전공) 역량 인증기준"이고 (data/catalog/track_certification.json),
+관리자가 고쳐 적용한 트랙은 그 값을 쓴다 (app/standards.py).
 선택지와 로드맵 항목은 종류(kind)로 잇는다.
 실제로 인정되는지는 트랙이 심사하므로, 여기서는 이을 만한 것을 보여 줄 뿐이다.
 - capstone: 그 트랙 편성표의 전공필수 가운데 이름에 "캡스톤"이 든 과목 (들었거나, 듣고 있거나, 계획에 담은 것)
@@ -70,7 +71,7 @@ def tracks(student: Student, plan: dict[str, Any] | None, catalog: Catalog) -> l
     for slot, unit_id in ((1, student.program.track1), (2, student.program.track2)):
         if not unit_id:
             continue
-        rule = catalog.track_certification.get(unit_id) or {"min": None, "options": []}
+        rule = catalog.certification_rule(unit_id, student.cohort)
         options = []
         for option in rule["options"]:
             kind = option["kind"]

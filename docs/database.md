@@ -35,14 +35,19 @@ docker compose up -d db
 | `community_photo`                               | 글에 붙인 사진의 이름과 순서. 파일은 Object Storage에 있다                                                                                              |
 | `community_comment`                             | 댓글과 답글. 익명으로 달 수 있고, 내가 익명으로 쓴 글에는 늘 익명으로 단다                                                                              |
 | `community_post_like`, `community_comment_like` | 좋아요                                                                                                                                                  |
-| `community_report`                              | 신고. 신고한 때의 글 내용을 함께 남긴다                                                                                                                 |
+| `community_report`                              | 신고. 신고한 때의 글 내용을 함께 남긴다. 숨긴 글을 30일 뒤에 정말로 지울 때 내용은 비운다                                                               |
 | `job_run`                                       | 정해진 시각에 도는 작업의 실행 기록. 한 회차가 한 번만 돌게 한다                                                                                        |
+| `admin_account`, `admin_session`                | 관리자 계정과 로그인한 브라우저. 비밀번호는 scrypt로, 쿠키와 초대 링크의 값은 SHA-256으로 바꿔 둔다                                                     |
+| `admin_attempt`                                 | 잇달아 틀린 관리자 로그인. 다섯 번 틀리면 10분 동안 막는다                                                                                              |
+| `community_review`                              | 신고를 처리한 기록: 삭제, 이상 없음, 복구와 처리한 관리자. 익명으로 쓴 글은 `anonymous`가 켜져 있다                                                     |
+| `standard`, `standard_log`                      | 관리자가 고친 졸업요건·졸업 인증·추천 과목과 그 이력. 없으면 `data/catalog`의 파일 값을 쓴다. `version`은 저장할 때마다 1씩 는다                        |
 
 탈퇴하면 학생 행을 지우고, 외래 키로 이어진 행이 함께 지워진다 (`app/withdraw.py`). 남의 답글이 달린 댓글의 자리는 `student`의 빈 행 `withdrawn`에 매어 둔다. 개인정보가 없고 이 값으로 로그인할 수 없다. 학번을 담는 테이블을 새로 만들면 `tests/test_withdraw.py`가 지워지는지 확인한다. 데모 학생(학번이 "demo"로 시작한다)은 최근 500명까지, 길어도 7일만 두고 같은 방법으로 지운다.
 
 - 이름, 이수 과목, 성적, 비교과 포인트는 DB에 없다. 로그인할 때 종정시에서 읽어 로그인해 있는 동안 Redis에만 둔다 (`coursefit-be/app/sessions.py`). 비밀번호도 저장하지 않는다.
 - 예외는 학생이 공개 설정에서 직접 켠 선배 로드맵(`shared_roadmap`)이다. 과목 이름·이수구분·학점을 담고, 성적은 "과목별 성적"을 켰을 때만 담는다. 이름과 학번은 담지 않는다. 공개를 끄면 비운다.
 - 기준 데이터(편성표, 졸업 기준, 연계트랙, 문항)는 DB가 아니라 `coursefit-be/data/catalog`의 파일에 있다. 비교과 프로그램만 파일에서 테이블로 옮겨 담는다 (담아 둔 프로그램과 이어야 해서).
+- 관리자가 화면에서 고친 졸업요건, 졸업 인증, 추천 과목만 `standard`에 있고, 파일의 값 위에 얹어 쓴다 (`app/standards.py`). 고치지 않은 것은 파일을 바꾸면 그대로 따라간다.
 - 졸업요건 판정 결과는 저장하지 않는다. 들은 과목과 기준표로 요청마다 다시 계산한다.
 - 마이그레이션 도구는 아직 없다. 칼럼을 바꾸면 개발 DB를 초기화하거나 직접 `ALTER TABLE`을 한다.
 
@@ -78,10 +83,25 @@ cd coursefit-be && uv run python scripts/import_lectures.py <hsuinfo-2026-2.json
 - 사진 파일은 로컬에서는 `coursefit-be/uploads`에, 운영에서는 OCI Object Storage 버킷에 둔다 (`app/photos.py`). `PHOTO_BUCKET`이 있으면 버킷을 쓴다.
 - 쓰지 않는 사진은 `python -m app.clean_photos`가 지운다. 운영에서는 CronJob이 하루 한 번 돌린다.
 - 인기글은 매일 오전 10시(한국 시간)에 바뀐다. 7일 안에 쓴 글 중 그때까지 다른 학생의 좋아요를 5개 이상 받은 것을 셋까지 보여준다. 따로 저장하거나 예약해 돌리지 않고, 좋아요를 누른 시각으로 계산한다.
-- 신고는 아직 볼 화면이 없다. 아래로 본다.
+- 신고는 관리자 화면의 "신고"에서 처리한다 (`app/moderation.py`). 삭제하면 숨기기만 하고, 30일 안에는 복구할 수 있다. 30일이 지나면 쓰지 않는 사진을 지우는 작업이 정말로 지운다.
+
+## 관리자
+
+주소는 `/admin`이다. 계정은 이메일로 만들고 비밀번호는 본인이 링크를 열어 정한다. 메일은 보내지 않는다. 맨 처음 전체 관리자는 명령으로 만들고 그 뒤로는 화면의 "관리자 계정"에서 초대한다.
 
 ```bash
-docker exec coursefit-db psql -U coursefit -d coursefit -c "select created_at, kind, target_id, reason, detail, snapshot from community_report order by id desc limit 20"
+cd coursefit-be && uv run python -m app.create_admin <이메일>
+```
+
+운영에서는 백엔드 파드 안에서 돌린다. `--base`에 앱 주소를 주면 그대로 열 수 있는 링크가 나온다.
+`kubectl -n coursefit exec deploy/backend -- python -m app.create_admin <이메일> --base https://<앱 주소>`
+
+- 링크는 7일 안에 한 번만 쓸 수 있다. 비밀번호를 잊었을 때도 새 링크를 만든다 (이미 있는 계정에 같은 명령을 돌리거나 화면에서 "새 링크 만들기"를 누른다).
+- 관리자 테이블은 모두 새로 생긴 것이라 기존 테이블에는 `ALTER TABLE`이 필요 없다. 백엔드가 뜰 때 만들어진다.
+- 로컬에서 화면을 채워 보려면 가상 학생·신고·관리자 계정을 넣는다. 지울 때는 `--remove`를 붙인다.
+
+```bash
+cd coursefit-be && uv run python scripts/seed_admin_demo.py
 ```
 
 ## 초기화

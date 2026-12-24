@@ -1,10 +1,17 @@
-"""기준 데이터(data/catalog)를 읽어 조회 함수를 제공한다. 나중에 DB 테이블로 옮길 부분이다."""
+"""기준 데이터(data/catalog)를 읽어 조회 함수를 제공한다.
 
+졸업요건, 트랙 졸업 인증, 추천 과목은 관리자가 고칠 수 있다. 고친 것은 DB에 있고, 요청을 처리할 때는
+app/standards.py가 그것을 얹은 Catalog를 준다. get_catalog는 파일의 값만 있는 Catalog다.
+"""
+
+import copy
 import json
 import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
+
+from app.rules import standards
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 CATEGORY_KO = {"basic": "전기", "required": "전필", "elective": "전선"}
@@ -48,7 +55,9 @@ class Catalog:
         self.curriculum: dict[str, list[dict]] = _load("curriculum.json")["curriculum"]
         self.careers: dict[str, dict] = _load("careers.json")["careers"]
         self.linked: dict[str, list[dict]] = _load("linked.json")["linked"]
+        # 모든 학번에 같은 값(학기 최대 학점 등)과, 학번마다의 졸업요건. 학번의 기준은 rules_for로 읽는다
         self.rules: dict[str, Any] = _load("graduation_rules.json")
+        self.graduation: dict[int, dict[str, Any]] = standards.graduation_from_file(self.rules)
         self.test: dict[str, Any] = _load("test_questions.json")
         self.career_fields: list[dict] = _load("career_fields.json")["fields"]
         # 하는 일 묶음과 그 일로 이어지는 트랙, 트랙의 교육목표 (시안 1f)
@@ -60,6 +69,9 @@ class Catalog:
             _load("track_certification.json") if (DATA / "catalog" / "track_certification.json").exists() else {}
         )
         self.track_certification: dict[str, dict] = certification.get("tracks", {})
+        # 관리자가 적용한 졸업 인증과 추천 과목. 파일에는 없다 (app/standards.py)
+        self.certifications: dict[str, dict[str, Any]] = {}
+        self.plans: dict[tuple[str, int], list[dict[str, Any]]] = {}
         by_name = {norm(u["name"]): u["id"] for u in self.units.values()}
         self.unit_interest: dict[str, list[str]] = {
             by_name[norm(name)]: types for name, types in _load("unit_interest.json")["unit_interest"].items()
@@ -197,11 +209,41 @@ class Catalog:
         return hits[:limit]
 
     # --- 졸업 기준 ---
-    def liberal_rule(self, cohort: int) -> dict | None:
-        for r in self.rules["liberal"]:
-            if r["cohort_from"] <= cohort and (r["cohort_to"] is None or cohort <= r["cohort_to"]):
-                return r
-        return None
+    def standard_for(self, cohort: int) -> dict[str, Any] | None:
+        """그 학번의 졸업요건: 시작 학번이 그 학번보다 늦지 않은 것 가운데 가장 늦은 것. 없으면 None."""
+        started = [first for first in self.graduation if first <= cohort]
+        return self.graduation[max(started)] if started else None
+
+    def rules_for(self, cohort: int) -> dict[str, Any]:
+        """그 학번을 판정할 때 쓰는 기준. 교양 기준을 모르는 학번은 liberal이 None이다."""
+        return standards.engine_rules(self.rules, self.standard_for(cohort))
+
+    def liberal_rule(self, cohort: int) -> dict[str, Any] | None:
+        rule: dict[str, Any] | None = self.rules_for(cohort)["liberal"]
+        return rule
+
+    def certification_rule(self, unit_id: str, cohort: int) -> dict[str, Any]:
+        """트랙 졸업 인증에서 채울 개수(모르면 None)와 항목의 목록."""
+        changed = self.certifications.get(unit_id)
+        if changed is not None:
+            return standards.certification_entry(changed, cohort)
+        return self.track_certification.get(unit_id) or {"min": None, "options": []}
+
+    def plan_for(self, unit_id: str, cohort: int) -> dict[str, dict[str, Any]]:
+        """관리자가 그 학번에 추천한 과목. 키는 과목코드(없으면 이름)이고, rank는 관리자가 놓은 순서다."""
+        items = self.plans.get((unit_id, cohort), [])
+        return {standards.plan_key(item): {**item, "rank": rank} for rank, item in enumerate(items)}
+
+    def with_standards(
+        self,
+        graduation: dict[int, dict[str, Any]],
+        certifications: dict[str, dict[str, Any]],
+        plans: dict[tuple[str, int], list[dict[str, Any]]],
+    ) -> "Catalog":
+        """관리자가 적용한 기준을 얹은 사본. 나머지 자료는 함께 쓴다."""
+        out = copy.copy(self)
+        out.graduation, out.certifications, out.plans = graduation, certifications, plans
+        return out
 
 
 @lru_cache
