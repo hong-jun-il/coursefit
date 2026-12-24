@@ -68,29 +68,29 @@ def _card(row: dict[str, Any], catalog: Catalog) -> dict[str, Any]:
     }
 
 
-def _post(post_id: int) -> dict[str, Any]:
-    row = data.post(post_id)
+def _post(post_id: int, student: Student) -> dict[str, Any]:
+    row = data.post(student.id, post_id)
     if row is None:
         raise HTTPException(status_code=404, detail="삭제된 글이에요.")
     return row
 
 
 def _my_post(post_id: int, student: Student) -> dict[str, Any]:
-    row = _post(post_id)
+    row = _post(post_id, student)
     if row["student_id"] != student.id:
         raise HTTPException(status_code=403, detail="내가 쓴 글만 고치거나 지울 수 있어요.")
     return row
 
 
-def _comment(comment_id: int) -> dict[str, Any]:
-    row = data.comment(comment_id)
+def _comment(comment_id: int, student: Student) -> dict[str, Any]:
+    row = data.comment(student.id, comment_id)
     if row is None:
         raise HTTPException(status_code=404, detail="삭제된 댓글이에요.")
     return row
 
 
 def _my_comment(comment_id: int, student: Student) -> dict[str, Any]:
-    row = _comment(comment_id)
+    row = _comment(comment_id, student)
     if row["student_id"] != student.id:
         raise HTTPException(status_code=403, detail="내가 쓴 댓글만 고치거나 지울 수 있어요.")
     return row
@@ -109,9 +109,9 @@ def feed(
         raise HTTPException(status_code=422, detail="없는 트랙이에요.")
     mine = my_tracks(student, catalog)
     scope = [track] if track else (mine or None)
-    rows = data.posts(scope, before, PAGE + 1)
+    rows = data.posts(student.id, scope, before, PAGE + 1)
     return {
-        "popular": [_card(r, catalog) for r in data.popular(scope)] if before is None else [],
+        "popular": [_card(r, catalog) for r in data.popular(student.id, scope)] if before is None else [],
         "items": [_card(r, catalog) for r in rows[:PAGE]],
         "next": rows[PAGE - 1]["id"] if len(rows) > PAGE else None,
     }
@@ -256,7 +256,7 @@ def write(body: PostIn, student: StudentDep, catalog: CatalogDep) -> dict[str, A
 @router.get("/posts/{post_id}")
 def detail(post_id: int, student: StudentDep, catalog: CatalogDep) -> dict[str, Any]:
     """6b 글 상세와 댓글. 글쓴이가 열면 새 댓글 표시가 사라진다."""
-    row = _post(post_id)
+    row = _post(post_id, student)
     mine = row["student_id"] == student.id
     if mine:
         data.mark_seen(post_id)
@@ -268,7 +268,7 @@ def detail(post_id: int, student: StudentDep, catalog: CatalogDep) -> dict[str, 
         "avatar_url": None if row["anonymous"] else _avatar_url(row["avatar"]),
         "mine": mine,
         "liked": data.liked_post(student.id, post_id),
-        "popular": post_id in {p["id"] for p in data.popular([row["track_id"]])},
+        "popular": post_id in {p["id"] for p in data.popular(student.id, [row["track_id"]])},
         "photos": [
             {"id": p["id"], "url": _photo_url(p["id"]), "width": p["width"], "height": p["height"]}
             for p in data.post_photos(post_id)
@@ -344,10 +344,8 @@ OWN_COMMENT_LIKE = HTTPException(status_code=403, detail="내 댓글에는 좋�
 
 @router.put("/posts/{post_id}/like")
 def like(post_id: int, body: LikeIn, student: StudentDep) -> dict[str, Any]:
-    if body.on and _post(post_id)["student_id"] == student.id:
+    if _post(post_id, student)["student_id"] == student.id and body.on:
         raise OWN_POST_LIKE
-    if not body.on:
-        _post(post_id)
     return data.set_post_like(student.id, post_id, body.on)
 
 
@@ -364,11 +362,11 @@ class NewCommentIn(CommentIn):
 @router.post("/posts/{post_id}/comments")
 def write_comment(post_id: int, body: NewCommentIn, student: StudentDep) -> dict[str, Any]:
     """댓글이나 답글을 단다. 답글은 한 단계까지만 단다. 내가 익명으로 쓴 글에는 늘 익명으로 단다."""
-    post = _post(post_id)
+    post = _post(post_id, student)
     anonymous = body.anonymous or (post["anonymous"] and post["student_id"] == student.id)
     _need_nickname(student)
     if body.parent_id is not None:
-        parent = _comment(body.parent_id)
+        parent = _comment(body.parent_id, student)
         if parent["post_id"] != post_id or parent["parent_id"] is not None:
             raise HTTPException(status_code=422, detail="답글을 달 수 없는 댓글이에요.")
     return {"id": data.add_comment(student.id, post_id, body.parent_id, body.body, anonymous)}
@@ -389,10 +387,8 @@ def remove_comment(comment_id: int, student: StudentDep) -> dict[str, Any]:
 
 @router.put("/comments/{comment_id}/like")
 def like_comment(comment_id: int, body: LikeIn, student: StudentDep) -> dict[str, Any]:
-    if body.on and _comment(comment_id)["student_id"] == student.id:
+    if _comment(comment_id, student)["student_id"] == student.id and body.on:
         raise OWN_COMMENT_LIKE
-    if not body.on:
-        _comment(comment_id)
     return data.set_comment_like(student.id, comment_id, body.on)
 
 
@@ -410,7 +406,7 @@ class ReportIn(BaseModel):
 @router.post("/reports")
 def report(body: ReportIn, student: StudentDep) -> dict[str, Any]:
     """6b-1 글이나 댓글을 신고한다."""
-    row = _post(body.id) if body.kind == "post" else _comment(body.id)
+    row = _post(body.id, student) if body.kind == "post" else _comment(body.id, student)
     if row["student_id"] == student.id:
         raise HTTPException(status_code=409, detail="내가 쓴 것은 신고할 수 없어요.")
     if body.reason == "기타" and not body.detail:

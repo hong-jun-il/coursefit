@@ -11,6 +11,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import aliased
 
 from app import db, nicknames
+from app.demo import visible
 from app.store import KST, store
 
 POST, PHOTO, COMMENT, REPORT = db.community_post, db.community_photo, db.community_comment, db.community_report
@@ -46,35 +47,33 @@ def _now() -> datetime:
 
 
 # ---------- 글 ----------
-_comments = (
-    select(func.count())
-    .where((COMMENT.c.post_id == POST.c.id) & COMMENT.c.deleted_at.is_(None))
-    .correlate(POST)
-    .scalar_subquery()
-)
 # 목록에 보일 첫 사진과 사진 수. position이 0보다 작은 사진은 글에서 뺀 것이다
 _shown = (PHOTO.c.post_id == POST.c.id) & (PHOTO.c.position >= 0)
 _photo = select(PHOTO.c.id).where(_shown).order_by(PHOTO.c.position).limit(1).correlate(POST).scalar_subquery()
 _photos = select(func.count()).where(_shown).correlate(POST).scalar_subquery()
-_likes = select(func.count()).where(POST_LIKE.c.post_id == POST.c.id).correlate(POST).scalar_subquery()
 
 
-def _posts() -> Any:
-    """글과 그 글을 쓴 학생의 입학 연도와 닉네임, 댓글 수, 좋아요 수, 첫 사진과 사진 수. 지운 글은 빠진다."""
+def _posts(viewer: str) -> Any:
+    """viewer에게 보이는 글과 그 글을 쓴 학생의 입학 연도와 닉네임, 댓글 수, 좋아요 수, 첫 사진과 사진 수.
+
+    지운 글은 빠진다. 데모 학생의 글, 댓글, 좋아요는 데모 학생에게만 보이고 세어진다 (app/demo.py).
+    """
+    comments = (COMMENT.c.post_id == POST.c.id) & COMMENT.c.deleted_at.is_(None) & visible(COMMENT.c.student_id, viewer)
+    likes = (POST_LIKE.c.post_id == POST.c.id) & visible(POST_LIKE.c.student_id, viewer)
     return (
         select(
             POST,
             db.student.c.cohort,
             PROFILE.c.nickname,
             PROFILE.c.avatar,
-            _comments.label("comments"),
-            _likes.label("likes"),
+            select(func.count()).where(comments).correlate(POST).scalar_subquery().label("comments"),
+            select(func.count()).where(likes).correlate(POST).scalar_subquery().label("likes"),
             _photo.label("photo_id"),
             _photos.label("photo_count"),
         )
         .join(db.student, db.student.c.id == POST.c.student_id)
         .outerjoin(PROFILE, PROFILE.c.student_id == POST.c.student_id)
-        .where(POST.c.deleted_at.is_(None))
+        .where(POST.c.deleted_at.is_(None) & visible(POST.c.student_id, viewer))
     )
 
 
@@ -83,9 +82,9 @@ def _rows(query: Any) -> list[dict[str, Any]]:
         return [dict(r) for r in conn.execute(query).mappings()]
 
 
-def posts(tracks: Sequence[str] | None, before: int | None, limit: int) -> list[dict[str, Any]]:
+def posts(viewer: str, tracks: Sequence[str] | None, before: int | None, limit: int) -> list[dict[str, Any]]:
     """최근 글. tracks가 None이면 모든 트랙. before를 주면 그 글보다 앞선 글."""
-    query = _posts().order_by(POST.c.id.desc()).limit(limit)
+    query = _posts(viewer).order_by(POST.c.id.desc()).limit(limit)
     if tracks is not None:
         query = query.where(POST.c.track_id.in_(tracks))
     if before is not None:
@@ -99,7 +98,7 @@ def popular_at(now: datetime) -> datetime:
     return today if today <= now else today - timedelta(days=1)
 
 
-def popular(tracks: Sequence[str] | None) -> list[dict[str, Any]]:
+def popular(viewer: str, tracks: Sequence[str] | None) -> list[dict[str, Any]]:
     """인기글. 따로 저장하지 않고, 마지막 오전 10시 전에 누른 좋아요만 센다. 다음 10시까지 새 글이 끼어들지 않는다.
 
     자기 글에 누른 좋아요는 세지 않는다.
@@ -111,12 +110,13 @@ def popular(tracks: Sequence[str] | None) -> list[dict[str, Any]]:
             (POST_LIKE.c.post_id == POST.c.id)
             & (POST_LIKE.c.student_id != POST.c.student_id)
             & (POST_LIKE.c.created_at < at)
+            & visible(POST_LIKE.c.student_id, viewer)
         )
         .correlate(POST)
         .scalar_subquery()
     )
     query = (
-        _posts()
+        _posts(viewer)
         .where((POST.c.created_at >= at - timedelta(days=POPULAR_DAYS)) & (votes >= POPULAR_LIKES))
         .order_by(votes.desc(), POST.c.id.desc())
         .limit(POPULAR_COUNT)
@@ -126,8 +126,8 @@ def popular(tracks: Sequence[str] | None) -> list[dict[str, Any]]:
     return _rows(query)
 
 
-def post(post_id: int) -> dict[str, Any] | None:
-    rows = _rows(_posts().where(POST.c.id == post_id))
+def post(viewer: str, post_id: int) -> dict[str, Any] | None:
+    rows = _rows(_posts(viewer).where(POST.c.id == post_id))
     return rows[0] if rows else None
 
 
@@ -148,8 +148,9 @@ def my_posts(student_id: str, tab: str) -> list[dict[str, Any]]:
         & (COMMENT.c.student_id != student_id)
         & (COMMENT.c.created_at > POST.c.seen_at)
         & COMMENT.c.deleted_at.is_(None)
+        & visible(COMMENT.c.student_id, student_id)
     )
-    return _rows(_posts().add_columns(fresh.label("new")).where(mine).order_by(POST.c.id.desc()))
+    return _rows(_posts(student_id).add_columns(fresh.label("new")).where(mine).order_by(POST.c.id.desc()))
 
 
 def _attach(conn: Connection, student_id: str, post_id: int, photo_ids: Sequence[str]) -> list[str]:
@@ -234,7 +235,8 @@ def set_post_like(student_id: str, post_id: int, on: bool) -> dict[str, Any]:
             conn.execute(pg_insert(POST_LIKE).values(**values).on_conflict_do_nothing())
         else:
             conn.execute(delete(POST_LIKE).where(mine))
-        count = conn.execute(select(func.count()).where(POST_LIKE.c.post_id == post_id)).scalar_one()
+        shown = (POST_LIKE.c.post_id == post_id) & visible(POST_LIKE.c.student_id, student_id)
+        count = conn.execute(select(func.count()).where(shown)).scalar_one()
     return {"liked": on, "likes": count}
 
 
@@ -251,16 +253,22 @@ def set_comment_like(student_id: str, comment_id: int, on: bool) -> dict[str, An
             conn.execute(pg_insert(COMMENT_LIKE).values(**values).on_conflict_do_nothing())
         else:
             conn.execute(delete(COMMENT_LIKE).where(mine))
-        count = conn.execute(select(func.count()).where(COMMENT_LIKE.c.comment_id == comment_id)).scalar_one()
+        shown = (COMMENT_LIKE.c.comment_id == comment_id) & visible(COMMENT_LIKE.c.student_id, student_id)
+        count = conn.execute(select(func.count()).where(shown)).scalar_one()
     return {"liked": on, "likes": count}
 
 
 # ---------- 댓글 ----------
 def comments(post_id: int, student_id: str) -> list[dict[str, Any]]:
-    """글의 댓글과 답글, 쓴 순서대로. 지운 댓글의 자리도 들어 있다."""
-    count = select(func.count()).where(COMMENT_LIKE.c.comment_id == COMMENT.c.id).correlate(COMMENT).scalar_subquery()
+    """글의 댓글과 답글, 쓴 순서대로. 지운 댓글의 자리도 들어 있다.
+
+    데모 학생의 댓글은 실제 학생에게 보이지 않는다. 다만 이렇게 나누기 전(2026-12-22 전)에 실제 학생이 답글을 달았으면,
+    지운 댓글처럼 자리만 남긴다.
+    """
+    likes = (COMMENT_LIKE.c.comment_id == COMMENT.c.id) & visible(COMMENT_LIKE.c.student_id, student_id)
+    count = select(func.count()).where(likes).correlate(COMMENT).scalar_subquery()
     liked = exists().where((COMMENT_LIKE.c.comment_id == COMMENT.c.id) & (COMMENT_LIKE.c.student_id == student_id))
-    return _rows(
+    rows = _rows(
         select(
             COMMENT,
             db.student.c.cohort,
@@ -268,20 +276,25 @@ def comments(post_id: int, student_id: str) -> list[dict[str, Any]]:
             PROFILE.c.avatar,
             count.label("likes"),
             liked.label("liked"),
+            visible(COMMENT.c.student_id, student_id).label("shown"),
         )
         .join(db.student, db.student.c.id == COMMENT.c.student_id)
         .outerjoin(PROFILE, PROFILE.c.student_id == COMMENT.c.student_id)
         .where(COMMENT.c.post_id == post_id)
         .order_by(COMMENT.c.id)
     )
+    answered = {r["parent_id"] for r in rows if r["shown"] and r["deleted_at"] is None}
+    places = [r if r["shown"] else {**r, "body": "", "deleted_at": r["created_at"]} for r in rows]
+    return [r for r in places if r["deleted_at"] is None or r["id"] in answered]
 
 
-def comment(comment_id: int) -> dict[str, Any] | None:
-    """지우지 않은 댓글 하나. 지운 글의 댓글은 없는 것으로 본다."""
+def comment(viewer: str, comment_id: int) -> dict[str, Any] | None:
+    """viewer에게 보이는 댓글 하나. 지운 댓글과 지운 글의 댓글은 없는 것으로 본다."""
     rows = _rows(
         select(COMMENT)
         .join(POST, POST.c.id == COMMENT.c.post_id)
         .where((COMMENT.c.id == comment_id) & COMMENT.c.deleted_at.is_(None) & POST.c.deleted_at.is_(None))
+        .where(visible(COMMENT.c.student_id, viewer))
     )
     return rows[0] if rows else None
 

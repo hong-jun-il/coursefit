@@ -2,6 +2,8 @@
 
 가상 학생은 data/demo/students.json에 있다. 실제 학생 정보가 아니다.
 여러 사람이 같은 데모를 눌러도 서로의 로드맵이나 답을 덮어쓰지 않도록, 누를 때마다 새 학번("demo"로 시작)을 준다.
+누구나 계정 없이 들어오므로, 데모 학생이 남긴 글과 로드맵은 데모 학생에게만 보인다 (visible).
+오래된 데모 학생은 새 데모 학생이 들어올 때 지운다 (app/withdraw.py의 remove_old_demos).
 
 - first: 1학년을 마치고 2학년이 될 컴퓨터공학부 학생. 들은 과목으로 트랙을 추천받는다.
 - third: 3학년 2학기 컴퓨터공학부 재학생. 트랙이 확정돼 있다.
@@ -19,9 +21,12 @@ first, third 밖의 학생은 scripts/build_demo_students.py가 학교 편성표
 import json
 import os
 import secrets
+from datetime import timedelta
 from functools import cache
 from pathlib import Path
 from typing import Literal
+
+from sqlalchemy import ColumnElement, true
 
 from app.models import Student
 
@@ -30,6 +35,10 @@ Persona = Literal[
 ]
 FILE = Path(__file__).resolve().parent.parent / "data" / "demo" / "students.json"
 PREFIX = "demo"
+# 누르는 만큼 생기므로 그대로 두면 세션을 두는 Redis(운영은 96MB)가 차서 아무도 로그인하지 못한다
+KEEP = 500  # 최근에 들어온 이만큼만 둔다. 세션 하나가 큰 것은 8KB라 모두 4MB쯤이다
+KEEP_FOR = timedelta(days=7)
+SWEEP = 20  # 한 번에 지우는 수. 많이 밀려 있어도 서버를 오래 붙잡지 않는다
 
 
 def enabled() -> bool:
@@ -45,6 +54,11 @@ def _personas() -> dict[str, dict]:
 
 def is_demo(student_id: str) -> bool:
     return student_id.startswith(PREFIX)
+
+
+def visible(author: ColumnElement[str], viewer: str) -> ColumnElement[bool]:
+    """author가 남긴 것을 viewer에게 보여줄지 (쿼리의 조건). 데모 학생이 남긴 것은 데모 학생에게만 보인다."""
+    return true() if is_demo(viewer) else ~author.startswith(PREFIX)
 
 
 def new_student(persona: Persona) -> Student:

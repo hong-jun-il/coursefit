@@ -8,6 +8,7 @@ import pytest
 from app import jongjeongsi as portal
 from app.catalog import get_catalog
 from app.rules.graduation import check
+from app.rules.progress import taken_term_index
 
 FIXTURES = Path(__file__).parent / "fixtures"
 PAGES = {
@@ -149,6 +150,92 @@ def test_읽어_온_학생으로_졸업요건을_판정할_수_있다(student):
     assert result["liberal"]["selective"]["earned"] == 7
     # F 3학점은 빠진다. 다시 듣는 과목은 전에 받은 3학점만 세고 이번 신청분은 세지 않는다.
     assert result["total"]["earned"] == 22 and result["total"]["in_progress"] == 3
+
+
+def _published(grades: portal.Grades, enrolled: portal.Enrolled, count: int, grade: str | None = "A0") -> None:
+    """수강신청서의 앞에서부터 count개 과목의 성적을 누적 성적에 올린다. 수강신청서에는 그대로 남는다."""
+    for item in enrolled.rows[:count]:
+        # 재수강하면 처음 들은 기록은 화면에서 사라지고 새 줄만 남는다
+        grades.rows = [r for r in grades.rows if (r.year, int(r.term), r.code) != item.retake]
+        term = (enrolled.calendar_year, str(enrolled.calendar_term))
+        grades.rows.append(portal.GradeRow(*term, item.category, item.name, item.code, item.credits, grade, ""))
+
+
+def _student(grades: portal.Grades, enrolled: portal.Enrolled | None, year: int = 2):
+    basic = portal.parse_basic(page(portal.BASIC))
+    basic.year = year
+    return portal.build_student("2100000", basic, grades, enrolled, None, get_catalog())
+
+
+def _credits(student) -> tuple[float, float]:
+    total = check(student, get_catalog())["total"]
+    return total["earned"], total["in_progress"]
+
+
+def test_성적이_공개된_과목은_수강신청서에_남아_있어도_한_번만_센다():
+    enrolled = portal.parse_enrolled(page(portal.ENROLLED))
+    assert _credits(_student(portal.parse_grades(page(portal.GRADES)), enrolled)) == (22, 3)
+    # 하나(재수강)만 공개됐다: 그 과목은 이수로 옮겨 가고, 나머지는 아직 듣고 있다
+    grades = portal.parse_grades(page(portal.GRADES))
+    _published(grades, enrolled, 1)
+    student = _student(grades, enrolled)
+    assert _credits(student) == (22, 3)
+    assert [c.code for c in student.courses if c.state == "in_progress"] == ["V022009"]
+    assert (student.year, student.term, student.calendar_year, student.calendar_term) == (2, 1, 2022, 1)
+    # 모두 공개됐다: 이번 학기를 마쳤으니 다음 학기를 앞두고 있다
+    grades = portal.parse_grades(page(portal.GRADES))
+    _published(grades, enrolled, 2)
+    student = _student(grades, enrolled)
+    assert _credits(student) == (25, 0)
+    assert (student.year, student.term, student.calendar_year, student.calendar_term) == (2, 2, 2022, 2)
+
+
+def test_이번_학기에_F를_받은_과목도_듣는_중으로_남지_않는다():
+    grades, enrolled = portal.parse_grades(page(portal.GRADES)), portal.parse_enrolled(page(portal.ENROLLED))
+    _published(grades, enrolled, 2, "F")
+    student = _student(grades, enrolled)
+    assert _credits(student) == (19, 0)  # 재수강한 과목도 새 성적이 F면 전에 받은 학점이 없어진다
+    assert student.failed_credits["2022-1"] == 6
+    # 이수 과목이 하나도 없어도 다닌 학기다. 앞의 학기들은 제자리에 있다
+    assert (student.year, student.term) == (2, 2)
+    assert taken_term_index(student) == {(2021, 1): 0, (2021, 2): 1, (2022, 1): 2}
+
+
+@pytest.mark.parametrize("blank", [None, "-"])
+def test_줄은_있는데_성적이_아직_없으면_듣는_중으로_본다(blank):
+    grades, enrolled = portal.parse_grades(page(portal.GRADES)), portal.parse_enrolled(page(portal.ENROLLED))
+    enrolled.rows = enrolled.rows[1:]
+    _published(grades, enrolled, 1, blank)
+    student = _student(grades, enrolled)
+    assert _credits(student) == (22, 3)
+    assert (student.year, student.term) == (2, 1)
+
+
+def test_이름이_같아도_과목코드가_다르면_다른_과목이다():
+    grades, enrolled = portal.parse_grades(page(portal.GRADES)), portal.parse_enrolled(page(portal.ENROLLED))
+    enrolled.rows = enrolled.rows[1:]
+    _published(grades, enrolled, 1)
+    grades.rows[-1].code = "V099999"
+    assert _credits(_student(grades, enrolled)) == (25, 3)
+    grades.rows[-1].code = None  # 코드가 없으면 이름으로 맞춘다
+    assert _credits(_student(grades, enrolled)) == (25, 0)
+
+
+def test_2학기를_마치면_학적조회의_학년이_그대로여도_다음_학년_1학기다():
+    enrolled = portal.parse_enrolled(page(portal.ENROLLED))
+    enrolled.calendar_year = 2021
+    enrolled.calendar_term = 2
+    grades = portal.parse_grades(page(portal.GRADES))
+    grades.rows = [r for r in grades.rows if (r.year, r.term) == (2021, "1")]
+    _published(grades, enrolled, 2)
+    # 수강신청서가 남아 있든, 비었든, 다음 학기 것으로 바뀌었든 같다. 학적조회의 학년은 1이거나 이미 올라 2다
+    nxt = portal.Enrolled(2022, 1, [portal.EnrolledRow("V099999", "가상과목", "전선", 3, None, None)])
+    for sheet in (enrolled, None, portal.Enrolled(2022, 1, []), nxt):
+        for year in (1, 2):
+            student = _student(grades, sheet, year)
+            assert (student.year, student.term, student.calendar_year, student.calendar_term) == (2, 1, 2022, 1)
+            index = taken_term_index(student)
+            assert (index[(2021, 1)], index[(2021, 2)]) == (0, 1)
 
 
 def test_기준_데이터에_없는_소속은_알린다():

@@ -260,7 +260,8 @@
    "requirements": {
     "credits": {
      "earned": 97.0,
-     "required": 130
+     "required": 130,
+     "left": 33.0
     },
     "points": {
      "earned": 520,
@@ -359,6 +360,7 @@
      "earned": 30.0,
      "in_progress": 6.0,
      "required": 39,
+     "left": 6.0,
      "parts": [
       {
        "label": "기초",
@@ -380,7 +382,6 @@
       }
      ],
      "tag": "1트랙",
-     "planned": 6,
      "covered": true
     },
     {
@@ -389,6 +390,7 @@
      "earned": 24.0,
      "in_progress": 6.0,
      "required": 39,
+     "left": 9.0,
      "parts": [
       {
        "label": "기초",
@@ -410,7 +412,6 @@
       }
      ],
      "tag": "2트랙",
-     "planned": 9,
      "covered": true
     },
     {
@@ -419,6 +420,7 @@
      "earned": 28.0,
      "in_progress": 0,
      "required": 31,
+     "left": 3.0,
      "parts": [
       {
        "label": "필교",
@@ -440,7 +442,6 @@
       }
      ],
      "tag": "교양",
-     "planned": 3,
      "covered": true
     },
     {
@@ -449,9 +450,9 @@
      "earned": 3.0,
      "in_progress": 0.0,
      "required": 21.0,
+     "left": 18.0,
      "parts": [],
      "tag": "자유선택",
-     "planned": 18.0,
      "covered": true
     }
    ],
@@ -8479,7 +8480,8 @@
    "requirements": {
     "credits": {
      "earned": 0,
-     "required": 130
+     "required": 130,
+     "left": 130
     },
     "points": {
      "earned": 0,
@@ -8548,6 +8550,7 @@
      "earned": 0,
      "in_progress": 0,
      "required": 39,
+     "left": 39,
      "parts": [
       {
        "label": "기초",
@@ -8569,7 +8572,6 @@
       }
      ],
      "tag": "1트랙",
-     "planned": 0.0,
      "covered": true
     },
     {
@@ -8578,6 +8580,7 @@
      "earned": 0,
      "in_progress": 0,
      "required": 39,
+     "left": 39,
      "parts": [
       {
        "label": "기초",
@@ -8599,7 +8602,6 @@
       }
      ],
      "tag": "2트랙",
-     "planned": 0.0,
      "covered": true
     },
     {
@@ -8608,6 +8610,7 @@
      "earned": 0,
      "in_progress": 0,
      "required": 31,
+     "left": 31,
      "parts": [
       {
        "label": "필교",
@@ -8622,6 +8625,12 @@
        "met": false
       },
       {
+       "label": "분야",
+       "earned": 0,
+       "required": 4,
+       "met": false
+      },
+      {
        "label": "자율",
        "earned": 0,
        "required": 3,
@@ -8629,7 +8638,6 @@
       }
      ],
      "tag": "교양",
-     "planned": 0.0,
      "covered": true
     },
     {
@@ -8638,9 +8646,9 @@
      "earned": 0.0,
      "in_progress": 0.0,
      "required": 21.0,
+     "left": 21.0,
      "parts": [],
      "tag": "자유선택",
-     "planned": 0.0,
      "covered": true
     }
    ],

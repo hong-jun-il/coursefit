@@ -22,14 +22,14 @@ coursefit-be
 ├─ app/lectures.py   강의시간표에서 받은 값을 분반과 시간으로 바꾸고, 빠진 것이 없는지 전공마다 개수를 세어 DB에 넣어도 되는지 검사 (파일로 넣기: scripts/import_lectures.py)
 ├─ app/programs_crawl.py  스마트자기관리시스템의 비교과 프로그램 읽기
 ├─ app/jongjeongsi.py  종합정보시스템에 학생 계정으로 로그인해 학적·이수내역 읽기 (로그인할 때 쓴다. `scripts/check_jongjeongsi.py`로 따로 확인할 수 있다)
-├─ app/demo.py      데모 로그인: 종정시 계정 없이 가상 학생(data/demo/students.json)으로 둘러보기. DEMO_LOGIN=on일 때만 열린다
+├─ app/demo.py      데모 로그인: 종정시 계정 없이 가상 학생(data/demo/students.json)으로 둘러보기. DEMO_LOGIN=on일 때만 열린다. 데모 학생이 남긴 것을 누구에게 보일지(visible)도 여기서 정한다
 ├─ app/sessions.py   종정시로 로그인한 학생의 데이터를 로그인해 있는 동안만 Redis에 둔다 (설정이 없으면 메모리)
 ├─ app/scheduler.py  정해진 시각에 비교과와 개설 강의를 수집해 DB에 넣는다 (강의는 운영의 CronJob만 돌린다. 실패하면 하루 세 번까지 시도)
 ├─ app/monitoring.py 에러와 수집 실패를 Sentry로 알리기 (SENTRY_DSN이 있을 때만. 에러 메시지는 가리고, 직접 쓴 알림 `alert`만 내용을 보낸다)
 ├─ app/community.py  커뮤니티의 글·댓글·사진·신고를 DB에서 읽고 쓰기 (화면용 API는 app/api/community.py)
 ├─ app/nicknames.py  처음 로그인한 학생에게 줄 커뮤니티 닉네임 ("근엄한 날치"처럼 형용사 + 동물·생선)
 ├─ app/images.py     올린 사진을 작은 WebP로 바꾸기 (위치 정보 삭제)
-├─ app/withdraw.py   탈퇴: 학생의 데이터를 모두 지우기 (DB, 사진 파일, 세션)
+├─ app/withdraw.py   탈퇴: 학생의 데이터를 모두 지우기 (DB, 사진 파일, 세션). 오래된 데모 학생도 같은 방법으로 지운다
 ├─ app/photos.py     사진 파일을 두는 곳 (로컬 폴더 또는 OCI Object Storage)
 ├─ app/clean_photos.py  쓰지 않는 사진 지우기
 ├─ app/models.py     학생 쪽 데이터 모델 (pydantic)
@@ -51,6 +51,7 @@ coursefit-be
 - **요청에서 쓰는 기준 데이터는 `CatalogDep`으로 받는다** (`app/standards.py`의 `current_catalog`). 관리자가 고친 기준이 얹혀 있다. `get_catalog()`는 파일의 값만 준다. 졸업요건을 읽을 때는 `catalog.rules`가 아니라 학번을 주는 `catalog.rules_for(cohort)`를 쓴다.
 - **관리자 라우트는 메뉴마다 막는다** (`app/api/admin/deps.py`의 `allow("메뉴")`). 단과대 관리자가 볼 트랙은 `own_unit`으로 확인한다. 학생의 학번은 관리자에게도 보내지 않는다. 통계에서 5명이 안 되는 수는 비워서 준다 (`app/rules/stats.py`). 기준을 고치는 요청은 화면이 읽은 `version`을 받아, 그 뒤에 저장한 관리자가 있으면 409를 준다 (`app/standards.py`).
 - **`X-Student-Id` 헤더로 학생을 찾는다** (`app/api/deps.py`의 `current_student`). 로그인할 때 받은 세션 토큰을 보내고, 학번만으로는 들어올 수 없다. 로그인은 종정시 계정으로 된다. 예외로 DEMO_LOGIN=on이면 `POST /api/auth/demo`로 가상 학생(누를 때마다 새 "demo…" 학번)이 들어올 수 있다. 로컬에서 데모를 볼 때는 `scripts/mock_seniors.py`, `scripts/seed_demo.py`로 선배 로드맵과 커뮤니티 글을 넣고, 관리자 화면을 볼 때는 `scripts/seed_admin_demo.py`를 돌린다. 관리자는 쿠키로 들어온다 (`app/api/admin/deps.py`의 `current_admin`). 테스트는 종정시에 가지 않고 `tests/students.py`의 `sign_in`으로 가상 학생의 세션을 만든다.
+- **데모 학생이 남긴 것은 데모 학생에게만 보인다.** 다른 학생이 남긴 것(글, 댓글, 좋아요, 공개한 로드맵, 담은 수)을 읽거나 세는 쿼리에는 `demo.visible(남긴 학생의 열, 보는 학생의 학번)`을 붙인다.
 - **학생의 이름, 이수 과목, 성적, 포인트는 DB에 넣지 않는다.** 학생 행에는 학번, 소속, 입학 연도, 학년, 트랙, 처음 로그인한 때만 둔다 (`store.upsert_student`). 비밀번호 열은 없다. 비밀번호는 종정시에 보내고 바로 버리며 로그에도 남기지 않는다.
 - **테이블을 바꾸면 알린다.** 마이그레이션 도구가 없다. 칼럼을 바꾸면 개발 DB 초기화나 `ALTER TABLE`이 필요하다는 것을 함께 알린다 ([../docs/database.md](../docs/database.md)).
 

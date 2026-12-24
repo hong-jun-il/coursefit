@@ -46,8 +46,8 @@ def ranking(
     student: PlannedDep, catalog: CatalogDep, scope: Literal["all", "division", "combo"] = "division"
 ) -> dict[str, Any]:
     """4b 많이 저장한 로드맵. 내 로드맵도 제 순위에 나온다(own)."""
-    rows = store.shared_roadmaps()
-    saves = store.roadmap_saves()
+    rows = store.shared_roadmaps(student.id)
+    saves = store.roadmap_saves(student.id)
     me = _me(student)
     by_id = {r["id"]: r for r in rows}
     mine_saved = {shared_id for shared_id, _ in store.saved_roadmaps(student.id)}
@@ -103,7 +103,7 @@ def this_term(
 ) -> dict[str, Any]:
     """4a 이번 학기 비교: 같은 조합(또는 같은 1트랙) 선배들이 그 학기에 많이 한 것. 학기를 안 주면 지금 내 학기다."""
     me = _me(student)
-    others = [r for r in store.shared_roadmaps() if r["student_id"] != student.id]
+    others = [r for r in store.shared_roadmaps(student.id) if r["student_id"] != student.id]
     combo = [r for r in others if seniors.same_combo(r, me)]
     track1 = [r for r in others if me["track1_id"] and r["track1_id"] == me["track1_id"]]
     rows = combo if group == "combo" else track1
@@ -133,7 +133,7 @@ def careers(
 ) -> dict[str, Any]:
     """4d 취업현황: 같은 조합(또는 같은 트랙) 선배들이 졸업하고 어디로 갔는지. 공개한 로드맵에서만 센다."""
     me = _me(student)
-    others = [r for r in store.shared_roadmaps() if r["student_id"] != student.id]
+    others = [r for r in store.shared_roadmaps(student.id) if r["student_id"] != student.id]
     combo = [r for r in others if seniors.same_combo(r, me)]
     unit = me[f"{group}_id"] if group != "combo" else None
     rows = combo if group == "combo" else [r for r in others if unit and unit in (r["track1_id"], r["track2_id"])]
@@ -153,7 +153,7 @@ def saved(student: PlannedDep, catalog: CatalogDep) -> dict[str, Any]:
     takeable = _takeable(student, catalog, view)
     items = []
     for shared_id, at in store.saved_roadmaps(student.id):
-        row = store.shared_roadmap(shared_id)
+        row = store.shared_roadmap(student.id, shared_id)
         if row is None:
             continue
         items.append(
@@ -243,8 +243,8 @@ def put_my_settings(body: ShareIn, student: StudentDep, catalog: CatalogDep) -> 
     return _settings_view(student, catalog)
 
 
-def _public(shared_id: int) -> dict[str, Any]:
-    row = store.shared_roadmap(shared_id)
+def _public(shared_id: int, student: Student) -> dict[str, Any]:
+    row = store.shared_roadmap(student.id, shared_id)
     if row is None:
         raise HTTPException(status_code=404, detail="공개하지 않은 로드맵이에요.")
     return row
@@ -253,7 +253,7 @@ def _public(shared_id: int) -> dict[str, Any]:
 @router.get("/{shared_id}")
 def detail(shared_id: int, student: PlannedDep, catalog: CatalogDep) -> dict[str, Any]:
     """4c 선배 로드맵 상세: 학기별 항목과 내게 있는지, 저장."""
-    row = _public(shared_id)
+    row = _public(shared_id, student)
     view = my_view(student, catalog)
     have = seniors.holdings(student, view)
     takeable = _takeable(student, catalog, view)
@@ -273,7 +273,7 @@ class SaveIn(BaseModel):
 @router.put("/{shared_id}/saved")
 def save(shared_id: int, body: SaveIn, student: StudentDep) -> dict[str, Any]:
     """저장하거나 저장을 취소한다. 내 로드맵은 저장할 수 없다."""
-    row = _public(shared_id)
+    row = _public(shared_id, student)
     if row["student_id"] == student.id:
         raise HTTPException(status_code=409, detail="내 로드맵이에요.")
     store.set_roadmap_saved(student.id, shared_id, body.on)
@@ -294,7 +294,7 @@ def take(shared_id: int, body: TakeIn, student: StudentDep, catalog: CatalogDep)
 
     돌려주는 undo로 되돌린다: program_id가 있으면 비교과 담기를 빼고, 아니면 계획에서 그 항목을 뺀다.
     """
-    row = _public(shared_id)
+    row = _public(shared_id, student)
     item = seniors.item_at(row["data"], body.year, body.term, body.index)
     if item is None:
         raise HTTPException(status_code=404, detail="그 항목을 찾지 못했어요. 화면을 새로 고쳐 주세요.")
