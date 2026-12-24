@@ -5,6 +5,7 @@ from fastapi import Cookie, Depends, HTTPException, Request, Response
 from app import admin
 from app.admin import Admin, Menu
 from app.catalog import Catalog
+from app.standards import current_catalog
 
 COOKIE = "hangil_admin"
 
@@ -17,6 +18,8 @@ def current_admin(hangil_admin: Annotated[str | None, Cookie()] = None) -> Admin
 
 
 AdminDep = Annotated[Admin, Depends(current_admin)]
+# 같은 브라우저에 학생으로도 로그인해 있을 수 있어, 학생의 학번에 맞춘 것(app.api.deps)을 쓰지 않는다
+CatalogDep = Annotated[Catalog, Depends(current_catalog)]
 
 
 def allow(menu: Menu) -> Any:

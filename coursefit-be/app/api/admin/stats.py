@@ -8,9 +8,8 @@ from sqlalchemy import Integer, select, true
 from app import db, people, xlsx
 from app.admin import Admin
 from app.api.admin.demand import NameQuery, download, elements
-from app.api.admin.deps import allow
+from app.api.admin.deps import CatalogDep, allow
 from app.api.admin.standards import unit_groups
-from app.api.deps import CatalogDep
 from app.catalog import Catalog
 from app.rules import stats as rules
 from app.store import store

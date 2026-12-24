@@ -11,9 +11,8 @@ from pydantic import BaseModel, Field
 
 from app import people, standards
 from app.admin import Admin
-from app.api.admin.deps import allow, own_unit
+from app.api.admin.deps import CatalogDep, allow, own_unit
 from app.api.admin.standards import NO_LOG, RestoreIn, SeenQuery
-from app.api.deps import CatalogDep
 from app.catalog import Catalog
 from app.rules import course_plan
 from app.rules.standards import PlanItem, plan_changes, plan_key
@@ -58,7 +57,7 @@ def _before(unit_id: str, cohort: int) -> dict[str, Any] | None:
 
 @router.get("/{unit_id}")
 def curriculum(unit_id: str, cohort: CohortQuery, me: PlannerDep, catalog: CatalogDep) -> dict[str, Any]:
-    unit, opened = own_unit(me, unit_id, catalog), _opened()
+    unit, opened, listed = own_unit(me, unit_id, catalog), _opened(), catalog.for_cohort(cohort)
     saved = standards.get("curriculum", _key(unit_id, cohort))
     return {
         "unit": {"id": unit_id, "name": unit["name"], "college": unit["college"]},
@@ -66,10 +65,10 @@ def curriculum(unit_id: str, cohort: CohortQuery, me: PlannerDep, catalog: Catal
         "cohorts": _cohorts(),
         "items": saved.active or [],
         "version": saved.version,
-        "courses": course_plan.courses(unit_id, catalog, opened),
+        "courses": course_plan.courses(unit_id, listed, opened),
         # 아직 놓은 과목이 없을 때 한 번에 채우는 것
         "before": _before(unit_id, cohort),
-        "by_curriculum": course_plan.by_curriculum(unit_id, cohort, catalog, opened),
+        "by_curriculum": course_plan.by_curriculum(unit_id, cohort, listed, opened),
     }
 
 
@@ -93,7 +92,7 @@ def preview(unit_id: str, cohort: CohortQuery, body: PlanIn, me: PlannerDep, cat
     own_unit(me, unit_id, catalog)
     saved = standards.get("curriculum", _key(unit_id, cohort)).active
     return {
-        "changes": plan_changes(saved or [], _clean(body, unit_id, catalog)),
+        "changes": plan_changes(saved or [], _clean(body, unit_id, catalog.for_cohort(cohort))),
         "students": shown(people.of_unit(unit_id, cohort)),
     }
 
@@ -103,7 +102,9 @@ def save(
     unit_id: str, cohort: CohortQuery, body: PlanIn, me: PlannerDep, catalog: CatalogDep, seen: SeenQuery
 ) -> dict[str, bool]:
     own_unit(me, unit_id, catalog)
-    standards.apply("curriculum", _key(unit_id, cohort), _clean(body, unit_id, catalog), me.name, seen)
+    standards.apply(
+        "curriculum", _key(unit_id, cohort), _clean(body, unit_id, catalog.for_cohort(cohort)), me.name, seen
+    )
     return {"ok": True}
 
 

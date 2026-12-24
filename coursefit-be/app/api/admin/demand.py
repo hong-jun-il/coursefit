@@ -11,9 +11,8 @@ from sqlalchemy.dialects.postgresql import JSONB
 
 from app import db, people, xlsx
 from app.admin import Admin
-from app.api.admin.deps import allow
+from app.api.admin.deps import CatalogDep, allow
 from app.api.admin.standards import unit_groups
-from app.api.deps import CatalogDep
 from app.catalog import Catalog
 from app.rules import demand as rules
 from app.rules.timetable import term_label

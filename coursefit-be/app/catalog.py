@@ -33,6 +33,28 @@ def _load(name: str) -> dict[str, Any]:
     return json.loads((DATA / "catalog" / name).read_text())
 
 
+def _curriculum() -> dict[str, list[dict[str, Any]]]:
+    """홈페이지의 편성표에, 비어 있거나 어긋난 곳을 시간표와 가이드북으로 채운 것을 얹는다."""
+    rows: dict[str, list[dict[str, Any]]] = _load("curriculum.json")["curriculum"]
+    extra = _load("curriculum_extra.json")
+    for unit_id, more in extra["add"].items():
+        rows.setdefault(unit_id, []).extend(more)
+    for unit_id, changed in extra["category"].items():
+        for r in rows[unit_id]:
+            r["category"] = changed.get(r["name"], r["category"])
+    return rows
+
+
+def _index(rows: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """과목코드와 이름으로 편성표의 과목을 찾는 표. 두 번 올라 있으면 앞의 것을 쓴다."""
+    out: dict[str, dict[str, Any]] = {}
+    for r in rows:
+        for key in (r["code"], norm(r["name"])):
+            if key:
+                out.setdefault(key, r)
+    return out
+
+
 def _certificates() -> list[dict[str, Any]]:
     """자격증 목록: 국가자격 종목과, 트랙 가이드북에 나오는 그 밖의 자격. 파일이 아직 없으면 빈 목록이다."""
     out: list[dict[str, Any]] = []
@@ -52,7 +74,7 @@ class Catalog:
         raw = _load("units.json")
         self.units: dict[str, dict] = {u["id"]: u for u in raw["units"]}
         self.admission_units: dict[str, dict] = {a["id"]: a for a in raw["admission_units"]}
-        self.curriculum: dict[str, list[dict]] = _load("curriculum.json")["curriculum"]
+        self.curriculum: dict[str, list[dict]] = _curriculum()
         self.careers: dict[str, dict] = _load("careers.json")["careers"]
         self.linked: dict[str, list[dict]] = _load("linked.json")["linked"]
         # 모든 학번에 같은 값(학기 최대 학점 등)과, 학번마다의 졸업요건. 학번의 기준은 rules_for로 읽는다
@@ -83,14 +105,9 @@ class Catalog:
         # 학점 인정 과정·K-MOOC, Micro Degree. 학교 학사제도 안내에서 옮겼다
         self.recognition: dict[str, Any] = _load("credit_recognition.json")
         self.micro_degrees: dict[str, Any] = _load("micro_degrees.json")
-        self._index: dict[str, dict[str, dict]] = {}
-        for uid, rows in self.curriculum.items():
-            idx: dict[str, dict] = {}
-            for r in rows:
-                for key in (r["code"], norm(r["name"])):
-                    if key and key not in idx:
-                        idx[key] = r
-            self._index[uid] = idx
+        self._index = {uid: _index(rows) for uid, rows in self.curriculum.items()}
+        # 학번에 따라 과목이 다른 트랙 (for_cohort)
+        self._split = [u for u, rows in self.curriculum.items() if any("cohort_from" in r for r in rows)]
 
     def job_titles(self, unit_id: str) -> list[str]:
         """트랙의 졸업 후 직업. 그 일의 트랙 목록에서 앞에 있을수록 관련이 크므로, 그런 일의 직업부터 돌려준다.
@@ -156,6 +173,23 @@ class Catalog:
             return None
         idx = self._index.get(unit_id, {})
         return (idx.get(code) if code else None) or idx.get(norm(name))
+
+    def for_cohort(self, cohort: int) -> "Catalog":
+        """그 학번의 편성표만 담은 사본. 나머지 자료는 함께 쓴다.
+
+        교육과정이 바뀐 트랙은 과목에 cohort_from(그 학번부터)이나 cohort_to(그 학번까지)가 있다. 같은 과목이
+        옛 교육과정에서는 전공필수, 새 교육과정에서는 전공선택일 수 있어 학번을 가려야 한다.
+        """
+        out = copy.copy(self)
+        out.curriculum, out._index = dict(self.curriculum), dict(self._index)
+        for unit_id in self._split:
+            mine = [
+                r
+                for r in self.curriculum[unit_id]
+                if r.get("cohort_from", cohort) <= cohort <= r.get("cohort_to", cohort)
+            ]
+            out.curriculum[unit_id], out._index[unit_id] = mine, _index(mine)
+        return out
 
     def unit_courses(self, unit_id: str) -> list[dict]:
         """편성표에서 같은 과목이 두 학기에 올라 있으면 첫 번째만 남긴다."""
