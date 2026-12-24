@@ -206,6 +206,7 @@ export function MyScreen() {
   );
   const about = (
     <SettingsCard title="앱 정보">
+      <LinkRow href="/my/privacy" label="개인정보 처리방침" />
       <ValueRow label="버전" value={process.env.NEXT_PUBLIC_APP_VERSION ?? ""} />
     </SettingsCard>
   );
