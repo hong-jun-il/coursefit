@@ -57,14 +57,19 @@ export const TABS: { href: string; label: string; icon: ReactNode }[] = [
   },
 ];
 
+/** 학생의 메뉴(하단 네브바와 데스크톱의 왼쪽 메뉴)가 없는 화면인지: 로그인 전인 온보딩과 관리자 화면 */
+export function isBare(pathname: string): boolean {
+  return pathname === "/" || /^\/(onboarding|admin)(\/|$)/.test(pathname);
+}
+
 /**
  * 화면 맨 아래에 고정되는 네브바. 최상위 레이아웃에 한 번만 그려져서 페이지를 옮겨도 다시 만들어지지 않는다.
- * 로그인 전인 온보딩에서만 숨긴다. 탭으로 가도 다시 온보딩으로 돌아오기 때문이다.
+ * 로그인 전인 온보딩에서는 숨긴다. 탭으로 가도 다시 온보딩으로 돌아오기 때문이다. 관리자 화면에는 메뉴가 따로 있다.
  */
 export function BottomNav() {
   const pathname = usePathname();
   const unread = useChatMe()?.unread ?? 0;
-  if (pathname === "/" || pathname.startsWith("/onboarding")) return null;
+  if (isBare(pathname)) return null;
   return (
     <nav
       aria-label="주요 메뉴"

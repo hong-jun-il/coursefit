@@ -4,7 +4,7 @@
 외래 키로 지워지지 않는 것은 여기서 따로 지운다.
 - 사진 파일. 지우지 못한 것은 기록을 남겨 정리 작업(app/clean_photos.py)이 다시 지운다
 - 다른 학생의 답글이 달린 내 댓글. 답글까지 사라지지 않게 자리만 남기고, 내용과 학번을 지운다
-- 나를 신고한 기록의 학번과 글·대화 내용. 신고 사유와 때만 남는다
+- 나를 신고한 기록과 관리자가 처리한 기록의 학번과 글·대화 내용. 사유와 때만 남는다
 - 다른 기기에 남은 로그인 세션 (이름, 이수 과목, 성적이 들어 있다)
 """
 
@@ -21,7 +21,7 @@ from app.sessions import sessions
 from app.store import store
 
 POST, PHOTO, COMMENT, REPORT = db.community_post, db.community_photo, db.community_comment, db.community_report
-PROFILE, STUDENT = db.community_profile, db.student
+PROFILE, STUDENT, REVIEW = db.community_profile, db.student, db.community_review
 
 # 탈퇴한 학생이 남긴 댓글 자리의 주인. 개인정보가 없는 빈 학생이고, 이 값으로는 로그인할 수 없다
 GONE = "withdrawn"
@@ -36,6 +36,7 @@ def withdraw(student_id: str) -> None:
         conn.execute(
             update(REPORT).where(REPORT.c.author_id == student_id).values(author_id=GONE, snapshot="", detail=None)
         )
+        conn.execute(update(REVIEW).where(REVIEW.c.author_id == student_id).values(author_id=None, title=""))
         chats = chat.forget(conn, student_id, GONE)
         conn.execute(delete(STUDENT).where(STUDENT.c.id == student_id))
         _drop_empty_places(conn, emptied)
@@ -85,10 +86,14 @@ def _leave_comment_places(conn: Connection, student_id: str) -> list[int]:
 
 
 def _drop_empty_places(conn: Connection, comment_ids: list[int]) -> None:
-    """지운 댓글의 자리 중 내 답글이 사라져 답글이 하나도 남지 않은 것을 지운다."""
+    """지운 댓글의 자리 중 내 답글이 사라져 답글이 하나도 남지 않은 것을 지운다.
+
+    관리자가 숨긴 댓글은 내용이 남아 있고 되돌릴 수 있어야 하므로 두고, 30일 뒤에 정리 작업이 지운다.
+    """
     reply = aliased(COMMENT)
     left = select(reply.c.id).where(reply.c.parent_id == COMMENT.c.id).exists()
-    conn.execute(delete(COMMENT).where(COMMENT.c.id.in_(comment_ids), COMMENT.c.deleted_at.is_not(None), ~left))
+    emptied = COMMENT.c.deleted_at.is_not(None) & (COMMENT.c.body == "")
+    conn.execute(delete(COMMENT).where(COMMENT.c.id.in_(comment_ids), emptied, ~left))
 
 
 def _ensure_gone(conn: Connection) -> None:

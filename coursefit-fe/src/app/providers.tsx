@@ -3,6 +3,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MotionConfig } from "motion/react";
 import { Suspense, useState, type ReactNode } from "react";
+import { KeepShown } from "@/components/ui/motion";
 import { Toaster } from "@/components/ui/Toaster";
 import { ChatLink } from "@/features/chat/ChatLink";
 
@@ -18,7 +19,7 @@ export function Providers({ children }: { children: ReactNode }) {
     <QueryClientProvider client={client}>
       {/* 기기에서 '동작 줄이기'를 켠 사용자에게는 이동 애니메이션을 끈다. */}
       <MotionConfig reducedMotion="user">
-        {children}
+        <KeepShown>{children}</KeepShown>
         {/* 지금 주소를 읽으므로 Suspense로 감싼다 */}
         <Suspense fallback={null}>
           <ChatLink />

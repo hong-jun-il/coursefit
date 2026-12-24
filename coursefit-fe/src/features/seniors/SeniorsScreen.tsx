@@ -1,16 +1,15 @@
 "use client";
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { motion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId } from "react";
 import { SubHeader } from "@/components/layout/SubHeader";
 import { FilterChips, Spinner } from "@/components/ui";
 import { EmptyState, emptyAction } from "@/components/ui/EmptyState";
-import { BackIcon } from "@/components/ui/icons";
+import { BackIcon, BookmarkIcon } from "@/components/ui/icons";
 import { LoadError } from "@/components/ui/LoadError";
 import { useRequireStudent } from "@/hooks/useRequireStudent";
+import { useSlide } from "@/hooks/useSlide";
 import { errorMessage } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
 import { useRoadmapStore } from "@/stores/roadmapStore";
@@ -20,7 +19,7 @@ import type { RankingItem, RankingScope, RankingView, SavedView } from "@/types/
 import { cn } from "@/utils/cn";
 import { dotDate } from "@/utils/date";
 import { seniorsApi } from "./api";
-import { BookmarkIcon, headOf, SeniorCardView } from "./components/parts";
+import { headOf, SeniorCardView } from "./components/parts";
 import { ThisTermTab } from "./components/ThisTermTab";
 import { useQuickSave } from "./useQuickSave";
 
@@ -44,8 +43,7 @@ export function SeniorsScreen() {
   const studentId = useRequireStudent();
   const router = useRouter();
   const tab = useSeniorsTabStore((state) => state.tab);
-  // 밑줄 이름을 화면마다 따로 준다. 떠난 화면이 숨긴 채 남아 있어도 그쪽 밑줄 자리에서 날아오지 않는다
-  const indicator = useId();
+  const slide = useSlide();
   const setTab = useSeniorsTabStore((state) => state.setTab);
   const scope = useSeniorsTabStore((state) => state.scope);
   const setScope = useSeniorsTabStore((state) => state.setScope);
@@ -90,7 +88,7 @@ export function SeniorsScreen() {
         <BackIcon size={18} />내 로드맵
       </button>
       <div className="bg-white px-6 pt-1 pb-2.5 lg:bg-transparent lg:p-0">
-        <div className="flex min-h-10 items-center justify-between gap-2.5">
+        <div className="flex min-h-10 items-center justify-between gap-2.5 lg:min-h-11">
           <h1 className="text-[23px] font-extrabold tracking-[-0.03em] lg:text-[26px]">
             선배 로드맵
           </h1>
@@ -114,10 +112,9 @@ export function SeniorsScreen() {
               {t.label}
               {/* 고른 탭의 밑줄이 옆 탭으로 미끄러진다 */}
               {t.id === tab && (
-                <motion.span
-                  layoutId={indicator}
+                <span
+                  ref={slide}
                   aria-hidden="true"
-                  transition={{ duration: 0.22, ease: "easeOut" }}
                   className="bg-ink absolute inset-x-0 bottom-0 h-[2.5px]"
                 />
               )}

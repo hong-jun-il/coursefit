@@ -2,14 +2,58 @@
 
 import {
   animate,
+  AnimatePresence as MotionPresence,
   motion,
+  PresenceContext,
   useInView,
   useMotionValue,
   useReducedMotion,
   useTransform,
+  type AnimatePresenceProps,
 } from "motion/react";
-import { createContext, use, useEffect, useRef, type ReactNode } from "react";
+import {
+  Children,
+  createContext,
+  use,
+  useEffect,
+  useMemo,
+  useRef,
+  type ContextType,
+  type ReactNode,
+} from "react";
 import { cn } from "@/utils/cn";
+
+const ALWAYS: NonNullable<ContextType<typeof PresenceContext>> = {
+  id: "always",
+  isPresent: true,
+  register: () => () => {},
+};
+
+/**
+ * 안의 조각이 처음 나타날 때만 움직이게 한다. 앱 전체를 한 번 감싼다 (`app/providers.tsx`).
+ * 떠난 화면은 숨긴 채 남아 있다가 돌아오면 다시 나타나는데, 그때 Motion은 조각마다 initial부터 다시 재생한다.
+ * 그러면 다녀올 때마다 화면이 번쩍이므로, 떠날 때의 모양 그대로 나타나게 한다.
+ */
+export function KeepShown({ children }: { children: ReactNode }) {
+  const presence = use(PresenceContext);
+  const value = useMemo(() => ({ ...ALWAYS, ...presence, keepValuesOnRemount: true }), [presence]);
+  return <PresenceContext value={value}>{children}</PresenceContext>;
+}
+
+/**
+ * Motion의 AnimatePresence와 같다. AnimatePresence의 자식에는 바깥의 KeepShown이 닿지 않아서 자식마다 다시 감싼다.
+ * 연 채로 다른 화면에 다녀올 수 있는 것(펼친 목록, 옆 칸, 카드)은 Motion의 것 대신 이것으로 여닫는다.
+ */
+export function AnimatePresence({
+  children,
+  ...props
+}: AnimatePresenceProps & { children?: ReactNode }) {
+  return (
+    <MotionPresence {...props}>
+      {Children.map(children, (child) => child && <KeepShown>{child}</KeepShown>)}
+    </MotionPresence>
+  );
+}
 
 /**
  * 화면이 처음 나타날 때의 움직임 조각들. 화면을 처음 불러왔을 때만 움직이고(intro),
@@ -113,11 +157,7 @@ export function Track({
   );
 }
 
-/**
- * Track 안에서 차오르는 부분. size는 "62%" 같은 비율이다.
- * Motion이 아니라 CSS 전환으로 움직인다. 다른 탭에 다녀와 화면이 다시 나타날 때
- * Motion은 처음 모양에서 다시 시작하지만, CSS 전환은 값이 바뀔 때만 움직이기 때문이다.
- */
+/** Track 안에서 차오르는 부분. size는 "62%" 같은 비율이다. 값이 바뀔 때만 움직이도록 CSS 전환을 쓴다. */
 export function Fill({
   size,
   axis = "width",

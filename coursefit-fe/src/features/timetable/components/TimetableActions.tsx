@@ -1,9 +1,10 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import Link from "next/link";
 import { BottomBar } from "@/components/layout/BottomBar";
 import { Button } from "@/components/ui";
+import { AnimatePresence } from "@/components/ui/motion";
 
 /** 데스크톱에서 표 아래에 두는 단추 줄의 높이와, 그 위의 틈 (화면 뿌리의 lg:gap-[18px]) */
 export const ACTIONS_HEIGHT = 48;

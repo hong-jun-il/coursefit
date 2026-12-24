@@ -1,6 +1,7 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
+import { AnimatePresence } from "@/components/ui/motion";
 import { useSaveProgram } from "@/hooks/usePrograms";
 import type { Program } from "@/types/home";
 import { cn } from "@/utils/cn";

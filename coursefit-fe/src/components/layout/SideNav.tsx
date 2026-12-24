@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "motion/react";
 import { usePathname } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -12,19 +11,20 @@ import { communityApi } from "@/features/community/api";
 import { myApi } from "@/features/my/api";
 import { useChatMe } from "@/hooks/useChatMe";
 import { useSideFolded } from "@/hooks/useSideFolded";
+import { useSlide } from "@/hooks/useSlide";
 import { useStudentId } from "@/hooks/useStudentId";
 import { queryKeys } from "@/lib/queryKeys";
 import { cn } from "@/utils/cn";
-import { TABS } from "./BottomNav";
+import { isBare, TABS } from "./BottomNav";
 
 /**
  * 데스크톱의 왼쪽 메뉴 (시안 8). 하단 네브바와 같은 탭을 세로로 놓고, 맨 아래에 내 사진과 이름을 둔다.
- * 로고 오른쪽의 단추로 접으면 아이콘만 남고, 접은 뒤에는 로고 자리가 펼치기 단추가 된다. 네브바처럼 최상위 레이아웃에 한 번만 그려지고, 로그인 전인 온보딩에서는 숨긴다.
+ * 로고 오른쪽의 단추로 접으면 아이콘만 남고, 접은 뒤에는 로고 자리가 펼치기 단추가 된다. 네브바처럼 최상위 레이아웃에 한 번만 그려지고, 로그인 전인 온보딩과 관리자 화면에서는 숨긴다.
  */
 export function SideNav() {
   const pathname = usePathname();
   const studentId = useStudentId();
-  const hidden = pathname === "/" || pathname.startsWith("/onboarding");
+  const hidden = isBare(pathname);
   const on = Boolean(studentId) && !hidden;
   const me = useQuery({ queryKey: queryKeys.me, queryFn: myApi.view, enabled: on, retry: false });
   const photo = useQuery({
@@ -41,15 +41,13 @@ export function SideNav() {
     const frame = requestAnimationFrame(() => setMoving(true));
     return () => cancelAnimationFrame(frame);
   }, []);
+  const slide = useSlide();
   if (hidden) return null;
   const student = me.data?.student;
   const glide = moving && "duration-[250ms] ease-out motion-reduce:transition-none";
   const fade = cn("whitespace-nowrap transition-opacity duration-200", folded && "opacity-0");
   return (
-    // 화면에 붙어 있는(sticky) 메뉴라, 고른 바탕의 자리를 이 틀 안에서만 잰다(layoutRoot).
-    // 그러지 않으면 스크롤한 채 다른 메뉴로 갈 때 맨 위로 올라간 만큼 바탕이 엉뚱한 곳에서 날아온다
-    <motion.nav
-      layoutRoot
+    <nav
       data-side-nav
       data-folded={folded ? "" : undefined}
       aria-label="주요 메뉴"
@@ -59,7 +57,7 @@ export function SideNav() {
         folded ? "w-[72px]" : "w-[208px]",
       )}
     >
-      <div className="flex h-full flex-col gap-1 overflow-hidden px-3.5 pt-6 pb-5">
+      <div className="isolate flex h-full flex-col gap-1 overflow-hidden px-3.5 pt-6 pb-5">
         {/*
           로고는 펼쳤을 때도 접었을 때도 같은 자리에 있다 (아래 탭의 아이콘과 같은 줄).
           펼쳤을 때는 오른쪽 끝에 접기 단추가 있고, 접었을 때는 로고에 마우스를 올리면 그 자리가 펼치기 단추로 바뀐다.
@@ -139,7 +137,7 @@ export function SideNav() {
               // 접었을 때는 글자가 가려지므로 마우스를 올리면 이름이 뜨게 한다
               title={folded ? tab.label : undefined}
               className={cn(
-                "relative flex h-11 flex-none items-center gap-3 overflow-hidden rounded-xl px-[11px] text-[15px] transition-[width,color,background-color]",
+                "relative flex h-11 flex-none items-center gap-3 rounded-xl px-[11px] text-[15px] transition-[width,color,background-color]",
                 glide || "duration-200",
                 folded ? "w-11" : "w-full",
                 active
@@ -148,11 +146,10 @@ export function SideNav() {
               )}
             >
               {active && (
-                <motion.span
-                  layoutId="side-nav"
+                <span
+                  ref={slide}
                   aria-hidden="true"
-                  transition={{ duration: 0.22, ease: "easeOut" }}
-                  className="bg-primary-soft absolute inset-0 rounded-xl"
+                  className="bg-primary-soft absolute inset-0 -z-1 rounded-xl"
                 />
               )}
               <svg
@@ -170,7 +167,7 @@ export function SideNav() {
               >
                 {tab.icon}
               </svg>
-              <span className={cn("relative", fade)}>{tab.label}</span>
+              <span className={cn("min-w-0 overflow-hidden", fade)}>{tab.label}</span>
               {tab.href === "/my" && unread > 0 && (
                 <>
                   <CountBadge count={unread} className={cn("relative ml-auto", fade)} />
@@ -203,6 +200,6 @@ export function SideNav() {
           </Link>
         )}
       </div>
-    </motion.nav>
+    </nav>
   );
 }

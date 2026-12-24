@@ -1,13 +1,11 @@
+import { PhoneSkeleton } from "@/components/ui";
+
 const ROWS = ["a", "b", "c", "d", "e", "f"];
 
 /** 로드맵을 불러오는 동안 보여주는 뼈대. 실제 화면과 같은 자리에 같은 크기의 덩어리를 둔다. */
 export function RoadmapSkeleton() {
   return (
-    <div
-      role="status"
-      aria-label="불러오는 중이에요"
-      className="flex flex-1 animate-pulse flex-col motion-reduce:animate-none"
-    >
+    <PhoneSkeleton>
       <div className="flex min-h-11 items-center justify-between px-5 pt-3">
         <div className="bg-surface-2 h-8 w-28 rounded-lg" />
         <div className="bg-surface-2 h-11 w-28 rounded-xl" />
@@ -25,6 +23,6 @@ export function RoadmapSkeleton() {
           <div key={key} className="bg-surface-2 h-14 rounded-[14px]" />
         ))}
       </div>
-    </div>
+    </PhoneSkeleton>
   );
 }

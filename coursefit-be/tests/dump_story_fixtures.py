@@ -144,7 +144,8 @@ def test_dump(monkeypatch) -> None:
     client.post(f"/api/community/posts/{post}/comments", headers=h, json={"body": "저도 궁금해요.", "anonymous": False})
     client.put(f"/api/community/posts/{post}/like", headers=h, json={"on": True})
     get(f"/community/posts/{mine.json()['id']}")
-    for tab in ("written", "commented", "liked"):
+    client.put(f"/api/community/posts/{post}/bookmark", headers=h, json={"on": True})
+    for tab in ("written", "commented", "liked", "bookmarked"):
         get(f"/community/mine?tab={tab}")
     # 선배 둘에게 말을 걸었고, 내 로드맵을 본 후배 하나도 말을 걸어 왔다
     rooms = [

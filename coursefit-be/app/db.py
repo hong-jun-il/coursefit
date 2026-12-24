@@ -239,6 +239,15 @@ community_post_like = Table(
     Column("created_at", DateTime(timezone=True), nullable=False),
 )
 
+# 북마크. 본인만 보고, 글쓴이에게도 수를 알리지 않는다. 인기글에도 세지 않는다
+community_post_bookmark = Table(
+    "community_post_bookmark",
+    metadata,
+    Column("student_id", String(20), ForeignKey("student.id", ondelete="CASCADE"), primary_key=True),
+    Column("post_id", Integer, ForeignKey("community_post.id", ondelete="CASCADE"), primary_key=True, index=True),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+)
+
 community_comment_like = Table(
     "community_comment_like",
     metadata,
@@ -246,7 +255,7 @@ community_comment_like = Table(
     Column("comment_id", Integer, ForeignKey("community_comment.id", ondelete="CASCADE"), primary_key=True, index=True),
 )
 
-# 신고. 글이나 댓글이 지워져도 남도록 신고한 때의 내용을 함께 적어 둔다.
+# 신고. 글이나 댓글이 지워져도 남도록 신고한 때의 내용을 함께 적어 둔다. 숨긴 글을 30일 뒤에 정말로 지울 때 비운다.
 community_report = Table(
     "community_report",
     metadata,
@@ -385,6 +394,88 @@ timetable_lecture = Table(
     metadata,
     Column("timetable_id", Integer, ForeignKey("timetable.id", ondelete="CASCADE"), primary_key=True),
     Column("lecture_id", Integer, ForeignKey("lecture.id", ondelete="CASCADE"), primary_key=True),
+)
+
+
+# --- 관리자 ---
+# 관리자 계정. 학생 계정과 따로 두고, 이메일로 로그인한다 (app/admin.py).
+admin_account = Table(
+    "admin_account",
+    metadata,
+    Column("id", Integer, primary_key=True, autoincrement=True),
+    Column("email", String(200), unique=True, nullable=False),  # 소문자로 둔다
+    Column("role", String(20), nullable=False),  # all(전체 관리자) | college(단과대 관리자) | community(커뮤니티 운영)
+    Column("college", String(40)),  # 단과대 관리자가 맡은 단과대 (units.json의 college)
+    # 되돌릴 수 없게 바꾼 비밀번호. 초대를 받고 아직 정하지 않았으면 비어 있다
+    Column("password_hash", String(200)),
+    # 비밀번호를 정하는 링크. 주소에 든 값은 남기지 않고 해시만 둔다. 한 번 쓰면 비운다
+    Column("link_hash", String(64), unique=True),
+    Column("link_until", DateTime(timezone=True)),
+    Column("invited_at", DateTime(timezone=True), nullable=False),  # 마지막으로 링크를 만든 때
+    Column("seen_at", DateTime(timezone=True)),  # 마지막으로 접속한 때
+)
+
+# 로그인을 잇달아 틀린 횟수. 없는 이메일도 똑같이 세서, 어떤 이메일이 관리자인지 드러나지 않게 한다.
+admin_attempt = Table(
+    "admin_attempt",
+    metadata,
+    Column("email", String(200), primary_key=True),
+    Column("failures", Integer, nullable=False),
+    Column("at", DateTime(timezone=True), nullable=False),  # 마지막으로 틀린 때
+)
+
+# 로그인한 관리자. 브라우저에 준 값은 남기지 않고 해시만 둔다.
+admin_session = Table(
+    "admin_session",
+    metadata,
+    Column("token_hash", String(64), primary_key=True),
+    Column("admin_id", Integer, ForeignKey("admin_account.id", ondelete="CASCADE"), index=True, nullable=False),
+    Column("until", DateTime(timezone=True), nullable=False),
+)
+
+# 신고를 처리한 기록 (app/moderation.py). 다시 처리하거나 되돌리면 줄을 더하고, 가장 최근 줄이 지금 상태다.
+community_review = Table(
+    "community_review",
+    metadata,
+    Column("id", Integer, primary_key=True, autoincrement=True),
+    Column("kind", String(10), nullable=False),  # post | comment
+    Column("target_id", Integer, nullable=False),
+    Column("author_id", String(20), ForeignKey("student.id", ondelete="SET NULL"), index=True),  # 글을 쓴 학생
+    # 익명으로 쓴 것인지. 익명 글은 닉네임이 보이는 글과 이어지지 않게 따로 센다
+    Column("anonymous", Boolean, nullable=False),
+    Column("result", String(10), nullable=False),  # removed(삭제) | kept(이상 없음) | restored(복구)
+    Column("reason", String(20), nullable=False),
+    Column("title", Text, nullable=False),  # 목록에 보일 글의 제목이나 댓글의 내용
+    Column("admin_name", String(40), nullable=False),
+    Column("created_at", DateTime(timezone=True), index=True, nullable=False),
+    Index("community_review_target", "kind", "target_id"),
+)
+
+# 관리자가 고친 기준 (app/standards.py). 여기에 없는 것은 data/catalog의 파일 값을 쓴다.
+standard = Table(
+    "standard",
+    metadata,
+    # graduation(학번별 졸업요건) | certification(트랙 졸업 인증) | curriculum(학년·학기별 추천 과목)
+    Column("kind", String(20), primary_key=True),
+    Column("key", String(60), primary_key=True),  # 시작 학번 | 트랙 | "트랙:학번"
+    Column("active", JSONB(none_as_null=True)),  # 학생에게 적용 중인 값. 적용한 적이 없으면 비어 있다
+    Column("draft", JSONB(none_as_null=True)),  # 작성 중인 값
+    # 저장할 때마다 1씩 는다. 두 관리자가 서로의 것을 덮어쓰지 않게 하고, 백엔드가 바뀐 것을 알아채는 데 쓴다
+    Column("version", Integer, nullable=False),
+)
+
+# 기준을 바꾼 이력. data는 그때 적용한 값이라, 이 값으로 되돌릴 수 있다.
+standard_log = Table(
+    "standard_log",
+    metadata,
+    Column("id", Integer, primary_key=True, autoincrement=True),
+    Column("kind", String(20), nullable=False),
+    Column("key", String(60), nullable=False),
+    Column("changes", Json, nullable=False),  # [{"name": 바뀐 것, "note": 어떻게}]
+    Column("data", Json, nullable=False),
+    Column("admin_name", String(40), nullable=False),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+    Index("standard_log_target", "kind", "key"),
 )
 
 

@@ -523,6 +523,6 @@ def test_모든_트랙의_상세를_만들_수_있다(catalog):
     from app.rules.careers import detail
 
     for unit_id in catalog.selectable_units():
-        d = detail(unit_id, catalog)
+        d = detail(unit_id, catalog, 2026)
         assert d["goals"] and d["careers"], d["name"]
         assert all(len(y["terms"]) == 2 for y in d["years"])

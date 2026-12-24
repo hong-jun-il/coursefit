@@ -1,8 +1,9 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import type { CSSProperties } from "react";
 import { CloseIcon } from "@/components/ui/icons";
+import { AnimatePresence } from "@/components/ui/motion";
 import { cn } from "@/utils/cn";
 
 const DAYS = ["월", "화", "수", "목", "금", "토", "일"];

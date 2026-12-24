@@ -3,7 +3,7 @@
 import { AnimatePresence } from "motion/react";
 import Link from "next/link";
 import { useState } from "react";
-import { CountBadge, Intro, Rise } from "@/components/ui";
+import { CountBadge, Intro, PhoneSkeleton, Rise } from "@/components/ui";
 import { LoadError } from "@/components/ui/LoadError";
 import { NicknameSheet, useCommunityMe } from "@/features/community/components/Nickname";
 import { AvatarButton, ProfilePhotoSheet } from "@/features/community/components/ProfilePhoto";
@@ -145,11 +145,7 @@ function ProfileCard({
 
 function MySkeleton() {
   return (
-    <div
-      role="status"
-      aria-label="불러오는 중이에요"
-      className="bg-surface flex flex-1 animate-pulse flex-col motion-reduce:animate-none sm:rounded-t-[20px]"
-    >
+    <PhoneSkeleton className="bg-surface sm:rounded-t-[20px]">
       <div className="flex flex-col gap-3.5 bg-white px-6 pt-3.5 pb-4 sm:rounded-t-[20px]">
         <div className="bg-surface-2 h-8 w-12 rounded-lg" />
         <div className="flex items-center gap-3">
@@ -164,7 +160,7 @@ function MySkeleton() {
         <div className="h-[150px] rounded-[20px] bg-white" />
         <div className="h-[96px] rounded-[20px] bg-white" />
       </div>
-    </div>
+    </PhoneSkeleton>
   );
 }
 

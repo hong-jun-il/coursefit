@@ -13,6 +13,7 @@ from app.rules.graduation import check
 def student_brief(student: Student, catalog: Catalog) -> dict[str, Any]:
     au = catalog.admission_units[student.admission_unit_id]
     p = student.program
+    kind = catalog.rules_for(student.cohort)["program_types"][p.type]
     return {
         "id": student.id,
         "name": student.name,
@@ -23,9 +24,9 @@ def student_brief(student: Student, catalog: Catalog) -> dict[str, Any]:
         "term": student.term,
         "program": {
             "type": p.type,
-            "label": catalog.rules["program_types"][p.type]["label"],
-            "summary": catalog.rules["program_types"][p.type]["summary"],
-            "short": catalog.rules["program_types"][p.type]["short"],
+            "label": kind["label"],
+            "summary": kind["summary"],
+            "short": kind["short"],
             "status": p.status,
             "track1": catalog.unit_brief(p.track1) if p.track1 else None,
             "track2": catalog.unit_brief(p.track2) if p.track2 else None,

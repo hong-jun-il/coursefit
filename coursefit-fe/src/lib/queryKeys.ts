@@ -51,4 +51,20 @@ export const queryKeys = {
   flowState: ["onboarding", "state"] as const,
   track: (id: string) => ["track", id] as const,
   step: (step: StepId) => ["onboarding", "step", step] as const,
+
+  // 관리자 화면. 같은 갈래로 시작하는 것을 다시 받게 하면 목록과 상세, 이력이 함께 새로워진다
+  adminMe: ["admin", "me"] as const,
+  adminUnits: ["admin", "units"] as const,
+  adminAccounts: ["admin", "accounts"] as const,
+  adminReports: ["admin", "reports"] as const,
+  adminReportList: (tab: string, query: string) => ["admin", "reports", tab, query] as const,
+  adminReport: (kind: string, id: number) => ["admin", "reports", "detail", kind, id] as const,
+  adminGraduation: ["admin", "graduation"] as const,
+  adminCertification: (unit: string) => ["admin", "certification", unit] as const,
+  adminCurriculum: (unit: string, cohort: number) => ["admin", "curriculum", unit, cohort] as const,
+  /** 기준마다의 이력. 기준의 키 뒤에 붙인다 */
+  adminHistory: (of: readonly unknown[]) => [...of, "history"] as const,
+  adminDemand: (filter: object) => ["admin", "demand", filter] as const,
+  adminStats: (tab: string, filter: object) => ["admin", "stats", tab, filter] as const,
+  adminJobs: ["admin", "jobs"] as const,
 };

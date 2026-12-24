@@ -1,0 +1,9314 @@
+{
+ "all": {
+  "GET /admin/me": {
+   "name": "학사운영팀",
+   "email": "haksa@example.com",
+   "role": "all",
+   "college": null,
+   "menus": [
+    "graduation",
+    "curriculum",
+    "demand",
+    "stats",
+    "reports",
+    "jobs",
+    "accounts"
+   ],
+   "reports": 5
+  },
+  "GET /admin/units": {
+   "colleges": [
+    {
+     "name": "크리에이티브인문예술대학",
+     "divisions": [
+      {
+       "name": "크리에이티브인문학부",
+       "units": [
+        {
+         "id": "hmnart-5579",
+         "name": "영미언어정보트랙"
+        },
+        {
+         "id": "hmnart-5586",
+         "name": "한국어교육트랙"
+        },
+        {
+         "id": "hmnart-5615",
+         "name": "지식정보문화트랙"
+        },
+        {
+         "id": "hmnart-5622",
+         "name": "디지털인문정보학트랙"
+        },
+        {
+         "id": "hmnart-5629",
+         "name": "역사문화큐레이션트랙"
+        },
+        {
+         "id": "hmnart-5636",
+         "name": "역사콘텐츠트랙"
+        },
+        {
+         "id": "hmnart-5643",
+         "name": "영미문화콘텐츠트랙"
+        }
+       ]
+      },
+      {
+       "name": "예술학부",
+       "units": [
+        {
+         "id": "hmnart-5650",
+         "name": "동양화전공"
+        },
+        {
+         "id": "hmnart-5657",
+         "name": "서양화전공"
+        },
+        {
+         "id": "hmnart-5664",
+         "name": "한국무용전공"
+        },
+        {
+         "id": "hmnart-5671",
+         "name": "현대무용전공"
+        },
+        {
+         "id": "hmnart-5678",
+         "name": "발레전공"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "미래융합사회과학대학",
+     "divisions": [
+      {
+       "name": "사회과학부",
+       "units": [
+        {
+         "id": "sclscn-5262",
+         "name": "국제무역트랙"
+        },
+        {
+         "id": "sclscn-5269",
+         "name": "글로벌비즈니스트랙"
+        },
+        {
+         "id": "sclscn-5276",
+         "name": "기업ㆍ경제분석트랙"
+        },
+        {
+         "id": "sclscn-5283",
+         "name": "경제금융투자트랙"
+        },
+        {
+         "id": "sclscn-5297",
+         "name": "공공행정트랙"
+        },
+        {
+         "id": "sclscn-5305",
+         "name": "법&정책트랙"
+        },
+        {
+         "id": "sclscn-5315",
+         "name": "부동산트랙"
+        },
+        {
+         "id": "sclscn-5323",
+         "name": "스마트도시ㆍ교통계획트랙"
+        },
+        {
+         "id": "sclscn-5330",
+         "name": "기업경영트랙"
+        },
+        {
+         "id": "sclscn-5338",
+         "name": "비즈니스애널리틱스트랙"
+        },
+        {
+         "id": "sclscn-5346",
+         "name": "회계ㆍ재무경영트랙"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "디자인대학",
+     "divisions": [
+      {
+       "name": "글로벌패션산업학부",
+       "units": [
+        {
+         "id": "design-5105",
+         "name": "패션마케팅트랙"
+        },
+        {
+         "id": "design-5112",
+         "name": "패션디자인트랙"
+        },
+        {
+         "id": "design-5119",
+         "name": "패션크리에이티브디렉션트랙"
+        }
+       ]
+      },
+      {
+       "name": "ICT디자인학부",
+       "units": [
+        {
+         "id": "design-5126",
+         "name": "미디어디자인트랙"
+        },
+        {
+         "id": "design-5133",
+         "name": "영상ㆍ애니메이션디자인트랙"
+        },
+        {
+         "id": "design-5147",
+         "name": "시각디자인트랙"
+        },
+        {
+         "id": "design-5154",
+         "name": "VMDㆍ전시디자인트랙"
+        },
+        {
+         "id": "design-5161",
+         "name": "인테리어디자인트랙"
+        },
+        {
+         "id": "design-5168",
+         "name": "게임그래픽디자인트랙"
+        },
+        {
+         "id": "design-5175",
+         "name": "UX/UI디자인트랙"
+        }
+       ]
+      },
+      {
+       "name": "뷰티디자인매니지먼트학과",
+       "units": [
+        {
+         "id": "design-5182",
+         "name": "뷰티디자인매니지먼트학과"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "IT공과대학",
+     "divisions": [
+      {
+       "name": "컴퓨터공학부",
+       "units": [
+        {
+         "id": "eng-4889",
+         "name": "모바일소프트웨어트랙"
+        },
+        {
+         "id": "eng-4896",
+         "name": "빅데이터트랙"
+        },
+        {
+         "id": "eng-4903",
+         "name": "디지털콘텐츠ㆍ가상현실트랙"
+        },
+        {
+         "id": "eng-4910",
+         "name": "웹공학트랙"
+        }
+       ]
+      },
+      {
+       "name": "기계전자공학부",
+       "units": [
+        {
+         "id": "eng-4917",
+         "name": "전자트랙"
+        },
+        {
+         "id": "eng-4924",
+         "name": "시스템반도체트랙"
+        },
+        {
+         "id": "eng-4931",
+         "name": "기계시스템디자인트랙"
+        },
+        {
+         "id": "eng-4938",
+         "name": "AI로봇융합트랙"
+        }
+       ]
+      },
+      {
+       "name": "산업시스템공학부",
+       "units": [
+        {
+         "id": "eng-4994",
+         "name": "산업공학트랙"
+        },
+        {
+         "id": "eng-5022",
+         "name": "응용산업데이터공학트랙"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "창의융합대학",
+     "divisions": [
+      {
+       "name": "창의융합대학",
+       "units": [
+        {
+         "id": "crecon-2770",
+         "name": "문학문화콘텐츠학과"
+        },
+        {
+         "id": "crecon-2779",
+         "name": "AI응용학과"
+        },
+        {
+         "id": "crecon-2789",
+         "name": "융합보안학과"
+        },
+        {
+         "id": "crecon-2798",
+         "name": "미래모빌리티학과"
+        },
+        {
+         "id": "crecon-7500",
+         "name": "창업트랙"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "GET /admin/accounts": {
+   "items": [
+    {
+     "id": 1,
+     "name": "학사운영팀",
+     "email": "haksa@example.com",
+     "role": "all",
+     "college": null,
+     "mine": true,
+     "joined": true,
+     "invited_at": "2026-12-21T08:21:14.341801+00:00",
+     "seen_at": "2026-12-21T08:21:14.433258+00:00"
+    },
+    {
+     "id": 2,
+     "name": "IT공과대학",
+     "email": "it@example.com",
+     "role": "college",
+     "college": "IT공과대학",
+     "mine": false,
+     "joined": true,
+     "invited_at": "2026-12-21T08:21:14.442610+00:00",
+     "seen_at": "2026-12-21T08:21:14.537383+00:00"
+    },
+    {
+     "id": 4,
+     "name": "디자인대학",
+     "email": "design@example.com",
+     "role": "college",
+     "college": "디자인대학",
+     "mine": false,
+     "joined": false,
+     "invited_at": "2026-12-21T08:21:14.656048+00:00",
+     "seen_at": null
+    },
+    {
+     "id": 3,
+     "name": "커뮤니티 운영",
+     "email": "ops@example.com",
+     "role": "community",
+     "college": null,
+     "mine": false,
+     "joined": true,
+     "invited_at": "2026-12-21T08:21:14.547230+00:00",
+     "seen_at": "2026-12-21T08:21:14.643319+00:00"
+    }
+   ],
+   "colleges": [
+    "크리에이티브인문예술대학",
+    "미래융합사회과학대학",
+    "디자인대학",
+    "IT공과대학",
+    "창의융합대학"
+   ],
+   "roles": [
+    {
+     "role": "all",
+     "menus": [
+      "graduation",
+      "curriculum",
+      "demand",
+      "stats",
+      "reports",
+      "jobs",
+      "accounts"
+     ]
+    },
+    {
+     "role": "college",
+     "menus": [
+      "graduation",
+      "curriculum",
+      "demand",
+      "stats"
+     ]
+    },
+    {
+     "role": "community",
+     "menus": [
+      "reports"
+     ]
+    }
+   ]
+  },
+  "GET /admin/graduation": {
+   "editable": true,
+   "standards": [
+    {
+     "cohort_from": 2017,
+     "cohort_to": 2018,
+     "students": 0,
+     "active": null,
+     "draft": {
+      "total": 130,
+      "conv1": [
+       39,
+       39
+      ],
+      "conv2": [
+       57,
+       21
+      ],
+      "intensive": 78,
+      "basic": 3,
+      "required": 15,
+      "minor_required": 12,
+      "liberal_basic": 16,
+      "liberal_selective": 0,
+      "liberal_areas": 0,
+      "liberal_free": 6,
+      "points": 800,
+      "gpa": 2.0,
+      "courses": [
+       {
+        "name": "상상력 이노베이터",
+        "credits": 2,
+        "bulk": false,
+        "alt": null
+       },
+       {
+        "name": "사고와 표현1",
+        "credits": 2,
+        "bulk": false,
+        "alt": null
+       },
+       {
+        "name": "사고와 표현2",
+        "credits": 2,
+        "bulk": false,
+        "alt": null
+       },
+       {
+        "name": "영어커뮤니케이션 독해/작문",
+        "credits": 2,
+        "bulk": false,
+        "alt": null
+       },
+       {
+        "name": "영어커뮤니케이션 청취/회화",
+        "credits": 2,
+        "bulk": false,
+        "alt": null
+       },
+       {
+        "name": "문제해결을 위한 코딩 첫 걸음",
+        "credits": 2,
+        "bulk": false,
+        "alt": null
+       },
+       {
+        "name": "디자인 Thinking",
+        "credits": 2,
+        "bulk": false,
+        "alt": null
+       },
+       {
+        "name": "삶과 꿈",
+        "credits": 2,
+        "bulk": false,
+        "alt": null
+       }
+      ]
+     },
+     "version": 0
+    },
+    {
+     "cohort_from": 2019,
+     "cohort_to": 2023,
+     "students": 53,
+     "active": {
+      "total": 130,
+      "conv1": [
+       39,
+       39
+      ],
+      "conv2": [
+       57,
+       21
+      ],
+      "intensive": 78,
+      "basic": 3,
+      "required": 15,
+      "minor_required": 12,
+      "liberal_basic": 8,
+      "liberal_selective": 7,
+      "liberal_areas": 3,
+      "liberal_free": 13,
+      "points": 800,
+      "gpa": 2.0,
+      "courses": []
+     },
+     "draft": null,
+     "version": 0
+    },
+    {
+     "cohort_from": 2024,
+     "cohort_to": null,
+     "students": 84,
+     "active": {
+      "total": 130,
+      "conv1": [
+       39,
+       39
+      ],
+      "conv2": [
+       57,
+       21
+      ],
+      "intensive": 78,
+      "basic": 3,
+      "required": 15,
+      "minor_required": 12,
+      "liberal_basic": 13,
+      "liberal_selective": 15,
+      "liberal_areas": 4,
+      "liberal_free": 3,
+      "points": 800,
+      "gpa": 2.0,
+      "courses": [
+       {
+        "name": "사고와 표현",
+        "credits": 3,
+        "bulk": true,
+        "alt": null
+       },
+       {
+        "name": "영어커뮤니케이션 독해·작문",
+        "credits": 2,
+        "bulk": true,
+        "alt": null
+       },
+       {
+        "name": "영어커뮤니케이션 청취·회화",
+        "credits": 2,
+        "bulk": true,
+        "alt": null
+       },
+       {
+        "name": "AI와 SW 기초",
+        "credits": 3,
+        "bulk": true,
+        "alt": null
+       },
+       {
+        "name": "한성 이마기난스",
+        "credits": 3,
+        "bulk": true,
+        "alt": "창의융합 전공탐색"
+       }
+      ]
+     },
+     "draft": null,
+     "version": 0
+    }
+   ]
+  },
+  "GET /admin/certification/eng-4896": {
+   "unit": {
+    "id": "eng-4896",
+    "name": "빅데이터트랙",
+    "college": "IT공과대학"
+   },
+   "students": 49,
+   "active": {
+    "required": [],
+    "optional": [
+     {
+      "text": "졸업논문 발표",
+      "detail": "",
+      "kind": "thesis",
+      "cohort_from": null
+     },
+     {
+      "text": "교내외 공모전 입상",
+      "detail": "",
+      "kind": "contest",
+      "cohort_from": null
+     },
+     {
+      "text": "전공 자격증",
+      "detail": "정보처리기사 등",
+      "kind": "certificate",
+      "cohort_from": null
+     },
+     {
+      "text": "캡스톤디자인 발표회 작품 출품",
+      "detail": "",
+      "kind": "capstone",
+      "cohort_from": null
+     }
+    ],
+    "min": null
+   },
+   "draft": {
+    "required": [],
+    "optional": [
+     {
+      "text": "졸업논문 발표",
+      "detail": "",
+      "kind": "thesis",
+      "cohort_from": null
+     },
+     {
+      "text": "전공 자격증",
+      "detail": "정보처리기사 등",
+      "kind": "certificate",
+      "cohort_from": null
+     },
+     {
+      "text": "교내외 공모전 입상",
+      "detail": "",
+      "kind": "contest",
+      "cohort_from": null
+     },
+     {
+      "text": "캡스톤디자인 발표회 작품 출품",
+      "detail": "",
+      "kind": "capstone",
+      "cohort_from": null
+     }
+    ],
+    "min": 1
+   },
+   "version": 0
+  },
+  "GET /admin/certification/crecon-2779": {
+   "unit": {
+    "id": "crecon-2779",
+    "name": "AI응용학과",
+    "college": "창의융합대학"
+   },
+   "students": 8,
+   "active": {
+    "required": [
+     {
+      "text": "졸업 인증 요건 중 1개 이상",
+      "detail": "TOEIC 700 이상, 단독 제1저자 논문, 교내외 공모전 참여",
+      "kind": "contest",
+      "cohort_from": null
+     },
+     {
+      "text": "인공지능 캡스톤디자인 이수",
+      "detail": "2027년 2월 졸업자부터",
+      "kind": "capstone",
+      "cohort_from": null
+     },
+     {
+      "text": "기업연계형 프로젝트 참여",
+      "detail": "25학번부터",
+      "kind": null,
+      "cohort_from": null
+     }
+    ],
+    "optional": [],
+    "min": 0
+   },
+   "draft": {
+    "required": [
+     {
+      "text": "인공지능 캡스톤디자인 이수",
+      "detail": "2027년 2월 졸업자부터",
+      "kind": "capstone",
+      "cohort_from": null
+     },
+     {
+      "text": "기업연계형 프로젝트 참여",
+      "detail": "",
+      "kind": null,
+      "cohort_from": 2025
+     }
+    ],
+    "optional": [
+     {
+      "text": "공인 영어성적",
+      "detail": "TOEIC 700 이상",
+      "kind": null,
+      "cohort_from": null
+     },
+     {
+      "text": "단독 제1저자 논문",
+      "detail": "학술대회 발표 또는 학술지 게재",
+      "kind": "thesis",
+      "cohort_from": null
+     },
+     {
+      "text": "교내외 공모전 참여",
+      "detail": "",
+      "kind": "contest",
+      "cohort_from": null
+     }
+    ],
+    "min": 1
+   },
+   "version": 0
+  },
+  "GET /admin/curriculum/eng-4896?cohort=2026": {
+   "unit": {
+    "id": "eng-4896",
+    "name": "빅데이터트랙",
+    "college": "IT공과대학"
+   },
+   "cohort": 2026,
+   "cohorts": [
+    2027,
+    2026,
+    2025,
+    2024,
+    2023,
+    2022,
+    2021
+   ],
+   "items": [
+    {
+     "code": "CTE0001",
+     "must": true,
+     "name": "컴퓨터프로그래밍",
+     "term": 1,
+     "year": 1
+    },
+    {
+     "code": "M020026",
+     "must": false,
+     "name": "AI를 이용한 주식가치평가",
+     "term": 1,
+     "year": 1
+    },
+    {
+     "code": "M020046",
+     "must": false,
+     "name": "오픈소스 AI·SW 융합 프로젝트",
+     "term": 2,
+     "year": 1
+    },
+    {
+     "code": "V020004",
+     "must": false,
+     "name": "프로그래밍랩",
+     "term": 2,
+     "year": 1
+    },
+    {
+     "code": "V020001",
+     "must": false,
+     "name": "객체지향언어1",
+     "term": 1,
+     "year": 2
+    },
+    {
+     "code": "V020002",
+     "must": false,
+     "name": "자료구조",
+     "term": 1,
+     "year": 2
+    },
+    {
+     "code": "V020003",
+     "must": false,
+     "name": "컴퓨터구조",
+     "term": 1,
+     "year": 2
+    },
+    {
+     "code": "V022006",
+     "must": true,
+     "name": "빅데이터기초",
+     "term": 2,
+     "year": 2
+    },
+    {
+     "code": "V022003",
+     "must": true,
+     "name": "데이터마이닝",
+     "term": 1,
+     "year": 3
+    },
+    {
+     "code": "V022004",
+     "must": true,
+     "name": "데이터베이스설계",
+     "term": 2,
+     "year": 3
+    },
+    {
+     "code": "V022005",
+     "must": true,
+     "name": "빅데이터프로그래밍",
+     "term": 1,
+     "year": 4
+    },
+    {
+     "code": "V022008",
+     "must": true,
+     "name": "빅데이터 캡스톤디자인",
+     "term": 1,
+     "year": 4
+    }
+   ],
+   "version": 2,
+   "courses": [
+    {
+     "code": "M020026",
+     "name": "AI를 이용한 주식가치평가",
+     "year": 1,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "CTE0001",
+     "name": "컴퓨터프로그래밍",
+     "year": 1,
+     "term": 1,
+     "category": "전기",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "M020046",
+     "name": "오픈소스 AI·SW 융합 프로젝트",
+     "year": 1,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020004",
+     "name": "프로그래밍랩",
+     "year": 1,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020001",
+     "name": "객체지향언어1",
+     "year": 2,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020002",
+     "name": "자료구조",
+     "year": 2,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020003",
+     "name": "컴퓨터구조",
+     "year": 2,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020005",
+     "name": "프로그래밍언어론",
+     "year": 2,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020006",
+     "name": "확률및통계",
+     "year": 2,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020007",
+     "name": "객체지향언어2",
+     "year": 2,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020008",
+     "name": "데이터통신",
+     "year": 2,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020009",
+     "name": "선형대수",
+     "year": 2,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020010",
+     "name": "알고리즘",
+     "year": 2,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020011",
+     "name": "오픈소스소프트웨어",
+     "year": 2,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V022006",
+     "name": "빅데이터기초",
+     "year": 2,
+     "term": 2,
+     "category": "전필",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V024003",
+     "name": "웹프로그래밍",
+     "year": 2,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020012",
+     "name": "데이터베이스",
+     "year": 3,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020013",
+     "name": "소프트웨어공학",
+     "year": 3,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020014",
+     "name": "운영체제",
+     "year": 3,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020015",
+     "name": "컴퓨터그래픽스",
+     "year": 3,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V021004",
+     "name": "안드로이드프로그래밍",
+     "year": 3,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V022003",
+     "name": "데이터마이닝",
+     "year": 3,
+     "term": 1,
+     "category": "전필",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V023004",
+     "name": "영상처리",
+     "year": 3,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020016",
+     "name": "시스템프로그래밍",
+     "year": 3,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020017",
+     "name": "네트워크프로그래밍",
+     "year": 3,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020018",
+     "name": "설계패턴",
+     "year": 3,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020019",
+     "name": "컴퓨터비젼",
+     "year": 3,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020038",
+     "name": "기업연계 SW캡스톤디자인",
+     "year": 3,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V022004",
+     "name": "데이터베이스설계",
+     "year": 3,
+     "term": 2,
+     "category": "전필",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020020",
+     "name": "정보보안",
+     "year": 4,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020021",
+     "name": "고급시스템프로그래밍",
+     "year": 4,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020022",
+     "name": "컴파일러",
+     "year": 4,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020024",
+     "name": "SW 통합구현(IPP)",
+     "year": 4,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020026",
+     "name": "SW설계 및 테스트(IPP)",
+     "year": 4,
+     "term": 1,
+     "category": "전필",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020028",
+     "name": "취창업 세미나",
+     "year": 4,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020039",
+     "name": "서버구현 및 화면설계(IPP)",
+     "year": 4,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V022005",
+     "name": "빅데이터프로그래밍",
+     "year": 4,
+     "term": 1,
+     "category": "전필",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V022008",
+     "name": "빅데이터 캡스톤디자인",
+     "year": 4,
+     "term": 1,
+     "category": "전필",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020023",
+     "name": "융합캡스톤디자인",
+     "year": 4,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020027",
+     "name": "데이터베이스 시스템 구현(IPP)",
+     "year": 4,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020035",
+     "name": "SW온캠퍼스인턴십",
+     "year": 4,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020036",
+     "name": "XR 온캠퍼스 인턴십",
+     "year": 4,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020037",
+     "name": "AI/클라우드 온캠퍼스 인턴십",
+     "year": 4,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V022009",
+     "name": "인공지능",
+     "year": 4,
+     "term": 2,
+     "category": "전필",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    }
+   ],
+   "before": null,
+   "by_curriculum": [
+    {
+     "code": "CTE0001",
+     "name": "컴퓨터프로그래밍",
+     "year": 1,
+     "term": 1,
+     "must": true
+    },
+    {
+     "code": "M020026",
+     "name": "AI를 이용한 주식가치평가",
+     "year": 1,
+     "term": 1,
+     "must": false
+    },
+    {
+     "code": "M020046",
+     "name": "오픈소스 AI·SW 융합 프로젝트",
+     "year": 1,
+     "term": 2,
+     "must": false
+    },
+    {
+     "code": "V020004",
+     "name": "프로그래밍랩",
+     "year": 1,
+     "term": 2,
+     "must": false
+    },
+    {
+     "code": "V020001",
+     "name": "객체지향언어1",
+     "year": 2,
+     "term": 1,
+     "must": false
+    },
+    {
+     "code": "V020002",
+     "name": "자료구조",
+     "year": 2,
+     "term": 1,
+     "must": false
+    },
+    {
+     "code": "V020003",
+     "name": "컴퓨터구조",
+     "year": 2,
+     "term": 1,
+     "must": false
+    },
+    {
+     "code": "V022006",
+     "name": "빅데이터기초",
+     "year": 2,
+     "term": 2,
+     "must": true
+    },
+    {
+     "code": "V022003",
+     "name": "데이터마이닝",
+     "year": 3,
+     "term": 1,
+     "must": true
+    },
+    {
+     "code": "V022004",
+     "name": "데이터베이스설계",
+     "year": 3,
+     "term": 2,
+     "must": true
+    },
+    {
+     "code": "V022005",
+     "name": "빅데이터프로그래밍",
+     "year": 4,
+     "term": 1,
+     "must": true
+    },
+    {
+     "code": "V022008",
+     "name": "빅데이터 캡스톤디자인",
+     "year": 4,
+     "term": 1,
+     "must": true
+    },
+    {
+     "code": "V022009",
+     "name": "인공지능",
+     "year": 4,
+     "term": 2,
+     "must": true
+    }
+   ]
+  },
+  "GET /admin/curriculum/eng-4896?cohort=2027": {
+   "unit": {
+    "id": "eng-4896",
+    "name": "빅데이터트랙",
+    "college": "IT공과대학"
+   },
+   "cohort": 2027,
+   "cohorts": [
+    2027,
+    2026,
+    2025,
+    2024,
+    2023,
+    2022,
+    2021
+   ],
+   "items": [],
+   "version": 0,
+   "courses": [
+    {
+     "code": "M020026",
+     "name": "AI를 이용한 주식가치평가",
+     "year": 1,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "CTE0001",
+     "name": "컴퓨터프로그래밍",
+     "year": 1,
+     "term": 1,
+     "category": "전기",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "M020046",
+     "name": "오픈소스 AI·SW 융합 프로젝트",
+     "year": 1,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020004",
+     "name": "프로그래밍랩",
+     "year": 1,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020001",
+     "name": "객체지향언어1",
+     "year": 2,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020002",
+     "name": "자료구조",
+     "year": 2,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020003",
+     "name": "컴퓨터구조",
+     "year": 2,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020005",
+     "name": "프로그래밍언어론",
+     "year": 2,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020006",
+     "name": "확률및통계",
+     "year": 2,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020007",
+     "name": "객체지향언어2",
+     "year": 2,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020008",
+     "name": "데이터통신",
+     "year": 2,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020009",
+     "name": "선형대수",
+     "year": 2,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020010",
+     "name": "알고리즘",
+     "year": 2,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020011",
+     "name": "오픈소스소프트웨어",
+     "year": 2,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V022006",
+     "name": "빅데이터기초",
+     "year": 2,
+     "term": 2,
+     "category": "전필",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V024003",
+     "name": "웹프로그래밍",
+     "year": 2,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020012",
+     "name": "데이터베이스",
+     "year": 3,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020013",
+     "name": "소프트웨어공학",
+     "year": 3,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020014",
+     "name": "운영체제",
+     "year": 3,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020015",
+     "name": "컴퓨터그래픽스",
+     "year": 3,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V021004",
+     "name": "안드로이드프로그래밍",
+     "year": 3,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V022003",
+     "name": "데이터마이닝",
+     "year": 3,
+     "term": 1,
+     "category": "전필",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V023004",
+     "name": "영상처리",
+     "year": 3,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020016",
+     "name": "시스템프로그래밍",
+     "year": 3,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020017",
+     "name": "네트워크프로그래밍",
+     "year": 3,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020018",
+     "name": "설계패턴",
+     "year": 3,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020019",
+     "name": "컴퓨터비젼",
+     "year": 3,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020038",
+     "name": "기업연계 SW캡스톤디자인",
+     "year": 3,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V022004",
+     "name": "데이터베이스설계",
+     "year": 3,
+     "term": 2,
+     "category": "전필",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020020",
+     "name": "정보보안",
+     "year": 4,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020021",
+     "name": "고급시스템프로그래밍",
+     "year": 4,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020022",
+     "name": "컴파일러",
+     "year": 4,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020024",
+     "name": "SW 통합구현(IPP)",
+     "year": 4,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020026",
+     "name": "SW설계 및 테스트(IPP)",
+     "year": 4,
+     "term": 1,
+     "category": "전필",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020028",
+     "name": "취창업 세미나",
+     "year": 4,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020039",
+     "name": "서버구현 및 화면설계(IPP)",
+     "year": 4,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V022005",
+     "name": "빅데이터프로그래밍",
+     "year": 4,
+     "term": 1,
+     "category": "전필",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V022008",
+     "name": "빅데이터 캡스톤디자인",
+     "year": 4,
+     "term": 1,
+     "category": "전필",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020023",
+     "name": "융합캡스톤디자인",
+     "year": 4,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020027",
+     "name": "데이터베이스 시스템 구현(IPP)",
+     "year": 4,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020035",
+     "name": "SW온캠퍼스인턴십",
+     "year": 4,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020036",
+     "name": "XR 온캠퍼스 인턴십",
+     "year": 4,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020037",
+     "name": "AI/클라우드 온캠퍼스 인턴십",
+     "year": 4,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V022009",
+     "name": "인공지능",
+     "year": 4,
+     "term": 2,
+     "category": "전필",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    }
+   ],
+   "before": {
+    "cohort": 2026,
+    "items": [
+     {
+      "code": "CTE0001",
+      "must": true,
+      "name": "컴퓨터프로그래밍",
+      "term": 1,
+      "year": 1
+     },
+     {
+      "code": "M020026",
+      "must": false,
+      "name": "AI를 이용한 주식가치평가",
+      "term": 1,
+      "year": 1
+     },
+     {
+      "code": "M020046",
+      "must": false,
+      "name": "오픈소스 AI·SW 융합 프로젝트",
+      "term": 2,
+      "year": 1
+     },
+     {
+      "code": "V020004",
+      "must": false,
+      "name": "프로그래밍랩",
+      "term": 2,
+      "year": 1
+     },
+     {
+      "code": "V020001",
+      "must": false,
+      "name": "객체지향언어1",
+      "term": 1,
+      "year": 2
+     },
+     {
+      "code": "V020002",
+      "must": false,
+      "name": "자료구조",
+      "term": 1,
+      "year": 2
+     },
+     {
+      "code": "V020003",
+      "must": false,
+      "name": "컴퓨터구조",
+      "term": 1,
+      "year": 2
+     },
+     {
+      "code": "V022006",
+      "must": true,
+      "name": "빅데이터기초",
+      "term": 2,
+      "year": 2
+     },
+     {
+      "code": "V022003",
+      "must": true,
+      "name": "데이터마이닝",
+      "term": 1,
+      "year": 3
+     },
+     {
+      "code": "V022004",
+      "must": true,
+      "name": "데이터베이스설계",
+      "term": 2,
+      "year": 3
+     },
+     {
+      "code": "V022005",
+      "must": true,
+      "name": "빅데이터프로그래밍",
+      "term": 1,
+      "year": 4
+     },
+     {
+      "code": "V022008",
+      "must": true,
+      "name": "빅데이터 캡스톤디자인",
+      "term": 1,
+      "year": 4
+     }
+    ]
+   },
+   "by_curriculum": [
+    {
+     "code": "CTE0001",
+     "name": "컴퓨터프로그래밍",
+     "year": 1,
+     "term": 1,
+     "must": true
+    },
+    {
+     "code": "M020026",
+     "name": "AI를 이용한 주식가치평가",
+     "year": 1,
+     "term": 1,
+     "must": false
+    },
+    {
+     "code": "M020046",
+     "name": "오픈소스 AI·SW 융합 프로젝트",
+     "year": 1,
+     "term": 2,
+     "must": false
+    },
+    {
+     "code": "V020004",
+     "name": "프로그래밍랩",
+     "year": 1,
+     "term": 2,
+     "must": false
+    },
+    {
+     "code": "V020001",
+     "name": "객체지향언어1",
+     "year": 2,
+     "term": 1,
+     "must": false
+    },
+    {
+     "code": "V020002",
+     "name": "자료구조",
+     "year": 2,
+     "term": 1,
+     "must": false
+    },
+    {
+     "code": "V020003",
+     "name": "컴퓨터구조",
+     "year": 2,
+     "term": 1,
+     "must": false
+    },
+    {
+     "code": "V022006",
+     "name": "빅데이터기초",
+     "year": 2,
+     "term": 2,
+     "must": true
+    },
+    {
+     "code": "V022003",
+     "name": "데이터마이닝",
+     "year": 3,
+     "term": 1,
+     "must": true
+    },
+    {
+     "code": "V022004",
+     "name": "데이터베이스설계",
+     "year": 3,
+     "term": 2,
+     "must": true
+    },
+    {
+     "code": "V022005",
+     "name": "빅데이터프로그래밍",
+     "year": 4,
+     "term": 1,
+     "must": true
+    },
+    {
+     "code": "V022008",
+     "name": "빅데이터 캡스톤디자인",
+     "year": 4,
+     "term": 1,
+     "must": true
+    },
+    {
+     "code": "V022009",
+     "name": "인공지능",
+     "year": 4,
+     "term": 2,
+     "must": true
+    }
+   ]
+  },
+  "GET /admin/curriculum/eng-4896/history?cohort=2026": {
+   "items": [
+    {
+     "id": 2,
+     "key": "eng-4896:2026",
+     "at": "2026-12-21T08:21:14.728172+00:00",
+     "admin": "학사운영팀",
+     "changes": [
+      {
+       "name": "인공지능",
+       "note": "뺌"
+      }
+     ],
+     "current": true
+    },
+    {
+     "id": 1,
+     "key": "eng-4896:2026",
+     "at": "2026-12-21T08:21:14.718151+00:00",
+     "admin": "학사운영팀",
+     "changes": [
+      {
+       "name": "추천 과목",
+       "note": "13과목 넣음"
+      }
+     ],
+     "current": false
+    }
+   ]
+  },
+  "GET /admin/demand?division=%EC%BB%B4%ED%93%A8%ED%84%B0%EA%B3%B5%ED%95%99%EB%B6%80": {
+   "terms": [
+    {
+     "term": "2027-1",
+     "label": "2027년 1학기"
+    },
+    {
+     "term": "2026-2",
+     "label": "2026년 2학기"
+    },
+    {
+     "term": "2026-1",
+     "label": "2026년 1학기"
+    }
+   ],
+   "term": "2027-1",
+   "colleges": [
+    {
+     "name": "크리에이티브인문예술대학",
+     "divisions": [
+      {
+       "name": "크리에이티브인문학부",
+       "units": [
+        {
+         "id": "hmnart-5579",
+         "name": "영미언어정보트랙"
+        },
+        {
+         "id": "hmnart-5586",
+         "name": "한국어교육트랙"
+        },
+        {
+         "id": "hmnart-5615",
+         "name": "지식정보문화트랙"
+        },
+        {
+         "id": "hmnart-5622",
+         "name": "디지털인문정보학트랙"
+        },
+        {
+         "id": "hmnart-5629",
+         "name": "역사문화큐레이션트랙"
+        },
+        {
+         "id": "hmnart-5636",
+         "name": "역사콘텐츠트랙"
+        },
+        {
+         "id": "hmnart-5643",
+         "name": "영미문화콘텐츠트랙"
+        }
+       ]
+      },
+      {
+       "name": "예술학부",
+       "units": [
+        {
+         "id": "hmnart-5650",
+         "name": "동양화전공"
+        },
+        {
+         "id": "hmnart-5657",
+         "name": "서양화전공"
+        },
+        {
+         "id": "hmnart-5664",
+         "name": "한국무용전공"
+        },
+        {
+         "id": "hmnart-5671",
+         "name": "현대무용전공"
+        },
+        {
+         "id": "hmnart-5678",
+         "name": "발레전공"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "미래융합사회과학대학",
+     "divisions": [
+      {
+       "name": "사회과학부",
+       "units": [
+        {
+         "id": "sclscn-5262",
+         "name": "국제무역트랙"
+        },
+        {
+         "id": "sclscn-5269",
+         "name": "글로벌비즈니스트랙"
+        },
+        {
+         "id": "sclscn-5276",
+         "name": "기업ㆍ경제분석트랙"
+        },
+        {
+         "id": "sclscn-5283",
+         "name": "경제금융투자트랙"
+        },
+        {
+         "id": "sclscn-5297",
+         "name": "공공행정트랙"
+        },
+        {
+         "id": "sclscn-5305",
+         "name": "법&정책트랙"
+        },
+        {
+         "id": "sclscn-5315",
+         "name": "부동산트랙"
+        },
+        {
+         "id": "sclscn-5323",
+         "name": "스마트도시ㆍ교통계획트랙"
+        },
+        {
+         "id": "sclscn-5330",
+         "name": "기업경영트랙"
+        },
+        {
+         "id": "sclscn-5338",
+         "name": "비즈니스애널리틱스트랙"
+        },
+        {
+         "id": "sclscn-5346",
+         "name": "회계ㆍ재무경영트랙"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "디자인대학",
+     "divisions": [
+      {
+       "name": "글로벌패션산업학부",
+       "units": [
+        {
+         "id": "design-5105",
+         "name": "패션마케팅트랙"
+        },
+        {
+         "id": "design-5112",
+         "name": "패션디자인트랙"
+        },
+        {
+         "id": "design-5119",
+         "name": "패션크리에이티브디렉션트랙"
+        }
+       ]
+      },
+      {
+       "name": "ICT디자인학부",
+       "units": [
+        {
+         "id": "design-5126",
+         "name": "미디어디자인트랙"
+        },
+        {
+         "id": "design-5133",
+         "name": "영상ㆍ애니메이션디자인트랙"
+        },
+        {
+         "id": "design-5147",
+         "name": "시각디자인트랙"
+        },
+        {
+         "id": "design-5154",
+         "name": "VMDㆍ전시디자인트랙"
+        },
+        {
+         "id": "design-5161",
+         "name": "인테리어디자인트랙"
+        },
+        {
+         "id": "design-5168",
+         "name": "게임그래픽디자인트랙"
+        },
+        {
+         "id": "design-5175",
+         "name": "UX/UI디자인트랙"
+        }
+       ]
+      },
+      {
+       "name": "뷰티디자인매니지먼트학과",
+       "units": [
+        {
+         "id": "design-5182",
+         "name": "뷰티디자인매니지먼트학과"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "IT공과대학",
+     "divisions": [
+      {
+       "name": "컴퓨터공학부",
+       "units": [
+        {
+         "id": "eng-4889",
+         "name": "모바일소프트웨어트랙"
+        },
+        {
+         "id": "eng-4896",
+         "name": "빅데이터트랙"
+        },
+        {
+         "id": "eng-4903",
+         "name": "디지털콘텐츠ㆍ가상현실트랙"
+        },
+        {
+         "id": "eng-4910",
+         "name": "웹공학트랙"
+        }
+       ]
+      },
+      {
+       "name": "기계전자공학부",
+       "units": [
+        {
+         "id": "eng-4917",
+         "name": "전자트랙"
+        },
+        {
+         "id": "eng-4924",
+         "name": "시스템반도체트랙"
+        },
+        {
+         "id": "eng-4931",
+         "name": "기계시스템디자인트랙"
+        },
+        {
+         "id": "eng-4938",
+         "name": "AI로봇융합트랙"
+        }
+       ]
+      },
+      {
+       "name": "산업시스템공학부",
+       "units": [
+        {
+         "id": "eng-4994",
+         "name": "산업공학트랙"
+        },
+        {
+         "id": "eng-5022",
+         "name": "응용산업데이터공학트랙"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "창의융합대학",
+     "divisions": [
+      {
+       "name": "창의융합대학",
+       "units": [
+        {
+         "id": "crecon-2770",
+         "name": "문학문화콘텐츠학과"
+        },
+        {
+         "id": "crecon-2779",
+         "name": "AI응용학과"
+        },
+        {
+         "id": "crecon-2789",
+         "name": "융합보안학과"
+        },
+        {
+         "id": "crecon-2798",
+         "name": "미래모빌리티학과"
+        },
+        {
+         "id": "crecon-7500",
+         "name": "창업트랙"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "division": "컴퓨터공학부",
+   "unit": null,
+   "released": true,
+   "opened": [
+    {
+     "code": "V020013",
+     "name": "소프트웨어공학",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 3,
+         "end": 630,
+         "place": "공학관109",
+         "start": 540
+        }
+       ],
+       "count": 15
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 0,
+         "end": 870,
+         "place": "공학관110",
+         "start": 780
+        }
+       ],
+       "count": 5
+      }
+     ],
+     "category": "전선",
+     "picked": 20,
+     "per_section": 10,
+     "planned": 25,
+     "years": [
+      {
+       "year": 2,
+       "count": 20
+      }
+     ]
+    },
+    {
+     "code": "V021005",
+     "name": "Ios프로그래밍",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 1,
+         "end": 750,
+         "place": "공학관122",
+         "start": 660
+        }
+       ],
+       "count": 12
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 2,
+         "end": 870,
+         "place": "공학관122",
+         "start": 780
+        }
+       ],
+       "count": 5
+      }
+     ],
+     "category": "전필",
+     "picked": 17,
+     "per_section": 8,
+     "planned": 20,
+     "years": [
+      {
+       "year": 3,
+       "count": 17
+      }
+     ]
+    },
+    {
+     "code": "V022003",
+     "name": "데이터마이닝",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 2,
+         "end": 630,
+         "place": "공학관113",
+         "start": 540
+        }
+       ],
+       "count": 12
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 4,
+         "end": 870,
+         "place": "공학관114",
+         "start": 780
+        }
+       ],
+       "count": 4
+      }
+     ],
+     "category": "전필·전선",
+     "picked": 16,
+     "per_section": 8,
+     "planned": 21,
+     "years": [
+      {
+       "year": 2,
+       "count": 15
+      },
+      {
+       "year": 3,
+       "count": 1
+      }
+     ]
+    },
+    {
+     "code": "V022005",
+     "name": "빅데이터프로그래밍",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 1,
+         "end": 750,
+         "place": "공학관122",
+         "start": 660
+        }
+       ],
+       "count": 9
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 2,
+         "end": 870,
+         "place": "공학관122",
+         "start": 780
+        }
+       ],
+       "count": 5
+      }
+     ],
+     "category": "전필",
+     "picked": 14,
+     "per_section": 7,
+     "planned": 17,
+     "years": [
+      {
+       "year": 3,
+       "count": 14
+      }
+     ]
+    },
+    {
+     "code": "V022008",
+     "name": "빅데이터 캡스톤디자인",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 2,
+         "end": 870,
+         "place": "공학관123",
+         "start": 780
+        }
+       ],
+       "count": 11
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 3,
+         "end": 990,
+         "place": "공학관123",
+         "start": 900
+        }
+       ],
+       "count": 5
+      },
+      {
+       "section": "C",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 4,
+         "end": 630,
+         "place": "공학관123",
+         "start": 540
+        }
+       ],
+       "count": 1
+      }
+     ],
+     "category": "전필",
+     "picked": 17,
+     "per_section": 6,
+     "planned": 17,
+     "years": [
+      {
+       "year": 3,
+       "count": 17
+      }
+     ]
+    },
+    {
+     "code": "V020012",
+     "name": "데이터베이스",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 2,
+         "end": 990,
+         "place": "공학관108",
+         "start": 900
+        }
+       ],
+       "count": 10
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 3,
+         "end": 630,
+         "place": "공학관108",
+         "start": 540
+        }
+       ],
+       "count": 6
+      },
+      {
+       "section": "C",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 4,
+         "end": 750,
+         "place": "공학관108",
+         "start": 660
+        }
+       ],
+       "count": 3
+      },
+      {
+       "section": "N",
+       "day_night": "야",
+       "times": [
+        {
+         "day": 0,
+         "end": 1220,
+         "place": "공학관108",
+         "start": 1080
+        }
+       ],
+       "count": 2
+      }
+     ],
+     "category": "전선",
+     "picked": 21,
+     "per_section": 5,
+     "planned": 25,
+     "years": [
+      {
+       "year": 2,
+       "count": 21
+      }
+     ]
+    },
+    {
+     "code": "V021008",
+     "name": "모바일 캡스톤디자인",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 2,
+         "end": 870,
+         "place": "공학관123",
+         "start": 780
+        }
+       ],
+       "count": 11
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 3,
+         "end": 990,
+         "place": "공학관123",
+         "start": 900
+        }
+       ],
+       "count": 3
+      },
+      {
+       "section": "C",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 4,
+         "end": 630,
+         "place": "공학관123",
+         "start": 540
+        }
+       ],
+       "count": 1
+      }
+     ],
+     "category": "전필",
+     "picked": 15,
+     "per_section": 5,
+     "planned": 20,
+     "years": [
+      {
+       "year": 3,
+       "count": 15
+      }
+     ]
+    },
+    {
+     "code": "V020014",
+     "name": "운영체제",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 4,
+         "end": 750,
+         "place": "공학관110",
+         "start": 660
+        }
+       ],
+       "count": 7
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 0,
+         "end": 870,
+         "place": "공학관110",
+         "start": 780
+        }
+       ],
+       "count": 5
+      },
+      {
+       "section": "C",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 2,
+         "end": 630,
+         "place": "공학관111",
+         "start": 540
+        }
+       ],
+       "count": 2
+      }
+     ],
+     "category": "전선",
+     "picked": 14,
+     "per_section": 5,
+     "planned": 21,
+     "years": [
+      {
+       "year": 2,
+       "count": 14
+      }
+     ]
+    },
+    {
+     "code": "V024006",
+     "name": "웹프레임워크2",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 2,
+         "end": 870,
+         "place": "공학관123",
+         "start": 780
+        }
+       ],
+       "count": 8
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 3,
+         "end": 990,
+         "place": "공학관123",
+         "start": 900
+        }
+       ],
+       "count": 4
+      },
+      {
+       "section": "C",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 4,
+         "end": 630,
+         "place": "공학관123",
+         "start": 540
+        }
+       ],
+       "count": 2
+      }
+     ],
+     "category": "전필",
+     "picked": 14,
+     "per_section": 5,
+     "planned": 17,
+     "years": [
+      {
+       "year": 3,
+       "count": 14
+      }
+     ]
+    },
+    {
+     "code": "V020020",
+     "name": "정보보안",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 4,
+         "end": 870,
+         "place": "공학관115",
+         "start": 780
+        }
+       ],
+       "count": 10
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 0,
+         "end": 990,
+         "place": "공학관115",
+         "start": 900
+        }
+       ],
+       "count": 3
+      },
+      {
+       "section": "C",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 1,
+         "end": 630,
+         "place": "공학관115",
+         "start": 540
+        }
+       ],
+       "count": 2
+      },
+      {
+       "section": "N",
+       "day_night": "야",
+       "times": [
+        {
+         "day": 3,
+         "end": 1220,
+         "place": "공학관116",
+         "start": 1080
+        }
+       ],
+       "count": 1
+      }
+     ],
+     "category": "전선",
+     "picked": 16,
+     "per_section": 4,
+     "planned": 17,
+     "years": [
+      {
+       "year": 3,
+       "count": 16
+      }
+     ]
+    },
+    {
+     "code": "V020015",
+     "name": "컴퓨터그래픽스",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 0,
+         "end": 870,
+         "place": "공학관111",
+         "start": 780
+        }
+       ],
+       "count": 5
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 1,
+         "end": 990,
+         "place": "공학관111",
+         "start": 900
+        }
+       ],
+       "count": 6
+      },
+      {
+       "section": "C",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 2,
+         "end": 630,
+         "place": "공학관111",
+         "start": 540
+        }
+       ],
+       "count": 2
+      },
+      {
+       "section": "N",
+       "day_night": "야",
+       "times": [
+        {
+         "day": 4,
+         "end": 1220,
+         "place": "공학관112",
+         "start": 1080
+        }
+       ],
+       "count": 2
+      }
+     ],
+     "category": "전선",
+     "picked": 15,
+     "per_section": 4,
+     "planned": 18,
+     "years": [
+      {
+       "year": 2,
+       "count": 15
+      }
+     ]
+    },
+    {
+     "code": "V024008",
+     "name": "웹공학 캡스톤디자인",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 3,
+         "end": 990,
+         "place": "공학관124",
+         "start": 900
+        }
+       ],
+       "count": 9
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 4,
+         "end": 630,
+         "place": "공학관124",
+         "start": 540
+        }
+       ],
+       "count": 2
+      },
+      {
+       "section": "C",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 0,
+         "end": 750,
+         "place": "공학관124",
+         "start": 660
+        }
+       ],
+       "count": 3
+      },
+      {
+       "section": "N",
+       "day_night": "야",
+       "times": [
+        {
+         "day": 1,
+         "end": 1220,
+         "place": "공학관124",
+         "start": 1080
+        }
+       ],
+       "count": 0
+      }
+     ],
+     "category": "전필",
+     "picked": 14,
+     "per_section": 4,
+     "planned": 17,
+     "years": [
+      {
+       "year": 3,
+       "count": 14
+      }
+     ]
+    },
+    {
+     "code": "V021004",
+     "name": "안드로이드프로그래밍",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 1,
+         "end": 990,
+         "place": "공학관112",
+         "start": 900
+        }
+       ],
+       "count": 6
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 2,
+         "end": 630,
+         "place": "공학관112",
+         "start": 540
+        }
+       ],
+       "count": 6
+      },
+      {
+       "section": "C",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 3,
+         "end": 750,
+         "place": "공학관112",
+         "start": 660
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "N",
+       "day_night": "야",
+       "times": [
+        {
+         "day": 4,
+         "end": 1220,
+         "place": "공학관112",
+         "start": 1080
+        }
+       ],
+       "count": 1
+      }
+     ],
+     "category": "전필·전선",
+     "picked": 13,
+     "per_section": 3,
+     "planned": 15,
+     "years": [
+      {
+       "year": 2,
+       "count": 13
+      }
+     ]
+    },
+    {
+     "code": "V023006",
+     "name": "디지털콘텐츠기획및제작",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 1,
+         "end": 750,
+         "place": "공학관122",
+         "start": 660
+        }
+       ],
+       "count": 6
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 2,
+         "end": 870,
+         "place": "공학관122",
+         "start": 780
+        }
+       ],
+       "count": 0
+      }
+     ],
+     "category": "전필",
+     "picked": 6,
+     "per_section": 3,
+     "planned": 6,
+     "years": [
+      {
+       "year": 3,
+       "count": 6
+      }
+     ]
+    },
+    {
+     "code": "V024004",
+     "name": "웹서버프로그래밍",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 3,
+         "end": 750,
+         "place": "공학관114",
+         "start": 660
+        }
+       ],
+       "count": 4
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 4,
+         "end": 870,
+         "place": "공학관114",
+         "start": 780
+        }
+       ],
+       "count": 2
+      },
+      {
+       "section": "C",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 1,
+         "end": 630,
+         "place": "공학관115",
+         "start": 540
+        }
+       ],
+       "count": 2
+      }
+     ],
+     "category": "전필·전선",
+     "picked": 8,
+     "per_section": 3,
+     "planned": 10,
+     "years": [
+      {
+       "year": 2,
+       "count": 8
+      }
+     ]
+    },
+    {
+     "code": "V020021",
+     "name": "고급시스템프로그래밍",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 0,
+         "end": 990,
+         "place": "공학관116",
+         "start": 900
+        }
+       ],
+       "count": 5
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 1,
+         "end": 630,
+         "place": "공학관116",
+         "start": 540
+        }
+       ],
+       "count": 1
+      },
+      {
+       "section": "C",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 2,
+         "end": 750,
+         "place": "공학관116",
+         "start": 660
+        }
+       ],
+       "count": 1
+      },
+      {
+       "section": "N",
+       "day_night": "야",
+       "times": [
+        {
+         "day": 3,
+         "end": 1220,
+         "place": "공학관116",
+         "start": 1080
+        }
+       ],
+       "count": 1
+      }
+     ],
+     "category": "전선",
+     "picked": 8,
+     "per_section": 2,
+     "planned": 10,
+     "years": [
+      {
+       "year": 3,
+       "count": 8
+      }
+     ]
+    },
+    {
+     "code": "M020026",
+     "name": "AI를 이용한 주식가치평가",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 0,
+         "end": 630,
+         "place": "공학관101",
+         "start": 540
+        }
+       ],
+       "count": 2
+      }
+     ],
+     "category": "전선",
+     "picked": 2,
+     "per_section": 2,
+     "planned": 2,
+     "years": [
+      {
+       "year": 3,
+       "count": 2
+      }
+     ]
+    },
+    {
+     "code": "CTE0001",
+     "name": "컴퓨터프로그래밍",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 1,
+         "end": 750,
+         "place": "공학관102",
+         "start": 660
+        }
+       ],
+       "count": 2
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 2,
+         "end": 870,
+         "place": "공학관102",
+         "start": 780
+        }
+       ],
+       "count": 1
+      }
+     ],
+     "category": "전기",
+     "picked": 3,
+     "per_section": 2,
+     "planned": 4,
+     "years": [
+      {
+       "year": 2,
+       "count": 2
+      },
+      {
+       "year": 3,
+       "count": 1
+      }
+     ]
+    },
+    {
+     "code": "V023009",
+     "name": "XR 프로그래밍",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 3,
+         "end": 750,
+         "place": "공학관114",
+         "start": 660
+        }
+       ],
+       "count": 2
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 4,
+         "end": 870,
+         "place": "공학관114",
+         "start": 780
+        }
+       ],
+       "count": 0
+      }
+     ],
+     "category": "전필",
+     "picked": 2,
+     "per_section": 1,
+     "planned": 2,
+     "years": [
+      {
+       "year": 2,
+       "count": 2
+      }
+     ]
+    },
+    {
+     "code": "V023004",
+     "name": "영상처리",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 3,
+         "end": 750,
+         "place": "공학관114",
+         "start": 660
+        }
+       ],
+       "count": 1
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 4,
+         "end": 870,
+         "place": "공학관114",
+         "start": 780
+        }
+       ],
+       "count": 0
+      }
+     ],
+     "category": "전필·전선",
+     "picked": 1,
+     "per_section": 0,
+     "planned": 2,
+     "years": [
+      {
+       "year": 2,
+       "count": 1
+      }
+     ]
+    },
+    {
+     "code": "V020022",
+     "name": "컴파일러",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 1,
+         "end": 630,
+         "place": "공학관117",
+         "start": 540
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 3,
+         "end": 870,
+         "place": "공학관118",
+         "start": 780
+        }
+       ],
+       "count": 1
+      }
+     ],
+     "category": "전선",
+     "picked": 1,
+     "per_section": 0,
+     "planned": 1,
+     "years": [
+      {
+       "year": 3,
+       "count": 1
+      }
+     ]
+    },
+    {
+     "code": "V023008",
+     "name": "디지털콘텐츠·가상현실 캡스톤디자인",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 2,
+         "end": 870,
+         "place": "공학관123",
+         "start": 780
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 3,
+         "end": 990,
+         "place": "공학관123",
+         "start": 900
+        }
+       ],
+       "count": 1
+      },
+      {
+       "section": "C",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 4,
+         "end": 630,
+         "place": "공학관123",
+         "start": 540
+        }
+       ],
+       "count": 0
+      }
+     ],
+     "category": "전필",
+     "picked": 1,
+     "per_section": 0,
+     "planned": 2,
+     "years": [
+      {
+       "year": 3,
+       "count": 1
+      }
+     ]
+    },
+    {
+     "code": "CTE0002",
+     "name": "웹프로그래밍기초",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 1,
+         "end": 750,
+         "place": "공학관102",
+         "start": 660
+        }
+       ],
+       "count": 1
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 2,
+         "end": 870,
+         "place": "공학관102",
+         "start": 780
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "C",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 4,
+         "end": 630,
+         "place": "공학관103",
+         "start": 540
+        }
+       ],
+       "count": 0
+      }
+     ],
+     "category": "전기",
+     "picked": 1,
+     "per_section": 0,
+     "planned": 1,
+     "years": [
+      {
+       "year": 3,
+       "count": 1
+      }
+     ]
+    },
+    {
+     "code": "V020024",
+     "name": "SW 통합구현(IPP)",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 2,
+         "end": 750,
+         "place": "공학관118",
+         "start": 660
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 3,
+         "end": 870,
+         "place": "공학관118",
+         "start": 780
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "C",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 0,
+         "end": 630,
+         "place": "공학관119",
+         "start": 540
+        }
+       ],
+       "count": 0
+      }
+     ],
+     "category": "전선",
+     "picked": 0,
+     "per_section": 0,
+     "planned": 0,
+     "years": []
+    },
+    {
+     "code": "V020026",
+     "name": "SW설계 및 테스트(IPP)",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 3,
+         "end": 870,
+         "place": "공학관119",
+         "start": 780
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 4,
+         "end": 990,
+         "place": "공학관119",
+         "start": 900
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "C",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 0,
+         "end": 630,
+         "place": "공학관119",
+         "start": 540
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "N",
+       "day_night": "야",
+       "times": [
+        {
+         "day": 2,
+         "end": 1220,
+         "place": "공학관120",
+         "start": 1080
+        }
+       ],
+       "count": 0
+      }
+     ],
+     "category": "전필",
+     "picked": 0,
+     "per_section": 0,
+     "planned": 0,
+     "years": []
+    },
+    {
+     "code": "M020005",
+     "name": "가상현실 애니메이션 캡스톤디자인",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 0,
+         "end": 630,
+         "place": "공학관101",
+         "start": 540
+        }
+       ],
+       "count": 0
+      }
+     ],
+     "category": "전선",
+     "picked": 0,
+     "per_section": 0,
+     "planned": 0,
+     "years": []
+    },
+    {
+     "code": "V020001",
+     "name": "객체지향언어1",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 2,
+         "end": 870,
+         "place": "공학관103",
+         "start": 780
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 3,
+         "end": 990,
+         "place": "공학관103",
+         "start": 900
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "C",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 4,
+         "end": 630,
+         "place": "공학관103",
+         "start": 540
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "N",
+       "day_night": "야",
+       "times": [
+        {
+         "day": 1,
+         "end": 1220,
+         "place": "공학관104",
+         "start": 1080
+        }
+       ],
+       "count": 0
+      }
+     ],
+     "category": "전선",
+     "picked": 0,
+     "per_section": 0,
+     "planned": 0,
+     "years": []
+    },
+    {
+     "code": "M020040",
+     "name": "논리적 사고와 프로그래밍",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 1,
+         "end": 750,
+         "place": "공학관102",
+         "start": 660
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 2,
+         "end": 870,
+         "place": "공학관102",
+         "start": 780
+        }
+       ],
+       "count": 0
+      }
+     ],
+     "category": "전선",
+     "picked": 0,
+     "per_section": 0,
+     "planned": 0,
+     "years": []
+    },
+    {
+     "code": "V020039",
+     "name": "서버구현 및 화면설계(IPP)",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 0,
+         "end": 630,
+         "place": "공학관121",
+         "start": 540
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 2,
+         "end": 870,
+         "place": "공학관122",
+         "start": 780
+        }
+       ],
+       "count": 0
+      }
+     ],
+     "category": "전선",
+     "picked": 0,
+     "per_section": 0,
+     "planned": 0,
+     "years": []
+    },
+    {
+     "code": "V020002",
+     "name": "자료구조",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 3,
+         "end": 990,
+         "place": "공학관104",
+         "start": 900
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 4,
+         "end": 630,
+         "place": "공학관104",
+         "start": 540
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "C",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 0,
+         "end": 750,
+         "place": "공학관104",
+         "start": 660
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "N",
+       "day_night": "야",
+       "times": [
+        {
+         "day": 1,
+         "end": 1220,
+         "place": "공학관104",
+         "start": 1080
+        }
+       ],
+       "count": 0
+      }
+     ],
+     "category": "전선",
+     "picked": 0,
+     "per_section": 0,
+     "planned": 0,
+     "years": []
+    },
+    {
+     "code": "V020028",
+     "name": "취창업 세미나",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 4,
+         "end": 990,
+         "place": "공학관120",
+         "start": 900
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 0,
+         "end": 630,
+         "place": "공학관120",
+         "start": 540
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "C",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 1,
+         "end": 750,
+         "place": "공학관120",
+         "start": 660
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "N",
+       "day_night": "야",
+       "times": [
+        {
+         "day": 2,
+         "end": 1220,
+         "place": "공학관120",
+         "start": 1080
+        }
+       ],
+       "count": 0
+      }
+     ],
+     "category": "전선",
+     "picked": 0,
+     "per_section": 0,
+     "planned": 0,
+     "years": []
+    },
+    {
+     "code": "V020003",
+     "name": "컴퓨터구조",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 4,
+         "end": 630,
+         "place": "공학관105",
+         "start": 540
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 1,
+         "end": 870,
+         "place": "공학관106",
+         "start": 780
+        }
+       ],
+       "count": 0
+      }
+     ],
+     "category": "전선",
+     "picked": 0,
+     "per_section": 0,
+     "planned": 0,
+     "years": []
+    },
+    {
+     "code": "V020005",
+     "name": "프로그래밍언어론",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 0,
+         "end": 750,
+         "place": "공학관106",
+         "start": 660
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 1,
+         "end": 870,
+         "place": "공학관106",
+         "start": 780
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "C",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 3,
+         "end": 630,
+         "place": "공학관107",
+         "start": 540
+        }
+       ],
+       "count": 0
+      }
+     ],
+     "category": "전선",
+     "picked": 0,
+     "per_section": 0,
+     "planned": 0,
+     "years": []
+    },
+    {
+     "code": "V020006",
+     "name": "확률및통계",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 1,
+         "end": 870,
+         "place": "공학관107",
+         "start": 780
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 2,
+         "end": 990,
+         "place": "공학관107",
+         "start": 900
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "C",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 3,
+         "end": 630,
+         "place": "공학관107",
+         "start": 540
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "N",
+       "day_night": "야",
+       "times": [
+        {
+         "day": 0,
+         "end": 1220,
+         "place": "공학관108",
+         "start": 1080
+        }
+       ],
+       "count": 0
+      }
+     ],
+     "category": "전선",
+     "picked": 0,
+     "per_section": 0,
+     "planned": 0,
+     "years": []
+    }
+   ],
+   "not_opened": [
+    {
+     "code": "V020004",
+     "name": "프로그래밍랩",
+     "credits": 3,
+     "year": 2,
+     "term": 1,
+     "category": "전선",
+     "planned": 0,
+     "years": []
+    }
+   ]
+  },
+  "GET /admin/stats/tracks?college=IT%EA%B3%B5%EA%B3%BC%EB%8C%80%ED%95%99": {
+   "colleges": [
+    {
+     "name": "크리에이티브인문예술대학",
+     "divisions": [
+      {
+       "name": "크리에이티브인문학부",
+       "units": [
+        {
+         "id": "hmnart-5579",
+         "name": "영미언어정보트랙"
+        },
+        {
+         "id": "hmnart-5586",
+         "name": "한국어교육트랙"
+        },
+        {
+         "id": "hmnart-5615",
+         "name": "지식정보문화트랙"
+        },
+        {
+         "id": "hmnart-5622",
+         "name": "디지털인문정보학트랙"
+        },
+        {
+         "id": "hmnart-5629",
+         "name": "역사문화큐레이션트랙"
+        },
+        {
+         "id": "hmnart-5636",
+         "name": "역사콘텐츠트랙"
+        },
+        {
+         "id": "hmnart-5643",
+         "name": "영미문화콘텐츠트랙"
+        }
+       ]
+      },
+      {
+       "name": "예술학부",
+       "units": [
+        {
+         "id": "hmnart-5650",
+         "name": "동양화전공"
+        },
+        {
+         "id": "hmnart-5657",
+         "name": "서양화전공"
+        },
+        {
+         "id": "hmnart-5664",
+         "name": "한국무용전공"
+        },
+        {
+         "id": "hmnart-5671",
+         "name": "현대무용전공"
+        },
+        {
+         "id": "hmnart-5678",
+         "name": "발레전공"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "미래융합사회과학대학",
+     "divisions": [
+      {
+       "name": "사회과학부",
+       "units": [
+        {
+         "id": "sclscn-5262",
+         "name": "국제무역트랙"
+        },
+        {
+         "id": "sclscn-5269",
+         "name": "글로벌비즈니스트랙"
+        },
+        {
+         "id": "sclscn-5276",
+         "name": "기업ㆍ경제분석트랙"
+        },
+        {
+         "id": "sclscn-5283",
+         "name": "경제금융투자트랙"
+        },
+        {
+         "id": "sclscn-5297",
+         "name": "공공행정트랙"
+        },
+        {
+         "id": "sclscn-5305",
+         "name": "법&정책트랙"
+        },
+        {
+         "id": "sclscn-5315",
+         "name": "부동산트랙"
+        },
+        {
+         "id": "sclscn-5323",
+         "name": "스마트도시ㆍ교통계획트랙"
+        },
+        {
+         "id": "sclscn-5330",
+         "name": "기업경영트랙"
+        },
+        {
+         "id": "sclscn-5338",
+         "name": "비즈니스애널리틱스트랙"
+        },
+        {
+         "id": "sclscn-5346",
+         "name": "회계ㆍ재무경영트랙"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "디자인대학",
+     "divisions": [
+      {
+       "name": "글로벌패션산업학부",
+       "units": [
+        {
+         "id": "design-5105",
+         "name": "패션마케팅트랙"
+        },
+        {
+         "id": "design-5112",
+         "name": "패션디자인트랙"
+        },
+        {
+         "id": "design-5119",
+         "name": "패션크리에이티브디렉션트랙"
+        }
+       ]
+      },
+      {
+       "name": "ICT디자인학부",
+       "units": [
+        {
+         "id": "design-5126",
+         "name": "미디어디자인트랙"
+        },
+        {
+         "id": "design-5133",
+         "name": "영상ㆍ애니메이션디자인트랙"
+        },
+        {
+         "id": "design-5147",
+         "name": "시각디자인트랙"
+        },
+        {
+         "id": "design-5154",
+         "name": "VMDㆍ전시디자인트랙"
+        },
+        {
+         "id": "design-5161",
+         "name": "인테리어디자인트랙"
+        },
+        {
+         "id": "design-5168",
+         "name": "게임그래픽디자인트랙"
+        },
+        {
+         "id": "design-5175",
+         "name": "UX/UI디자인트랙"
+        }
+       ]
+      },
+      {
+       "name": "뷰티디자인매니지먼트학과",
+       "units": [
+        {
+         "id": "design-5182",
+         "name": "뷰티디자인매니지먼트학과"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "IT공과대학",
+     "divisions": [
+      {
+       "name": "컴퓨터공학부",
+       "units": [
+        {
+         "id": "eng-4889",
+         "name": "모바일소프트웨어트랙"
+        },
+        {
+         "id": "eng-4896",
+         "name": "빅데이터트랙"
+        },
+        {
+         "id": "eng-4903",
+         "name": "디지털콘텐츠ㆍ가상현실트랙"
+        },
+        {
+         "id": "eng-4910",
+         "name": "웹공학트랙"
+        }
+       ]
+      },
+      {
+       "name": "기계전자공학부",
+       "units": [
+        {
+         "id": "eng-4917",
+         "name": "전자트랙"
+        },
+        {
+         "id": "eng-4924",
+         "name": "시스템반도체트랙"
+        },
+        {
+         "id": "eng-4931",
+         "name": "기계시스템디자인트랙"
+        },
+        {
+         "id": "eng-4938",
+         "name": "AI로봇융합트랙"
+        }
+       ]
+      },
+      {
+       "name": "산업시스템공학부",
+       "units": [
+        {
+         "id": "eng-4994",
+         "name": "산업공학트랙"
+        },
+        {
+         "id": "eng-5022",
+         "name": "응용산업데이터공학트랙"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "창의융합대학",
+     "divisions": [
+      {
+       "name": "창의융합대학",
+       "units": [
+        {
+         "id": "crecon-2770",
+         "name": "문학문화콘텐츠학과"
+        },
+        {
+         "id": "crecon-2779",
+         "name": "AI응용학과"
+        },
+        {
+         "id": "crecon-2789",
+         "name": "융합보안학과"
+        },
+        {
+         "id": "crecon-2798",
+         "name": "미래모빌리티학과"
+        },
+        {
+         "id": "crecon-7500",
+         "name": "창업트랙"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "cohorts": [
+    2025,
+    2024,
+    2023,
+    2022
+   ],
+   "students": 89,
+   "items": [
+    {
+     "id": "eng-4889+eng-4896",
+     "tracks": [
+      "모바일소프트웨어트랙",
+      "빅데이터트랙"
+     ],
+     "count": 24,
+     "percent": 27,
+     "cohorts": [
+      {
+       "cohort": 2023,
+       "count": 9
+      },
+      {
+       "cohort": 2024,
+       "count": 7
+      },
+      {
+       "cohort": 2025,
+       "count": 8
+      }
+     ],
+     "first": [
+      {
+       "track": "빅데이터트랙",
+       "count": 15
+      },
+      {
+       "track": "모바일소프트웨어트랙",
+       "count": 9
+      }
+     ]
+    },
+    {
+     "id": "eng-4896+eng-4910",
+     "tracks": [
+      "빅데이터트랙",
+      "웹공학트랙"
+     ],
+     "count": 19,
+     "percent": 21,
+     "cohorts": [
+      {
+       "cohort": 2023,
+       "count": 7
+      },
+      {
+       "cohort": 2024,
+       "count": 5
+      },
+      {
+       "cohort": null,
+       "count": 7
+      }
+     ],
+     "first": [
+      {
+       "track": "웹공학트랙",
+       "count": 12
+      },
+      {
+       "track": "빅데이터트랙",
+       "count": 7
+      }
+     ]
+    },
+    {
+     "id": "eng-4889+eng-4910",
+     "tracks": [
+      "모바일소프트웨어트랙",
+      "웹공학트랙"
+     ],
+     "count": 14,
+     "percent": 16,
+     "cohorts": [
+      {
+       "cohort": 2024,
+       "count": 7
+      },
+      {
+       "cohort": null,
+       "count": 7
+      }
+     ],
+     "first": [
+      {
+       "track": "웹공학트랙",
+       "count": 8
+      },
+      {
+       "track": "모바일소프트웨어트랙",
+       "count": 6
+      }
+     ]
+    },
+    {
+     "id": "eng-4889+eng-4903",
+     "tracks": [
+      "모바일소프트웨어트랙",
+      "디지털콘텐츠ㆍ가상현실트랙"
+     ],
+     "count": 9,
+     "percent": 10,
+     "cohorts": [],
+     "first": []
+    },
+    {
+     "id": "eng-4917+eng-4924",
+     "tracks": [
+      "전자트랙",
+      "시스템반도체트랙"
+     ],
+     "count": 8,
+     "percent": 9,
+     "cohorts": [],
+     "first": []
+    },
+    {
+     "id": "eng-4994+eng-5022",
+     "tracks": [
+      "산업공학트랙",
+      "응용산업데이터공학트랙"
+     ],
+     "count": 7,
+     "percent": 8,
+     "cohorts": [],
+     "first": []
+    },
+    {
+     "id": "eng-4896+sclscn-5338",
+     "tracks": [
+      "빅데이터트랙",
+      "비즈니스애널리틱스트랙"
+     ],
+     "count": 6,
+     "percent": 7,
+     "cohorts": [],
+     "first": []
+    }
+   ],
+   "small": 1
+  },
+  "GET /admin/stats/activities?college=IT%EA%B3%B5%EA%B3%BC%EB%8C%80%ED%95%99&mode=done": {
+   "colleges": [
+    {
+     "name": "크리에이티브인문예술대학",
+     "divisions": [
+      {
+       "name": "크리에이티브인문학부",
+       "units": [
+        {
+         "id": "hmnart-5579",
+         "name": "영미언어정보트랙"
+        },
+        {
+         "id": "hmnart-5586",
+         "name": "한국어교육트랙"
+        },
+        {
+         "id": "hmnart-5615",
+         "name": "지식정보문화트랙"
+        },
+        {
+         "id": "hmnart-5622",
+         "name": "디지털인문정보학트랙"
+        },
+        {
+         "id": "hmnart-5629",
+         "name": "역사문화큐레이션트랙"
+        },
+        {
+         "id": "hmnart-5636",
+         "name": "역사콘텐츠트랙"
+        },
+        {
+         "id": "hmnart-5643",
+         "name": "영미문화콘텐츠트랙"
+        }
+       ]
+      },
+      {
+       "name": "예술학부",
+       "units": [
+        {
+         "id": "hmnart-5650",
+         "name": "동양화전공"
+        },
+        {
+         "id": "hmnart-5657",
+         "name": "서양화전공"
+        },
+        {
+         "id": "hmnart-5664",
+         "name": "한국무용전공"
+        },
+        {
+         "id": "hmnart-5671",
+         "name": "현대무용전공"
+        },
+        {
+         "id": "hmnart-5678",
+         "name": "발레전공"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "미래융합사회과학대학",
+     "divisions": [
+      {
+       "name": "사회과학부",
+       "units": [
+        {
+         "id": "sclscn-5262",
+         "name": "국제무역트랙"
+        },
+        {
+         "id": "sclscn-5269",
+         "name": "글로벌비즈니스트랙"
+        },
+        {
+         "id": "sclscn-5276",
+         "name": "기업ㆍ경제분석트랙"
+        },
+        {
+         "id": "sclscn-5283",
+         "name": "경제금융투자트랙"
+        },
+        {
+         "id": "sclscn-5297",
+         "name": "공공행정트랙"
+        },
+        {
+         "id": "sclscn-5305",
+         "name": "법&정책트랙"
+        },
+        {
+         "id": "sclscn-5315",
+         "name": "부동산트랙"
+        },
+        {
+         "id": "sclscn-5323",
+         "name": "스마트도시ㆍ교통계획트랙"
+        },
+        {
+         "id": "sclscn-5330",
+         "name": "기업경영트랙"
+        },
+        {
+         "id": "sclscn-5338",
+         "name": "비즈니스애널리틱스트랙"
+        },
+        {
+         "id": "sclscn-5346",
+         "name": "회계ㆍ재무경영트랙"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "디자인대학",
+     "divisions": [
+      {
+       "name": "글로벌패션산업학부",
+       "units": [
+        {
+         "id": "design-5105",
+         "name": "패션마케팅트랙"
+        },
+        {
+         "id": "design-5112",
+         "name": "패션디자인트랙"
+        },
+        {
+         "id": "design-5119",
+         "name": "패션크리에이티브디렉션트랙"
+        }
+       ]
+      },
+      {
+       "name": "ICT디자인학부",
+       "units": [
+        {
+         "id": "design-5126",
+         "name": "미디어디자인트랙"
+        },
+        {
+         "id": "design-5133",
+         "name": "영상ㆍ애니메이션디자인트랙"
+        },
+        {
+         "id": "design-5147",
+         "name": "시각디자인트랙"
+        },
+        {
+         "id": "design-5154",
+         "name": "VMDㆍ전시디자인트랙"
+        },
+        {
+         "id": "design-5161",
+         "name": "인테리어디자인트랙"
+        },
+        {
+         "id": "design-5168",
+         "name": "게임그래픽디자인트랙"
+        },
+        {
+         "id": "design-5175",
+         "name": "UX/UI디자인트랙"
+        }
+       ]
+      },
+      {
+       "name": "뷰티디자인매니지먼트학과",
+       "units": [
+        {
+         "id": "design-5182",
+         "name": "뷰티디자인매니지먼트학과"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "IT공과대학",
+     "divisions": [
+      {
+       "name": "컴퓨터공학부",
+       "units": [
+        {
+         "id": "eng-4889",
+         "name": "모바일소프트웨어트랙"
+        },
+        {
+         "id": "eng-4896",
+         "name": "빅데이터트랙"
+        },
+        {
+         "id": "eng-4903",
+         "name": "디지털콘텐츠ㆍ가상현실트랙"
+        },
+        {
+         "id": "eng-4910",
+         "name": "웹공학트랙"
+        }
+       ]
+      },
+      {
+       "name": "기계전자공학부",
+       "units": [
+        {
+         "id": "eng-4917",
+         "name": "전자트랙"
+        },
+        {
+         "id": "eng-4924",
+         "name": "시스템반도체트랙"
+        },
+        {
+         "id": "eng-4931",
+         "name": "기계시스템디자인트랙"
+        },
+        {
+         "id": "eng-4938",
+         "name": "AI로봇융합트랙"
+        }
+       ]
+      },
+      {
+       "name": "산업시스템공학부",
+       "units": [
+        {
+         "id": "eng-4994",
+         "name": "산업공학트랙"
+        },
+        {
+         "id": "eng-5022",
+         "name": "응용산업데이터공학트랙"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "창의융합대학",
+     "divisions": [
+      {
+       "name": "창의융합대학",
+       "units": [
+        {
+         "id": "crecon-2770",
+         "name": "문학문화콘텐츠학과"
+        },
+        {
+         "id": "crecon-2779",
+         "name": "AI응용학과"
+        },
+        {
+         "id": "crecon-2789",
+         "name": "융합보안학과"
+        },
+        {
+         "id": "crecon-2798",
+         "name": "미래모빌리티학과"
+        },
+        {
+         "id": "crecon-7500",
+         "name": "창업트랙"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "cohorts": [
+    2025,
+    2024,
+    2023,
+    2022
+   ],
+   "terms": [
+    {
+     "year": 1,
+     "term": 1,
+     "items": [
+      {
+       "lane": "비교과",
+       "name": "전공설계지도(AA) 상담",
+       "count": 64
+      },
+      {
+       "lane": "교외",
+       "name": "동아리",
+       "count": 36
+      }
+     ]
+    },
+    {
+     "year": 1,
+     "term": 2,
+     "items": [
+      {
+       "lane": "비교과",
+       "name": "English Corner",
+       "count": 38
+      },
+      {
+       "lane": "자격증",
+       "name": "컴퓨터활용능력",
+       "count": 36
+      }
+     ]
+    },
+    {
+     "year": 2,
+     "term": 1,
+     "items": [
+      {
+       "lane": "교외",
+       "name": "동아리",
+       "count": 36
+      },
+      {
+       "lane": "자격증",
+       "name": "SQL 개발자(SQLD)",
+       "count": 26
+      }
+     ]
+    },
+    {
+     "year": 2,
+     "term": 2,
+     "items": [
+      {
+       "lane": "비교과",
+       "name": "커리어로드맵 경진대회",
+       "count": 32
+      },
+      {
+       "lane": "자격증",
+       "name": "SQL 개발자(SQLD)",
+       "count": 32
+      },
+      {
+       "lane": "교외",
+       "name": "공모전",
+       "count": 30
+      }
+     ]
+    },
+    {
+     "year": 3,
+     "term": 1,
+     "items": [
+      {
+       "lane": "교외",
+       "name": "공모전",
+       "count": 32
+      },
+      {
+       "lane": "자격증",
+       "name": "데이터분석 준전문가(ADsP)",
+       "count": 24
+      }
+     ]
+    },
+    {
+     "year": 3,
+     "term": 2,
+     "items": [
+      {
+       "lane": "비교과",
+       "name": "Life Design School",
+       "count": 28
+      },
+      {
+       "lane": "교외",
+       "name": "인턴십",
+       "count": 22
+      }
+     ]
+    },
+    {
+     "year": 4,
+     "term": 1,
+     "items": [
+      {
+       "lane": "자격증",
+       "name": "정보처리기사",
+       "count": 17
+      },
+      {
+       "lane": "교외",
+       "name": "인턴십",
+       "count": 15
+      }
+     ]
+    },
+    {
+     "year": 4,
+     "term": 2,
+     "items": []
+    }
+   ]
+  },
+  "GET /admin/stats/activities?college=IT%EA%B3%B5%EA%B3%BC%EB%8C%80%ED%95%99&mode=planned": {
+   "colleges": [
+    {
+     "name": "크리에이티브인문예술대학",
+     "divisions": [
+      {
+       "name": "크리에이티브인문학부",
+       "units": [
+        {
+         "id": "hmnart-5579",
+         "name": "영미언어정보트랙"
+        },
+        {
+         "id": "hmnart-5586",
+         "name": "한국어교육트랙"
+        },
+        {
+         "id": "hmnart-5615",
+         "name": "지식정보문화트랙"
+        },
+        {
+         "id": "hmnart-5622",
+         "name": "디지털인문정보학트랙"
+        },
+        {
+         "id": "hmnart-5629",
+         "name": "역사문화큐레이션트랙"
+        },
+        {
+         "id": "hmnart-5636",
+         "name": "역사콘텐츠트랙"
+        },
+        {
+         "id": "hmnart-5643",
+         "name": "영미문화콘텐츠트랙"
+        }
+       ]
+      },
+      {
+       "name": "예술학부",
+       "units": [
+        {
+         "id": "hmnart-5650",
+         "name": "동양화전공"
+        },
+        {
+         "id": "hmnart-5657",
+         "name": "서양화전공"
+        },
+        {
+         "id": "hmnart-5664",
+         "name": "한국무용전공"
+        },
+        {
+         "id": "hmnart-5671",
+         "name": "현대무용전공"
+        },
+        {
+         "id": "hmnart-5678",
+         "name": "발레전공"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "미래융합사회과학대학",
+     "divisions": [
+      {
+       "name": "사회과학부",
+       "units": [
+        {
+         "id": "sclscn-5262",
+         "name": "국제무역트랙"
+        },
+        {
+         "id": "sclscn-5269",
+         "name": "글로벌비즈니스트랙"
+        },
+        {
+         "id": "sclscn-5276",
+         "name": "기업ㆍ경제분석트랙"
+        },
+        {
+         "id": "sclscn-5283",
+         "name": "경제금융투자트랙"
+        },
+        {
+         "id": "sclscn-5297",
+         "name": "공공행정트랙"
+        },
+        {
+         "id": "sclscn-5305",
+         "name": "법&정책트랙"
+        },
+        {
+         "id": "sclscn-5315",
+         "name": "부동산트랙"
+        },
+        {
+         "id": "sclscn-5323",
+         "name": "스마트도시ㆍ교통계획트랙"
+        },
+        {
+         "id": "sclscn-5330",
+         "name": "기업경영트랙"
+        },
+        {
+         "id": "sclscn-5338",
+         "name": "비즈니스애널리틱스트랙"
+        },
+        {
+         "id": "sclscn-5346",
+         "name": "회계ㆍ재무경영트랙"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "디자인대학",
+     "divisions": [
+      {
+       "name": "글로벌패션산업학부",
+       "units": [
+        {
+         "id": "design-5105",
+         "name": "패션마케팅트랙"
+        },
+        {
+         "id": "design-5112",
+         "name": "패션디자인트랙"
+        },
+        {
+         "id": "design-5119",
+         "name": "패션크리에이티브디렉션트랙"
+        }
+       ]
+      },
+      {
+       "name": "ICT디자인학부",
+       "units": [
+        {
+         "id": "design-5126",
+         "name": "미디어디자인트랙"
+        },
+        {
+         "id": "design-5133",
+         "name": "영상ㆍ애니메이션디자인트랙"
+        },
+        {
+         "id": "design-5147",
+         "name": "시각디자인트랙"
+        },
+        {
+         "id": "design-5154",
+         "name": "VMDㆍ전시디자인트랙"
+        },
+        {
+         "id": "design-5161",
+         "name": "인테리어디자인트랙"
+        },
+        {
+         "id": "design-5168",
+         "name": "게임그래픽디자인트랙"
+        },
+        {
+         "id": "design-5175",
+         "name": "UX/UI디자인트랙"
+        }
+       ]
+      },
+      {
+       "name": "뷰티디자인매니지먼트학과",
+       "units": [
+        {
+         "id": "design-5182",
+         "name": "뷰티디자인매니지먼트학과"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "IT공과대학",
+     "divisions": [
+      {
+       "name": "컴퓨터공학부",
+       "units": [
+        {
+         "id": "eng-4889",
+         "name": "모바일소프트웨어트랙"
+        },
+        {
+         "id": "eng-4896",
+         "name": "빅데이터트랙"
+        },
+        {
+         "id": "eng-4903",
+         "name": "디지털콘텐츠ㆍ가상현실트랙"
+        },
+        {
+         "id": "eng-4910",
+         "name": "웹공학트랙"
+        }
+       ]
+      },
+      {
+       "name": "기계전자공학부",
+       "units": [
+        {
+         "id": "eng-4917",
+         "name": "전자트랙"
+        },
+        {
+         "id": "eng-4924",
+         "name": "시스템반도체트랙"
+        },
+        {
+         "id": "eng-4931",
+         "name": "기계시스템디자인트랙"
+        },
+        {
+         "id": "eng-4938",
+         "name": "AI로봇융합트랙"
+        }
+       ]
+      },
+      {
+       "name": "산업시스템공학부",
+       "units": [
+        {
+         "id": "eng-4994",
+         "name": "산업공학트랙"
+        },
+        {
+         "id": "eng-5022",
+         "name": "응용산업데이터공학트랙"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "창의융합대학",
+     "divisions": [
+      {
+       "name": "창의융합대학",
+       "units": [
+        {
+         "id": "crecon-2770",
+         "name": "문학문화콘텐츠학과"
+        },
+        {
+         "id": "crecon-2779",
+         "name": "AI응용학과"
+        },
+        {
+         "id": "crecon-2789",
+         "name": "융합보안학과"
+        },
+        {
+         "id": "crecon-2798",
+         "name": "미래모빌리티학과"
+        },
+        {
+         "id": "crecon-7500",
+         "name": "창업트랙"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "cohorts": [
+    2025,
+    2024,
+    2023,
+    2022
+   ],
+   "terms": [
+    {
+     "year": 1,
+     "term": 1,
+     "items": []
+    },
+    {
+     "year": 1,
+     "term": 2,
+     "items": []
+    },
+    {
+     "year": 2,
+     "term": 1,
+     "items": []
+    },
+    {
+     "year": 2,
+     "term": 2,
+     "items": []
+    },
+    {
+     "year": 3,
+     "term": 1,
+     "items": [
+      {
+       "lane": "자격증",
+       "name": "정보처리기사",
+       "count": 19
+      }
+     ]
+    },
+    {
+     "year": 3,
+     "term": 2,
+     "items": [
+      {
+       "lane": "교외",
+       "name": "인턴십",
+       "count": 20
+      }
+     ]
+    },
+    {
+     "year": 4,
+     "term": 1,
+     "items": [
+      {
+       "lane": "자격증",
+       "name": "정보처리기사",
+       "count": 24
+      },
+      {
+       "lane": "비교과",
+       "name": "전공설계지도(AA) 상담",
+       "count": 17
+      }
+     ]
+    },
+    {
+     "year": 4,
+     "term": 2,
+     "items": [
+      {
+       "lane": "교외",
+       "name": "인턴십",
+       "count": 24
+      },
+      {
+       "lane": "자격증",
+       "name": "데이터분석 준전문가(ADsP)",
+       "count": 14
+      }
+     ]
+    }
+   ]
+  },
+  "GET /admin/stats/activity?college=IT%EA%B3%B5%EA%B3%BC%EB%8C%80%ED%95%99&mode=done&kind=%EA%B5%90%EC%99%B8&name=%EA%B3%B5%EB%AA%A8%EC%A0%84": {
+   "lane": "교외",
+   "name": "공모전",
+   "terms": [
+    {
+     "year": 1,
+     "term": 1,
+     "count": 0
+    },
+    {
+     "year": 1,
+     "term": 2,
+     "count": 0
+    },
+    {
+     "year": 2,
+     "term": 1,
+     "count": 0
+    },
+    {
+     "year": 2,
+     "term": 2,
+     "count": 30
+    },
+    {
+     "year": 3,
+     "term": 1,
+     "count": 32
+    },
+    {
+     "year": 3,
+     "term": 2,
+     "count": 0
+    },
+    {
+     "year": 4,
+     "term": 1,
+     "count": 0
+    },
+    {
+     "year": 4,
+     "term": 2,
+     "count": 0
+    }
+   ],
+   "pairs": [
+    {
+     "tracks": [
+      "모바일소프트웨어트랙",
+      "웹공학트랙"
+     ],
+     "count": 11
+    },
+    {
+     "tracks": [
+      "빅데이터트랙",
+      "웹공학트랙"
+     ],
+     "count": 11
+    },
+    {
+     "tracks": [
+      "모바일소프트웨어트랙",
+      "빅데이터트랙"
+     ],
+     "count": 10
+    }
+   ]
+  },
+  "GET /admin/reports?tab=pending": {
+   "counts": {
+    "pending": 5,
+    "done": 6
+   },
+   "items": [
+    {
+     "kind": "post",
+     "id": 8,
+     "reason": "광고 · 홍보",
+     "text": "전공 시험 족보 팝니다. 과목별로 다 있어요",
+     "count": 4,
+     "at": "2026-12-21T07:21:13.956726+00:00"
+    },
+    {
+     "kind": "comment",
+     "id": 2,
+     "reason": "개인정보 노출",
+     "text": "그 조장 번호 이거예요. 010-0000-0000",
+     "count": 3,
+     "at": "2026-12-21T05:21:13.956726+00:00"
+    },
+    {
+     "kind": "comment",
+     "id": 3,
+     "reason": "욕설 · 비하",
+     "text": "이런 것도 모르면서 전공은 왜 하는 거예요",
+     "count": 2,
+     "at": "2026-12-21T04:21:13.956726+00:00"
+    },
+    {
+     "kind": "post",
+     "id": 9,
+     "reason": "욕설 · 비하",
+     "text": "팀플 무임승차한 사람 공개합니다",
+     "count": 1,
+     "at": "2026-12-21T03:21:13.956726+00:00"
+    },
+    {
+     "kind": "post",
+     "id": 10,
+     "reason": "광고 · 홍보",
+     "text": "취업 컨설팅 해 드려요",
+     "count": 1,
+     "at": "2026-12-21T02:21:13.956726+00:00"
+    }
+   ]
+  },
+  "GET /admin/reports/post/8": {
+   "kind": "post",
+   "id": 8,
+   "created_at": "2026-12-21T04:21:13.956726+00:00",
+   "title": "전공 시험 족보 팝니다. 과목별로 다 있어요",
+   "body": "작년 중간, 기말 다 모아 놨어요. 과목당 5천 원이고 세 과목 이상이면 깎아 드려요.\n필요한 분은 댓글에 연락처 남겨 주세요.",
+   "photos": [],
+   "post": null,
+   "before": null,
+   "reasons": [
+    {
+     "reason": "광고 · 홍보",
+     "count": 3,
+     "details": []
+    },
+    {
+     "reason": "기타",
+     "count": 1,
+     "details": [
+      "저작권 문제도 있어 보여요"
+     ]
+    }
+   ],
+   "count": 4,
+   "nickname": null,
+   "removed": null,
+   "track": "빅데이터트랙"
+  },
+  "GET /admin/reports/comment/2": {
+   "kind": "comment",
+   "id": 2,
+   "created_at": "2026-12-20T13:21:13.956726+00:00",
+   "title": null,
+   "body": "그 조장 번호 이거예요. 010-0000-0000",
+   "photos": [],
+   "post": {
+    "title": "모바일프로그래밍 과제 팁 공유해요",
+    "body": "에뮬레이터가 느리면 실제 폰을 연결해 보세요."
+   },
+   "before": null,
+   "reasons": [
+    {
+     "reason": "개인정보 노출",
+     "count": 3,
+     "details": []
+    }
+   ],
+   "count": 3,
+   "nickname": "당당한 미꾸라지",
+   "removed": 0,
+   "track": "모바일소프트웨어트랙"
+  },
+  "GET /admin/reports/comment/3": {
+   "kind": "comment",
+   "id": 3,
+   "created_at": "2026-12-20T06:51:13.956726+00:00",
+   "title": null,
+   "body": "이런 것도 모르면서 전공은 왜 하는 거예요",
+   "photos": [],
+   "post": {
+    "title": "팀플 무임승차한 사람 공개합니다",
+    "body": "4주 동안 연락이 한 번도 안 됐어요. 대화 내용이랑 역할 분담표 올려요."
+   },
+   "before": null,
+   "reasons": [
+    {
+     "reason": "욕설 · 비하",
+     "count": 2,
+     "details": []
+    }
+   ],
+   "count": 2,
+   "nickname": "다정한 해마",
+   "removed": 0,
+   "track": "모바일소프트웨어트랙"
+  },
+  "GET /admin/reports/post/9": {
+   "kind": "post",
+   "id": 9,
+   "created_at": "2026-12-20T06:21:13.956726+00:00",
+   "title": "팀플 무임승차한 사람 공개합니다",
+   "body": "4주 동안 연락이 한 번도 안 됐어요. 대화 내용이랑 역할 분담표 올려요.",
+   "photos": [
+    {
+     "url": "/api/admin/reports/photos/6cde684cb1354d3880de64242a45699c.webp",
+     "width": 700,
+     "height": 620
+    },
+    {
+     "url": "/api/admin/reports/photos/b908d69ed8554c888badaef40186a1e6.webp",
+     "width": 700,
+     "height": 620
+    },
+    {
+     "url": "/api/admin/reports/photos/c72a397a811e43f9b7cac6d459614f94.webp",
+     "width": 700,
+     "height": 620
+    }
+   ],
+   "post": null,
+   "before": null,
+   "reasons": [
+    {
+     "reason": "욕설 · 비하",
+     "count": 1,
+     "details": []
+    }
+   ],
+   "count": 1,
+   "nickname": "바쁜 나무늘보",
+   "removed": 0,
+   "track": "모바일소프트웨어트랙"
+  },
+  "GET /admin/reports/post/10": {
+   "kind": "post",
+   "id": 10,
+   "created_at": "2026-12-19T06:21:13.956726+00:00",
+   "title": "취업 컨설팅 해 드려요",
+   "body": "합격 자소서 첨삭까지 다 해 드려요. 채팅 주세요.",
+   "photos": [],
+   "post": null,
+   "before": null,
+   "reasons": [
+    {
+     "reason": "광고 · 홍보",
+     "count": 1,
+     "details": []
+    }
+   ],
+   "count": 1,
+   "nickname": "늠름한 올빼미",
+   "removed": 0,
+   "track": "웹공학트랙"
+  },
+  "GET /admin/reports?tab=done": {
+   "counts": {
+    "pending": 5,
+    "done": 6
+   },
+   "items": [
+    {
+     "kind": "post",
+     "id": 6,
+     "text": "중고 노트북 싸게 팔아요",
+     "reason": "광고 · 홍보",
+     "result": "removed",
+     "admin": "커뮤니티 운영",
+     "at": "2026-12-16T06:56:13.956726+00:00",
+     "restorable": true
+    },
+    {
+     "kind": "post",
+     "id": 5,
+     "text": "수업 녹음 파일 공유해요",
+     "reason": "기타",
+     "result": "removed",
+     "admin": "학사운영팀",
+     "at": "2026-12-15T06:39:13.956726+00:00",
+     "restorable": true
+    },
+    {
+     "kind": "post",
+     "id": 4,
+     "text": "교수님 개인 연락처 아는 분",
+     "reason": "개인정보 노출",
+     "result": "removed",
+     "admin": "학사운영팀",
+     "at": "2026-12-13T06:05:13.956726+00:00",
+     "restorable": true
+    },
+    {
+     "kind": "post",
+     "id": 3,
+     "text": "동아리 신입 부원 모집해요",
+     "reason": "광고 · 홍보",
+     "result": "restored",
+     "admin": "커뮤니티 운영",
+     "at": "2026-12-12T05:48:13.956726+00:00",
+     "restorable": false
+    },
+    {
+     "kind": "post",
+     "id": 2,
+     "text": "토익 대리 응시 구해요",
+     "reason": "기타",
+     "result": "removed",
+     "admin": "커뮤니티 운영",
+     "at": "2026-12-10T05:14:13.956726+00:00",
+     "restorable": true
+    },
+    {
+     "kind": "post",
+     "id": 1,
+     "text": "스터디 같이 할 분",
+     "reason": "광고 · 홍보",
+     "result": "kept",
+     "admin": "커뮤니티 운영",
+     "at": "2026-12-08T04:40:13.956726+00:00",
+     "restorable": false
+    }
+   ]
+  },
+  "GET /admin/jobs": {
+   "jobs": [
+    {
+     "name": "programs",
+     "label": "비교과 수집",
+     "times": [
+      "05:00",
+      "12:00"
+     ],
+     "runnable": false
+    },
+    {
+     "name": "lectures",
+     "label": "강의 수집",
+     "times": [
+      "04:30",
+      "05:30",
+      "06:30"
+     ],
+     "runnable": false
+    },
+    {
+     "name": "photos",
+     "label": "사진 정리",
+     "times": [
+      "04:30"
+     ],
+     "runnable": true
+    }
+   ],
+   "runs": [
+    {
+     "id": "programs 2026-12-21T12:00:00+09:00",
+     "job": "programs",
+     "label": "비교과 수집",
+     "at": "2026-12-21T12:00:00+09:00",
+     "status": "ok",
+     "seconds": 16,
+     "saved": 26,
+     "photos": null,
+     "posts": null,
+     "unread": 0,
+     "majors": [],
+     "note": null
+    },
+    {
+     "id": "lectures 2026-12-21T06:30:00+09:00",
+     "job": "lectures",
+     "label": "강의 수집",
+     "at": "2026-12-21T06:30:00+09:00",
+     "status": "failed",
+     "seconds": 224,
+     "saved": null,
+     "photos": null,
+     "posts": null,
+     "unread": 0,
+     "majors": [
+      {
+       "name": "빅데이터트랙",
+       "before": 78,
+       "after": 0
+      },
+      {
+       "name": "웹공학트랙",
+       "before": 83,
+       "after": 0
+      }
+     ],
+     "note": "강의가 있던 전공이 비었습니다."
+    },
+    {
+     "id": "programs 2026-12-21T05:00:00+09:00",
+     "job": "programs",
+     "label": "비교과 수집",
+     "at": "2026-12-21T05:00:00+09:00",
+     "status": "ok",
+     "seconds": 14,
+     "saved": 27,
+     "photos": null,
+     "posts": null,
+     "unread": 0,
+     "majors": [],
+     "note": null
+    },
+    {
+     "id": "photos 2026-12-21T04:30:00+09:00",
+     "job": "photos",
+     "label": "사진 정리",
+     "at": "2026-12-21T04:30:00+09:00",
+     "status": "ok",
+     "seconds": 1,
+     "saved": null,
+     "photos": 2,
+     "posts": 0,
+     "unread": 0,
+     "majors": [],
+     "note": null
+    },
+    {
+     "id": "programs 2026-12-20T12:00:00+09:00",
+     "job": "programs",
+     "label": "비교과 수집",
+     "at": "2026-12-20T12:00:00+09:00",
+     "status": "ok",
+     "seconds": 16,
+     "saved": 27,
+     "photos": null,
+     "posts": null,
+     "unread": 0,
+     "majors": [],
+     "note": null
+    },
+    {
+     "id": "lectures 2026-12-20T04:30:00+09:00",
+     "job": "lectures",
+     "label": "강의 수집",
+     "at": "2026-12-20T04:30:00+09:00",
+     "status": "check",
+     "seconds": 222,
+     "saved": 1489,
+     "photos": null,
+     "posts": null,
+     "unread": 0,
+     "majors": [
+      {
+       "name": "패션마케팅트랙",
+       "before": 22,
+       "after": 14
+      }
+     ],
+     "note": null
+    },
+    {
+     "id": "photos 2026-12-20T04:30:00+09:00",
+     "job": "photos",
+     "label": "사진 정리",
+     "at": "2026-12-20T04:30:00+09:00",
+     "status": "ok",
+     "seconds": 2,
+     "saved": null,
+     "photos": 3,
+     "posts": 1,
+     "unread": 0,
+     "majors": [],
+     "note": null
+    },
+    {
+     "id": "lectures 2026-12-19T04:30:00+09:00",
+     "job": "lectures",
+     "label": "강의 수집",
+     "at": "2026-12-19T04:30:00+09:00",
+     "status": "blocked",
+     "seconds": 6,
+     "saved": null,
+     "photos": null,
+     "posts": null,
+     "unread": 0,
+     "majors": [],
+     "note": "학교가 요청을 막았습니다. (HTTP 403)"
+    },
+    {
+     "id": "lectures 2026-12-18T04:30:00+09:00",
+     "job": "lectures",
+     "label": "강의 수집",
+     "at": "2026-12-18T04:30:00+09:00",
+     "status": "ok",
+     "seconds": 221,
+     "saved": 1497,
+     "photos": null,
+     "posts": null,
+     "unread": 0,
+     "majors": [],
+     "note": null
+    }
+   ]
+  }
+ },
+ "college": {
+  "GET /admin/me": {
+   "name": "IT공과대학",
+   "email": "it2@example.com",
+   "role": "college",
+   "college": "IT공과대학",
+   "menus": [
+    "graduation",
+    "curriculum",
+    "demand",
+    "stats"
+   ],
+   "reports": 0
+  },
+  "GET /admin/units": {
+   "colleges": [
+    {
+     "name": "IT공과대학",
+     "divisions": [
+      {
+       "name": "컴퓨터공학부",
+       "units": [
+        {
+         "id": "eng-4889",
+         "name": "모바일소프트웨어트랙"
+        },
+        {
+         "id": "eng-4896",
+         "name": "빅데이터트랙"
+        },
+        {
+         "id": "eng-4903",
+         "name": "디지털콘텐츠ㆍ가상현실트랙"
+        },
+        {
+         "id": "eng-4910",
+         "name": "웹공학트랙"
+        }
+       ]
+      },
+      {
+       "name": "기계전자공학부",
+       "units": [
+        {
+         "id": "eng-4917",
+         "name": "전자트랙"
+        },
+        {
+         "id": "eng-4924",
+         "name": "시스템반도체트랙"
+        },
+        {
+         "id": "eng-4931",
+         "name": "기계시스템디자인트랙"
+        },
+        {
+         "id": "eng-4938",
+         "name": "AI로봇융합트랙"
+        }
+       ]
+      },
+      {
+       "name": "산업시스템공학부",
+       "units": [
+        {
+         "id": "eng-4994",
+         "name": "산업공학트랙"
+        },
+        {
+         "id": "eng-5022",
+         "name": "응용산업데이터공학트랙"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "GET /admin/graduation": {
+   "editable": false,
+   "standards": [
+    {
+     "cohort_from": 2017,
+     "cohort_to": 2018,
+     "students": 0,
+     "active": null,
+     "draft": {
+      "total": 130,
+      "conv1": [
+       39,
+       39
+      ],
+      "conv2": [
+       57,
+       21
+      ],
+      "intensive": 78,
+      "basic": 3,
+      "required": 15,
+      "minor_required": 12,
+      "liberal_basic": 16,
+      "liberal_selective": 0,
+      "liberal_areas": 0,
+      "liberal_free": 6,
+      "points": 800,
+      "gpa": 2.0,
+      "courses": [
+       {
+        "name": "상상력 이노베이터",
+        "credits": 2,
+        "bulk": false,
+        "alt": null
+       },
+       {
+        "name": "사고와 표현1",
+        "credits": 2,
+        "bulk": false,
+        "alt": null
+       },
+       {
+        "name": "사고와 표현2",
+        "credits": 2,
+        "bulk": false,
+        "alt": null
+       },
+       {
+        "name": "영어커뮤니케이션 독해/작문",
+        "credits": 2,
+        "bulk": false,
+        "alt": null
+       },
+       {
+        "name": "영어커뮤니케이션 청취/회화",
+        "credits": 2,
+        "bulk": false,
+        "alt": null
+       },
+       {
+        "name": "문제해결을 위한 코딩 첫 걸음",
+        "credits": 2,
+        "bulk": false,
+        "alt": null
+       },
+       {
+        "name": "디자인 Thinking",
+        "credits": 2,
+        "bulk": false,
+        "alt": null
+       },
+       {
+        "name": "삶과 꿈",
+        "credits": 2,
+        "bulk": false,
+        "alt": null
+       }
+      ]
+     },
+     "version": 0
+    },
+    {
+     "cohort_from": 2019,
+     "cohort_to": 2023,
+     "students": 53,
+     "active": {
+      "total": 130,
+      "conv1": [
+       39,
+       39
+      ],
+      "conv2": [
+       57,
+       21
+      ],
+      "intensive": 78,
+      "basic": 3,
+      "required": 15,
+      "minor_required": 12,
+      "liberal_basic": 8,
+      "liberal_selective": 7,
+      "liberal_areas": 3,
+      "liberal_free": 13,
+      "points": 800,
+      "gpa": 2.0,
+      "courses": []
+     },
+     "draft": null,
+     "version": 0
+    },
+    {
+     "cohort_from": 2024,
+     "cohort_to": null,
+     "students": 84,
+     "active": {
+      "total": 130,
+      "conv1": [
+       39,
+       39
+      ],
+      "conv2": [
+       57,
+       21
+      ],
+      "intensive": 78,
+      "basic": 3,
+      "required": 15,
+      "minor_required": 12,
+      "liberal_basic": 13,
+      "liberal_selective": 15,
+      "liberal_areas": 4,
+      "liberal_free": 3,
+      "points": 800,
+      "gpa": 2.0,
+      "courses": [
+       {
+        "name": "사고와 표현",
+        "credits": 3,
+        "bulk": true,
+        "alt": null
+       },
+       {
+        "name": "영어커뮤니케이션 독해·작문",
+        "credits": 2,
+        "bulk": true,
+        "alt": null
+       },
+       {
+        "name": "영어커뮤니케이션 청취·회화",
+        "credits": 2,
+        "bulk": true,
+        "alt": null
+       },
+       {
+        "name": "AI와 SW 기초",
+        "credits": 3,
+        "bulk": true,
+        "alt": null
+       },
+       {
+        "name": "한성 이마기난스",
+        "credits": 3,
+        "bulk": true,
+        "alt": "창의융합 전공탐색"
+       }
+      ]
+     },
+     "draft": null,
+     "version": 0
+    }
+   ]
+  },
+  "GET /admin/certification/eng-4896": {
+   "unit": {
+    "id": "eng-4896",
+    "name": "빅데이터트랙",
+    "college": "IT공과대학"
+   },
+   "students": 49,
+   "active": {
+    "required": [],
+    "optional": [
+     {
+      "text": "졸업논문 발표",
+      "detail": "",
+      "kind": "thesis",
+      "cohort_from": null
+     },
+     {
+      "text": "교내외 공모전 입상",
+      "detail": "",
+      "kind": "contest",
+      "cohort_from": null
+     },
+     {
+      "text": "전공 자격증",
+      "detail": "정보처리기사 등",
+      "kind": "certificate",
+      "cohort_from": null
+     },
+     {
+      "text": "캡스톤디자인 발표회 작품 출품",
+      "detail": "",
+      "kind": "capstone",
+      "cohort_from": null
+     }
+    ],
+    "min": null
+   },
+   "draft": {
+    "required": [],
+    "optional": [
+     {
+      "text": "졸업논문 발표",
+      "detail": "",
+      "kind": "thesis",
+      "cohort_from": null
+     },
+     {
+      "text": "전공 자격증",
+      "detail": "정보처리기사 등",
+      "kind": "certificate",
+      "cohort_from": null
+     },
+     {
+      "text": "교내외 공모전 입상",
+      "detail": "",
+      "kind": "contest",
+      "cohort_from": null
+     },
+     {
+      "text": "캡스톤디자인 발표회 작품 출품",
+      "detail": "",
+      "kind": "capstone",
+      "cohort_from": null
+     }
+    ],
+    "min": 1
+   },
+   "version": 0
+  },
+  "GET /admin/curriculum/eng-4896?cohort=2026": {
+   "unit": {
+    "id": "eng-4896",
+    "name": "빅데이터트랙",
+    "college": "IT공과대학"
+   },
+   "cohort": 2026,
+   "cohorts": [
+    2027,
+    2026,
+    2025,
+    2024,
+    2023,
+    2022,
+    2021
+   ],
+   "items": [
+    {
+     "code": "CTE0001",
+     "must": true,
+     "name": "컴퓨터프로그래밍",
+     "term": 1,
+     "year": 1
+    },
+    {
+     "code": "M020026",
+     "must": false,
+     "name": "AI를 이용한 주식가치평가",
+     "term": 1,
+     "year": 1
+    },
+    {
+     "code": "M020046",
+     "must": false,
+     "name": "오픈소스 AI·SW 융합 프로젝트",
+     "term": 2,
+     "year": 1
+    },
+    {
+     "code": "V020004",
+     "must": false,
+     "name": "프로그래밍랩",
+     "term": 2,
+     "year": 1
+    },
+    {
+     "code": "V020001",
+     "must": false,
+     "name": "객체지향언어1",
+     "term": 1,
+     "year": 2
+    },
+    {
+     "code": "V020002",
+     "must": false,
+     "name": "자료구조",
+     "term": 1,
+     "year": 2
+    },
+    {
+     "code": "V020003",
+     "must": false,
+     "name": "컴퓨터구조",
+     "term": 1,
+     "year": 2
+    },
+    {
+     "code": "V022006",
+     "must": true,
+     "name": "빅데이터기초",
+     "term": 2,
+     "year": 2
+    },
+    {
+     "code": "V022003",
+     "must": true,
+     "name": "데이터마이닝",
+     "term": 1,
+     "year": 3
+    },
+    {
+     "code": "V022004",
+     "must": true,
+     "name": "데이터베이스설계",
+     "term": 2,
+     "year": 3
+    },
+    {
+     "code": "V022005",
+     "must": true,
+     "name": "빅데이터프로그래밍",
+     "term": 1,
+     "year": 4
+    },
+    {
+     "code": "V022008",
+     "must": true,
+     "name": "빅데이터 캡스톤디자인",
+     "term": 1,
+     "year": 4
+    }
+   ],
+   "version": 2,
+   "courses": [
+    {
+     "code": "M020026",
+     "name": "AI를 이용한 주식가치평가",
+     "year": 1,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "CTE0001",
+     "name": "컴퓨터프로그래밍",
+     "year": 1,
+     "term": 1,
+     "category": "전기",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "M020046",
+     "name": "오픈소스 AI·SW 융합 프로젝트",
+     "year": 1,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020004",
+     "name": "프로그래밍랩",
+     "year": 1,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020001",
+     "name": "객체지향언어1",
+     "year": 2,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020002",
+     "name": "자료구조",
+     "year": 2,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020003",
+     "name": "컴퓨터구조",
+     "year": 2,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020005",
+     "name": "프로그래밍언어론",
+     "year": 2,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020006",
+     "name": "확률및통계",
+     "year": 2,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020007",
+     "name": "객체지향언어2",
+     "year": 2,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020008",
+     "name": "데이터통신",
+     "year": 2,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020009",
+     "name": "선형대수",
+     "year": 2,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020010",
+     "name": "알고리즘",
+     "year": 2,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020011",
+     "name": "오픈소스소프트웨어",
+     "year": 2,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V022006",
+     "name": "빅데이터기초",
+     "year": 2,
+     "term": 2,
+     "category": "전필",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V024003",
+     "name": "웹프로그래밍",
+     "year": 2,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020012",
+     "name": "데이터베이스",
+     "year": 3,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020013",
+     "name": "소프트웨어공학",
+     "year": 3,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020014",
+     "name": "운영체제",
+     "year": 3,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020015",
+     "name": "컴퓨터그래픽스",
+     "year": 3,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V021004",
+     "name": "안드로이드프로그래밍",
+     "year": 3,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V022003",
+     "name": "데이터마이닝",
+     "year": 3,
+     "term": 1,
+     "category": "전필",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V023004",
+     "name": "영상처리",
+     "year": 3,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020016",
+     "name": "시스템프로그래밍",
+     "year": 3,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020017",
+     "name": "네트워크프로그래밍",
+     "year": 3,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020018",
+     "name": "설계패턴",
+     "year": 3,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020019",
+     "name": "컴퓨터비젼",
+     "year": 3,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020038",
+     "name": "기업연계 SW캡스톤디자인",
+     "year": 3,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V022004",
+     "name": "데이터베이스설계",
+     "year": 3,
+     "term": 2,
+     "category": "전필",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020020",
+     "name": "정보보안",
+     "year": 4,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020021",
+     "name": "고급시스템프로그래밍",
+     "year": 4,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020022",
+     "name": "컴파일러",
+     "year": 4,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020024",
+     "name": "SW 통합구현(IPP)",
+     "year": 4,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020026",
+     "name": "SW설계 및 테스트(IPP)",
+     "year": 4,
+     "term": 1,
+     "category": "전필",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020028",
+     "name": "취창업 세미나",
+     "year": 4,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020039",
+     "name": "서버구현 및 화면설계(IPP)",
+     "year": 4,
+     "term": 1,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V022005",
+     "name": "빅데이터프로그래밍",
+     "year": 4,
+     "term": 1,
+     "category": "전필",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V022008",
+     "name": "빅데이터 캡스톤디자인",
+     "year": 4,
+     "term": 1,
+     "category": "전필",
+     "credits": 3,
+     "tags": [
+      null,
+      "학기 바뀜"
+     ]
+    },
+    {
+     "code": "V020023",
+     "name": "융합캡스톤디자인",
+     "year": 4,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020027",
+     "name": "데이터베이스 시스템 구현(IPP)",
+     "year": 4,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020035",
+     "name": "SW온캠퍼스인턴십",
+     "year": 4,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020036",
+     "name": "XR 온캠퍼스 인턴십",
+     "year": 4,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V020037",
+     "name": "AI/클라우드 온캠퍼스 인턴십",
+     "year": 4,
+     "term": 2,
+     "category": "전선",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    },
+    {
+     "code": "V022009",
+     "name": "인공지능",
+     "year": 4,
+     "term": 2,
+     "category": "전필",
+     "credits": 3,
+     "tags": [
+      "학기 바뀜",
+      null
+     ]
+    }
+   ],
+   "before": null,
+   "by_curriculum": [
+    {
+     "code": "CTE0001",
+     "name": "컴퓨터프로그래밍",
+     "year": 1,
+     "term": 1,
+     "must": true
+    },
+    {
+     "code": "M020026",
+     "name": "AI를 이용한 주식가치평가",
+     "year": 1,
+     "term": 1,
+     "must": false
+    },
+    {
+     "code": "M020046",
+     "name": "오픈소스 AI·SW 융합 프로젝트",
+     "year": 1,
+     "term": 2,
+     "must": false
+    },
+    {
+     "code": "V020004",
+     "name": "프로그래밍랩",
+     "year": 1,
+     "term": 2,
+     "must": false
+    },
+    {
+     "code": "V020001",
+     "name": "객체지향언어1",
+     "year": 2,
+     "term": 1,
+     "must": false
+    },
+    {
+     "code": "V020002",
+     "name": "자료구조",
+     "year": 2,
+     "term": 1,
+     "must": false
+    },
+    {
+     "code": "V020003",
+     "name": "컴퓨터구조",
+     "year": 2,
+     "term": 1,
+     "must": false
+    },
+    {
+     "code": "V022006",
+     "name": "빅데이터기초",
+     "year": 2,
+     "term": 2,
+     "must": true
+    },
+    {
+     "code": "V022003",
+     "name": "데이터마이닝",
+     "year": 3,
+     "term": 1,
+     "must": true
+    },
+    {
+     "code": "V022004",
+     "name": "데이터베이스설계",
+     "year": 3,
+     "term": 2,
+     "must": true
+    },
+    {
+     "code": "V022005",
+     "name": "빅데이터프로그래밍",
+     "year": 4,
+     "term": 1,
+     "must": true
+    },
+    {
+     "code": "V022008",
+     "name": "빅데이터 캡스톤디자인",
+     "year": 4,
+     "term": 1,
+     "must": true
+    },
+    {
+     "code": "V022009",
+     "name": "인공지능",
+     "year": 4,
+     "term": 2,
+     "must": true
+    }
+   ]
+  },
+  "GET /admin/demand": {
+   "terms": [
+    {
+     "term": "2027-1",
+     "label": "2027년 1학기"
+    },
+    {
+     "term": "2026-2",
+     "label": "2026년 2학기"
+    },
+    {
+     "term": "2026-1",
+     "label": "2026년 1학기"
+    }
+   ],
+   "term": "2027-1",
+   "colleges": [
+    {
+     "name": "IT공과대학",
+     "divisions": [
+      {
+       "name": "컴퓨터공학부",
+       "units": [
+        {
+         "id": "eng-4889",
+         "name": "모바일소프트웨어트랙"
+        },
+        {
+         "id": "eng-4896",
+         "name": "빅데이터트랙"
+        },
+        {
+         "id": "eng-4903",
+         "name": "디지털콘텐츠ㆍ가상현실트랙"
+        },
+        {
+         "id": "eng-4910",
+         "name": "웹공학트랙"
+        }
+       ]
+      },
+      {
+       "name": "기계전자공학부",
+       "units": [
+        {
+         "id": "eng-4917",
+         "name": "전자트랙"
+        },
+        {
+         "id": "eng-4924",
+         "name": "시스템반도체트랙"
+        },
+        {
+         "id": "eng-4931",
+         "name": "기계시스템디자인트랙"
+        },
+        {
+         "id": "eng-4938",
+         "name": "AI로봇융합트랙"
+        }
+       ]
+      },
+      {
+       "name": "산업시스템공학부",
+       "units": [
+        {
+         "id": "eng-4994",
+         "name": "산업공학트랙"
+        },
+        {
+         "id": "eng-5022",
+         "name": "응용산업데이터공학트랙"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "division": "컴퓨터공학부",
+   "unit": null,
+   "released": true,
+   "opened": [
+    {
+     "code": "V020013",
+     "name": "소프트웨어공학",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 3,
+         "end": 630,
+         "place": "공학관109",
+         "start": 540
+        }
+       ],
+       "count": 15
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 0,
+         "end": 870,
+         "place": "공학관110",
+         "start": 780
+        }
+       ],
+       "count": 5
+      }
+     ],
+     "category": "전선",
+     "picked": 20,
+     "per_section": 10,
+     "planned": 25,
+     "years": [
+      {
+       "year": 2,
+       "count": 20
+      }
+     ]
+    },
+    {
+     "code": "V021005",
+     "name": "Ios프로그래밍",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 1,
+         "end": 750,
+         "place": "공학관122",
+         "start": 660
+        }
+       ],
+       "count": 12
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 2,
+         "end": 870,
+         "place": "공학관122",
+         "start": 780
+        }
+       ],
+       "count": 5
+      }
+     ],
+     "category": "전필",
+     "picked": 17,
+     "per_section": 8,
+     "planned": 20,
+     "years": [
+      {
+       "year": 3,
+       "count": 17
+      }
+     ]
+    },
+    {
+     "code": "V022003",
+     "name": "데이터마이닝",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 2,
+         "end": 630,
+         "place": "공학관113",
+         "start": 540
+        }
+       ],
+       "count": 12
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 4,
+         "end": 870,
+         "place": "공학관114",
+         "start": 780
+        }
+       ],
+       "count": 4
+      }
+     ],
+     "category": "전필·전선",
+     "picked": 16,
+     "per_section": 8,
+     "planned": 21,
+     "years": [
+      {
+       "year": 2,
+       "count": 15
+      },
+      {
+       "year": 3,
+       "count": 1
+      }
+     ]
+    },
+    {
+     "code": "V022005",
+     "name": "빅데이터프로그래밍",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 1,
+         "end": 750,
+         "place": "공학관122",
+         "start": 660
+        }
+       ],
+       "count": 9
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 2,
+         "end": 870,
+         "place": "공학관122",
+         "start": 780
+        }
+       ],
+       "count": 5
+      }
+     ],
+     "category": "전필",
+     "picked": 14,
+     "per_section": 7,
+     "planned": 17,
+     "years": [
+      {
+       "year": 3,
+       "count": 14
+      }
+     ]
+    },
+    {
+     "code": "V022008",
+     "name": "빅데이터 캡스톤디자인",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 2,
+         "end": 870,
+         "place": "공학관123",
+         "start": 780
+        }
+       ],
+       "count": 11
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 3,
+         "end": 990,
+         "place": "공학관123",
+         "start": 900
+        }
+       ],
+       "count": 5
+      },
+      {
+       "section": "C",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 4,
+         "end": 630,
+         "place": "공학관123",
+         "start": 540
+        }
+       ],
+       "count": 1
+      }
+     ],
+     "category": "전필",
+     "picked": 17,
+     "per_section": 6,
+     "planned": 17,
+     "years": [
+      {
+       "year": 3,
+       "count": 17
+      }
+     ]
+    },
+    {
+     "code": "V020012",
+     "name": "데이터베이스",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 2,
+         "end": 990,
+         "place": "공학관108",
+         "start": 900
+        }
+       ],
+       "count": 10
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 3,
+         "end": 630,
+         "place": "공학관108",
+         "start": 540
+        }
+       ],
+       "count": 6
+      },
+      {
+       "section": "C",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 4,
+         "end": 750,
+         "place": "공학관108",
+         "start": 660
+        }
+       ],
+       "count": 3
+      },
+      {
+       "section": "N",
+       "day_night": "야",
+       "times": [
+        {
+         "day": 0,
+         "end": 1220,
+         "place": "공학관108",
+         "start": 1080
+        }
+       ],
+       "count": 2
+      }
+     ],
+     "category": "전선",
+     "picked": 21,
+     "per_section": 5,
+     "planned": 25,
+     "years": [
+      {
+       "year": 2,
+       "count": 21
+      }
+     ]
+    },
+    {
+     "code": "V021008",
+     "name": "모바일 캡스톤디자인",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 2,
+         "end": 870,
+         "place": "공학관123",
+         "start": 780
+        }
+       ],
+       "count": 11
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 3,
+         "end": 990,
+         "place": "공학관123",
+         "start": 900
+        }
+       ],
+       "count": 3
+      },
+      {
+       "section": "C",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 4,
+         "end": 630,
+         "place": "공학관123",
+         "start": 540
+        }
+       ],
+       "count": 1
+      }
+     ],
+     "category": "전필",
+     "picked": 15,
+     "per_section": 5,
+     "planned": 20,
+     "years": [
+      {
+       "year": 3,
+       "count": 15
+      }
+     ]
+    },
+    {
+     "code": "V020014",
+     "name": "운영체제",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 4,
+         "end": 750,
+         "place": "공학관110",
+         "start": 660
+        }
+       ],
+       "count": 7
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 0,
+         "end": 870,
+         "place": "공학관110",
+         "start": 780
+        }
+       ],
+       "count": 5
+      },
+      {
+       "section": "C",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 2,
+         "end": 630,
+         "place": "공학관111",
+         "start": 540
+        }
+       ],
+       "count": 2
+      }
+     ],
+     "category": "전선",
+     "picked": 14,
+     "per_section": 5,
+     "planned": 21,
+     "years": [
+      {
+       "year": 2,
+       "count": 14
+      }
+     ]
+    },
+    {
+     "code": "V024006",
+     "name": "웹프레임워크2",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 2,
+         "end": 870,
+         "place": "공학관123",
+         "start": 780
+        }
+       ],
+       "count": 8
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 3,
+         "end": 990,
+         "place": "공학관123",
+         "start": 900
+        }
+       ],
+       "count": 4
+      },
+      {
+       "section": "C",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 4,
+         "end": 630,
+         "place": "공학관123",
+         "start": 540
+        }
+       ],
+       "count": 2
+      }
+     ],
+     "category": "전필",
+     "picked": 14,
+     "per_section": 5,
+     "planned": 17,
+     "years": [
+      {
+       "year": 3,
+       "count": 14
+      }
+     ]
+    },
+    {
+     "code": "V020020",
+     "name": "정보보안",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 4,
+         "end": 870,
+         "place": "공학관115",
+         "start": 780
+        }
+       ],
+       "count": 10
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 0,
+         "end": 990,
+         "place": "공학관115",
+         "start": 900
+        }
+       ],
+       "count": 3
+      },
+      {
+       "section": "C",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 1,
+         "end": 630,
+         "place": "공학관115",
+         "start": 540
+        }
+       ],
+       "count": 2
+      },
+      {
+       "section": "N",
+       "day_night": "야",
+       "times": [
+        {
+         "day": 3,
+         "end": 1220,
+         "place": "공학관116",
+         "start": 1080
+        }
+       ],
+       "count": 1
+      }
+     ],
+     "category": "전선",
+     "picked": 16,
+     "per_section": 4,
+     "planned": 17,
+     "years": [
+      {
+       "year": 3,
+       "count": 16
+      }
+     ]
+    },
+    {
+     "code": "V020015",
+     "name": "컴퓨터그래픽스",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 0,
+         "end": 870,
+         "place": "공학관111",
+         "start": 780
+        }
+       ],
+       "count": 5
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 1,
+         "end": 990,
+         "place": "공학관111",
+         "start": 900
+        }
+       ],
+       "count": 6
+      },
+      {
+       "section": "C",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 2,
+         "end": 630,
+         "place": "공학관111",
+         "start": 540
+        }
+       ],
+       "count": 2
+      },
+      {
+       "section": "N",
+       "day_night": "야",
+       "times": [
+        {
+         "day": 4,
+         "end": 1220,
+         "place": "공학관112",
+         "start": 1080
+        }
+       ],
+       "count": 2
+      }
+     ],
+     "category": "전선",
+     "picked": 15,
+     "per_section": 4,
+     "planned": 18,
+     "years": [
+      {
+       "year": 2,
+       "count": 15
+      }
+     ]
+    },
+    {
+     "code": "V024008",
+     "name": "웹공학 캡스톤디자인",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 3,
+         "end": 990,
+         "place": "공학관124",
+         "start": 900
+        }
+       ],
+       "count": 9
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 4,
+         "end": 630,
+         "place": "공학관124",
+         "start": 540
+        }
+       ],
+       "count": 2
+      },
+      {
+       "section": "C",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 0,
+         "end": 750,
+         "place": "공학관124",
+         "start": 660
+        }
+       ],
+       "count": 3
+      },
+      {
+       "section": "N",
+       "day_night": "야",
+       "times": [
+        {
+         "day": 1,
+         "end": 1220,
+         "place": "공학관124",
+         "start": 1080
+        }
+       ],
+       "count": 0
+      }
+     ],
+     "category": "전필",
+     "picked": 14,
+     "per_section": 4,
+     "planned": 17,
+     "years": [
+      {
+       "year": 3,
+       "count": 14
+      }
+     ]
+    },
+    {
+     "code": "V021004",
+     "name": "안드로이드프로그래밍",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 1,
+         "end": 990,
+         "place": "공학관112",
+         "start": 900
+        }
+       ],
+       "count": 6
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 2,
+         "end": 630,
+         "place": "공학관112",
+         "start": 540
+        }
+       ],
+       "count": 6
+      },
+      {
+       "section": "C",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 3,
+         "end": 750,
+         "place": "공학관112",
+         "start": 660
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "N",
+       "day_night": "야",
+       "times": [
+        {
+         "day": 4,
+         "end": 1220,
+         "place": "공학관112",
+         "start": 1080
+        }
+       ],
+       "count": 1
+      }
+     ],
+     "category": "전필·전선",
+     "picked": 13,
+     "per_section": 3,
+     "planned": 15,
+     "years": [
+      {
+       "year": 2,
+       "count": 13
+      }
+     ]
+    },
+    {
+     "code": "V023006",
+     "name": "디지털콘텐츠기획및제작",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 1,
+         "end": 750,
+         "place": "공학관122",
+         "start": 660
+        }
+       ],
+       "count": 6
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 2,
+         "end": 870,
+         "place": "공학관122",
+         "start": 780
+        }
+       ],
+       "count": 0
+      }
+     ],
+     "category": "전필",
+     "picked": 6,
+     "per_section": 3,
+     "planned": 6,
+     "years": [
+      {
+       "year": 3,
+       "count": 6
+      }
+     ]
+    },
+    {
+     "code": "V024004",
+     "name": "웹서버프로그래밍",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 3,
+         "end": 750,
+         "place": "공학관114",
+         "start": 660
+        }
+       ],
+       "count": 4
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 4,
+         "end": 870,
+         "place": "공학관114",
+         "start": 780
+        }
+       ],
+       "count": 2
+      },
+      {
+       "section": "C",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 1,
+         "end": 630,
+         "place": "공학관115",
+         "start": 540
+        }
+       ],
+       "count": 2
+      }
+     ],
+     "category": "전필·전선",
+     "picked": 8,
+     "per_section": 3,
+     "planned": 10,
+     "years": [
+      {
+       "year": 2,
+       "count": 8
+      }
+     ]
+    },
+    {
+     "code": "V020021",
+     "name": "고급시스템프로그래밍",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 0,
+         "end": 990,
+         "place": "공학관116",
+         "start": 900
+        }
+       ],
+       "count": 5
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 1,
+         "end": 630,
+         "place": "공학관116",
+         "start": 540
+        }
+       ],
+       "count": 1
+      },
+      {
+       "section": "C",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 2,
+         "end": 750,
+         "place": "공학관116",
+         "start": 660
+        }
+       ],
+       "count": 1
+      },
+      {
+       "section": "N",
+       "day_night": "야",
+       "times": [
+        {
+         "day": 3,
+         "end": 1220,
+         "place": "공학관116",
+         "start": 1080
+        }
+       ],
+       "count": 1
+      }
+     ],
+     "category": "전선",
+     "picked": 8,
+     "per_section": 2,
+     "planned": 10,
+     "years": [
+      {
+       "year": 3,
+       "count": 8
+      }
+     ]
+    },
+    {
+     "code": "M020026",
+     "name": "AI를 이용한 주식가치평가",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 0,
+         "end": 630,
+         "place": "공학관101",
+         "start": 540
+        }
+       ],
+       "count": 2
+      }
+     ],
+     "category": "전선",
+     "picked": 2,
+     "per_section": 2,
+     "planned": 2,
+     "years": [
+      {
+       "year": 3,
+       "count": 2
+      }
+     ]
+    },
+    {
+     "code": "CTE0001",
+     "name": "컴퓨터프로그래밍",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 1,
+         "end": 750,
+         "place": "공학관102",
+         "start": 660
+        }
+       ],
+       "count": 2
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 2,
+         "end": 870,
+         "place": "공학관102",
+         "start": 780
+        }
+       ],
+       "count": 1
+      }
+     ],
+     "category": "전기",
+     "picked": 3,
+     "per_section": 2,
+     "planned": 4,
+     "years": [
+      {
+       "year": 2,
+       "count": 2
+      },
+      {
+       "year": 3,
+       "count": 1
+      }
+     ]
+    },
+    {
+     "code": "V023009",
+     "name": "XR 프로그래밍",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 3,
+         "end": 750,
+         "place": "공학관114",
+         "start": 660
+        }
+       ],
+       "count": 2
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 4,
+         "end": 870,
+         "place": "공학관114",
+         "start": 780
+        }
+       ],
+       "count": 0
+      }
+     ],
+     "category": "전필",
+     "picked": 2,
+     "per_section": 1,
+     "planned": 2,
+     "years": [
+      {
+       "year": 2,
+       "count": 2
+      }
+     ]
+    },
+    {
+     "code": "V023004",
+     "name": "영상처리",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 3,
+         "end": 750,
+         "place": "공학관114",
+         "start": 660
+        }
+       ],
+       "count": 1
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 4,
+         "end": 870,
+         "place": "공학관114",
+         "start": 780
+        }
+       ],
+       "count": 0
+      }
+     ],
+     "category": "전필·전선",
+     "picked": 1,
+     "per_section": 0,
+     "planned": 2,
+     "years": [
+      {
+       "year": 2,
+       "count": 1
+      }
+     ]
+    },
+    {
+     "code": "V020022",
+     "name": "컴파일러",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 1,
+         "end": 630,
+         "place": "공학관117",
+         "start": 540
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 3,
+         "end": 870,
+         "place": "공학관118",
+         "start": 780
+        }
+       ],
+       "count": 1
+      }
+     ],
+     "category": "전선",
+     "picked": 1,
+     "per_section": 0,
+     "planned": 1,
+     "years": [
+      {
+       "year": 3,
+       "count": 1
+      }
+     ]
+    },
+    {
+     "code": "V023008",
+     "name": "디지털콘텐츠·가상현실 캡스톤디자인",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 2,
+         "end": 870,
+         "place": "공학관123",
+         "start": 780
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 3,
+         "end": 990,
+         "place": "공학관123",
+         "start": 900
+        }
+       ],
+       "count": 1
+      },
+      {
+       "section": "C",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 4,
+         "end": 630,
+         "place": "공학관123",
+         "start": 540
+        }
+       ],
+       "count": 0
+      }
+     ],
+     "category": "전필",
+     "picked": 1,
+     "per_section": 0,
+     "planned": 2,
+     "years": [
+      {
+       "year": 3,
+       "count": 1
+      }
+     ]
+    },
+    {
+     "code": "CTE0002",
+     "name": "웹프로그래밍기초",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 1,
+         "end": 750,
+         "place": "공학관102",
+         "start": 660
+        }
+       ],
+       "count": 1
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 2,
+         "end": 870,
+         "place": "공학관102",
+         "start": 780
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "C",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 4,
+         "end": 630,
+         "place": "공학관103",
+         "start": 540
+        }
+       ],
+       "count": 0
+      }
+     ],
+     "category": "전기",
+     "picked": 1,
+     "per_section": 0,
+     "planned": 1,
+     "years": [
+      {
+       "year": 3,
+       "count": 1
+      }
+     ]
+    },
+    {
+     "code": "V020024",
+     "name": "SW 통합구현(IPP)",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 2,
+         "end": 750,
+         "place": "공학관118",
+         "start": 660
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 3,
+         "end": 870,
+         "place": "공학관118",
+         "start": 780
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "C",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 0,
+         "end": 630,
+         "place": "공학관119",
+         "start": 540
+        }
+       ],
+       "count": 0
+      }
+     ],
+     "category": "전선",
+     "picked": 0,
+     "per_section": 0,
+     "planned": 0,
+     "years": []
+    },
+    {
+     "code": "V020026",
+     "name": "SW설계 및 테스트(IPP)",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 3,
+         "end": 870,
+         "place": "공학관119",
+         "start": 780
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 4,
+         "end": 990,
+         "place": "공학관119",
+         "start": 900
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "C",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 0,
+         "end": 630,
+         "place": "공학관119",
+         "start": 540
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "N",
+       "day_night": "야",
+       "times": [
+        {
+         "day": 2,
+         "end": 1220,
+         "place": "공학관120",
+         "start": 1080
+        }
+       ],
+       "count": 0
+      }
+     ],
+     "category": "전필",
+     "picked": 0,
+     "per_section": 0,
+     "planned": 0,
+     "years": []
+    },
+    {
+     "code": "M020005",
+     "name": "가상현실 애니메이션 캡스톤디자인",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 0,
+         "end": 630,
+         "place": "공학관101",
+         "start": 540
+        }
+       ],
+       "count": 0
+      }
+     ],
+     "category": "전선",
+     "picked": 0,
+     "per_section": 0,
+     "planned": 0,
+     "years": []
+    },
+    {
+     "code": "V020001",
+     "name": "객체지향언어1",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 2,
+         "end": 870,
+         "place": "공학관103",
+         "start": 780
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 3,
+         "end": 990,
+         "place": "공학관103",
+         "start": 900
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "C",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 4,
+         "end": 630,
+         "place": "공학관103",
+         "start": 540
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "N",
+       "day_night": "야",
+       "times": [
+        {
+         "day": 1,
+         "end": 1220,
+         "place": "공학관104",
+         "start": 1080
+        }
+       ],
+       "count": 0
+      }
+     ],
+     "category": "전선",
+     "picked": 0,
+     "per_section": 0,
+     "planned": 0,
+     "years": []
+    },
+    {
+     "code": "M020040",
+     "name": "논리적 사고와 프로그래밍",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 1,
+         "end": 750,
+         "place": "공학관102",
+         "start": 660
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 2,
+         "end": 870,
+         "place": "공학관102",
+         "start": 780
+        }
+       ],
+       "count": 0
+      }
+     ],
+     "category": "전선",
+     "picked": 0,
+     "per_section": 0,
+     "planned": 0,
+     "years": []
+    },
+    {
+     "code": "V020039",
+     "name": "서버구현 및 화면설계(IPP)",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 0,
+         "end": 630,
+         "place": "공학관121",
+         "start": 540
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 2,
+         "end": 870,
+         "place": "공학관122",
+         "start": 780
+        }
+       ],
+       "count": 0
+      }
+     ],
+     "category": "전선",
+     "picked": 0,
+     "per_section": 0,
+     "planned": 0,
+     "years": []
+    },
+    {
+     "code": "V020002",
+     "name": "자료구조",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 3,
+         "end": 990,
+         "place": "공학관104",
+         "start": 900
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 4,
+         "end": 630,
+         "place": "공학관104",
+         "start": 540
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "C",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 0,
+         "end": 750,
+         "place": "공학관104",
+         "start": 660
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "N",
+       "day_night": "야",
+       "times": [
+        {
+         "day": 1,
+         "end": 1220,
+         "place": "공학관104",
+         "start": 1080
+        }
+       ],
+       "count": 0
+      }
+     ],
+     "category": "전선",
+     "picked": 0,
+     "per_section": 0,
+     "planned": 0,
+     "years": []
+    },
+    {
+     "code": "V020028",
+     "name": "취창업 세미나",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 4,
+         "end": 990,
+         "place": "공학관120",
+         "start": 900
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 0,
+         "end": 630,
+         "place": "공학관120",
+         "start": 540
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "C",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 1,
+         "end": 750,
+         "place": "공학관120",
+         "start": 660
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "N",
+       "day_night": "야",
+       "times": [
+        {
+         "day": 2,
+         "end": 1220,
+         "place": "공학관120",
+         "start": 1080
+        }
+       ],
+       "count": 0
+      }
+     ],
+     "category": "전선",
+     "picked": 0,
+     "per_section": 0,
+     "planned": 0,
+     "years": []
+    },
+    {
+     "code": "V020003",
+     "name": "컴퓨터구조",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 4,
+         "end": 630,
+         "place": "공학관105",
+         "start": 540
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 1,
+         "end": 870,
+         "place": "공학관106",
+         "start": 780
+        }
+       ],
+       "count": 0
+      }
+     ],
+     "category": "전선",
+     "picked": 0,
+     "per_section": 0,
+     "planned": 0,
+     "years": []
+    },
+    {
+     "code": "V020005",
+     "name": "프로그래밍언어론",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 0,
+         "end": 750,
+         "place": "공학관106",
+         "start": 660
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 1,
+         "end": 870,
+         "place": "공학관106",
+         "start": 780
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "C",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 3,
+         "end": 630,
+         "place": "공학관107",
+         "start": 540
+        }
+       ],
+       "count": 0
+      }
+     ],
+     "category": "전선",
+     "picked": 0,
+     "per_section": 0,
+     "planned": 0,
+     "years": []
+    },
+    {
+     "code": "V020006",
+     "name": "확률및통계",
+     "credits": 3.0,
+     "sections": [
+      {
+       "section": "A",
+       "day_night": "합",
+       "times": [
+        {
+         "day": 1,
+         "end": 870,
+         "place": "공학관107",
+         "start": 780
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "B",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 2,
+         "end": 990,
+         "place": "공학관107",
+         "start": 900
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "C",
+       "day_night": "주",
+       "times": [
+        {
+         "day": 3,
+         "end": 630,
+         "place": "공학관107",
+         "start": 540
+        }
+       ],
+       "count": 0
+      },
+      {
+       "section": "N",
+       "day_night": "야",
+       "times": [
+        {
+         "day": 0,
+         "end": 1220,
+         "place": "공학관108",
+         "start": 1080
+        }
+       ],
+       "count": 0
+      }
+     ],
+     "category": "전선",
+     "picked": 0,
+     "per_section": 0,
+     "planned": 0,
+     "years": []
+    }
+   ],
+   "not_opened": [
+    {
+     "code": "V020004",
+     "name": "프로그래밍랩",
+     "credits": 3,
+     "year": 2,
+     "term": 1,
+     "category": "전선",
+     "planned": 0,
+     "years": []
+    }
+   ]
+  },
+  "GET /admin/stats/tracks": {
+   "colleges": [
+    {
+     "name": "IT공과대학",
+     "divisions": [
+      {
+       "name": "컴퓨터공학부",
+       "units": [
+        {
+         "id": "eng-4889",
+         "name": "모바일소프트웨어트랙"
+        },
+        {
+         "id": "eng-4896",
+         "name": "빅데이터트랙"
+        },
+        {
+         "id": "eng-4903",
+         "name": "디지털콘텐츠ㆍ가상현실트랙"
+        },
+        {
+         "id": "eng-4910",
+         "name": "웹공학트랙"
+        }
+       ]
+      },
+      {
+       "name": "기계전자공학부",
+       "units": [
+        {
+         "id": "eng-4917",
+         "name": "전자트랙"
+        },
+        {
+         "id": "eng-4924",
+         "name": "시스템반도체트랙"
+        },
+        {
+         "id": "eng-4931",
+         "name": "기계시스템디자인트랙"
+        },
+        {
+         "id": "eng-4938",
+         "name": "AI로봇융합트랙"
+        }
+       ]
+      },
+      {
+       "name": "산업시스템공학부",
+       "units": [
+        {
+         "id": "eng-4994",
+         "name": "산업공학트랙"
+        },
+        {
+         "id": "eng-5022",
+         "name": "응용산업데이터공학트랙"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "cohorts": [
+    2025,
+    2024,
+    2023,
+    2022
+   ],
+   "students": 89,
+   "items": [
+    {
+     "id": "eng-4889+eng-4896",
+     "tracks": [
+      "모바일소프트웨어트랙",
+      "빅데이터트랙"
+     ],
+     "count": 24,
+     "percent": 27,
+     "cohorts": [
+      {
+       "cohort": 2023,
+       "count": 9
+      },
+      {
+       "cohort": 2024,
+       "count": 7
+      },
+      {
+       "cohort": 2025,
+       "count": 8
+      }
+     ],
+     "first": [
+      {
+       "track": "빅데이터트랙",
+       "count": 15
+      },
+      {
+       "track": "모바일소프트웨어트랙",
+       "count": 9
+      }
+     ]
+    },
+    {
+     "id": "eng-4896+eng-4910",
+     "tracks": [
+      "빅데이터트랙",
+      "웹공학트랙"
+     ],
+     "count": 19,
+     "percent": 21,
+     "cohorts": [
+      {
+       "cohort": 2023,
+       "count": 7
+      },
+      {
+       "cohort": 2024,
+       "count": 5
+      },
+      {
+       "cohort": null,
+       "count": 7
+      }
+     ],
+     "first": [
+      {
+       "track": "웹공학트랙",
+       "count": 12
+      },
+      {
+       "track": "빅데이터트랙",
+       "count": 7
+      }
+     ]
+    },
+    {
+     "id": "eng-4889+eng-4910",
+     "tracks": [
+      "모바일소프트웨어트랙",
+      "웹공학트랙"
+     ],
+     "count": 14,
+     "percent": 16,
+     "cohorts": [
+      {
+       "cohort": 2024,
+       "count": 7
+      },
+      {
+       "cohort": null,
+       "count": 7
+      }
+     ],
+     "first": [
+      {
+       "track": "웹공학트랙",
+       "count": 8
+      },
+      {
+       "track": "모바일소프트웨어트랙",
+       "count": 6
+      }
+     ]
+    },
+    {
+     "id": "eng-4889+eng-4903",
+     "tracks": [
+      "모바일소프트웨어트랙",
+      "디지털콘텐츠ㆍ가상현실트랙"
+     ],
+     "count": 9,
+     "percent": 10,
+     "cohorts": [],
+     "first": []
+    },
+    {
+     "id": "eng-4917+eng-4924",
+     "tracks": [
+      "전자트랙",
+      "시스템반도체트랙"
+     ],
+     "count": 8,
+     "percent": 9,
+     "cohorts": [],
+     "first": []
+    },
+    {
+     "id": "eng-4994+eng-5022",
+     "tracks": [
+      "산업공학트랙",
+      "응용산업데이터공학트랙"
+     ],
+     "count": 7,
+     "percent": 8,
+     "cohorts": [],
+     "first": []
+    },
+    {
+     "id": "eng-4896+sclscn-5338",
+     "tracks": [
+      "빅데이터트랙",
+      "비즈니스애널리틱스트랙"
+     ],
+     "count": 6,
+     "percent": 7,
+     "cohorts": [],
+     "first": []
+    }
+   ],
+   "small": 1
+  },
+  "GET /admin/stats/activities?mode=done": {
+   "colleges": [
+    {
+     "name": "IT공과대학",
+     "divisions": [
+      {
+       "name": "컴퓨터공학부",
+       "units": [
+        {
+         "id": "eng-4889",
+         "name": "모바일소프트웨어트랙"
+        },
+        {
+         "id": "eng-4896",
+         "name": "빅데이터트랙"
+        },
+        {
+         "id": "eng-4903",
+         "name": "디지털콘텐츠ㆍ가상현실트랙"
+        },
+        {
+         "id": "eng-4910",
+         "name": "웹공학트랙"
+        }
+       ]
+      },
+      {
+       "name": "기계전자공학부",
+       "units": [
+        {
+         "id": "eng-4917",
+         "name": "전자트랙"
+        },
+        {
+         "id": "eng-4924",
+         "name": "시스템반도체트랙"
+        },
+        {
+         "id": "eng-4931",
+         "name": "기계시스템디자인트랙"
+        },
+        {
+         "id": "eng-4938",
+         "name": "AI로봇융합트랙"
+        }
+       ]
+      },
+      {
+       "name": "산업시스템공학부",
+       "units": [
+        {
+         "id": "eng-4994",
+         "name": "산업공학트랙"
+        },
+        {
+         "id": "eng-5022",
+         "name": "응용산업데이터공학트랙"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "cohorts": [
+    2025,
+    2024,
+    2023,
+    2022
+   ],
+   "terms": [
+    {
+     "year": 1,
+     "term": 1,
+     "items": [
+      {
+       "lane": "비교과",
+       "name": "전공설계지도(AA) 상담",
+       "count": 64
+      },
+      {
+       "lane": "교외",
+       "name": "동아리",
+       "count": 36
+      }
+     ]
+    },
+    {
+     "year": 1,
+     "term": 2,
+     "items": [
+      {
+       "lane": "비교과",
+       "name": "English Corner",
+       "count": 38
+      },
+      {
+       "lane": "자격증",
+       "name": "컴퓨터활용능력",
+       "count": 36
+      }
+     ]
+    },
+    {
+     "year": 2,
+     "term": 1,
+     "items": [
+      {
+       "lane": "교외",
+       "name": "동아리",
+       "count": 36
+      },
+      {
+       "lane": "자격증",
+       "name": "SQL 개발자(SQLD)",
+       "count": 26
+      }
+     ]
+    },
+    {
+     "year": 2,
+     "term": 2,
+     "items": [
+      {
+       "lane": "비교과",
+       "name": "커리어로드맵 경진대회",
+       "count": 32
+      },
+      {
+       "lane": "자격증",
+       "name": "SQL 개발자(SQLD)",
+       "count": 32
+      },
+      {
+       "lane": "교외",
+       "name": "공모전",
+       "count": 30
+      }
+     ]
+    },
+    {
+     "year": 3,
+     "term": 1,
+     "items": [
+      {
+       "lane": "교외",
+       "name": "공모전",
+       "count": 32
+      },
+      {
+       "lane": "자격증",
+       "name": "데이터분석 준전문가(ADsP)",
+       "count": 24
+      }
+     ]
+    },
+    {
+     "year": 3,
+     "term": 2,
+     "items": [
+      {
+       "lane": "비교과",
+       "name": "Life Design School",
+       "count": 28
+      },
+      {
+       "lane": "교외",
+       "name": "인턴십",
+       "count": 22
+      }
+     ]
+    },
+    {
+     "year": 4,
+     "term": 1,
+     "items": [
+      {
+       "lane": "자격증",
+       "name": "정보처리기사",
+       "count": 17
+      },
+      {
+       "lane": "교외",
+       "name": "인턴십",
+       "count": 15
+      }
+     ]
+    },
+    {
+     "year": 4,
+     "term": 2,
+     "items": []
+    }
+   ]
+  }
+ },
+ "community": {
+  "GET /admin/me": {
+   "name": "커뮤니티 운영",
+   "email": "ops2@example.com",
+   "role": "community",
+   "college": null,
+   "menus": [
+    "reports"
+   ],
+   "reports": 5
+  }
+ }
+}

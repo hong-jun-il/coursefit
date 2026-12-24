@@ -142,7 +142,9 @@ def tracks(student: StudentDep, catalog: CatalogDep) -> dict[str, Any]:
 
 @router.get("/mine")
 def my_posts(
-    student: StudentDep, catalog: CatalogDep, tab: Literal["written", "commented", "liked"] = "written"
+    student: StudentDep,
+    catalog: CatalogDep,
+    tab: Literal["written", "commented", "liked", "bookmarked"] = "written",
 ) -> dict[str, Any]:
     """6e 내 글."""
     rows = data.my_posts(student.id, tab)
@@ -277,6 +279,7 @@ def detail(post_id: int, student: StudentDep, catalog: CatalogDep) -> dict[str, 
         "avatar_url": None if row["anonymous"] else _avatar_url(row["avatar"]),
         "mine": mine,
         "liked": data.liked_post(student.id, post_id),
+        "bookmarked": data.bookmarked_post(student.id, post_id),
         "popular": post_id in {p["id"] for p in data.popular(student.id, [row["track_id"]])},
         "photos": [
             {"id": p["id"], "url": _photo_url(p["id"]), "width": p["width"], "height": p["height"]}
@@ -287,7 +290,7 @@ def detail(post_id: int, student: StudentDep, catalog: CatalogDep) -> dict[str, 
 
 
 def _thread(post: dict[str, Any], student: Student) -> list[dict[str, Any]]:
-    """댓글을 답글과 묶는다. 지운 댓글은 자리만 남긴다.
+    """댓글을 답글과 묶는다. 지운 댓글은 자리만 남긴다. 남은 답글이 없으면 자리도 남기지 않는다.
 
     익명으로 단 댓글과 익명 글에 글쓴이가 단 댓글은 닉네임과 프로필 사진을 숨긴다.
     닉네임이 보이는 글에 글쓴이가 익명으로 단 댓글은 "글쓴이" 표시도 숨긴다 (누구인지 드러나므로).
@@ -307,7 +310,7 @@ def _thread(post: dict[str, Any], student: Student) -> list[dict[str, Any]]:
             "avatar_url": None if hidden else _avatar_url(c["avatar"]),
             "by_writer": writer and (post["anonymous"] or not c["anonymous"]),
             "mine": not gone and c["student_id"] == student.id,
-            "body": c["body"],
+            "body": "" if gone else c["body"],  # 관리자가 숨긴 댓글은 되돌릴 수 있게 DB에 내용이 남아 있다
             "created_at": c["created_at"].isoformat(),
             "likes": c["likes"],
             "liked": c["liked"],
@@ -315,9 +318,9 @@ def _thread(post: dict[str, Any], student: Student) -> list[dict[str, Any]]:
         if c["parent_id"] is None:
             by_id[c["id"]] = {**item, "replies": []}
             out.append(by_id[c["id"]])
-        else:
+        elif not gone:
             by_id[c["parent_id"]]["replies"].append(item)
-    return out
+    return [c for c in out if c["replies"] or not c["deleted"]]
 
 
 @router.put("/posts/{post_id}")
@@ -342,7 +345,7 @@ def remove(post_id: int, student: StudentDep) -> dict[str, Any]:
     return {"ok": True}
 
 
-class LikeIn(BaseModel):
+class SwitchIn(BaseModel):
     on: bool
 
 
@@ -352,10 +355,18 @@ OWN_COMMENT_LIKE = HTTPException(status_code=403, detail="내 댓글에는 좋�
 
 
 @router.put("/posts/{post_id}/like")
-def like(post_id: int, body: LikeIn, student: StudentDep) -> dict[str, Any]:
+def like(post_id: int, body: SwitchIn, student: StudentDep) -> dict[str, Any]:
     if _post(post_id, student)["student_id"] == student.id and body.on:
         raise OWN_POST_LIKE
     return data.set_post_like(student.id, post_id, body.on)
+
+
+@router.put("/posts/{post_id}/bookmark")
+def bookmark(post_id: int, body: SwitchIn, student: StudentDep) -> dict[str, Any]:
+    """글을 북마크하거나 뺀다. 좋아요와 달리 내 글도 북마크할 수 있다."""
+    _post(post_id, student)
+    data.set_bookmark(student.id, post_id, body.on)
+    return {"bookmarked": body.on}
 
 
 # ---------- 댓글 ----------
@@ -395,17 +406,20 @@ def remove_comment(comment_id: int, student: StudentDep) -> dict[str, Any]:
 
 
 @router.put("/comments/{comment_id}/like")
-def like_comment(comment_id: int, body: LikeIn, student: StudentDep) -> dict[str, Any]:
+def like_comment(comment_id: int, body: SwitchIn, student: StudentDep) -> dict[str, Any]:
     if _comment(comment_id, student)["student_id"] == student.id and body.on:
         raise OWN_COMMENT_LIKE
     return data.set_comment_like(student.id, comment_id, body.on)
 
 
 # ---------- 신고 ----------
+Reason = Literal["욕설 · 비하", "광고 · 홍보", "개인정보 노출", "음란하거나 불쾌한 내용", "기타"]
+
+
 class ReportIn(BaseModel):
     kind: Literal["post", "comment"]
     id: int
-    reason: Literal["욕설 · 비하", "광고 · 홍보", "개인정보 노출", "음란하거나 불쾌한 내용", "기타"]
+    reason: Reason
     detail: Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)] = ""
 
 

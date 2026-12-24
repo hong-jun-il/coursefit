@@ -3,9 +3,10 @@ from typing import Annotated
 from fastapi import Depends, Header, HTTPException
 
 from app.api.sharing import planned
-from app.catalog import Catalog, get_catalog
+from app.catalog import Catalog
 from app.models import Onboarding, Student
 from app.sessions import sessions
+from app.standards import current_catalog
 from app.store import store
 
 
@@ -31,7 +32,8 @@ def current_onboarding(student: Annotated[Student, Depends(current_student)]) ->
 
 StudentDep = Annotated[Student, Depends(current_student)]
 OnboardingDep = Annotated[Onboarding, Depends(current_onboarding)]
-CatalogDep = Annotated[Catalog, Depends(get_catalog)]
+# 관리자가 적용한 졸업요건, 졸업 인증, 추천 과목까지 얹은 기준 데이터
+CatalogDep = Annotated[Catalog, Depends(current_catalog)]
 
 
 def planned_student(student: StudentDep, catalog: CatalogDep) -> Student:

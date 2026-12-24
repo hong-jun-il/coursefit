@@ -1,15 +1,16 @@
 "use client";
 
 import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { AnimatePresence, LayoutGroup, motion } from "motion/react";
+import { AnimatePresence } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useState } from "react";
+import { useState, type RefCallback } from "react";
 import { Chevron, Spinner } from "@/components/ui";
 import { BottomSheet, SheetTitle } from "@/components/ui/BottomSheet";
 import { LoadError } from "@/components/ui/LoadError";
 import { useRequireStudent } from "@/hooks/useRequireStudent";
+import { useSlide } from "@/hooks/useSlide";
 import { queryKeys } from "@/lib/queryKeys";
 import type { PostCard, TrackName, TracksView } from "@/types/community";
 import { cn } from "@/utils/cn";
@@ -23,30 +24,23 @@ import { Counts, HeartIcon, PopularBadge, TrackBadge, writerName } from "./compo
 /** 6a 커뮤니티: 내 트랙의 글 목록. */
 export function CommunityScreen() {
   const studentId = useRequireStudent();
-  const { data, error } = useQuery({
-    queryKey: queryKeys.communityTracks,
-    queryFn: communityApi.tracks,
-    enabled: Boolean(studentId),
-  });
-  if (error && !data) {
-    return (
-      <div className="px-6 pt-16">
-        <LoadError error={error} />
-      </div>
-    );
-  }
-  if (!data) return <Spinner />;
   // 다른 학생이 로그인하면 고른 탭을 처음으로 되돌린다
-  return <Board key={studentId} tracks={data} />;
+  return <Board key={studentId} signedIn={Boolean(studentId)} />;
 }
 
-function Board({ tracks }: { tracks: TracksView }) {
+function Board({ signedIn }: { signedIn: boolean }) {
   const router = useRouter();
+  const { data: tracks, error } = useQuery({
+    queryKey: queryKeys.communityTracks,
+    queryFn: communityApi.tracks,
+    enabled: signedIn,
+  });
   const [track, setTrack] = useState<TrackName | null>(null);
-  // 밑줄 이름을 화면마다 따로 준다. 떠난 화면이 숨긴 채 남아 있어도 그쪽 밑줄 자리에서 날아오지 않는다
-  const tabGroup = useId();
+  const slide = useSlide();
   const [open, setOpen] = useState<"tracks" | "no-track" | null>(null);
+  // 글은 트랙을 기다리지 않고 함께 받는다. 차례로 받으면 기다리는 그림이 자리를 옮기며 두 번 나온다
   const feed = useInfiniteQuery({
+    enabled: signedIn,
     queryKey: queryKeys.communityFeed(track?.id ?? null),
     queryFn: ({ pageParam }) => communityApi.feed(track?.id ?? null, pageParam),
     initialPageParam: null as number | null,
@@ -54,6 +48,14 @@ function Board({ tracks }: { tracks: TracksView }) {
     // 탭을 바꾸면 새 글을 받는 동안 앞의 목록을 흐리게 남겨 둔다
     placeholderData: keepPreviousData,
   });
+  if (error && !tracks) {
+    return (
+      <div className="px-6 pt-16">
+        <LoadError error={error} />
+      </div>
+    );
+  }
+  if (!tracks) return <Spinner />;
   const write = () =>
     tracks.mine.length > 0 ? router.push("/community/new") : setOpen("no-track");
   const popular = feed.data?.pages[0].popular ?? [];
@@ -91,27 +93,27 @@ function Board({ tracks }: { tracks: TracksView }) {
           </Link>
         </div>
         <div
-          className="flex gap-5 overflow-x-auto lg:gap-0 lg:rounded-xl lg:bg-white lg:p-1"
+          className="isolate flex gap-5 overflow-x-auto lg:gap-0 lg:rounded-xl lg:bg-white lg:p-1"
           role="group"
           aria-label="볼 트랙"
         >
-          <LayoutGroup id={tabGroup}>
-            <FeedTab label="전체" on={track === null} onClick={() => setTrack(null)} />
-            {tracks.mine.map((t) => (
-              <FeedTab
-                key={t.id}
-                label={shortUnitName(t.name)}
-                on={track?.id === t.id}
-                onClick={() => setTrack(t)}
-              />
-            ))}
+          <FeedTab label="전체" on={track === null} slide={slide} onClick={() => setTrack(null)} />
+          {tracks.mine.map((t) => (
             <FeedTab
-              label={other ? shortUnitName(other.name) : "다른 트랙"}
-              on={other !== null}
-              more
-              onClick={() => setOpen("tracks")}
+              key={t.id}
+              label={shortUnitName(t.name)}
+              on={track?.id === t.id}
+              slide={slide}
+              onClick={() => setTrack(t)}
             />
-          </LayoutGroup>
+          ))}
+          <FeedTab
+            label={other ? shortUnitName(other.name) : "다른 트랙"}
+            on={other !== null}
+            slide={slide}
+            more
+            onClick={() => setOpen("tracks")}
+          />
         </div>
       </div>
 
@@ -240,11 +242,14 @@ function Board({ tracks }: { tracks: TracksView }) {
 function FeedTab({
   label,
   on,
+  slide,
   more = false,
   onClick,
 }: {
   label: string;
   on: boolean;
+  /** 고른 탭의 밑줄에 다는 ref (useSlide). 탭들이 함께 쓴다 */
+  slide: RefCallback<HTMLElement>;
   /** 누르면 고를 목록이 뜬다 */
   more?: boolean;
   onClick: () => void;
@@ -262,14 +267,13 @@ function FeedTab({
     >
       {/* 고른 탭의 밑줄(데스크톱에서는 바탕)이 옆 탭으로 미끄러진다 */}
       {on && (
-        <motion.span
-          layoutId="feed-tab"
+        <span
+          ref={slide}
           aria-hidden="true"
-          transition={{ duration: 0.22, ease: "easeOut" }}
-          className="bg-ink absolute inset-x-0 bottom-0 h-[2.5px] lg:inset-0 lg:h-auto lg:rounded-[9px]"
+          className="bg-ink absolute inset-x-0 bottom-0 -z-1 h-[2.5px] lg:inset-0 lg:h-auto lg:rounded-[9px]"
         />
       )}
-      <span className="relative flex items-center gap-[3px]">
+      <span className="flex items-center gap-[3px]">
         {label}
         {more && <Chevron />}
       </span>

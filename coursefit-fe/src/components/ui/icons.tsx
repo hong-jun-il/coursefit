@@ -69,3 +69,23 @@ export function MoreIcon({ size = 20, className }: Props) {
     </svg>
   );
 }
+
+/** 저장, 북마크. 담아 두었으면 채운다 */
+export function BookmarkIcon({ size = 22, filled, className }: Props & { filled: boolean }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill={filled ? "currentColor" : "none"}
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z" />
+    </svg>
+  );
+}

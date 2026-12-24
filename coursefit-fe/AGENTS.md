@@ -38,9 +38,11 @@ coursefit-fe/src
 │  ├─ (sub)/roadmap/publish/  내 로드맵 공개
 │  ├─ (sub)/roadmap/seniors/  선배 로드맵 (이번 학기·랭킹·저장함), [id]는 상세, careers는 취업현황
 │  ├─ (sub)/community/      글쓰기(new), 내 글(mine), 글 상세([id])와 수정([id]/edit)
+│  ├─ admin/                관리자 화면. 로그인(login), 비밀번호 정하기(join). 뿌리의 data-admin을 보고 휴대폰 틀을 벗는다
+│  ├─ admin/(panel)/        로그인한 관리자의 화면들. 왼쪽 메뉴가 layout에 있다: graduation, curriculum, demand, stats, reports, jobs, accounts
 │  └─ providers.tsx         TanStack Query, Motion 설정
 ├─ components/
-│  ├─ ui/                   공용 컴포넌트 (Button, OptionCard, icons, Notice, Chip, FilterChips, LoadError, Meter, Tabs, Card, TextField, Spinner, BottomSheet, ConfirmDialog, ReportSheet, PopMenu, EmptyState, CountBadge, Logo, motion)
+│  ├─ ui/                   공용 컴포넌트 (Button, OptionCard, icons, Notice, Chip, FilterChips, LoadError, Meter, Tabs, Card, TextField, PasswordField, Spinner, PhoneSkeleton, BottomSheet, ConfirmDialog, ReportSheet, PopMenu, EmptyState, CountBadge, Logo, motion)
 │  └─ layout/               PhoneFrame, SideNav(데스크톱의 왼쪽 메뉴), OnboardingHeader, BottomNav, BottomBar, SubHeader, StepLayout, PagePlaceholder
 ├─ features/onboarding/     온보딩 화면 (steps/, components/, api.ts, LoginScreen, OnboardingFlow)
 ├─ features/home/           홈 화면과 그 아래 화면 (HomeScreen, ProgramsScreen, NoticesScreen, components/, api.ts). 데스크톱의 길과 졸업요건은 components/RoadHero·RequirementBoard
@@ -50,8 +52,9 @@ coursefit-fe/src
 ├─ features/community/      커뮤니티 화면 (CommunityScreen, PostScreen, WriteScreen, EditScreen, MineScreen, components/, api.ts, shrink.ts: 사진 줄이기)
 ├─ features/chat/           1:1 채팅 (ChatsScreen: 목록과 틀, ChatRoomScreen, components/, api.ts). ChatLink가 앱 전체에서 웹소켓 하나를 쥐고(socket.ts) 온 소식을 캐시에 넣는다(cache.ts)
 ├─ features/my/             MY 화면 (MyScreen, ConsentScreen, components/, api.ts). 탈퇴는 화면이 아니라 components/LeaveDialog 창이다
+├─ features/admin/          관리자 화면. 메뉴마다 폴더 하나(graduation, curriculum, demand, stats, reports, jobs, accounts)이고, 함께 쓰는 것은 components/ (AdminFrame: 메뉴와 로그인 확인, parts: 제목·탭·검색, Picker: 고르는 칸, Modal: 창·옆 창, HistoryDrawer: 변경 이력, useDragLists: 끌어 옮기기, useAddress: 고른 것을 주소에 두기, useUnsaved: 저장하지 않고 떠날 때 묻기). api.ts
 ├─ stories/                스토리북 공통: 화면 틀(page.tsx), 가짜 API(mockApi.ts), 화면 데이터 예시(fixtures/api.json)
-├─ hooks/                   훅 (useFlowState, useStepData, useSubmitStep, useOnboardingHeader, useStudentId, useRequireStudent, usePrograms, useNotices, useMe, useChatMe, useSheet, useDebounced, useLeaveGuard, useVisit, useIsDesktop, useSideFolded)
+├─ hooks/                   훅 (useFlowState, useStepData, useSubmitStep, useOnboardingHeader, useStudentId, useRequireStudent, usePrograms, useNotices, useMe, useChatMe, useSheet, useDebounced, useLeaveGuard, useVisit, useIsDesktop, useSideFolded, useSlide)
 ├─ stores/                  zustand 스토어 (온보딩 헤더의 뒤로 가기와 테스트 문항 표시, 토스트, 보고 있는 로드맵, 선배 로드맵의 탭, 채팅의 보내는 중인 메시지와 쓰다 만 글)
 ├─ lib/                     바깥 것을 감싼 코드: fetch(api.ts), localStorage(session.ts), 캐시 키(queryKeys.ts)
 ├─ utils/                   입력만으로 결과가 정해지는 작은 함수 (cn, format, korean, hangulKeys, date)
@@ -86,18 +89,22 @@ coursefit-fe/src
 - 닫기·뒤로·더보기는 글자(✕ ‹ ⋯)로 쓰지 않고 `components/ui/icons`의 아이콘을 쓴다.
 - 화면이 처음 나타날 때의 효과(카드 등장, 숫자 세기, 막대 차오르기)는 0.35~0.6초까지 쓴다. 통통 튀는 효과는 쓰지 않는다.
 - 등장 효과는 데이터를 기다렸다가 그릴 때만 튼다. 받아 둔 데이터로 바로 그리거나 다른 탭에 다녀왔을 때는 틀지 않는다 (`components/ui/motion.tsx`의 `Intro`, `Rise`, `CountUp`, `Track`, `Fill`을 쓴다).
-- 고른 것을 나타내는 바탕이나 밑줄(탭, 왼쪽 메뉴)은 Motion의 `layoutId`로 옆 칸까지 미끄러지게 한다. `layoutId`는 `useId`(또는 `LayoutGroup id`)로 화면마다 따로 준다. 떠난 화면이 숨긴 채 남아 있어 이름이 같으면 그 화면의 자리에서 날아온다. 화면에 붙어 있는(sticky·fixed) 틀 안의 것은 그 틀에 `layoutRoot`를 준다 (`SideNav`). 작은 메뉴와 창은 닫힐 때도 `AnimatePresence`로 사라지게 한다.
+- 고른 것을 나타내는 바탕이나 밑줄(탭, 왼쪽 메뉴)은 `hooks/useSlide`로 옆 칸까지 미끄러지게 한다. 바탕은 `-z-1`로 글자 뒤에 두고, 묶음의 바깥에 `isolate`를 준다. **Motion의 `layoutId`는 쓰지 않는다.** 앞 자리를 페이지 맨 위에서부터 재서 기억하기 때문에, 스크롤한 채 화면을 옮기거나 떠났던 화면이 다시 나타나면 스크롤한 만큼 떨어진 곳에서 날아온다. 이름을 화면마다 따로 줘도 마찬가지이고, `layoutRoot`는 `fixed`인 틀에서만 듣고 `sticky`에서는 소용이 없다 (2026-12-21).
+- 떠난 화면은 숨긴 채 남아 있다가 다시 나타난다. 그때 Motion은 조각마다 `initial`부터 다시 재생하므로, 앱 전체를 `KeepShown`으로 감싸 막아 두었다 (`components/ui/motion.tsx`). 작은 메뉴와 창은 닫힐 때도 `AnimatePresence`로 사라지게 하되, 연 채로 다른 화면에 다녀올 수 있는 것(펼친 목록, 옆 칸, 카드)에는 Motion의 것 대신 `components/ui/motion`의 `AnimatePresence`를 쓴다.
 - 마우스를 올렸을 때 목록의 줄은 옅은 바탕(`lg:hover:bg-surface/70`)으로 알린다. 줄이나 버튼을 흐리게 하거나(`opacity`) 어둡게 하지(`filter`) 않는다. 꺼진 것처럼 보이고 연한 색 버튼이 탁해진다 (2026-12-18).
-- 막대처럼 값에 따라 크기가 바뀌는 것은 CSS 전환으로 움직인다. 숨겨졌던 라우트가 다시 나타날 때 Motion의 `initial`은 다시 재생되기 때문이다.
+- 막대처럼 값에 따라 크기가 바뀌는 것은 CSS 전환으로 움직인다.
 - 백엔드는 숫자를 주고 프런트가 문구를 만든다. 문구는 시안과 같게 쓴다.
 - 바깥 이미지는 `next/image`로 보여준다. 파일을 우리 쪽에 저장하지 않고 Next.js가 크기만 줄인다. 허용할 주소는 `next.config.ts`의 `images.remotePatterns`에 더한다.
 - 주소의 값(`[id]`)을 읽는 화면은 `page.tsx`에서 `Suspense`로 감싼다. 감싸지 않으면 빌드가 실패한다.
-- **데스크톱은 화면 너비로 나눈다 (1024px, `lg`).** 기본은 가운데의 좁은 흰 기둥에 휴대폰 화면이 그대로 나온다. 넓게 쓸 화면은 뿌리에 `data-wide`를 달고 `lg:` 클래스로 배치를 바꾼다. 그리는 구조가 달라질 때만 `useIsDesktop`을 쓴다. 화면 위에 뜨는 시트와 창에는 `pl-[var(--side,0px)]`를 줘서 왼쪽 메뉴를 뺀 본문 가운데에 맞춘다.
+- **데스크톱은 화면 너비로 나눈다 (1024px, `lg`).** 기본은 가운데의 좁은 흰 기둥에 휴대폰 화면이 그대로 나온다. 넓게 쓸 화면은 뿌리에 `data-wide`를 달고 `lg:` 클래스로 배치를 바꾼다. 불러오는 동안에도 넓게 둬야 좁은 기둥이 잠깐 나왔다 사라지지 않는다. `Spinner`에는 이미 달려 있고, 휴대폰 모양의 뼈대는 `PhoneSkeleton`으로 감싼다. 그리는 구조가 달라질 때만 `useIsDesktop`을 쓴다. 화면 위에 뜨는 시트와 창에는 `pl-[var(--side,0px)]`를 줘서 왼쪽 메뉴를 뺀 본문 가운데에 맞춘다.
 - `globals.css`의 `@theme`에 색 토큰을 더한 뒤에는 개발 서버를 다시 띄운다. 다시 띄우기 전에는 새 클래스가 화면에 나오지 않는다.
 - 시트나 창을 띄우기 전에 그 안에 보일 데이터를 먼저 받아 둔다 (`ensureQueryData`). 뜬 뒤에 받으면 올라오는 도중에 높이가 바뀐다.
 - 왼쪽 메뉴를 접어도 로고와 아이콘은 제자리에 있어야 한다. 접은 뒤에는 로고 자리가 펼치기 단추가 된다 (`SideNav`).
 - 눌러서 여닫는 단추는 열렸을 때도 너비가 같아야 한다. 배지를 감추면 옆의 단추들이 밀린다.
 - 색 토큰은 클래스 이름을 그대로 적어야 만들어진다 (`bg-tt1`). `var(--color-tt${n})`처럼 이어 붙이면 Tailwind가 변수를 내보내지 않는다.
+- **관리자 화면은 학생 화면과 부품을 섞지 않는다.** 창은 `features/admin/components/Modal`, 고르는 칸은 `Picker`를 쓴다. 학생 화면의 `BottomSheet`와 네브바는 쓰지 않는다. 요청은 `adminApi`로 보내고, 누구인지는 쿠키가 알린다. 고른 탭·학부·학기는 state가 아니라 주소에 둔다 (`useAddress`).
+- **관리자가 고치는 화면은 고친 것을 말없이 잃지 않게 한다.** 고친 것이 있으면 `useUnsaved`로 알리고, 링크가 아닌 것(탭, 고르는 칸, 로그아웃)은 `useLeave`를 거쳐 떠난다. 고치는 동안에는 서버에서 새 값을 받아도 바꾸지 않고, 저장할 때 고치기 시작한 때의 `version`을 함께 보낸다.
+- 관리자 화면의 새 `page.tsx`에는 `export const instant = false`를 적는다. 누구인지 확인한 뒤에야 그리는 화면이라, 개발 서버의 "바로 보이는지" 검사에 걸린다.
 - 고친 뒤에는 `npm run check`(lint + typecheck + prettier)를 돌린다. `layout.tsx`를 더하거나 옮겼으면 `npx next typegen`을 먼저 돌린다.
 
 ## 스토리북
