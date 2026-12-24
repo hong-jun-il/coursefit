@@ -3,7 +3,7 @@ import re
 from datetime import datetime
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Header, HTTPException, Query, Response
+from fastapi import APIRouter, BackgroundTasks, Header, HTTPException, Query, Response
 from pydantic import BaseModel, Field
 
 from app import community, demo
@@ -16,7 +16,7 @@ from app.api.views import planned_program, step_view, student_brief, track2_max
 from app.catalog import Catalog, get_catalog
 from app.kmooc import KmoocError, kmooc
 from app.kmooc import match as match_courses
-from app.models import Program, ProgramType, Student
+from app.models import PastActivity, Program, ProgramType, Student
 from app.rules import (
     careers,
     draft,
@@ -32,7 +32,7 @@ from app.rules import (
 from app.rules.graduation import check, simulate
 from app.sessions import sessions
 from app.store import store
-from app.withdraw import withdraw
+from app.withdraw import remove_old_demos, withdraw
 
 router = APIRouter(prefix="/api")
 
@@ -105,15 +105,16 @@ def demo_available() -> dict[str, bool]:
 
 
 @router.post("/auth/demo")
-def demo_login(body: DemoIn, catalog: CatalogDep, response: Response) -> dict[str, Any]:
+def demo_login(body: DemoIn, catalog: CatalogDep, response: Response, background: BackgroundTasks) -> dict[str, Any]:
     """종정시 계정 없이 가상 학생으로 들어온다. DEMO_LOGIN=on일 때만 열린다.
 
     누를 때마다 새 가상 학생을 만들어서, 여러 사람이 함께 둘러봐도 서로의 화면을 바꾸지 않는다.
-    어느 데모든 수집·이용 동의만 한 상태로, 온보딩 처음부터 시작한다.
+    어느 데모든 수집·이용 동의만 한 상태로, 온보딩 처음부터 시작한다. 오래된 데모 학생은 답을 보낸 뒤에 지운다.
     """
     response.headers["Cache-Control"] = "no-store"
     if not demo.enabled():
         raise HTTPException(status_code=404, detail="데모로 둘러보기를 쓸 수 없어요.")
+    background.add_task(remove_old_demos)
     student = demo.new_student(body.persona)
     store.upsert_student(student)
     community.ensure_nickname(student.id)
@@ -268,7 +269,7 @@ def roadmap_create(body: NewRoadmapIn, student: StudentDep, catalog: CatalogDep)
     else:
         data = {"name": name, "plan": roadmaps.blank_plan(main["plan"])}
     if body.source == "senior":
-        shared = store.shared_roadmap(body.shared_id) if body.shared_id is not None else None
+        shared = store.shared_roadmap(student.id, body.shared_id) if body.shared_id is not None else None
         if shared is None:
             raise HTTPException(status_code=404, detail="공개하지 않은 로드맵이에요.")
         tracks = [u for u in (shared["track1_id"], shared["track2_id"]) if u]
@@ -326,22 +327,28 @@ class RemovePastIn(BaseModel):
 @router.post("/roadmap/past")
 def roadmap_add_past(body: PastIn, student: PlannedDep, catalog: CatalogDep) -> dict[str, Any]:
     """지난 학기에 한 활동을 적는다. 모든 로드맵에 함께 보인다."""
+
+    def add(items: list[PastActivity]) -> list[PastActivity]:
+        mine = student.model_copy(update={"past_activities": items})
+        return roadmaps.add_past(mine, body.year, body.term, body.lane, body.name, body.activity)
+
     try:
-        items = roadmaps.add_past(student, body.year, body.term, body.lane, body.name, body.activity)
+        store.change_past_activities(student.id, add)
     except ValueError as error:
         raise HTTPException(status_code=409, detail=str(error)) from error
-    store.put_past_activities(student.id, items)
     refresh_shared(student, catalog)
     return {"ok": True}
 
 
 @router.post("/roadmap/past/remove")
 def roadmap_remove_past(body: RemovePastIn, student: PlannedDep, catalog: CatalogDep) -> dict[str, Any]:
+    def remove(items: list[PastActivity]) -> list[PastActivity]:
+        return roadmaps.remove_past(student.model_copy(update={"past_activities": items}), body.index, body.name)
+
     try:
-        items = roadmaps.remove_past(student, body.index, body.name)
+        store.change_past_activities(student.id, remove)
     except ValueError as error:
         raise HTTPException(status_code=409, detail=str(error)) from error
-    store.put_past_activities(student.id, items)
     refresh_shared(student, catalog)
     return {"ok": True}
 

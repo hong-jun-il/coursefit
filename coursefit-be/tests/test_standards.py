@@ -100,7 +100,7 @@ def test_17학번_기준을_적용하면_18학번의_교양을_판정한다(db):
     assert liberal["selective"]["met"] and liberal["areas"]["met"]
     # 선택필수교양이 없던 학번이라 홈과 로드맵의 학점 표에 그 줄이 없다
     result = check(student, saved.current_catalog())
-    liberal_row = next(r for r in home._breakdown(result, None) if r["kind"] == "liberal")
+    liberal_row = next(r for r in home._breakdown(result) if r["kind"] == "liberal")
     assert [p["label"] for p in liberal_row["parts"]] == ["필교", "자율"]
     points = {"earned": 0, "required": 800, "saved": 0}
     groups = plan_requirements.requirements(student, {"terms": []}, saved.current_catalog(), points)

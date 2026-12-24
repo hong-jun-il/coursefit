@@ -122,6 +122,24 @@ def _areas(areas: dict[str, Any], plan: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def with_plan(student: Student, plan: dict[str, Any], catalog: Catalog) -> dict[str, Any]:
+    """로드맵대로 모두 들었을 때의 졸업요건 판정. plan은 앞으로 들을 과목만 남긴 계획이다 (settle.ahead).
+
+    담은 선필교는 어느 분야인지 모르므로 과목마다 새 분야 하나를 채운다고 본다.
+    그래서 이 판정에서 분야가 모자라면, 어떤 과목으로 듣더라도 모자란다.
+    """
+    planned = [
+        course
+        for t in plan["terms"]
+        for item in t["items"]
+        if (course := _planned_course(item, student, catalog)) is not None
+    ]
+    for n, course in enumerate(planned):
+        if course.category == "선필교":
+            course.liberal_area = f"로드맵 {n}"
+    return check(student, catalog, courses=student.courses + planned)
+
+
 def requirements(
     student: Student, plan: dict[str, Any], catalog: Catalog, points: dict[str, int]
 ) -> list[dict[str, Any]]:
@@ -131,15 +149,9 @@ def requirements(
     student는 이 로드맵의 트랙에 맞춘 학생이다. points는 비교과의 earned, required, saved다.
     """
     plan = ahead(student, plan)  # 이미 들은 과목과 지난 학기에 못 들은 과목은 뺀다
-    planned = [
-        course
-        for t in plan["terms"]
-        for item in t["items"]
-        if (course := _planned_course(item, student, catalog)) is not None
-    ]
     result = check(student, catalog)
     base = _groups(result, catalog)
-    after = _groups(check(student, catalog, courses=student.courses + planned), catalog)
+    after = _groups(with_plan(student, plan, catalog), catalog)
     out = []
     for before_group, after_group in zip(base, after, strict=True):
         rows = []

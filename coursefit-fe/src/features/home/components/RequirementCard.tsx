@@ -96,8 +96,8 @@ function Breakdown({ row }: { row: BreakdownRow }) {
           : row.parts.map((part, i) => (
               <Fragment key={part.label}>
                 {i > 0 && " · "}
-                {/* 아직 못 채운 세부 요건은 빨갛게, 채운 것은 회색 ✓로 구분한다 */}
-                <span className={part.met ? undefined : "text-danger font-bold"}>
+                {/* 아직 못 채운 세부 요건은 빨갛게, 채운 것은 회색 ✓로 구분한다. 좁으면 요건 단위로 줄을 바꾼다 */}
+                <span className={cn("whitespace-nowrap", !part.met && "text-danger font-bold")}>
                   {part.label} {credits(part.earned)}/{credits(part.required)}
                   {part.met && " ✓"}
                 </span>
@@ -114,7 +114,7 @@ export function RequirementCard({
   breakdown,
 }: Pick<HomeView, "requirements" | "breakdown">) {
   const { credits: total, points, gpa, certs } = requirements;
-  const left = Math.max(0, total.required - total.earned);
+  const left = total.left ?? Math.max(0, total.required - total.earned);
   const pointsLeft = Math.max(0, points.required - points.earned);
   // 담아 둔 프로그램의 포인트는 남은 만큼까지만 막대에 잇는다
   const pointsSaved = Math.min(points.saved, pointsLeft);

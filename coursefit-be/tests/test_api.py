@@ -285,7 +285,7 @@ def test_홈은_계획으로도_못_채우는_묶음을_알린다(client):
     assert not track2["covered"] and all(r["covered"] for r in home["breakdown"] if r is not track2)
     assert home["alert"] == {
         "title": "2트랙 3학점이 로드맵에 없어요",
-        "body": "4학년 로드맵에 빅데이터 과목 1개를 채워야 해요.",
+        "body": "4학년 로드맵에 빅데이터 전공필수 과목 1개를 채워야 해요.",
         "action": {"label": "과목 고르기", "href": "/roadmap"},
     }
 

@@ -42,6 +42,12 @@ def withdraw(student_id: str) -> None:
     clean_photos.remove(photo_ids)
 
 
+def remove_old_demos() -> None:
+    """오래된 데모 학생을 지운다. 새 데모 학생이 들어올 때마다 부른다 (app/demo.py)."""
+    for student_id in store.old_demos():
+        withdraw(student_id)
+
+
 def _detach_photos(conn: Connection, student_id: str) -> list[str]:
     """내 사진을 글에서 떼고 보이지 않게 한 뒤 번호를 돌려준다. 프로필 사진도 같은 목록에 넣는다."""
     now = datetime.now(UTC)

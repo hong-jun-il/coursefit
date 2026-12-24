@@ -19,12 +19,15 @@ export function PopMenu({
   label,
   items,
   up = false,
+  disabled = false,
 }: {
   /** 화면 낭독기가 읽을 이름 (예: 로드맵 2 메뉴) */
   label: string;
   items: PopItem[];
   /** 아래에 자리가 없으면 위로 띄운다 */
   up?: boolean;
+  /** 앞서 누른 일이 끝날 때까지 열지 못하게 한다 */
+  disabled?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   return (
@@ -41,6 +44,7 @@ export function PopMenu({
         aria-label={label}
         aria-haspopup="menu"
         aria-expanded={open}
+        disabled={disabled}
         onClick={() => setOpen((prev) => !prev)}
         className={cn(
           "flex size-10 items-center justify-center rounded-[10px] transition-colors duration-150",
