@@ -89,7 +89,9 @@ export function LoginScreen() {
   useOnboardingHeader(phase === "consent" ? backToLogin : undefined);
 
   const failure = loginMutation.error;
-  const loginFailed = failure instanceof ApiError && failure.status === 401;
+  // 401은 틀린 비밀번호, 429는 여러 번 틀려 잠시 막힌 것이다. 까닭은 서버가 알려 준다.
+  const loginFailed =
+    failure instanceof ApiError && (failure.status === 401 || failure.status === 429);
   const loginError =
     inputError ??
     (loginFailed
