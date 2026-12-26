@@ -21,4 +21,4 @@ resources:
 images:
   - name: coursefit-be
     newName: ghcr.io/hong-jun-il/coursefit-be
-    newTag: "283bd33"
+    newTag: "b8e6fe8"
