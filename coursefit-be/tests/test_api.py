@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 
 from app.main import app
 from app.store import store
-from tests.students import sign_in
+from tests.students import load, sign_in
 
 
 @pytest.fixture
@@ -162,6 +162,35 @@ def test_둘러보기로_조합을_만든다(client):
     r = client.post("/api/onboarding/steps/combos", headers=h, json=body)
     assert r.status_code == 200 and r.json()["completed"]
     assert len(client.get("/api/me", headers=h).json()["roadmaps"]) == 2
+
+
+def test_다른_탭에서_마지막_단계를_다시_보내도_로드맵이_그대로다(client):
+    h, _ = login(client, "2771006")
+    step(client, h, "rules", {"single": True})
+    step(client, h, "draft")
+    before = client.get("/api/me", headers=h).json()
+    made = client.post("/api/roadmaps", headers=h, json={"name": "두 번째", "source": "blank"})
+    assert made.status_code == 200, made.text
+    kept = client.get("/api/me", headers=h).json()["roadmaps"]
+    assert len(kept) == len(before["roadmaps"]) + 1
+
+    # 다른 탭에 열려 있던 앞 단계와 마지막 단계에서 이어서 누른다
+    for name, body in (("rules", {"single": False}), ("draft", {})):
+        r = client.post(f"/api/onboarding/steps/{name}", headers=h, json=body)
+        assert r.status_code == 200 and r.json()["completed"] and r.json()["current"] is None
+    after = client.get("/api/me", headers=h).json()
+    assert after["roadmaps"] == kept and after["student"] == before["student"]
+
+
+def test_마지막_단계를_한꺼번에_보내도_한_번만_저장한다(client):
+    h, _ = login(client, "2771006")
+    step(client, h, "rules", {"single": True})
+    student = load()["2771006"]
+    first, second = store.get_onboarding(student), store.get_onboarding(student)  # 둘 다 마치기 전에 읽었다
+    store.complete(student, first, [{"kind": "main", "plan": {"n": 1}}])
+    store.complete(student, second, [{"kind": "main", "plan": {"n": 2}}])
+    assert [r["plan"] for r in store.roadmaps(student.id)] == [{"n": 1}]
+    assert second.completed_at == store.get_onboarding(student).completed_at
 
 
 def test_1트랙은_소속_학부_안에서만(client):

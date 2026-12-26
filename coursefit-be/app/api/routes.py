@@ -754,6 +754,8 @@ class StepIn(BaseModel):
 
 @router.post("/onboarding/steps/{step}")
 def submit_step(step: str, body: StepIn, student: StudentDep, ob: OnboardingDep, catalog: CatalogDep) -> dict[str, Any]:
+    if ob.completed_at:  # 다른 탭이나 기기에서 이미 마쳤다. 바꾸지 않고 마친 상태를 주면 화면이 홈으로 간다
+        return flow.state(ob, catalog)
     if step not in flow.step_ids(ob):
         raise HTTPException(status_code=404, detail="이 갈래에는 없는 단계예요.")
     roadmaps: list[dict[str, Any]] | None = None  # 이 단계에서 온보딩이 끝나면 저장할 로드맵
