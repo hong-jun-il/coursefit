@@ -33,6 +33,7 @@ def fake_student():
 @pytest.fixture
 def client(monkeypatch):
     store.reset()
+    monkeypatch.setattr(routes.sessions, "_tries", {})  # 다른 테스트에서 틀린 횟수를 이어받지 않는다
     calls: list[str] = []
 
     def authenticate(student_no, password):
@@ -220,3 +221,59 @@ def test_Redis로_바꿔도_로그인_흐름은_같다(client, monkeypatch):
     assert client.get("/api/me", headers=h).json()["student"]["name"] == "김가상"
     assert client.post("/api/auth/logout", headers=h).json() == {"ok": True}
     assert client.get("/api/me", headers=h).status_code == 401
+
+
+# ---------- 여러 번 틀릴 때 ----------
+@pytest.fixture(params=["메모리", "Redis"])
+def box(request, monkeypatch):
+    """로그인 횟수를 두는 두 곳에서 똑같이 도는지 본다."""
+    made = Sessions() if request.param == "메모리" else RedisSessions(fakeredis.FakeRedis(decode_responses=True))
+    monkeypatch.setattr(deps, "sessions", made)
+    monkeypatch.setattr(routes, "sessions", made)
+    return made
+
+
+def test_다섯_번_틀리면_맞는_비밀번호도_종정시에_묻지_않는다(client, box):
+    assert [login(client, "wrong").status_code for _ in range(5)] == [401] * 5
+    client.calls.clear()
+    locked = login(client)
+    assert locked.status_code == 429 and "10분" in locked.json()["detail"]
+    assert login(client, consent=True).status_code == 429
+    assert client.calls == []
+    # 다른 학번은 막히지 않는다
+    other = client.post("/api/auth/login", json={"student_no": "2100001", "password": "wrong"})
+    assert other.status_code == 401
+
+
+def test_로그인에_성공하면_틀린_횟수를_지운다(client, box):
+    for _ in range(3):
+        assert [login(client, "wrong").status_code for _ in range(4)] == [401] * 4
+        assert login(client).status_code == 200
+
+
+def test_종정시가_답하지_않은_것은_틀린_횟수로_세지_않는다(client, box, monkeypatch):
+    def down(*_):
+        raise portal.PortalError("연결 안 됨")
+
+    with monkeypatch.context() as m:
+        m.setattr(portal, "authenticate", down)
+        assert [login(client).status_code for _ in range(8)] == [502] * 8
+    assert login(client).status_code == 200
+
+
+def test_막힌_뒤에_더_시도해도_막힌_시간이_늘어나지_않는다():
+    memory, start = Sessions(), datetime(2026, 12, 1, tzinfo=UTC)
+    assert all(memory.try_login(NO, now=start) for _ in range(5))
+    assert not memory.try_login(NO, now=start + timedelta(minutes=9))
+    assert memory.try_login(NO, now=start + timedelta(minutes=10))
+
+    server = fakeredis.FakeRedis(decode_responses=True)
+    box = RedisSessions(server)
+    assert all(box.try_login(NO) for _ in range(5))
+    key = RedisSessions.TRIES + NO
+    assert 590 <= server.ttl(key) <= 600
+    server.expire(key, 60)
+    assert not box.try_login(NO) and server.ttl(key) <= 60
+    box.forget_tries(NO)
+    box.undo_try(NO)  # 세던 것이 사라진 뒤에 빼도 기한 없이 남지 않는다
+    assert 0 < server.ttl(key) <= 600

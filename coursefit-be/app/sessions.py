@@ -8,6 +8,8 @@
   백엔드가 다시 떠도 로그인이 유지되고, 백엔드가 여러 개여도 같은 세션을 본다.
   Redis는 디스크에 쓰지 않게 띄운다 (docker-compose.yml, deploy/k8s/35-redis.yaml). Redis가 다시 뜨면 모두 사라진다.
 - 메모리: 둘 다 없을 때. 백엔드가 다시 뜨면 모두 사라지고, 백엔드 프로세스가 하나일 때만 맞는다. 테스트가 이쪽을 쓴다.
+
+잇달아 틀린 로그인의 횟수도 같은 곳에 두고 LOCK이 지나면 지운다.
 """
 
 import json
@@ -26,6 +28,9 @@ from app import db  # noqa: F401  .env를 읽는다. 아래 build()가 그 값�
 from app.demo import is_demo
 from app.models import Student
 
+# 같은 학번으로 잇달아 이만큼 틀리면 이 시간 동안 로그인을 받지 않는다. 남의 비밀번호를 넣어 보지 못하게 하려는 것이다.
+MAX_FAILURES, LOCK = 5, timedelta(minutes=10)
+
 
 class SessionsUnavailable(Exception):
     """세션을 두는 곳(Redis)에 닿지 못했다. 로그인이 풀린 것과는 다르다."""
@@ -38,6 +43,22 @@ class SessionStore(Protocol):
     def drop(self, token: str) -> None: ...
     def drop_student(self, student_id: str) -> None: ...
     def ping(self) -> None: ...
+
+    def try_login(self, student_no: str) -> bool:
+        """로그인을 한 번 세고, 해 봐도 되는지 준다.
+
+        종정시에 물어보기 전에 세어, 한꺼번에 보낸 요청도 MAX_FAILURES번까지만 물어본다.
+        막힌 동안의 시도는 막힌 시간을 늘리지 않는다.
+        """
+        ...
+
+    def undo_try(self, student_no: str) -> None:
+        """방금 센 것을 뺀다. 종정시가 답하지 않아 비밀번호가 맞는지 알 수 없을 때 쓴다."""
+        ...
+
+    def forget_tries(self, student_no: str) -> None:
+        """센 것을 지운다. 비밀번호가 맞았을 때 쓴다."""
+        ...
 
 
 def _ttl() -> timedelta:
@@ -56,6 +77,7 @@ class Sessions:
     def __init__(self, ttl: timedelta | None = None) -> None:
         self.ttl = ttl or _ttl()
         self._items: dict[str, tuple[Student, datetime]] = {}
+        self._tries: dict[str, tuple[int, datetime]] = {}  # 학번 → (횟수, 지울 때)
         self._lock = threading.Lock()
 
     def create(self, student: Student, now: datetime | None = None) -> str:
@@ -100,11 +122,31 @@ class Sessions:
     def ping(self) -> None:
         return None
 
+    def try_login(self, student_no: str, now: datetime | None = None) -> bool:
+        now, key = now or datetime.now(UTC), student_no.lower()
+        with self._lock:
+            self._tries = {no: tried for no, tried in self._tries.items() if tried[1] > now}
+            count = self._tries[key][0] if key in self._tries else 0
+            if count >= MAX_FAILURES:
+                return False
+            self._tries[key] = (count + 1, now + LOCK)
+            return True
+
+    def undo_try(self, student_no: str) -> None:
+        with self._lock:
+            if tried := self._tries.get(student_no.lower()):
+                self._tries[student_no.lower()] = (tried[0] - 1, tried[1])
+
+    def forget_tries(self, student_no: str) -> None:
+        with self._lock:
+            self._tries.pop(student_no.lower(), None)
+
 
 class RedisSessions:
     """Redis에 둔다. 기한은 Redis의 만료 시간으로 맡긴다."""
 
     PREFIX = "coursefit:session:"
+    TRIES = "coursefit:login-tries:"
 
     def __init__(self, client: redis.Redis, ttl: timedelta | None = None) -> None:
         self.ttl = ttl or _ttl()
@@ -165,6 +207,36 @@ class RedisSessions:
     def ping(self) -> None:
         try:
             self._client.ping()
+        except redis.RedisError as error:
+            raise SessionsUnavailable from error
+
+    def try_login(self, student_no: str) -> bool:
+        key = self.TRIES + student_no.lower()
+        try:
+            with self._client.pipeline() as pipe:  # 한꺼번에 실행해, 기한 없이 남는 것이 없게 한다
+                pipe.incr(key)
+                pipe.expire(key, LOCK, nx=True)
+                count = pipe.execute()[0]
+            if count > MAX_FAILURES:
+                return False
+            self._client.expire(key, LOCK)  # 마지막으로 시도한 때부터 센다
+        except redis.RedisError as error:
+            raise SessionsUnavailable from error
+        return True
+
+    def undo_try(self, student_no: str) -> None:
+        key = self.TRIES + student_no.lower()
+        try:
+            with self._client.pipeline() as pipe:
+                pipe.decr(key)
+                pipe.expire(key, LOCK, nx=True)
+                pipe.execute()
+        except redis.RedisError as error:
+            raise SessionsUnavailable from error
+
+    def forget_tries(self, student_no: str) -> None:
+        try:
+            self._client.delete(self.TRIES + student_no.lower())
         except redis.RedisError as error:
             raise SessionsUnavailable from error
 
