@@ -124,6 +124,18 @@ def _areas(areas: dict[str, Any], plan: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _slots(before: dict[str, Any], after: dict[str, Any]) -> dict[str, Any]:
+    """교양필수의 과목 자리: 들은 과목으로 채운 수와, 계획한 과목으로 채울 수."""
+    return {
+        "label": "교필 과목",
+        "kind": "교양",
+        "done": before["slots"] - len(before["missing"]),
+        "planned": len(before["missing"]) - len(after["missing"]),
+        "required": before["slots"],
+        "unit": "개",
+    }
+
+
 def with_plan(student: Student, plan: dict[str, Any], catalog: Catalog) -> dict[str, Any]:
     """로드맵대로 모두 들었을 때의 졸업요건 판정. plan은 앞으로 들을 과목만 남긴 계획이다 (settle.ahead).
 
@@ -146,14 +158,16 @@ def requirements(
     student: Student, plan: dict[str, Any], catalog: Catalog, points: dict[str, int]
 ) -> list[dict[str, Any]]:
     """막대 묶음. 줄마다 done(들은 것), planned(계획 몫), required(기준)를 준다.
-    교양에는 학점 줄 사이에 선필교의 분야 수 줄("분야", 단위 개)이 들어간다.
+    교양에는 학점 줄 사이에 선필교의 분야 수 줄("분야", 단위 개)과, 과목 자리가 정해진 학번이면
+    교양필수 과목 수 줄("교필 과목")이 들어간다.
 
     student는 이 로드맵의 트랙에 맞춘 학생이다. points는 비교과의 earned, required, saved다.
     """
     plan = ahead(student, plan)  # 이미 들은 과목과 지난 학기에 못 들은 과목은 뺀다
     result = check(student, catalog)
     base = _groups(result, catalog)
-    after = _groups(with_plan(student, plan, catalog), catalog)
+    planned_result = with_plan(student, plan, catalog)
+    after = _groups(planned_result, catalog)
     out = []
     for before_group, after_group in zip(base, after, strict=True):
         rows = []
@@ -173,6 +187,9 @@ def requirements(
             )
         if before_group["title"] == "교양" and result["liberal"] and result["liberal"]["areas"]["required"]:
             rows.insert(2, _areas(result["liberal"]["areas"], plan))
+        if before_group["title"] == "교양" and result["liberal"] and result["liberal"]["basic"]["missing"]:
+            # 학점을 다 채워도 과목이 빠지면 충족이 아니다. 무엇이 모자란지 보이게 모자랄 때만 적는다
+            rows.insert(1, _slots(result["liberal"]["basic"], planned_result["liberal"]["basic"]))
         out.append({"title": before_group["title"], "rows": rows})
     out_points = {
         "label": "비교과",

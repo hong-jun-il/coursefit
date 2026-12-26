@@ -4,6 +4,7 @@ from typing import Any
 
 from app.catalog import CATEGORY_KO, Catalog
 from app.models import MAJOR_CATEGORIES, Program, Student, TakenCourse
+from app.rules import liberal_basic
 
 GRADE_POINTS = {
     "A+": 4.5,
@@ -140,6 +141,11 @@ def check(
         grp = {g: [c for c in lib if c.liberal_group == g] for g in ("basic", "selective", "free")}
         areas = sorted({c.liberal_area for c in grp["selective"] if c.liberal_area})
         basic_l = _line(_sum(grp["basic"], "done"), _sum(grp["basic"], "in_progress"), lib_rule["basic"])
+        # 과목 자리가 정해진 학번은 학점이 차도 빈자리가 있으면 충족이 아니다
+        slots = lib_rule["basic_slots"]
+        empty = liberal_basic.missing(slots, grp["basic"])
+        short = max(basic_l["short"], sum(slot["credits"] for slot in empty))
+        basic_l.update(short=short, met=not short, slots=len(slots), missing=[slot["name"] for slot in empty])
         sel = _line(_sum(grp["selective"], "done"), _sum(grp["selective"], "in_progress"), lib_rule["selective"])
         total_l = _line(_sum(lib, "done"), _sum(lib, "in_progress"), lib_rule["total"])
         area_short = max(0, lib_rule["areas"] - len(areas))

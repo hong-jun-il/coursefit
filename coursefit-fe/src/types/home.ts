@@ -1,7 +1,14 @@
 import type { StudentBrief } from "./onboarding";
 
 /** 묶음 안의 세부 요건 한 칸 (예: 필수 9/15) */
-export type BreakdownPart = { label: string; earned: number; required: number; met: boolean };
+export type BreakdownPart = {
+  label: string;
+  earned: number;
+  required: number;
+  met: boolean;
+  /** 학점과 별개로 꼭 들어야 하는데 아직 안 들은 과목. 화면이 서버보다 먼저 배포되는 몇 분 동안은 없다 */
+  missing?: string[];
+};
 
 /** 교과 학점을 채우는 묶음: 트랙, 교양, 자유선택 */
 export type BreakdownRow = {

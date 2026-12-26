@@ -13,6 +13,7 @@ from typing import Any, Literal
 
 from app.catalog import norm
 from app.models import Student, TakenCourse
+from app.rules.liberal_basic import same
 from app.rules.progress import taken_term_index, term_index
 
 Status = Literal["met", "missed"]
@@ -36,6 +37,11 @@ def is_seat(item: dict[str, Any]) -> bool:
     return not item.get("code") and item["name"] in SEATS
 
 
+def _is_basic(item: dict[str, Any], name: str) -> bool:
+    """계획에 이름으로 담은 교양필수가 그 과목인지. 종합정보시스템의 이름은 기준의 이름과 조금 다르다."""
+    return item.get("category") == "교필" and not is_seat(item) and same(name, item["name"])
+
+
 def closed_before(student: Student) -> int:
     """계획이 끝난 학기의 경계. 이 순번보다 앞의 학기는 더 담을 수 없다.
 
@@ -49,7 +55,8 @@ def statuses(student: Student, plan: dict[str, Any] | None) -> dict[Place, Statu
     """계획에 담은 과목 가운데 이미 결과가 나온 것. 여기에 없는 과목은 앞으로 들을 계획이다."""
     terms = (plan or {}).get("terms", [])
     taken = {k for c in student.courses for k in _keys(c.code, c.name)}
-    named = {k for t in terms for i in t["items"] if i["lane"] == "교과" for k in _keys(i.get("code"), i["name"])}
+    items = [i for t in terms for i in t["items"] if i["lane"] == "교과"]
+    named = {k for i in items for k in _keys(i.get("code"), i["name"])}
     index_of = taken_term_index(student)
     closed = closed_before(student)
     out: dict[Place, Status] = {}
@@ -59,7 +66,9 @@ def statuses(student: Student, plan: dict[str, Any] | None) -> dict[Place, Statu
         spare: list[TakenCourse] = [
             c
             for c in student.courses
-            if index_of[(c.taken_year, c.taken_term)] == index and not _keys(c.code, c.name) & named
+            if index_of[(c.taken_year, c.taken_term)] == index
+            and not _keys(c.code, c.name) & named
+            and not any(_is_basic(i, c.name) for i in items)
         ]
         seats: list[tuple[Place, str]] = []
         for position, item in enumerate(t["items"]):
@@ -69,7 +78,7 @@ def statuses(student: Student, plan: dict[str, Any] | None) -> dict[Place, Statu
             if is_seat(item):
                 if index < closed:
                     seats.append((place, item["name"]))
-            elif _keys(item.get("code"), item["name"]) & taken:
+            elif _keys(item.get("code"), item["name"]) & taken or any(_is_basic(item, c.name) for c in student.courses):
                 out[place] = "met"
             elif index < closed:
                 out[place] = "missed"

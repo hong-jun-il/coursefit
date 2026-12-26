@@ -10,6 +10,7 @@ from typing import Any
 from app.catalog import Catalog, ipp_only, norm
 from app.models import Program, Student
 from app.rules.graduation import check
+from app.rules.liberal_basic import SEAT, same
 from app.rules.plan_requirements import with_plan
 
 REGULAR_YEARS = 4  # 정규 학기는 4학년 2학기까지다
@@ -70,7 +71,6 @@ def plan(student: Student, catalog: Catalog, program: Program | None = None) -> 
     unplaced = 0.0  # 채울 학기에 자리가 없어 넣지 못한 학점
     beyond: list[tuple[dict[str, Any], int, int]] = []  # 학점을 채운 뒤에도 꼭 들어야 하는 과목 (과목, 학기, 학년)
     taken = {c.code or norm(c.name) for c in student.courses}
-    taken_names = {norm(c.name) for c in student.courses}
     chosen: set[str] = set()
     basics: list[dict[str, Any]] = []  # 넣은 전공기초
     shares_basic = catalog.rules_for(student.cohort)["options"]["shared_basic_counts_for_both_tracks"]
@@ -192,19 +192,21 @@ def plan(student: Student, catalog: Catalog, program: Program | None = None) -> 
         rule = catalog.liberal_rule(student.cohort) or {}
         undeclared = catalog.admission_units[student.admission_unit_id]["kind"] == "undeclared"
         left = lib["basic"]["short"]
-        # 교양필수 과목 이름이 정해진 학번(24학번 이후)은 안 들은 과목을 이름으로 넣는다.
+        # 교양필수 과목이 정해진 학번(17·18학번, 24학번 이후)은 안 들은 과목을, 자리가 정해진 학번(19~23학번)은
+        # 빈자리의 과목을 이름으로 넣는다.
         # 그해 신입생의 교양필수는 학교가 반을 배정해 일괄 수강신청한다. 이전 학번인 1학년은 해당하지 않는다.
         bulk = bool(rule.get("bulk_enroll")) and student.year == 1 and student.cohort == student.calendar_year
-        for course in rule.get("basic_courses", []):
+        empty = [slot for slot in rule.get("basic_slots", []) if slot["name"] in lib["basic"]["missing"]]
+        for course in [*empty, *rule.get("basic_courses", [])]:
             name = (undeclared and course.get("undeclared_alt")) or course["name"]
-            if left <= 0 or norm(name) in taken_names or norm(course["name"]) in taken_names:
+            if left <= 0 or any(same(c.name, n) for c in student.courses for n in (name, course["name"])):
                 continue
             item = {"lane": "교과", "code": None, "name": name, "credits": course["credits"], "category": "교필"}
             # 대체 과목(상상력인재학부)은 일괄 신청 여부를 확인하지 못해 고정하지 않는다.
             if not (bulk and course.get("bulk") and name == course["name"] and place_assigned(item, course)):
                 place(item, None)
             left -= course["credits"]
-        placeholders(max(0, left), "교양필수", "교필")
+        placeholders(max(0, left), SEAT, "교필")
         placeholders(new_area, "선택필수교양", "선필교", new_area=True)
         placeholders(selective - new_area, "선택필수교양", "선필교")
         placeholders(free_liberal, "일반교양", "일교")

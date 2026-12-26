@@ -255,7 +255,9 @@ class Catalog:
 
     def rules_for(self, cohort: int) -> dict[str, Any]:
         """그 학번을 판정할 때 쓰는 기준. 교양 기준을 모르는 학번은 liberal이 None이다."""
-        return standards.engine_rules(self.rules, self.standard_for(cohort))
+        rows = (r for r in self.rules["liberal"] if r["cohort_from"] <= cohort <= (r["cohort_to"] or cohort))
+        slots: list[dict[str, Any]] = next((r.get("basic_slots", []) for r in rows), [])
+        return standards.engine_rules(self.rules, self.standard_for(cohort), slots)
 
     def liberal_rule(self, cohort: int) -> dict[str, Any] | None:
         rule: dict[str, Any] | None = self.rules_for(cohort)["liberal"]

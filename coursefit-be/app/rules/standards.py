@@ -5,6 +5,7 @@
 """
 
 import re
+from collections.abc import Sequence
 from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, Field, StringConstraints, field_validator
@@ -122,8 +123,13 @@ def graduation_from_file(rules: dict[str, Any]) -> dict[int, dict[str, Any]]:
     return out
 
 
-def engine_rules(base: dict[str, Any], g: dict[str, Any] | None) -> dict[str, Any]:
-    """판정 엔진이 쓰는 모양의 기준. g가 없으면(기준이 없는 학번) 파일의 공통 값에 교양만 비운다."""
+def engine_rules(
+    base: dict[str, Any], g: dict[str, Any] | None, slots: Sequence[dict[str, Any]] = ()
+) -> dict[str, Any]:
+    """판정 엔진이 쓰는 모양의 기준. g가 없으면(기준이 없는 학번) 파일의 공통 값에 교양만 비운다.
+
+    slots는 파일에 적힌 그 학번의 교양필수 자리다. 관리자가 교양필수 과목을 정해 두었으면 그것을 쓴다.
+    """
     if g is None:
         return {**base, "liberal": None}
     types = base["program_types"]
@@ -173,6 +179,7 @@ def engine_rules(base: dict[str, Any], g: dict[str, Any] | None) -> dict[str, An
                 {"name": c["name"], "credits": c["credits"], "bulk": c["bulk"], "undeclared_alt": c["alt"]}
                 for c in g["courses"]
             ],
+            "basic_slots": [] if g["courses"] else list(slots),
         },
     }
 

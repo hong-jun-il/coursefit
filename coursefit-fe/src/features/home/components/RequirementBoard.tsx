@@ -7,6 +7,7 @@ import type { BreakdownRow, HomeView } from "@/types/home";
 import { cn } from "@/utils/cn";
 import { credits } from "@/utils/format";
 import { CertificationModal } from "./CertificationModal";
+import { MissingCourses } from "./MissingCourses";
 
 /** 평점 만점 (4.5점제) */
 const GPA_MAX = 4.5;
@@ -229,6 +230,7 @@ export function RequirementBoard({
                           </Fragment>
                         ))}
                   </span>
+                  <MissingCourses parts={row.parts} className="pl-[18px] text-[13px]" />
                 </div>
                 <div className="flex flex-col items-end whitespace-nowrap tabular-nums">
                   <span>

@@ -9,6 +9,7 @@ import { credits } from "@/utils/format";
 import { shortUnitName } from "@/utils/korean";
 import { CertificationModal } from "./CertificationModal";
 import { HomeCard } from "./HomeCard";
+import { MissingCourses } from "./MissingCourses";
 
 type Tone = "muted" | "success" | "warn" | "danger";
 const TONE: Record<Tone, string> = {
@@ -104,6 +105,7 @@ function Breakdown({ row }: { row: BreakdownRow }) {
               </Fragment>
             ))}
       </span>
+      <MissingCourses parts={row.parts} className="text-[12.5px]" />
     </li>
   );
 }
