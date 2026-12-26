@@ -148,15 +148,18 @@ export function DraftStep({ onDone }: StepProps) {
       description={`${tracks} 기준이에요. 언제든 바꿀 수 있어요.`}
       footer={footer}
     >
-      <Notice tone={graduation.delayed ? "warn" : "success"}>
-        <b>
-          {graduation.unplaced_credits > 0
-            ? `남은 ${credits(graduation.unplaced_credits)}학점은 시작 후 로드맵에서 학기를 추가해 담아 주세요.`
-            : graduation.delayed
-              ? `남은 요건을 채우려면 초과학기가 필요해요. ${graduation.year}년 ${graduation.month}월 졸업 예상이에요`
-              : `이대로면 ${graduation.year}년 ${graduation.month}월에 졸업할 수 있어요`}
-        </b>
-      </Notice>
+      {/* 편성표에 과목이 모자라 요건이 차지 않으면 졸업할 수 있다고 하지 않는다. 까닭은 아래 warnings에 나온다 */}
+      {(graduation.delayed || graduation.met !== false) && (
+        <Notice tone={graduation.delayed ? "warn" : "success"}>
+          <b>
+            {graduation.unplaced_credits > 0
+              ? `남은 ${credits(graduation.unplaced_credits)}학점은 시작 후 로드맵에서 학기를 추가해 담아 주세요.`
+              : graduation.delayed
+                ? `남은 요건을 채우려면 초과학기가 필요해요. ${graduation.year}년 ${graduation.month}월 졸업 예상이에요`
+                : `이대로면 ${graduation.year}년 ${graduation.month}월에 졸업할 수 있어요`}
+          </b>
+        </Notice>
+      )}
       <div className="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4">
         {plan.terms.map((term) => (
           <Card
