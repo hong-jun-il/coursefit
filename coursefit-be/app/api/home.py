@@ -70,7 +70,9 @@ def _breakdown(result: dict[str, Any]) -> list[dict[str, Any]]:
     lib = result["liberal"]
     if lib:
         total, areas = lib["total"], lib["areas"]
-        parts = [_part("필교", lib["basic"])]  # 필교: 교양필수 (시안 2h)
+        # 필교: 교양필수 (시안 2h). 학점이 차도 정해진 과목이 빠지면 충족이 아니어서, 무엇이 빠졌는지 함께 준다
+        basic = lib["basic"]
+        parts = [{**_part("필교", basic), "met": basic["met"], "missing": basic["missing"]}]
         if lib["selective"]["required"]:  # 선택필수교양이 없던 학번(17·18학번)에는 보이지 않는다
             parts.append(_part("선택필수", lib["selective"]))
         if not areas["met"]:

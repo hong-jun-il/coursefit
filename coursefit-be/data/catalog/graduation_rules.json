@@ -134,7 +134,15 @@
       "selective": 7,
       "areas": 3,
       "total": 28,
-      "assumed": "홈페이지 표의 교양필수 8~10, 선택필수 7~9학점 중 최솟값을 기준으로 썼어요."
+      "assumed": "홈페이지 표의 교양필수 8~10, 선택필수 7~9학점 중 최솟값을 기준으로 썼어요.",
+      "source": "https://www.hansung.ac.kr/hansung/6219/subview.do",
+      "note": "교양필수는 basic_slots의 네 자리마다 한 과목씩 듣는다. name과 credits는 지금 열리는 과목이고, others는 같은 자리로 인정되는 이전 과목이다. 사고와 표현은 (읽기와 쓰기)나 (발표와 토론) 중 하나를 들었어도 된다.",
+      "basic_slots": [
+        { "name": "사고와 표현", "credits": 3 },
+        { "name": "영어커뮤니케이션 독해·작문", "credits": 2 },
+        { "name": "영어커뮤니케이션 청취·회화", "credits": 2 },
+        { "name": "AI와 SW 기초", "credits": 3, "others": ["문제해결을 위한 코딩 첫걸음"] }
+      ]
     },
     {
       "cohort_from": 2017,

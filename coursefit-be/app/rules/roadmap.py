@@ -148,7 +148,8 @@ def main_view(
             if status == "missed":
                 row["missed"] = True
                 row["again"] = again.get(item.get("code")) or again.get(norm(item["name"]))
-                row["retry"] = not is_seat(item) and row["again"] is None
+                # 교양필수는 편성표에 없어 열리는 학기를 알 수 없다
+                row["retry"] = not is_seat(item) and item.get("category") != "교필" and row["again"] is None
             t["items"].append(row)
     for position, past in enumerate(student.past_activities):
         term(term_index(past.year, past.term))["items"].append(
