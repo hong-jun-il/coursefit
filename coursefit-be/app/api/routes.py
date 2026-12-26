@@ -39,6 +39,7 @@ router = APIRouter(prefix="/api")
 
 # ---------- 로그인 ----------
 LOGIN_FAILED = "아이디 또는 비밀번호가 맞지 않아요. 다시 입력해 주세요."
+LOGIN_LOCKED = "로그인에 여러 번 실패했어요. 10분 뒤에 다시 시도해 주세요."
 
 
 class LoginIn(BaseModel):
@@ -59,24 +60,31 @@ def login(body: LoginIn, catalog: CatalogDep, response: Response) -> dict[str, A
     돌려주는 session을 이후 요청의 X-Student-Id 헤더에 넣는다.
     동의하기 전에는 계정만 확인하고(session 없음), 동의한 뒤에 이수내역을 읽는다.
     읽은 것은 세션에만 두고 비밀번호는 어디에도 남기지 않는다.
+    같은 학번으로 잇달아 틀리면 잠시 종정시에 물어보지 않는다 (sessions.MAX_FAILURES).
     """
     response.headers["Cache-Control"] = "no-store"
     student_no = body.student_no.strip()
     if not portal_login_enabled() or not re.fullmatch(r"[0-9A-Za-z]{6,10}", student_no):
         raise HTTPException(status_code=401, detail=LOGIN_FAILED)
+    if not sessions.try_login(student_no):
+        raise HTTPException(status_code=429, detail=LOGIN_LOCKED)
     try:
         if not (body.consent or store.consented(student_no)):
             portal.authenticate(student_no, body.password)
+            sessions.forget_tries(student_no)
             return {"student": None, "consented": False, "state": None, "session": None}
         student = portal.fetch(student_no, body.password, catalog)
     except portal.LoginFailed as error:
         raise HTTPException(status_code=401, detail=LOGIN_FAILED) from error
     except portal.Unsupported as error:
+        sessions.forget_tries(student_no)  # 비밀번호는 맞았다
         raise HTTPException(status_code=422, detail="이수내역을 불러오지 못했어요.") from error
     except portal.PortalError as error:
+        sessions.undo_try(student_no)  # 비밀번호가 틀린 것이 아니다
         raise HTTPException(
             status_code=502, detail="종정시에 연결하지 못했어요. 잠시 뒤에 다시 시도해 주세요."
         ) from error
+    sessions.forget_tries(student_no)
     store.upsert_student(student)
     community.ensure_nickname(student.id)  # 처음 로그인하면 "근엄한 날치" 같은 커뮤니티 닉네임을 지어 준다
     program = store.get_program(student_no)
@@ -754,6 +762,8 @@ class StepIn(BaseModel):
 
 @router.post("/onboarding/steps/{step}")
 def submit_step(step: str, body: StepIn, student: StudentDep, ob: OnboardingDep, catalog: CatalogDep) -> dict[str, Any]:
+    if ob.completed_at:  # 다른 탭이나 기기에서 이미 마쳤다. 바꾸지 않고 마친 상태를 주면 화면이 홈으로 간다
+        return flow.state(ob, catalog)
     if step not in flow.step_ids(ob):
         raise HTTPException(status_code=404, detail="이 갈래에는 없는 단계예요.")
     roadmaps: list[dict[str, Any]] | None = None  # 이 단계에서 온보딩이 끝나면 저장할 로드맵

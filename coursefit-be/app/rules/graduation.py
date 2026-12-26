@@ -71,6 +71,13 @@ def gpa(courses: list[TakenCourse], f_credits: float = 0) -> float | None:
     return int(points * 100 / credits) / 100
 
 
+def _required_credits(kind: dict[str, Any], part: dict[str, Any], unit_id: str, catalog: Catalog) -> float:
+    """전공필수 기준 학점. 단과대가 따로 정해 둔 학과(창의융합대학의 심화전공 21학점)는 그 값을 쓴다."""
+    unit = catalog.units[unit_id]
+    own = kind.get("department_required", {}).get(unit["college"]) if unit["type"] == "department" else None
+    return part["required"] if own is None else own
+
+
 def check(
     student: Student,
     catalog: Catalog,
@@ -86,9 +93,9 @@ def check(
     tracks: list[dict[str, Any]] = []
     major_need = 0.0
     if program.status != "none" and program.track1:
-        parts = rules["program_types"][program.type]["parts"]
+        kind = rules["program_types"][program.type]
         unit_of = {1: program.track1, 2: program.track2}
-        for part in parts:
+        for part in kind["parts"]:
             slot, unit_id = part["slot"], unit_of[part["slot"]]
             if not unit_id:
                 continue
@@ -104,7 +111,8 @@ def check(
                         shared = True
                 if shared:
                     basic.update(short=0, met=True)
-            required = _line(_sum(by["전필"], "done"), _sum(by["전필"], "in_progress"), part["required"])
+            required_need = _required_credits(kind, part, unit_id, catalog)
+            required = _line(_sum(by["전필"], "done"), _sum(by["전필"], "in_progress"), required_need)
             subtotal = _line(_sum(mine, "done"), _sum(mine, "in_progress"), part["subtotal"])
             need = max(subtotal["short"], basic["short"] + required["short"])
             major_need += need

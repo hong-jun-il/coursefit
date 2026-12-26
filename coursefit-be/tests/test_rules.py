@@ -76,6 +76,26 @@ def test_이수유형을_바꾸면_요구학점이_바뀐다(catalog, students):
     assert r["tracks"][1]["required"]["required"] == 12
 
 
+def test_창의융합대학_학과의_심화전공은_전공필수가_21학점이다(catalog, students):
+    def need(type_, unit_id):
+        program = Program(type=type_, track1=unit_id, track2=BIGDATA if type_ != "intensive" else None)
+        program = program.model_copy(update={"status": "planned"})
+        track = check(students["2771006"], catalog, program)["tracks"][0]
+        return track["required"]["required"], track["subtotal"]["required"]
+
+    names = {u["name"] for u in catalog.units.values() if need_21(u)}
+    assert names == {"문학문화콘텐츠학과", "AI응용학과", "융합보안학과", "미래모빌리티학과"}
+    for unit in catalog.units.values():
+        if need_21(unit):
+            assert need("intensive", unit["id"]) == (21, 78)
+            assert need("conv1", unit["id"]) == (15, 39)  # 다른 이수 유형은 그대로다
+    assert need("intensive", "hmnart-5650") == (15, 78)  # 다른 단과대도 그대로다
+
+
+def need_21(unit):
+    return unit["college"] == "창의융합대학" and unit["type"] == "department"
+
+
 @pytest.mark.parametrize(
     ("student_no", "branch"),
     [

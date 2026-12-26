@@ -197,32 +197,42 @@ class Store:
     def save(self, student: Student, ob: Onboarding) -> None:
         """온보딩에서 고친 내용(답한 것, 정한 트랙과 이수 유형)을 되돌려 쓴다."""
         with self.engine.begin() as conn:
-            conn.execute(
-                update(db.onboarding)
-                .where(db.onboarding.c.student_id == student.id)
-                .values(**self._onboarding_values(ob))
+            self._save(conn, student, ob)
+
+    def _save(self, conn: Connection, student: Student, ob: Onboarding) -> None:
+        conn.execute(
+            update(db.onboarding).where(db.onboarding.c.student_id == student.id).values(**self._onboarding_values(ob))
+        )
+        conn.execute(
+            update(db.student)
+            .where(db.student.c.id == student.id)
+            .values(
+                program_type=student.program.type,
+                track1_id=student.program.track1,
+                track2_id=student.program.track2,
+                program_status=student.program.status,
             )
-            conn.execute(
-                update(db.student)
-                .where(db.student.c.id == student.id)
-                .values(
-                    program_type=student.program.type,
-                    track1_id=student.program.track1,
-                    track2_id=student.program.track2,
-                    program_status=student.program.status,
-                )
-            )
+        )
 
     def complete(self, student: Student, ob: Onboarding, roadmaps: list[dict]) -> None:
-        """온보딩을 마친다: 만든 로드맵을 저장하고 완료 시각을 남긴다."""
-        ob.completed_at = datetime.now(UTC).isoformat(timespec="seconds")
+        """온보딩을 마친다: 만든 로드맵을 저장하고 완료 시각을 남긴다.
+
+        다른 탭이나 기기에서 이미 마쳤으면 아무것도 바꾸지 않는다. 그 뒤로 학생이 고친 로드맵이 지워지기 때문이다.
+        """
         with self.engine.begin() as conn:
+            mine = db.onboarding.c.student_id == student.id
+            # 두 탭에서 한꺼번에 보내도 하나만 저장되게 행을 잠그고 본다
+            done = conn.execute(select(db.onboarding.c.completed_at).where(mine).with_for_update()).scalar_one()
+            if done is not None:
+                ob.completed_at = done.isoformat(timespec="seconds")
+                return
+            ob.completed_at = datetime.now(UTC).isoformat(timespec="seconds")
             conn.execute(delete(db.roadmap).where(db.roadmap.c.student_id == student.id))
             conn.execute(
                 insert(db.roadmap),
                 [{"student_id": student.id, "kind": r["kind"], "data": r} for r in roadmaps],
             )
-        self.save(student, ob)
+            self._save(conn, student, ob)
 
     # --- 비교과 프로그램 ---
     def sync_programs(self, rows: list[dict[str, Any]]) -> int:
