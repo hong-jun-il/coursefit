@@ -10,6 +10,7 @@ from typing import Any
 from app.catalog import Catalog, ipp_only, norm
 from app.models import Program, Student
 from app.rules.graduation import check
+from app.rules.plan_requirements import with_plan
 
 REGULAR_YEARS = 4  # 정규 학기는 4학년 2학기까지다
 # 편성표의 구분을 이수구분으로. 계획 항목의 category는 들은 과목과 같은 이수구분을 쓴다
@@ -71,6 +72,8 @@ def plan(student: Student, catalog: Catalog, program: Program | None = None) -> 
     taken = {c.code or norm(c.name) for c in student.courses}
     taken_names = {norm(c.name) for c in student.courses}
     chosen: set[str] = set()
+    basics: list[dict[str, Any]] = []  # 넣은 전공기초
+    shares_basic = catalog.rules_for(student.cohort)["options"]["shared_basic_counts_for_both_tracks"]
     warnings: list[str] = []
 
     def place(item: dict[str, Any], semester: int | None, min_year: int = 0, needed: bool = True) -> None:
@@ -125,6 +128,8 @@ def plan(student: Student, catalog: Catalog, program: Program | None = None) -> 
                     "category": MAJOR[cat],
                     "slot": tr["slot"],
                 }
+                if cat == "basic":
+                    basics.append(r)
                 if advice and full and need["elective"] <= 0:
                     beyond.append((item, advice["term"], advice["year"]))
                     continue
@@ -135,6 +140,12 @@ def plan(student: Student, catalog: Catalog, program: Program | None = None) -> 
                     advice["term"] if advice else r["semester"],
                     advice["year"] if advice else r["year"] or 0,
                 )
+            if cat == "basic" and need[cat] > 0 and shares_basic:
+                hits = (catalog.lookup(unit_id, b["code"], b["name"]) for b in basics)
+                if any(hit and hit["category"] == "basic" for hit in hits):
+                    # 1트랙에 넣은 전공기초가 이 트랙의 전공기초이기도 하다. 남는 학점은 전공선택으로 채운다
+                    need["elective"] += need[cat]
+                    continue
             if need[cat] > 0:
                 warnings.append(
                     f"{tr['name']}의 {MAJOR_NAME[cat]} {int(need[cat])}학점을 채울 과목을 편성표에서 찾지 못했어요."
@@ -156,7 +167,10 @@ def plan(student: Student, catalog: Catalog, program: Program | None = None) -> 
     # 아직 안 들은 분야부터 채우고, 남는 학점은 분야와 상관없이 채운다
     new_area = max(0, lib["areas"]["required"] - lib["areas"]["earned"]) * 3 if lib else 0
     selective = max(lib["selective"]["short"], new_area) if lib else 0
-    liberal = selective + (lib["basic"]["short"] if lib else 0)
+    named = selective + (lib["basic"]["short"] if lib else 0)
+    # 교양필수와 선택필수교양을 채우고도 모자란 교양 학점. 어떤 교양이든 된다
+    free_liberal = max(0, lib["total"]["short"] - named) if lib else 0
+    liberal = named + free_liberal
     for item, semester, year in beyond:
         free = result["total"]["short"] - sum(t["credits"] for t in terms) - unplaced - liberal
         passed = bool(terms) and (year, semester) < (terms[0]["year"], terms[0]["term"])
@@ -193,6 +207,7 @@ def plan(student: Student, catalog: Catalog, program: Program | None = None) -> 
         placeholders(max(0, left), "교양필수", "교필")
         placeholders(new_area, "선택필수교양", "선필교", new_area=True)
         placeholders(selective - new_area, "선택필수교양", "선필교")
+        placeholders(free_liberal, "일반교양", "일교")
     planned = sum(t["credits"] for t in terms) + unplaced
     placeholders(max(0, result["total"]["short"] - planned), "자유선택", "일선")
 
@@ -225,6 +240,7 @@ def plan(student: Student, catalog: Catalog, program: Program | None = None) -> 
     )
     month = 8 if last_term == 1 else 2
     grad_year = last_year if last_term == 1 else last_year + 1
+    after = with_plan(student.model_copy(update={"program": program}), {"terms": terms}, catalog)
     return {
         "program": {
             "type": program.type,
@@ -233,11 +249,13 @@ def plan(student: Student, catalog: Catalog, program: Program | None = None) -> 
         },
         "terms": [{**t, "label": f"{t['year']}학년 {t['term']}학기" if not t["extra"] else "초과학기"} for t in shown],
         # delayed: 이 초안대로는 그때 졸업할 수 없다 (넣지 못한 학점이 있거나 이미 초과학기다)
+        # met: 이 초안대로 들으면 학점 요건이 모두 찬다. 편성표에 과목이 모자라면 자리가 있어도 차지 않는다
         "graduation": {
             "year": grad_year,
             "month": month,
             "delayed": unplaced > 0 or bool(shown and shown[-1]["extra"]),
             "unplaced_credits": unplaced,
+            "met": after["remaining_credits"] <= 0,
         },
         "remaining_credits": result["remaining_credits"],
         "warnings": warnings,

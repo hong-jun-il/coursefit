@@ -4,7 +4,7 @@
 나란히 준다. 계획 몫은 두 값의 차이다.
 
 - 트랙 편성표에 있는 과목은 그 트랙의 전기·전필·전선으로 센다 (2트랙으로 담은 과목은 2트랙을 먼저 본다).
-- 초안이 자리만 잡아 둔 "교양필수", "선택필수교양"과 교양필수로 담은 과목은 항목의 이수구분(category)대로 센다.
+- 초안이 자리만 잡아 둔 "교양필수", "선택필수교양", "일반교양"과 교양필수로 담은 과목은 이수구분(category)대로 센다.
 - 그 밖의 과목(자유선택 자리, 내 트랙이 아닌 단위의 과목)은 일반선택으로 세어 졸업학점에만 들어간다.
 - 선필교의 분야: 들은 분야 수에, 초안이 안 들은 분야를 채우려고 잡아 둔 자리(new_area)마다 한 분야를 더한다.
 - 지난 학기와 수강 중인 학기에 담아 둔 것은 이미 들은 것(또는 듣지 못한 것)이라 계획 몫에 넣지 않는다 (rules/settle.py).
@@ -50,6 +50,8 @@ def _planned_course(item: dict[str, Any], student: Student, catalog: Catalog) ->
         return course("선필교", group="selective")
     if item.get("category") == "교필":
         return course("교필", group="basic")
+    if item.get("category") == "일교":
+        return course("일교", group="free")
     program = student.program
     slots = [(1, program.track1), (2, program.track2)]
     if item.get("slot") == 2:

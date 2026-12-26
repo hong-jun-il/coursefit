@@ -65,6 +65,18 @@ def test_들은_과목은_한_번만_보이고_못_들은_과목은_표시한다
     assert not missed["선택필수교양"]["retry"]  # 과목을 정하지 않은 자리는 다시 담을 과목이 없다
 
 
+def test_일반교양_자리는_일반교양을_들으면_채워진다():
+    student, plan = passed()
+    first = next(t for t in plan["terms"] if (t["year"], t["term"]) == (4, 1))
+    at = first["calendar_year"], first["calendar_term"]
+    seat = {"lane": "교과", "code": None, "name": "일반교양", "credits": 3, "category": "일교"}
+    plan = {**plan, "terms": [{**t, "items": [*t["items"], seat]} if t is first else t for t in plan["terms"]]}
+    place = (4, 1, len(first["items"]))
+    assert statuses(student, plan)[place] == "missed"
+    course = take({"name": "생활 속의 법", "credits": 3}, *at, category="일교")
+    assert statuses(student.model_copy(update={"courses": [*student.courses, course]}), plan)[place] == "met"
+
+
 def test_달성률은_들은_과목을_두_번_세지_않는다():
     for missed, done in ((None, 6), (MISSED, 5)):
         student, plan = passed(missed, liberal=True)

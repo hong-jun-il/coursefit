@@ -22,6 +22,7 @@ Place = tuple[int, int, int]  # (학년, 학기, 그 학기 안의 순번)
 SEATS: dict[str, tuple[str, ...] | None] = {
     "교양필수": ("교필",),
     "선택필수교양": ("선필교",),
+    "일반교양": ("일교",),
     "자유선택": None,
 }
 
