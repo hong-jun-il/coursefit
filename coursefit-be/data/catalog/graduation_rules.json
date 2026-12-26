@@ -71,7 +71,10 @@
           "subtotal": 78
         }
       ],
-      "short": "78"
+      "short": "78",
+      "department_required": {
+        "창의융합대학": 21
+      }
     }
   },
   "liberal": [
