@@ -13,7 +13,6 @@ import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { useStudentId } from "@/hooks/useStudentId";
 import { ApiError } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
-import { clearStudentId } from "@/lib/session";
 import { homeApi } from "./api";
 import { ExploreCard } from "./components/ExploreCard";
 import { HomeSkeleton } from "./components/HomeSkeleton";
@@ -50,10 +49,7 @@ export function HomeScreen() {
 
   useEffect(() => {
     if (studentId === null) router.replace("/onboarding");
-    else if (status === 401) {
-      clearStudentId();
-      router.replace("/onboarding");
-    } else if (status === 409) router.replace("/onboarding/flow"); // 온보딩을 아직 마치지 않았다
+    else if (status === 409) router.replace("/onboarding/flow"); // 온보딩을 아직 마치지 않았다
   }, [studentId, status, router]);
 
   if (error && status !== 401 && status !== 409) {

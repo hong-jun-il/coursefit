@@ -157,7 +157,7 @@ def _offered(catalog, program, item):
 def test_초안은_편성_학기에_맞춰_넣는다(catalog, students):
     p = draft.plan(students["2171001"], catalog)
     assert len(p["terms"]) == 1
-    assert p["graduation"] == {"year": 2027, "month": 8, "delayed": False, "unplaced_credits": 0.0}
+    assert p["graduation"] == {"year": 2027, "month": 8, "delayed": False, "unplaced_credits": 0.0, "met": True}
     majors = [i for i in p["terms"][0]["items"] if i["code"]]
     assert len(majors) == 1 and (majors[0]["category"], majors[0]["slot"]) == ("전필", 2)
     assert _offered(catalog, students["2171001"].program, majors[0])[1] == 1  # 2027년 1학기에 듣는다
@@ -195,6 +195,35 @@ def test_초안은_교양필수를_과목_이름으로_넣는다(catalog, studen
     p = draft.plan(students["2771005"], catalog, Program(track1="design-5105", track2="eng-4896", status="planned"))
     names = [i["name"] for t in p["terms"] for i in t["items"] if _named_basic(i)]
     assert "창의융합 전공탐색" in names and "한성 이마기난스" not in names
+
+
+def _liberal_credits(plan):
+    items = [i for t in plan["terms"] for i in t["items"]]
+    return {cat: sum(i["credits"] for i in items if i.get("category") == cat) for cat in ("교필", "선필교", "일교")}
+
+
+def test_새내기_초안은_교양_31학점을_다_채운다(catalog, students):
+    # 24학번 이후: 교양필수 13, 선택필수교양 15, 나머지 3 (어떤 교양이든)
+    p = draft.plan(students["2771003"], catalog, Program(track1=WEB, track2=BIGDATA, status="planned"))
+    assert _liberal_credits(p) == {"교필": 13, "선필교": 15, "일교": 3}
+    assert sum(t["credits"] for t in p["terms"]) == 130
+    assert p["graduation"]["met"] and not p["graduation"]["delayed"] and p["warnings"] == []
+
+
+def test_편성표에_과목이_모자라면_졸업할_수_있다고_하지_않는다(catalog, students):
+    # 미래모빌리티학과는 전공필수가 18학점만 편성돼 심화전공의 21학점을 채울 수 없다
+    p = draft.plan(students["2771006"], catalog, Program(type="intensive", track1="crecon-2798", status="planned"))
+    assert p["graduation"]["met"] is False
+    assert p["warnings"] == ["미래모빌리티학과의 전공필수 3학점을 채울 과목을 편성표에서 찾지 못했어요."]
+
+
+def test_두_트랙이_함께_쓰는_전공기초는_한_번만_넣는다(catalog, students):
+    p = draft.plan(students["2771003"], catalog, Program(track1=MOBILE, track2=BIGDATA, status="planned"))
+    majors = [i for t in p["terms"] for i in t["items"] if i.get("slot")]
+    assert [i["credits"] for i in majors if i["category"] == "전기"] == [3]
+    for slot in (1, 2):
+        assert sum(i["credits"] for i in majors if i["slot"] == slot) >= 39
+    assert p["warnings"] == [] and p["graduation"]["met"]
 
 
 def test_초안은_지난_학년_전공선택을_먼저_권하지_않는다(catalog, students):
@@ -288,7 +317,7 @@ def test_초안은_4학년을_넘는_학기를_만들지_않는다(catalog, stud
     senior = base.model_copy(update={"courses": [*base.courses, now]})
     p = draft.plan(senior, catalog)
     assert p["terms"] == []
-    assert p["graduation"] == {"year": 2027, "month": 8, "delayed": True, "unplaced_credits": 5.0}
+    assert p["graduation"] == {"year": 2027, "month": 8, "delayed": True, "unplaced_credits": 5.0, "met": False}
     # 남은 학기가 있는 학생의 초안도 4학년 2학기에서 끝난다
     for sid in ("2471002", "2671004", "2771003"):
         assert all(t["year"] <= 4 and not t["extra"] for t in draft.plan(students[sid], catalog)["terms"])

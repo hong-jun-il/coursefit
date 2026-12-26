@@ -6,6 +6,12 @@ import { Suspense, useState, type ReactNode } from "react";
 import { KeepShown } from "@/components/ui/motion";
 import { Toaster } from "@/components/ui/Toaster";
 import { ChatLink } from "@/features/chat/ChatLink";
+import { useLoginExpired } from "@/hooks/useLoginExpired";
+
+function LoginExpired() {
+  useLoginExpired();
+  return null;
+}
 
 /** 앱 전체에 서버 상태 캐시(TanStack Query)와 모션 설정을 제공한다. */
 export function Providers({ children }: { children: ReactNode }) {
@@ -17,6 +23,7 @@ export function Providers({ children }: { children: ReactNode }) {
   );
   return (
     <QueryClientProvider client={client}>
+      <LoginExpired />
       {/* 기기에서 '동작 줄이기'를 켠 사용자에게는 이동 애니메이션을 끈다. */}
       <MotionConfig reducedMotion="user">
         <KeepShown>{children}</KeepShown>

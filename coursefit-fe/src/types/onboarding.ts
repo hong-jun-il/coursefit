@@ -230,8 +230,17 @@ export type DraftView = {
   plan: {
     program: { type: string; track1: string | null; track2: string | null };
     terms: { label: string; credits: number; points: number; extra: boolean; items: PlanItem[] }[];
-    /** delayed: 이 초안대로는 그때 졸업할 수 없다. unplaced_credits: 4학년 2학기까지 넣지 못한 학점 */
-    graduation: { year: number; month: number; delayed: boolean; unplaced_credits: number };
+    /**
+     * delayed: 이 초안대로는 그때 졸업할 수 없다. unplaced_credits: 4학년 2학기까지 넣지 못한 학점.
+     * met: 이 초안대로 들으면 학점 요건이 모두 찬다 (백엔드가 나중에 배포되는 몇 분 동안은 없다)
+     */
+    graduation: {
+      year: number;
+      month: number;
+      delayed: boolean;
+      unplaced_credits: number;
+      met?: boolean;
+    };
     remaining_credits: number;
     warnings: string[];
   };

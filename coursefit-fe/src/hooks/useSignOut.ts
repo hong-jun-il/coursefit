@@ -5,7 +5,7 @@ import { useChatStore } from "@/stores/chatStore";
 import { useRoadmapStore } from "@/stores/roadmapStore";
 import { useSeniorsTabStore } from "@/stores/seniorsTabStore";
 
-/** 이 기기에 남은 것을 비우고 로그인 화면으로 가는 함수. 로그아웃과 탈퇴가 함께 쓴다. */
+/** 이 기기에 남은 것을 비우고 로그인 화면으로 가는 함수. 로그아웃과 탈퇴, 로그인이 풀렸을 때 쓴다. */
 export function useSignOut(): () => void {
   const client = useQueryClient();
   const router = useRouter();

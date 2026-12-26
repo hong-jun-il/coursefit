@@ -9,7 +9,9 @@ export function LoadError({ error }: { error: unknown }) {
   const client = useQueryClient();
   const busy = useIsFetching() > 0;
   // 없는 글, 공개하지 않은 로드맵처럼 다시 해도 같은 것(4xx)에는 버튼을 두지 않는다
-  const final = error instanceof ApiError && error.status >= 400 && error.status < 500;
+  const status = error instanceof ApiError ? error.status : 0;
+  const final = status >= 400 && status < 500;
+  if (status === 401) return null; // 곧 로그인 화면으로 간다 (hooks/useLoginExpired)
   return (
     <div className="flex flex-col gap-2.5">
       <Notice tone="danger">{errorMessage(error)}</Notice>

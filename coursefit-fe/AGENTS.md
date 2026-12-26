@@ -54,7 +54,7 @@ coursefit-fe/src
 ├─ features/my/             MY 화면 (MyScreen, ConsentScreen, components/, api.ts). 탈퇴는 화면이 아니라 components/LeaveDialog 창이다
 ├─ features/admin/          관리자 화면. 메뉴마다 폴더 하나(graduation, curriculum, demand, stats, reports, jobs, accounts)이고, 함께 쓰는 것은 components/ (AdminFrame: 메뉴와 로그인 확인, parts: 제목·탭·검색, Picker: 고르는 칸, Modal: 창·옆 창, HistoryDrawer: 변경 이력, useDragLists: 끌어 옮기기, useAddress: 고른 것을 주소에 두기, useUnsaved: 저장하지 않고 떠날 때 묻기). api.ts
 ├─ stories/                스토리북 공통: 화면 틀(page.tsx), 가짜 API(mockApi.ts), 화면 데이터 예시(fixtures/api.json)
-├─ hooks/                   훅 (useFlowState, useStepData, useSubmitStep, useOnboardingHeader, useStudentId, useRequireStudent, usePrograms, useNotices, useMe, useChatMe, useSheet, useDebounced, useLeaveGuard, useVisit, useIsDesktop, useSideFolded, useSlide)
+├─ hooks/                   훅 (useFlowState, useStepData, useSubmitStep, useOnboardingHeader, useStudentId, useRequireStudent, useSignOut, useLoginExpired, usePrograms, useNotices, useMe, useChatMe, useSheet, useDebounced, useLeaveGuard, useVisit, useIsDesktop, useSideFolded, useSlide)
 ├─ stores/                  zustand 스토어 (온보딩 헤더의 뒤로 가기와 테스트 문항 표시, 토스트, 보고 있는 로드맵, 선배 로드맵의 탭, 채팅의 보내는 중인 메시지와 쓰다 만 글)
 ├─ lib/                     바깥 것을 감싼 코드: fetch(api.ts), localStorage(session.ts), 캐시 키(queryKeys.ts)
 ├─ utils/                   입력만으로 결과가 정해지는 작은 함수 (cn, format, korean, hangulKeys, date)
@@ -68,7 +68,8 @@ coursefit-fe/src
 - 서버에서 온 데이터는 전부 TanStack Query로 다룬다. 캐시 키는 `lib/queryKeys.ts`에 모은다.
 - 웹소켓으로 온 소식도 TanStack Query의 캐시에 넣는다 (`features/chat/cache.ts`). 마침 다시 받는 중이면 옛 응답이 덮어쓰므로, 고친 뒤 다시 받는다.
 - 누르자마자 바뀌어야 하는 동작(담기 등)은 화면을 먼저 바꾸고 실패하면 되돌린다 (`hooks/usePrograms.ts`의 `useSaveProgram` 참고).
-- 캐시 키에는 학번이 없다. 로그아웃할 때 캐시를 통째로 비운다 (`features/my/MyScreen.tsx`). 비우지 않으면 다음에 로그인한 학생에게 앞사람의 화면이 잠깐 보인다.
+- 캐시 키에는 학번이 없다. 로그아웃할 때 캐시를 통째로 비운다 (`hooks/useSignOut.ts`). 비우지 않으면 다음에 로그인한 학생에게 앞사람의 화면이 잠깐 보인다.
+- 로그인이 풀린 것(401)은 화면에서 다루지 않는다. `hooks/useLoginExpired.ts`가 앱 전체에서 다룬다. 보여줄 데이터가 없는 화면이면 로그인 화면으로 보내고, 이미 보고 있거나 저장하던 화면이면 쓰던 글이 남게 두고 "로그인" 버튼이 있는 토스트를 띄운다.
 - zustand는 화면끼리 주고받는 상태에만 쓴다. 온보딩 헤더, 토스트, 보고 있는 로드맵, 선배 로드맵의 탭, 채팅의 보내는 중인 메시지와 쓰다 만 글이다. 학생마다 다른 것은 로그아웃할 때 함께 비운다.
 - 시트에서 다음 단계로 넘어갈 때 시트를 하나 더 띄우지 않는다. `BottomSheet`의 `view`만 바꿔 같은 시트 안에서 내용을 바꾸고, 왼쪽 위에 뒤로 가기를 둔다.
 - 잠깐 알리고 사라질 안내는 토스트로 띄운다 (`stores/toastStore.ts`의 `toast`). 토스트는 `components/ui/Toaster.tsx`가 앱 전체에 한 번만 그린다.

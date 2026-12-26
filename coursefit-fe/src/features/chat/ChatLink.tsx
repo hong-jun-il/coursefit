@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useEffectEvent } from "react";
 import { useChatMe } from "@/hooks/useChatMe";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
+import { useSignOut } from "@/hooks/useSignOut";
 import { useStudentId } from "@/hooks/useStudentId";
 import { queryKeys } from "@/lib/queryKeys";
 import { useChatStore } from "@/stores/chatStore";
@@ -42,6 +43,11 @@ export function ChatLink() {
     toast("새 채팅이 왔어요", { label: "보기", onClick: () => router.push(href) });
   });
 
+  const signOut = useSignOut();
+  const askLogin = useEffectEvent(() =>
+    toast("로그인이 필요해요.", { label: "로그인", onClick: signOut }),
+  );
+
   const live = me?.live ?? false;
   const url = me?.socket ?? null;
   useEffect(() => {
@@ -57,7 +63,7 @@ export function ChatLink() {
         if (failed) sent.delete(key);
         else if (loggedOut) {
           fail(key);
-          toast("로그인이 필요해요.");
+          askLogin();
         } else if (!sent.has(key) && socket.send({ type: "send", room, key, text })) sent.add(key);
       }
       if (!viewing || viewing.seen === 0) return;

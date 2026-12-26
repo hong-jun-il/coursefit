@@ -4,11 +4,11 @@ import { useMutation } from "@tanstack/react-query";
 import { motion } from "motion/react";
 import { useId, useState } from "react";
 import { useSheet } from "@/hooks/useSheet";
+import { useSignOut } from "@/hooks/useSignOut";
 import { errorMessage } from "@/lib/api";
 import { toast } from "@/stores/toastStore";
 import { cn } from "@/utils/cn";
 import { myApi } from "../api";
-import { useSignOut } from "../useSignOut";
 
 /** 탈퇴 전에 확인할 것. 서버의 app/withdraw.py가 지우는 것과 맞춘다. */
 const NOTES = [
