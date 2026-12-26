@@ -30,8 +30,7 @@ export function RoadmapScreen() {
   const [intro] = useState(!data);
 
   useEffect(() => {
-    if (status === 401) router.replace("/onboarding");
-    else if (status === 409) router.replace("/onboarding/flow"); // 온보딩을 아직 마치지 않았다
+    if (status === 409) router.replace("/onboarding/flow"); // 온보딩을 아직 마치지 않았다
   }, [status, router]);
 
   if (error && status !== 401 && status !== 409) {

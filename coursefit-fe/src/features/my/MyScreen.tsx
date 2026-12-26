@@ -11,12 +11,12 @@ import { MineList } from "@/features/community/components/MineList";
 import { useChatMe } from "@/hooks/useChatMe";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { useMe } from "@/hooks/useMe";
+import { useSignOut } from "@/hooks/useSignOut";
 import type { StudentBrief } from "@/types/onboarding";
 import { shortUnitName } from "@/utils/korean";
 import { myApi } from "./api";
 import { LeaveDialog } from "./components/LeaveDialog";
 import { ActionRow, LinkRow, SettingsCard, ValueRow } from "./components/SettingsCard";
-import { useSignOut } from "./useSignOut";
 
 /** 맨 위: 프로필 사진, 이름, 소속·학기·주야, 트랙. 사진을 누르면 바꿀 수 있다. */
 function Profile({
