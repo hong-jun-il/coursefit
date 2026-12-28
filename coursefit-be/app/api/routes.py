@@ -1,4 +1,3 @@
-import os
 import re
 from datetime import datetime
 from typing import Annotated, Any, Literal
@@ -6,7 +5,7 @@ from typing import Annotated, Any, Literal
 from fastapi import APIRouter, BackgroundTasks, Header, HTTPException, Query, Response
 from pydantic import BaseModel, Field
 
-from app import community, demo
+from app import community, config, demo
 from app import jongjeongsi as portal
 from app import notices as notice_board
 from app.api.deps import CatalogDep, OnboardingDep, PlannedDep, StudentDep
@@ -50,7 +49,7 @@ class LoginIn(BaseModel):
 
 def portal_login_enabled() -> bool:
     """종정시 계정으로 로그인을 받을지. JONGJEONGSI_LOGIN=on일 때만 받는다."""
-    return os.environ.get("JONGJEONGSI_LOGIN", "").lower() in ("1", "on", "true", "yes")
+    return config.portal_login_enabled()
 
 
 @router.post("/auth/login")

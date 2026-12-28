@@ -32,3 +32,24 @@ def test_비밀번호가_없으면_기본값으로_붙지_않고_멈춘다(monke
     monkeypatch.delenv("POSTGRES_PASSWORD", raising=False)
     with pytest.raises(RuntimeError, match=".env"):
         db.database_url()
+
+
+def test_풀_크기는_환경_변수로_바꾼다(monkeypatch):
+    monkeypatch.setenv("DB_POOL_SIZE", "8")
+    monkeypatch.setenv("DB_MAX_OVERFLOW", "2")
+    pool = db.make_engine("postgresql+psycopg://someone@db.example:5432/other").pool
+    assert (pool.size(), pool._max_overflow) == (8, 2)
+
+
+def test_풀_크기가_없으면_기본값_고정풀을_쓴다(monkeypatch):
+    monkeypatch.delenv("DB_POOL_SIZE", raising=False)
+    monkeypatch.setenv("DB_MAX_OVERFLOW", "")
+    pool = db.make_engine("postgresql+psycopg://someone@db.example:5432/other").pool
+    assert (pool.size(), pool._max_overflow) == (5, 0)
+
+
+@pytest.mark.parametrize("value", ["많이", "0", "-1", "2.5"])
+def test_풀_크기가_잘못되면_멈춘다(monkeypatch, value):
+    monkeypatch.setenv("DB_POOL_SIZE", value)
+    with pytest.raises(RuntimeError, match="DB_POOL_SIZE"):
+        db.make_engine("postgresql+psycopg://someone@db.example:5432/other")

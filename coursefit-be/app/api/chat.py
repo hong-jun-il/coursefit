@@ -8,7 +8,6 @@
 import asyncio
 import json
 import logging
-import os
 import threading
 import time
 from collections import deque
@@ -22,6 +21,7 @@ from pydantic import BaseModel, Field, StringConstraints, TypeAdapter, Validatio
 from sqlalchemy.exc import SQLAlchemyError
 
 from app import chat as data
+from app import config
 from app.api.community import settled_tracks
 from app.api.deps import CatalogDep, StudentDep
 from app.api.seniors import card_view
@@ -83,7 +83,7 @@ def me(student: StudentDep) -> dict[str, Any]:
     """
     return {
         "live": data.has_rooms(student.id) or data.accepts(student.id),
-        "socket": os.environ.get("CHAT_SOCKET_URL") or None,
+        "socket": config.chat_socket_url(),
         "unread": data.unread_count(student.id),
     }
 

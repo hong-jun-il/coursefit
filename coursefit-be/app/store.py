@@ -155,7 +155,7 @@ class Store:
         s = db.student
         newest = func.row_number().over(order_by=s.c.created_at.desc()).label("newest")
         demos = select(s.c.id, s.c.created_at, newest).where(s.c.id.startswith(demo.PREFIX)).subquery()
-        old = (demos.c.newest > demo.KEEP) | (demos.c.created_at < datetime.now(UTC) - demo.KEEP_FOR)
+        old = (demos.c.newest > demo.keep()) | (demos.c.created_at < datetime.now(UTC) - demo.KEEP_FOR)
         query = select(demos.c.id).where(old).order_by(demos.c.created_at).limit(demo.SWEEP)
         with self.engine.connect() as conn:
             return list(conn.execute(query).scalars())

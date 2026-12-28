@@ -19,7 +19,6 @@ first, third 밖의 학생은 scripts/build_demo_students.py가 학교 편성표
 """
 
 import json
-import os
 import secrets
 from datetime import timedelta
 from functools import cache
@@ -28,6 +27,7 @@ from typing import Literal
 
 from sqlalchemy import ColumnElement, true
 
+from app import config
 from app.models import Student
 
 Persona = Literal[
@@ -43,7 +43,12 @@ SWEEP = 20  # 한 번에 지우는 수. 많이 밀려 있어도 서버를 오래
 
 def enabled() -> bool:
     """데모 로그인을 받을지. DEMO_LOGIN=on일 때만 받는다."""
-    return os.environ.get("DEMO_LOGIN", "").lower() in ("1", "on", "true", "yes")
+    return config.demo_login_enabled()
+
+
+def keep() -> int:
+    """남겨 둘 데모 학생 수. DEMO_KEEP 환경 변수가 없으면 기본값(KEEP)을 쓴다."""
+    return config.demo_keep(KEEP)
 
 
 @cache

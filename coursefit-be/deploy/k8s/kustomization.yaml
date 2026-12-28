@@ -15,6 +15,19 @@ resources:
   - 65-clean-photos.yaml
   - 70-network-policy.yaml
 
+# 백엔드 일반 설정 (app/config.py). 값이 바뀌면 이름 뒤에 해시가 새로 붙어 백엔드 파드가 자동으로 다시 뜬다.
+configMapGenerator:
+  - name: backend-config
+    namespace: coursefit
+    literals:
+      - JONGJEONGSI_LOGIN=on # 로그인은 종정시 계정으로만 된다. 끄면 아무도 로그인할 수 없다
+      - DEMO_LOGIN=on # 로그인 화면의 "데모로 둘러보기" (가상 학생, app/demo.py)
+      - DEMO_KEEP=500 # 동시에 남겨 둘 최대 데모 학생 수 (Redis 96MB 보호)
+      - CHAT_SOCKET_URL=wss://somap.co.kr/api/chat/ws # 브라우저는 Vercel이 아니라 백엔드로 웹소켓을 바로 연다
+      - PROGRAM_SCHEDULE=off # 비교과 수집은 CronJob이 한다 (60-collect.yaml)
+      - DB_POOL_SIZE=5 # 파드마다 상시 유지할 DB 연결 수 (두 파드 합쳐 10개)
+      - DB_MAX_OVERFLOW=0 # 몰릴 때 추가로 여는 임시 DB 연결 수 (0 = 고정 풀)
+
 # 백엔드 이미지. 40-backend.yaml의 image: coursefit-be를 GHCR 주소와 태그로 바꾼다.
 # newTag는 사람이 고치지 않는다. main에 머지되면 Backend CI의 deploy 작업이 새 태그로 바꾸는 PR을 만들어 머지한다.
 # 되돌리려면 그 커밋("chore(be): 백엔드 이미지 ... 배포")을 revert한다.

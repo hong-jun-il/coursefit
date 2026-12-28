@@ -286,3 +286,10 @@ def test_밀린_데모_학생은_나누어_지운다(client, monkeypatch):
     assert [status(client, h) for h in visits] == [401, 401, 200]  # 오래된 학생부터
     enter(client, "freshman_major")
     assert len(demo_students()) == 1
+
+
+def test_DEMO_KEEP_환경_변수로_보관할_데모_학생_수를_바꾼다(client, monkeypatch):
+    monkeypatch.setenv("DEMO_KEEP", "2")
+    visits = [enter(client, "freshman_major") for _ in range(4)]
+    assert [status(client, h) for h in visits] == [401, 401, 200, 200]
+    assert len(demo_students()) == 2
