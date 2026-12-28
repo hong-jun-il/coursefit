@@ -28,6 +28,8 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.engine import URL, Engine
 
+from app import config
+
 # 접속 정보는 코드에 적지 않는다. 환경 변수에서 읽고, 로컬에서는 .env 파일이 그 역할을 한다.
 # 이미 설정된 환경 변수가 먼저다. 그다음 coursefit-be/.env, 그다음 저장소 최상위의 .env다.
 # 최상위의 .env는 docker compose와 함께 쓰는 파일이다.
@@ -480,5 +482,15 @@ standard_log = Table(
 
 
 def make_engine(url: str | None = None) -> Engine:
+    """DB 엔진. 프로세스마다 연결을 DB_POOL_SIZE개 들고 있고, 몰리면 DB_MAX_OVERFLOW개까지 더 연다.
+
+    기본값은 고정 풀(상시 5, 임시 0)이다. 백엔드 파드 수 × (두 값의 합)이 PostgreSQL의
+    max_connections(기본 100)를 넘지 않게 잡는다.
+    """
     url = url or database_url()
-    return create_engine(url, pool_pre_ping=True)
+    return create_engine(
+        url,
+        pool_pre_ping=True,
+        pool_size=config.db_pool_size(),
+        max_overflow=config.db_max_overflow(),
+    )

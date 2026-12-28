@@ -23,7 +23,7 @@ from typing import Any
 import sentry_sdk
 from sentry_sdk.crons import monitor
 
-from app import lectures_crawl, monitoring, programs_crawl
+from app import config, lectures_crawl, monitoring, programs_crawl
 from app.catalog import get_catalog
 from app.lectures import LecturesRejected, build, has_time
 from app.store import store
@@ -215,7 +215,7 @@ class Scheduler:
     """백엔드가 시작할 때 켜고 끝날 때 끄는 배경 스레드."""
 
     def __init__(self) -> None:
-        self.times = parse_schedule(os.environ.get("PROGRAM_SCHEDULE"))
+        self.times = parse_schedule(config.program_schedule())
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
 

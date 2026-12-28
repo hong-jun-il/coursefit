@@ -35,6 +35,7 @@ coursefit-be
 ├─ app/photos.py     사진 파일을 두는 곳 (로컬 폴더 또는 OCI Object Storage)
 ├─ app/clean_photos.py  쓰지 않는 사진 지우기
 ├─ app/models.py     학생 쪽 데이터 모델 (pydantic)
+├─ app/config.py     백엔드 운영 설정 읽기 (deploy/k8s의 backend-config ConfigMap과 맞춘다)
 ├─ app/db.py         DB 연결과 테이블 정의 (SQLAlchemy Core)
 ├─ app/store.py      학생 쪽 상태 읽기·쓰기 (PostgreSQL)
 ├─ data/catalog/     기준 데이터: 편성표, 졸업 기준, 연계트랙, 주야 구분, 문항
