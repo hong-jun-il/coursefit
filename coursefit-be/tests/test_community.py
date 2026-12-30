@@ -1,5 +1,7 @@
 """커뮤니티: 글, 댓글, 좋아요, 신고, 사진, 닉네임. 학생은 모두 가상이다 (tests/fixtures/students.json)."""
 
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from io import BytesIO
 from unittest.mock import Mock
@@ -12,7 +14,7 @@ from sqlalchemy import select, update
 
 from app import clean_photos, community, db, nicknames
 from app.api import community as api
-from app.images import MAX_SIDE, BadImage, to_webp
+from app.images import MAX_SIDE, BadImage, Photo, to_avatar, to_webp
 from app.main import app
 from app.photos import BucketPhotos, PhotosUnavailable, photos
 from app.store import store
@@ -130,6 +132,26 @@ def test_지나치게_큰_사진은_펼치지_않는다(monkeypatch):
 
 
 # ---------- 사진 올리기 ----------
+def test_요청이_몰려도_사진은_늘_같은_스레드가_바꾼다(monkeypatch):
+    # 스레드마다 바꾸면 메모리가 스레드 수만큼 쌓인다 (2026-12-30에 잰 값: 글쓰기만 보낼 때 492MB, 한 스레드면 244MB)
+    used = []
+
+    def convert(raw, square=False):
+        used.append(threading.get_ident())
+        return Photo(raw, 1, 1)
+
+    monkeypatch.setattr("app.images._convert", convert)
+    together = threading.Barrier(4)
+
+    def request(n):
+        together.wait(timeout=5)  # 요청 넷이 서로 다른 스레드에서 한꺼번에 들어온다
+        return (to_avatar if n % 2 else to_webp)(b"photo")
+
+    with ThreadPoolExecutor(max_workers=4) as requests:
+        list(requests.map(request, range(4)))
+    assert len(used) == 4 and len(set(used)) == 1
+
+
 def test_사진을_올려_글에_붙인다(client):
     h, other = sign_in(WRITER), sign_in(SENIOR)
     first, second = upload(client, h).json(), upload(client, h).json()
