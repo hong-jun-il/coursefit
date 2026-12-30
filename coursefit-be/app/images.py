@@ -4,7 +4,7 @@ JPG, PNG, WebP, HEIC(아이폰)를 받아 긴 변을 1600px로 줄이고 WebP로
 촬영 위치 같은 사진 정보(EXIF)는 새 파일에 옮기지 않는다. 익명 게시판이라 꼭 빠져야 한다.
 """
 
-import threading
+from concurrent.futures import ThreadPoolExecutor
 from io import BytesIO
 from typing import NamedTuple
 
@@ -20,7 +20,9 @@ MAX_PIXELS = 50_000_000  # 이보다 큰 사진은 펼치지 않는다 (아이�
 QUALITY = 80
 
 # 큰 사진 한 장을 펼치면 메모리를 200MB 가까이 쓴다. 서버의 한도(512MB)를 넘지 않게 한 번에 한 장만 바꾼다.
-_one_at_a_time = threading.Lock()
+# 바꾸는 일은 늘 같은 스레드가 한다. 메모리 할당기(glibc)가 스레드마다 쓴 메모리를 쥐고 있어서,
+# 요청을 받은 스레드가 저마다 바꾸면 한 장에 약 28MB씩 여러 곳에 쌓인다.
+_converter = ThreadPoolExecutor(max_workers=1, thread_name_prefix="photo")
 
 
 class BadImage(Exception):
@@ -44,13 +46,12 @@ def to_avatar(raw: bytes) -> Photo:
 
 
 def _safely(raw: bytes, square: bool) -> Photo:
-    with _one_at_a_time:
-        try:
-            return _convert(raw, square)
-        except BadImage:
-            raise
-        except Exception as error:  # 깨진 파일은 형식마다 다른 예외를 낸다
-            raise BadImage("사진을 열지 못했어요. 다른 사진을 골라 주세요.") from error
+    try:
+        return _converter.submit(_convert, raw, square).result()
+    except BadImage:
+        raise
+    except Exception as error:  # 깨진 파일은 형식마다 다른 예외를 낸다
+        raise BadImage("사진을 열지 못했어요. 다른 사진을 골라 주세요.") from error
 
 
 def _convert(raw: bytes, square: bool = False) -> Photo:
