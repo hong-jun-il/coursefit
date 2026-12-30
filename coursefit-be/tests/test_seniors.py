@@ -5,7 +5,9 @@ from datetime import datetime, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import insert
 
+from app import db
 from app.main import app
 from app.models import Program
 from app.rules import seniors
@@ -192,15 +194,6 @@ def test_공개_내용에는_자리만_잡은_항목과_이름이_없고_성적�
     }
     shown = seniors.snapshot(view, program, grades=True)
     assert shown["terms"][0]["items"][0]["grade"] == "A+"
-
-
-def test_랭킹은_누적_저장_수로_세운다():
-    at = datetime(2026, 12, 1, tzinfo=seniors.KST)
-    rows = [{"id": i, "published_at": at + timedelta(days=d)} for i, d in ((1, 2), (2, 1), (3, 0), (4, 3))]
-    saves = [(4, at), (4, at + timedelta(days=9)), (1, at)]
-    out = seniors.ranking(rows, saves)
-    # 저장 수가 같으면(2와 3) 먼저 공개한 순이다
-    assert [(r["rank"], r["id"], r["saves"]) for r in out] == [(1, 4, 2), (2, 1, 1), (3, 3, 0), (4, 2, 0)]
 
 
 def test_주요_활동은_종류마다_하나씩_먼저_뽑는다():
@@ -493,3 +486,100 @@ def test_공개한_로드맵은_계획을_바꾸면_따라_바뀐다(client):
     r = client.put("/api/seniors/me", headers=senior, json={**JOB, "career": {**JOB["career"], "word": " "}})
     assert r.status_code == 422 and r.json()["detail"] == "조언 한 줄을 적어 주세요."
     assert client.get(f"/api/seniors/{shared_id}", headers=junior).json()["job"] == "4학년 2학기"
+
+
+def _share(sid, days, tracks=("eng-4910", "eng-4896"), saved_by=(), data=None):
+    """가상 선배 하나가 days일째에 공개한 로드맵. 번호를 돌려준다."""
+    at = datetime(2026, 12, 1, tzinfo=seniors.KST) + timedelta(days=days)
+    with store.engine.begin() as conn:
+        who = {"id": sid, "admission_unit_id": "u-other", "cohort": 2021, "year": 4, "created_at": at}
+        who |= {"program_type": "tracks", "program_status": "confirmed", "track1_id": tracks[0], "track2_id": tracks[1]}
+        conn.execute(insert(db.student).values(who))
+        row = {"student_id": sid, "public": True, "outcome": "재학 중", "career": {}, "show": {}, "year": 4, "term": 2}
+        row |= {"data": {"terms": [], **(data or {})}, "published_at": at, "updated_at": at}
+        shared_id = conn.execute(insert(db.shared_roadmap).values(row).returning(db.shared_roadmap.c.id)).scalar_one()
+        for saver in saved_by:
+            conn.execute(insert(db.roadmap_save).values(student_id=saver, shared_id=shared_id, created_at=at))
+    return shared_id
+
+
+def _ranking(client, h, query):
+    return client.get(f"/api/seniors/ranking?{query}", headers=h).json()
+
+
+def test_랭킹은_저장순과_최신순으로_세운다(client):
+    h = finish_confirmed(client, JUNIOR)
+    a, b, c = _share("s-a", 2), _share("s-b", 1), _share("s-c", 0)
+    # 아무도 저장하지 않았으면 순위 없이 최근에 공개한 순이다
+    view = _ranking(client, h, "scope=all")
+    assert view["ranked"] is False and [i["id"] for i in view["items"]] == [a, b, c]
+    d = _share("s-d", 3, saved_by=("s-a", "s-b"))
+    with store.engine.begin() as conn:
+        at = datetime(2026, 12, 9, tzinfo=seniors.KST)
+        conn.execute(insert(db.roadmap_save).values(student_id="s-b", shared_id=a, created_at=at))
+    view = _ranking(client, h, "scope=all")
+    # 저장 수가 같으면(b와 c) 먼저 공개한 순이다
+    assert view["ranked"] is True and view["next"] is None
+    assert [(i["rank"], i["id"], i["saves"]) for i in view["items"]] == [(1, d, 2), (2, a, 1), (3, c, 0), (4, b, 0)]
+    view = _ranking(client, h, "scope=all&sort=recent")
+    assert view["ranked"] is False and [i["id"] for i in view["items"]] == [d, a, b, c]
+    assert [i["saves"] for i in view["items"]] == [2, 1, 0, 0]
+
+
+@pytest.mark.parametrize("sort", ["saves", "recent"])
+def test_랭킹은_스무_개씩_빠짐없이_이어진다(client, sort):
+    h = finish_confirmed(client, JUNIOR)
+    # 공개한 때가 모두 같아도 쪽 사이에서 빠지거나 겹치지 않는다
+    ids = {_share(f"s-{n:02}", 0, saved_by=(f"s-{n:02}",) if n % 3 == 0 else ()) for n in range(45)}
+    pages, offset = [], 0
+    while offset is not None:
+        view = _ranking(client, h, f"scope=all&sort={sort}&offset={offset}")
+        pages.append(view["items"])
+        offset = view["next"]
+    assert [len(p) for p in pages] == [20, 20, 5]
+    assert [i["rank"] for p in pages for i in p] == list(range(1, 46))
+    assert {i["id"] for p in pages for i in p} == ids
+    assert _ranking(client, h, "scope=all&offset=100")["items"] == []
+
+
+def test_내_조합_랭킹은_공개한_로드맵의_트랙을_본다(client):
+    h = finish_confirmed(client, JUNIOR)
+    mine = load()[JUNIOR].program
+    one, two = mine.track1, mine.track2
+    assert one and two
+    same = {
+        _share("s-a", 0, (one, two)),
+        _share("s-b", 0, (two, one)),
+        _share("s-c", 0, ("eng-4903", "eng-4910"), data={"tracks": [one, two]}),
+    }
+    _share("s-d", 0, (one, two), data={"tracks": [one, "eng-4903"]})  # 학생의 트랙은 같지만 공개한 조합이 다르다
+    _share("s-e", 0, (one, None))
+    _share("s-f", 0, (one, "eng-4903"))
+    items = _ranking(client, h, "scope=combo")["items"]
+    assert {i["id"] for i in items} == same and all(i["mine"] for i in items)
+    assert [i["id"] for i in _ranking(client, h, "scope=all")["items"] if i["mine"]] == [i["id"] for i in items]
+    assert _ranking(client, h, "scope=division")["items"] == []
+
+
+def test_이번_학기와_취업현황은_견줄_선배만_센다(client):
+    h = finish_confirmed(client, JUNIOR)
+    _publish(client, h, {**JOB, "outcome": "재학 중", "career": {"word": "내 로드맵"}})  # 나는 세지 않는다
+    mine = load()[JUNIOR].program
+    one, two, other = mine.track1, mine.track2, "eng-4903"
+    _share("s-a", 0, (one, two))
+    _share("s-b", 0, (two, one))
+    _share("s-c", 0, (one, other))
+    _share("s-d", 0, (other, one))
+    _share("s-e", 0, (two, None))
+    _share("s-f", 0, (one, two), data={"tracks": [other, two]})  # 공개한 조합이 학생의 트랙보다 앞선다
+    _share("s-g", 0, (other, None))
+
+    def count(path):
+        return client.get(f"/api/seniors/{path}", headers=h).json()["count"]
+
+    view = client.get("/api/seniors/term?group=combo", headers=h).json()
+    # 이번 학기의 같은 1트랙은 1트랙끼리만 견준다 (a, c)
+    assert (view["count"], view["track1_count"]) == (2, 2)
+    assert count("term?group=track1") == 2
+    # 취업현황은 그 트랙을 1트랙이든 2트랙이든 하는 선배를 센다
+    assert [count(f"careers?group={g}") for g in ("combo", "track1", "track2")] == [2, 4, 4]

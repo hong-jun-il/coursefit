@@ -7,7 +7,7 @@
 import re
 from collections import Counter
 from collections.abc import Callable
-from datetime import datetime, timedelta, timezone
+from datetime import timedelta, timezone
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -206,22 +206,6 @@ def card(
 
 
 # ---------- 랭킹 ----------
-def ranking(rows: list[dict[str, Any]], saves: list[tuple[int, datetime]]) -> list[dict[str, Any]]:
-    """저장된 횟수(누적) 순위. 같으면 먼저 공개한 순이다. rows는 이미 범위(학교 전체 등)로 거른 공개 로드맵이다."""
-    total: Counter[int] = Counter(sid for sid, _ in saves)
-    ordered = sorted(rows, key=lambda r: (-total[r["id"]], r["published_at"], r["id"]))
-    return [{"id": r["id"], "rank": i + 1, "saves": total[r["id"]]} for i, r in enumerate(ordered)]
-
-
-def in_scope(row: dict[str, Any], me: dict[str, Any], scope: str) -> bool:
-    """랭킹 범위: 학교 전체, 내 학부(같은 소속), 내 조합(1트랙과 2트랙이 같음)."""
-    if scope == "division":
-        return bool(row["admission_unit_id"] == me["admission_unit_id"])
-    if scope == "combo":
-        return same_combo(row, me)
-    return True
-
-
 def same_combo(row: dict[str, Any], me: dict[str, Any]) -> bool:
     mine = {me["track1_id"], me["track2_id"]} - {None}
     return bool(mine) and {row["track1_id"], row["track2_id"]} - {None} == mine

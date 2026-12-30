@@ -20,7 +20,7 @@ from app.rules.progress import term_index
 from app.store import store
 
 router = APIRouter(prefix="/api/seniors")
-RANKING_LIMIT = 20
+RANKING_PAGE = 20  # 랭킹을 한 번에 보내는 수
 
 
 def _tracks(row: dict[str, Any], catalog: Catalog) -> list[str]:
@@ -44,37 +44,35 @@ def _me(student: Student) -> dict[str, Any]:
 
 @router.get("/ranking")
 def ranking(
-    student: PlannedDep, catalog: CatalogDep, scope: Literal["all", "division", "combo"] = "division"
+    student: PlannedDep,
+    catalog: CatalogDep,
+    scope: Literal["all", "division", "combo"] = "division",
+    sort: Literal["saves", "recent"] = "saves",
+    offset: Annotated[int, Query(ge=0, le=100_000)] = 0,
 ) -> dict[str, Any]:
-    """4b 많이 저장한 로드맵. 내 로드맵도 제 순위에 나온다(own)."""
-    rows = store.shared_roadmaps(student.id)
-    saves = store.roadmap_saves(student.id)
+    """4b 공개 로드맵을 많이 저장한 순이나 최근에 공개한 순으로 한 쪽씩. 내 로드맵도 제 순위에 나온다(own)."""
     me = _me(student)
-    by_id = {r["id"]: r for r in rows}
+    # 다음 쪽이 있는지 보려고 하나 더 읽는다
+    ranked, rows = store.ranked_roadmaps(student.id, me, scope, sort == "recent", offset, RANKING_PAGE + 1)
     mine_saved = {shared_id for shared_id, _ in store.saved_roadmaps(student.id)}
-    scoped = [r for r in rows if seniors.in_scope(r, me, scope)]
-    items = []
-    for entry in seniors.ranking(scoped, saves):
-        row = by_id[entry["id"]]
-        items.append(
+    return {
+        "scope": scope,
+        # 최신순이거나 아무도 저장하지 않았으면 순위를 매기지 않는다. 최근에 공개한 순이다 (시안 4b-3)
+        "ranked": ranked,
+        "items": [
             {
-                **entry,
                 **card_view(row, catalog),
+                "rank": offset + i + 1,
+                "saves": row["saves"],
                 "own": row["student_id"] == student.id,
                 "mine": seniors.same_combo(row, me),
                 "activities": seniors.activities(row["data"]),
                 "saved": row["id"] in mine_saved,
                 "published_at": row["published_at"].astimezone(seniors.KST).date().isoformat(),
             }
-        )
-    # 아무도 저장하지 않았으면 순위를 매길 수 없다. 최근에 공개한 순으로 보여준다 (시안 4b-3)
-    ranked = any(item["saves"] for item in items)
-    if not ranked:
-        items.sort(key=lambda item: by_id[item["id"]]["published_at"], reverse=True)
-    return {
-        "scope": scope,
-        "ranked": ranked,
-        "items": [{**item, "rank": i + 1} for i, item in enumerate(items[:RANKING_LIMIT])],
+            for i, row in enumerate(rows[:RANKING_PAGE])
+        ],
+        "next": offset + RANKING_PAGE if len(rows) > RANKING_PAGE else None,
     }
 
 
@@ -104,10 +102,9 @@ def this_term(
 ) -> dict[str, Any]:
     """4a 이번 학기 비교: 같은 조합(또는 같은 1트랙) 선배들이 그 학기에 많이 한 것. 학기를 안 주면 지금 내 학기다."""
     me = _me(student)
-    others = [r for r in store.shared_roadmaps(student.id) if r["student_id"] != student.id]
-    combo = [r for r in others if seniors.same_combo(r, me)]
-    track1 = [r for r in others if me["track1_id"] and r["track1_id"] == me["track1_id"]]
-    rows = combo if group == "combo" else track1
+    rows = store.senior_roadmaps(student.id, me, "combo" if group == "combo" else "same_track1")
+    # 같은 조합 선배가 없을 때 대신 볼 수 있는 같은 1트랙 선배의 수
+    track1_count = store.count_seniors(student.id, me, "same_track1") if group == "combo" else len(rows)
     current = term_index(student.year, student.term)
     index = term_index(year, term) if year and term else current
     window = seniors.term_window(current, index)
@@ -117,8 +114,7 @@ def this_term(
         "group": group,
         "tracks": _tracks(me, catalog)[: 1 if group == "track1" else 2],
         "count": len(rows),
-        # 같은 조합 선배가 없을 때 대신 볼 수 있는 같은 1트랙 선배의 수
-        "track1_count": len(track1),
+        "track1_count": track1_count,
         # 취업·진학 결과를 공개한 선배의 수
         "answered": sum(r["outcome"] != "재학 중" and r["show"].get("outcome", True) for r in rows),
         "terms": [{"year": i // 2 + 1, "term": i % 2 + 1} for i in window],
@@ -134,10 +130,7 @@ def careers(
 ) -> dict[str, Any]:
     """4d 취업현황: 같은 조합(또는 같은 트랙) 선배들이 졸업하고 어디로 갔는지. 공개한 로드맵에서만 센다."""
     me = _me(student)
-    others = [r for r in store.shared_roadmaps(student.id) if r["student_id"] != student.id]
-    combo = [r for r in others if seniors.same_combo(r, me)]
-    unit = me[f"{group}_id"] if group != "combo" else None
-    rows = combo if group == "combo" else [r for r in others if unit and unit in (r["track1_id"], r["track2_id"])]
+    rows = store.senior_careers(student.id, me, group)
     return {
         "group": group,
         "tracks": _tracks(me, catalog),

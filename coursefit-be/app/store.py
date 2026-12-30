@@ -5,9 +5,9 @@
 
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta, timezone
-from typing import Any
+from typing import Any, Literal
 
-from sqlalchemy import delete, func, insert, select, tuple_, update
+from sqlalchemy import ColumnElement, and_, case, delete, false, func, insert, or_, select, true, tuple_, update
 from sqlalchemy.dialects.postgresql import insert as upsert
 from sqlalchemy.engine import Connection, Engine
 from sqlalchemy.exc import IntegrityError
@@ -97,7 +97,46 @@ def _roadmap_from_row(data: dict[str, Any]) -> dict[str, Any]:
 
 
 # 온보딩 행의 칼럼으로 따로 두는 값. 나머지는 answers(JSON)에 넣는다.
+# 견줄 선배의 범위: 내 조합, 1트랙이 나와 같은 사람, 내 1트랙이나 내 2트랙을 (1트랙이든 2트랙이든) 하는 사람
+SeniorGroup = Literal["combo", "same_track1", "track1", "track2"]
 ONBOARDING_COLUMNS = {"branch", "consent", "completed_at"}
+
+
+def _shared_tracks() -> list[ColumnElement[str]]:
+    """공개한 로드맵의 1트랙과 2트랙 (쿼리의 식). 로드맵에 적힌 조합이 학생의 트랙보다 앞선다 (rules/roadmaps.py)."""
+    s, tracks = db.student.c, db.shared_roadmap.c.data["tracks"]
+    own = func.jsonb_typeof(tracks) == "array"
+    return [case((own, tracks[i].astext), else_=column) for i, column in enumerate((s.track1_id, s.track2_id))]
+
+
+def _same_combo(me: dict[str, Any]) -> ColumnElement[bool]:
+    """1트랙과 2트랙이 나와 같은 공개 로드맵인지 (순서는 보지 않는다). rules/seniors.py의 same_combo와 같게 본다."""
+    mine = {me["track1_id"], me["track2_id"]} - {None}
+    if not mine:
+        return false()
+    tracks = _shared_tracks()
+    return and_(
+        *(or_(*(t == unit for t in tracks)) for unit in mine),
+        *(or_(t.is_(None), t.in_(mine)) for t in tracks),
+    )
+
+
+def _in_scope(me: dict[str, Any], scope: str) -> ColumnElement[bool]:
+    """랭킹 범위에 드는 공개 로드맵인지 (쿼리의 조건): 학교 전체, 내 학부(같은 소속), 내 조합."""
+    if scope == "division":
+        return db.student.c.admission_unit_id == me["admission_unit_id"]
+    return _same_combo(me) if scope == "combo" else true()
+
+
+def _in_group(me: dict[str, Any], group: SeniorGroup) -> ColumnElement[bool]:
+    """견줄 선배인지 (쿼리의 조건). 내게 그 트랙이 없으면 아무도 아니다."""
+    if group == "combo":
+        return _same_combo(me)
+    unit = me["track2_id"] if group == "track2" else me["track1_id"]
+    if not unit:
+        return false()
+    first, second = _shared_tracks()
+    return first == unit if group == "same_track1" else or_(first == unit, second == unit)
 
 
 class Store:
@@ -615,12 +654,34 @@ class Store:
             out["track1_id"], out["track2_id"] = tracks
         return out
 
-    def shared_roadmaps(self, viewer: str) -> list[dict[str, Any]]:
-        """viewer에게 보이는 공개 로드맵 전부와, 그 학생의 입학 연도·소속·트랙."""
+    @staticmethod
+    def _seniors(viewer: str, me: dict[str, Any], group: SeniorGroup) -> ColumnElement[bool]:
+        """viewer에게 보이는, 그 범위에 드는 다른 학생의 공개 로드맵 (쿼리의 조건)."""
         table = db.shared_roadmap
         shown = table.c.public.is_(True) & demo.visible(table.c.student_id, viewer)
+        return and_(shown, table.c.student_id != viewer, _in_group(me, group))
+
+    def senior_roadmaps(self, viewer: str, me: dict[str, Any], group: SeniorGroup) -> list[dict[str, Any]]:
+        """그 범위의 선배들이 공개한 로드맵. 내용(data)까지 읽는다."""
+        query = self._shared_query().where(self._seniors(viewer, me, group)).order_by(db.shared_roadmap.c.id)
         with self.engine.connect() as conn:
-            return [self._shared(r) for r in conn.execute(self._shared_query().where(shown)).mappings()]
+            return [self._shared(r) for r in conn.execute(query).mappings()]
+
+    def senior_careers(self, viewer: str, me: dict[str, Any], group: SeniorGroup) -> list[dict[str, Any]]:
+        """그 범위의 선배들이 공개한 진로. 큰 내용(data)은 읽지 않는다."""
+        t = db.shared_roadmap.c
+        query = select(t.outcome, t.career, t.show, t.year, t.term, db.student.c.cohort)
+        query = query.join(db.student, db.student.c.id == t.student_id)
+        with self.engine.connect() as conn:
+            rows = conn.execute(query.where(self._seniors(viewer, me, group)).order_by(t.id)).mappings()
+            return [dict(r) for r in rows]
+
+    def count_seniors(self, viewer: str, me: dict[str, Any], group: SeniorGroup) -> int:
+        """그 범위에서 로드맵을 공개한 선배의 수."""
+        t = db.shared_roadmap.c
+        query = select(func.count()).select_from(db.shared_roadmap).join(db.student, db.student.c.id == t.student_id)
+        with self.engine.connect() as conn:
+            return int(conn.execute(query.where(self._seniors(viewer, me, group))).scalar_one())
 
     def shared_roadmap(self, viewer: str, shared_id: int) -> dict[str, Any] | None:
         """공개 중인 로드맵 하나. 없거나 공개를 껐거나 viewer에게 보이지 않으면 None."""
@@ -639,14 +700,30 @@ class Store:
         with self.engine.connect() as conn:
             return {r["student_id"]: self._shared(r) for r in conn.execute(query).mappings()}
 
-    def roadmap_saves(self, viewer: str) -> list[tuple[int, datetime]]:
-        """모든 저장 (로드맵 번호, 저장한 때). 랭킹을 셀 때 쓴다."""
-        save = db.roadmap_save
+    def ranked_roadmaps(
+        self, viewer: str, me: dict[str, Any], scope: str, recent: bool, offset: int, limit: int
+    ) -> tuple[bool, list[dict[str, Any]]]:
+        """랭킹의 한 쪽: 저장 수로 순위를 매겼는지와, offset번째부터 limit개의 공개 로드맵(saves는 저장된 수).
+
+        내용(data)이 커서 전부 읽지 않고 DB에서 거르고 세우고 자른다.
+        저장 수가 같으면 먼저 공개한 순이다. recent이거나 아무도 저장하지 않았으면 최근에 공개한 순이다.
+        """
+        table, save = db.shared_roadmap, db.roadmap_save
+        shown = table.c.public.is_(True) & demo.visible(table.c.student_id, viewer) & _in_scope(me, scope)
+        counted = demo.visible(save.c.student_id, viewer)
+        saves = (
+            select(save.c.shared_id, func.count().label("saves")).where(counted).group_by(save.c.shared_id).subquery()
+        )
+        total = func.coalesce(saves.c.saves, 0)
+        base = self._shared_query().where(shown)
         with self.engine.connect() as conn:
-            rows = conn.execute(
-                select(save.c.shared_id, save.c.created_at).where(demo.visible(save.c.student_id, viewer))
-            )
-            return [(r[0], _aware(r[1])) for r in rows]
+            anyone = base.join(save, save.c.shared_id == table.c.id).where(counted)
+            ranked = not recent and conn.execute(select(anyone.exists())).scalar_one()
+            newest = (table.c.published_at.desc(), table.c.id.desc())
+            order = (total.desc(), table.c.published_at.asc(), table.c.id.asc()) if ranked else newest
+            query = base.add_columns(total.label("saves")).outerjoin(saves, saves.c.shared_id == table.c.id)
+            rows = conn.execute(query.order_by(*order).offset(offset).limit(limit)).mappings()
+            return ranked, [self._shared(r) for r in rows]
 
     def saved_roadmaps(self, student_id: str) -> list[tuple[int, datetime]]:
         """내가 저장한 로드맵 (번호, 저장한 때). 최근에 저장한 순."""
