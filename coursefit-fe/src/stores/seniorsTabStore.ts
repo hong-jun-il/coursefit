@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { RankingScope } from "@/types/seniors";
+import type { RankingScope, RankingSort } from "@/types/seniors";
 
 export type SeniorsTab = "now" | "ranking" | "saved";
 export type TermAt = { year: number; term: number };
@@ -13,11 +13,14 @@ type SeniorsTabState = {
   /** 랭킹의 범위 */
   scope: RankingScope;
   setScope: (scope: RankingScope) => void;
+  /** 랭킹의 정렬 */
+  sort: RankingSort;
+  setSort: (sort: RankingSort) => void;
   /** 로그아웃할 때 처음으로 되돌린다 */
   reset: () => void;
 };
 
-const START = { tab: "now", term: null, scope: "division" } as const;
+const START = { tab: "now", term: null, scope: "division", sort: "saves" } as const;
 
 /** 선배 로드맵에서 보고 있는 것. 다른 화면에서 원하는 탭을 바로 열 수 있게 화면 밖에 둔다. */
 export const useSeniorsTabStore = create<SeniorsTabState>((set) => ({
@@ -25,5 +28,6 @@ export const useSeniorsTabStore = create<SeniorsTabState>((set) => ({
   setTab: (tab) => set({ tab }),
   setTerm: (term) => set({ term }),
   setScope: (scope) => set({ scope }),
+  setSort: (sort) => set({ sort }),
   reset: () => set(START),
 }));

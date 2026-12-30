@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import { errorMessage } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
 import { toast } from "@/stores/toastStore";
@@ -13,17 +13,20 @@ export function useQuickSave() {
   const client = useQueryClient();
   const showSaved = useSavedToast();
   const mark = (id: number, on: boolean) =>
-    client.setQueriesData<RankingView>({ queryKey: RANKING }, (view) =>
-      view
+    client.setQueriesData<InfiniteData<RankingView>>({ queryKey: RANKING }, (data) =>
+      data
         ? {
-            ...view,
-            items: view.items.map((item) =>
-              item.id === id && item.saved !== on
-                ? { ...item, saved: on, saves: Math.max(0, item.saves + (on ? 1 : -1)) }
-                : item,
-            ),
+            ...data,
+            pages: data.pages.map((page) => ({
+              ...page,
+              items: page.items.map((item) =>
+                item.id === id && item.saved !== on
+                  ? { ...item, saved: on, saves: Math.max(0, item.saves + (on ? 1 : -1)) }
+                  : item,
+              ),
+            })),
           }
-        : view,
+        : data,
     );
   return useMutation({
     mutationFn: ({ id, on }: { id: number; on: boolean }) => seniorsApi.save(id, on),

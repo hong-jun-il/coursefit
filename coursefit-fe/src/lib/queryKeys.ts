@@ -20,7 +20,7 @@ export const queryKeys = {
     ["roadmap", "kmooc", roadmapId, year, term, query] as const,
   // seniors로 시작하므로, 저장하거나 담은 뒤 seniors를 다시 받게 하면 랭킹·저장함·상세가 함께 새로워진다
   seniors: ["seniors"] as const,
-  seniorRanking: (scope: string) => ["seniors", "ranking", scope] as const,
+  seniorRanking: (scope: string, sort: string) => ["seniors", "ranking", scope, sort] as const,
   seniorTerm: (group: string, term: string) => ["seniors", "term", group, term] as const,
   seniorCareers: (group: string) => ["seniors", "careers", group] as const,
   seniorSaved: ["seniors", "saved"] as const,
