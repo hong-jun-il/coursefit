@@ -40,11 +40,16 @@ export type RankingItem = SeniorCard & {
 
 export type RankingScope = "all" | "division" | "combo";
 
+/** 랭킹의 정렬: 많이 저장한 순, 최근에 공개한 순 */
+export type RankingSort = "saves" | "recent";
+
 export type RankingView = {
   scope: RankingScope;
-  /** 저장된 로드맵이 하나라도 있어 순위를 매길 수 있는지. 아니면 최근 공개한 순으로 온다 */
+  /** 저장 수로 순위를 매겼는지. 최신순이거나 아무도 저장하지 않았으면 최근 공개한 순으로 온다 */
   ranked: boolean;
   items: RankingItem[];
+  /** 이어서 받을 자리. 더 없으면 null */
+  next: number | null;
 };
 
 /** 이번 학기 비교에서 견줄 선배: 같은 조합, 또는 같은 1트랙 */

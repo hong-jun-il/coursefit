@@ -4,6 +4,7 @@ import type {
   CareersView,
   Marks,
   RankingScope,
+  RankingSort,
   RankingView,
   SavedView,
   SeniorDetail,
@@ -15,7 +16,8 @@ import type {
 } from "@/types/seniors";
 
 export const seniorsApi = {
-  ranking: (scope: RankingScope) => api<RankingView>(`/seniors/ranking?scope=${scope}`),
+  ranking: (scope: RankingScope, sort: RankingSort, offset: number) =>
+    api<RankingView>(`/seniors/ranking?scope=${scope}&sort=${sort}&offset=${offset}`),
   thisTerm: (group: SeniorGroup, at: { year: number; term: number } | null) =>
     api<ThisTermView>(
       `/seniors/term?group=${group}${at ? `&year=${at.year}&term=${at.term}` : ""}`,

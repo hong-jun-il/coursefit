@@ -1,6 +1,6 @@
 "use client";
 
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { SubHeader } from "@/components/layout/SubHeader";
@@ -15,13 +15,15 @@ import { queryKeys } from "@/lib/queryKeys";
 import { useRoadmapStore } from "@/stores/roadmapStore";
 import { useSeniorsTabStore, type SeniorsTab } from "@/stores/seniorsTabStore";
 import { toast } from "@/stores/toastStore";
-import type { RankingItem, RankingScope, RankingView, SavedView } from "@/types/seniors";
+import type { RankingItem, RankingScope, SavedView } from "@/types/seniors";
 import { cn } from "@/utils/cn";
 import { dotDate } from "@/utils/date";
 import { seniorsApi } from "./api";
 import { headOf, SeniorCardView } from "./components/parts";
+import { SortMenu } from "./components/SortMenu";
 import { ThisTermTab } from "./components/ThisTermTab";
 import { useQuickSave } from "./useQuickSave";
+import { useRanking } from "./useRanking";
 
 const TABS: { id: SeniorsTab; label: string }[] = [
   { id: "now", label: "이번 학기" },
@@ -45,16 +47,8 @@ export function SeniorsScreen() {
   const tab = useSeniorsTabStore((state) => state.tab);
   const slide = useSlide();
   const setTab = useSeniorsTabStore((state) => state.setTab);
-  const scope = useSeniorsTabStore((state) => state.scope);
-  const setScope = useSeniorsTabStore((state) => state.setScope);
   const importing = useRoadmapStore((state) => state.importing);
   const setImporting = useRoadmapStore((state) => state.setImporting);
-  const ranking = useQuery({
-    queryKey: queryKeys.seniorRanking(scope),
-    queryFn: () => seniorsApi.ranking(scope),
-    enabled: Boolean(studentId) && tab === "ranking",
-    placeholderData: keepPreviousData,
-  });
   const saved = useQuery({
     queryKey: queryKeys.seniorSaved,
     queryFn: seniorsApi.saved,
@@ -139,9 +133,7 @@ export function SeniorsScreen() {
       {tab === "now" && (
         <ThisTermTab enabled={Boolean(studentId)} onShowRanking={() => setTab("ranking")} />
       )}
-      {tab === "ranking" && (
-        <RankingTab data={ranking.data} error={ranking.error} scope={scope} onScope={setScope} />
-      )}
+      {tab === "ranking" && <RankingTab enabled={Boolean(studentId)} />}
       {tab === "saved" && (
         <SavedTab data={saved.data} error={saved.error} onShowRanking={() => setTab("ranking")} />
       )}
@@ -149,29 +141,27 @@ export function SeniorsScreen() {
   );
 }
 
-function RankingTab({
-  data,
-  error,
-  scope,
-  onScope,
-}: {
-  data: RankingView | undefined;
-  error: Error | null;
-  scope: RankingScope;
-  onScope: (scope: RankingScope) => void;
-}) {
+function RankingTab({ enabled }: { enabled: boolean }) {
+  const scope = useSeniorsTabStore((state) => state.scope);
+  const setScope = useSeniorsTabStore((state) => state.setScope);
+  const sort = useSeniorsTabStore((state) => state.sort);
+  const setSort = useSeniorsTabStore((state) => state.setSort);
+  const { view: data, error, end, more, retry } = useRanking(scope, sort, enabled);
   const empty = data?.items.length === 0;
   const save = useQuickSave();
   return (
     <>
-      <FilterChips
-        label="랭킹 범위"
-        options={SCOPES}
-        value={scope}
-        onChange={onScope}
-        className="px-4 pt-3 lg:gap-2 lg:p-0 lg:[&>button]:h-[38px] lg:[&>button]:px-3.5 lg:[&>button]:text-sm lg:[&>button[aria-pressed=false]]:bg-white"
-      />
-      {data && empty && <RankingEmpty scope={data.scope} onWiden={() => onScope("all")} />}
+      <div className="flex items-center gap-1 px-4 pt-2 lg:p-0">
+        <FilterChips
+          label="랭킹 범위"
+          options={SCOPES}
+          value={scope}
+          onChange={setScope}
+          className="min-w-0 flex-1 lg:gap-2 lg:[&>button]:h-[38px] lg:[&>button]:px-3.5 lg:[&>button]:text-sm lg:[&>button[aria-pressed=false]]:bg-white"
+        />
+        <SortMenu value={sort} onChange={setSort} />
+      </div>
+      {data && empty && <RankingEmpty scope={data.scope} onWiden={() => setScope("all")} />}
       {!empty && (
         <div className={cardGrid}>
           {error && !data && <LoadError error={error} />}
@@ -188,6 +178,21 @@ function RankingTab({
               footer={data.ranked ? undefined : `${dotDate(item.published_at)} 공개`}
             />
           ))}
+          {retry && (
+            <button
+              type="button"
+              onClick={retry}
+              className="text-muted press min-h-12 rounded-2xl bg-white text-sm font-bold lg:col-span-3"
+            >
+              더 보기
+            </button>
+          )}
+        </div>
+      )}
+      {/* 여기가 보이면 다음 로드맵들을 받는다. 자리를 늘 차지해서 받는 동안 화면이 밀리지 않는다 */}
+      {more && (
+        <div ref={end} className="flex flex-none justify-center pt-3 pb-7 lg:py-4">
+          <Spinner small />
         </div>
       )}
     </>
