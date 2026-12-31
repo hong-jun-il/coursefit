@@ -8,6 +8,10 @@ from app.catalog import Catalog
 from app.models import MAJOR_CATEGORIES, Onboarding, Program, Student
 from app.rules import careers, draft, interest
 from app.rules.graduation import check
+from app.rules.progress import taken_term_index
+
+# 온보딩에서 전공 과목 옆에 붙이는 이수구분
+MAJOR_TAGS = {"전기": "전공기초", "전필": "전공필수", "전선": "전공선택"}
 
 
 def student_brief(student: Student, catalog: Catalog) -> dict[str, Any]:
@@ -74,6 +78,31 @@ def _counts(student: Student) -> dict[str, Any]:
     }
 
 
+def _taken_terms(student: Student) -> list[dict[str, Any]]:
+    """들은 과목을 학기별로 묶는다. 트랙 추천에 쓰는 전공 과목(tag가 있는 것)이 앞에 온다."""
+    index_of = taken_term_index(student)
+    by_term: dict[int, list[dict[str, Any]]] = {}
+    for c in student.courses:
+        by_term.setdefault(index_of[(c.taken_year, c.taken_term)], []).append(
+            {
+                "name": c.name,
+                "credits": c.credits,
+                "tag": MAJOR_TAGS.get(c.category),
+                "grade": c.grade,
+                "state": c.state,
+            }
+        )
+    return [
+        {
+            "year": index // 2 + 1,
+            "term": index % 2 + 1,
+            "credits": sum(c["credits"] for c in courses),
+            "courses": sorted(courses, key=lambda c: c["tag"] is None),
+        }
+        for index, courses in sorted(by_term.items())
+    ]
+
+
 def _by_career(ob: Onboarding) -> bool:
     """하고 싶은 일로 트랙을 찾는 새내기인지."""
     return ob.branch in ("freshman", "undeclared") and ob.way == "career" and not ob.career_unknown and bool(ob.job)
@@ -101,11 +130,17 @@ def step_view(step: str, student: Student, ob: Onboarding, catalog: Catalog) -> 
         }
     if step == "analysis":
         evidence = [
-            {"name": c.name, "tag": "전공기초" if c.category == "전기" else "전공선택", "value": c.grade}
+            {"name": c.name, "tag": MAJOR_TAGS[c.category], "value": c.grade}
             for c in student.courses
             if c.category in MAJOR_CATEGORIES
         ] + [{"name": a.name, "tag": a.kind, "value": a.note} for a in student.activities if a.related_units]
-        return {"counts": _counts(student), "evidence": evidence, "admission_unit": au["name"]}
+        return {
+            "counts": _counts(student),
+            "student": student_brief(student, catalog),
+            "evidence": evidence,
+            "terms": _taken_terms(student),
+            "admission_unit": au["name"],
+        }
     if step == "rules":
         own = au["unit_ids"][0] if au["kind"] in ("department", "major") else None
         return {
