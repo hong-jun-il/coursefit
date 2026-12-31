@@ -120,6 +120,22 @@ def test_같은_과목_구성은_한_번만_나온다():
     assert [r["credits"] for r in results] == sorted((r["credits"] for r in results), reverse=True)
 
 
+def test_순위대로_10개까지만_찾는다(monkeypatch):
+    """하나 찾을 때마다 새로 풀어서, 개수가 그대로 CPU가 된다."""
+    courses = [major(f"E{n}", "전선", lesson(f"E{n}", "A", at(n, 9))) for n in range(5)]
+    solves = []
+    solver = rec.cp_model.CpSolver
+    monkeypatch.setattr(solver, "solve", lambda self, m, run=solver.solve: (solves.append(1), run(self, m))[1])
+    more = rec.recommend(courses, need(), rec.Options(cap=9, limit=20))  # 하나부터 셋까지 고르는 25가지가 있다
+    solves.clear()
+    results = rec.recommend(courses, need(), rec.Options(cap=9))
+    assert len(more) == 20 and len(results) == len(solves) == 10
+    keys = ("remaining", "days", "gap", "credits")
+    assert [[len(r[k]) if k == "days" else r[k] for k in keys] for r in results] == [
+        [len(r[k]) if k == "days" else r[k] for k in keys] for r in more[:10]
+    ]
+
+
 def test_알아서_채우는_교양은_부족한_만큼만_넣는다():
     courses = [liberal(f"L{n}", "lsel", lesson(f"L{n}", "A", at(n, 9))) for n in range(4)]
     # 교양 3학점과, 어떤 과목으로 채워도 되는 졸업학점 2학점이 부족하다
