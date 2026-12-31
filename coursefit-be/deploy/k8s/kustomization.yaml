@@ -34,4 +34,4 @@ configMapGenerator:
 images:
   - name: coursefit-be
     newName: ghcr.io/hong-jun-il/coursefit-be
-    newTag: "33c9386"
+    newTag: "79f2a6e"
