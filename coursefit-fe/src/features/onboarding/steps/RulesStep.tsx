@@ -36,7 +36,7 @@ function RuleRow({
   first?: boolean;
 }) {
   return (
-    <div className="border-line flex items-center gap-3.5 rounded-[18px] border-[1.5px] px-[18px] py-4">
+    <div className="border-line flex items-center gap-3.5 rounded-[18px] border-[1.5px] px-[18px] py-4 lg:bg-white">
       <Tag solid={first}>{badge}</Tag>
       <span className="flex flex-col gap-0.5">
         <span className="text-[16.5px] leading-snug font-bold">{title}</span>

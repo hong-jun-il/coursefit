@@ -11287,6 +11287,28 @@
     "in_progress_courses": 0,
     "in_progress_credits": 0
    },
+   "student": {
+    "id": "2671004",
+    "name": "박지호",
+    "cohort": 2026,
+    "day_night": "주간",
+    "admission_unit": {
+     "id": "au-eng-컴퓨터공학부",
+     "name": "컴퓨터공학부",
+     "kind": "track_division"
+    },
+    "year": 2,
+    "term": 1,
+    "program": {
+     "type": "conv1",
+     "label": "융합전공Ⅰ",
+     "summary": "트랙 2개 · 39 + 39학점",
+     "short": "39 + 39",
+     "status": "none",
+     "track1": null,
+     "track2": null
+    }
+   },
    "evidence": [
     {
      "name": "컴퓨터프로그래밍",
@@ -11302,6 +11324,99 @@
      "name": "프로그래밍랩",
      "tag": "전공선택",
      "value": "A0"
+    }
+   ],
+   "terms": [
+    {
+     "year": 1,
+     "term": 1,
+     "credits": 17.0,
+     "courses": [
+      {
+       "name": "컴퓨터프로그래밍",
+       "credits": 3.0,
+       "tag": "전공기초",
+       "grade": "A+",
+       "state": "done"
+      },
+      {
+       "name": "사고와 표현",
+       "credits": 3.0,
+       "tag": null,
+       "grade": "A0",
+       "state": "done"
+      },
+      {
+       "name": "영어커뮤니케이션 독해·작문",
+       "credits": 2.0,
+       "tag": null,
+       "grade": "B+",
+       "state": "done"
+      },
+      {
+       "name": "AI와 SW 기초",
+       "credits": 3.0,
+       "tag": null,
+       "grade": "A0",
+       "state": "done"
+      },
+      {
+       "name": "한성 이마기난스",
+       "credits": 3.0,
+       "tag": null,
+       "grade": "A0",
+       "state": "done"
+      },
+      {
+       "name": "빅데이터와 인공지능 세상",
+       "credits": 3.0,
+       "tag": null,
+       "grade": "A0",
+       "state": "done"
+      }
+     ]
+    },
+    {
+     "year": 1,
+     "term": 2,
+     "credits": 14.0,
+     "courses": [
+      {
+       "name": "웹프로그래밍기초",
+       "credits": 3.0,
+       "tag": "전공기초",
+       "grade": "A0",
+       "state": "done"
+      },
+      {
+       "name": "프로그래밍랩",
+       "credits": 3.0,
+       "tag": "전공선택",
+       "grade": "A0",
+       "state": "done"
+      },
+      {
+       "name": "영어커뮤니케이션 청취·회화",
+       "credits": 2.0,
+       "tag": null,
+       "grade": "A0",
+       "state": "done"
+      },
+      {
+       "name": "상상력이노베이터",
+       "credits": 3.0,
+       "tag": null,
+       "grade": "B+",
+       "state": "done"
+      },
+      {
+       "name": "미래과학기술의 이해",
+       "credits": 3.0,
+       "tag": null,
+       "grade": "P",
+       "state": "done"
+      }
+     ]
     }
    ],
    "admission_unit": "컴퓨터공학부"
@@ -12509,6 +12624,13 @@
         "컴퓨터구조",
         "프로그래밍언어론",
         "확률및통계"
+       ],
+       "majors": [
+        "전선",
+        "전선",
+        "전선",
+        "전선",
+        "전선"
        ]
       },
       {
@@ -12520,6 +12642,14 @@
         "데이터통신",
         "선형대수",
         "알고리즘"
+       ],
+       "majors": [
+        "전필",
+        "전필",
+        "전선",
+        "전선",
+        "전선",
+        "전선"
        ]
       }
      ],
@@ -12537,6 +12667,13 @@
         "데이터베이스",
         "소프트웨어공학",
         "운영체제"
+       ],
+       "majors": [
+        "전필",
+        "전필",
+        "전선",
+        "전선",
+        "전선"
        ]
       },
       {
@@ -12546,6 +12683,12 @@
         "데이터베이스설계",
         "오픈소스소프트웨어",
         "웹프로그래밍"
+       ],
+       "majors": [
+        "전필",
+        "전필",
+        "전선",
+        "전선"
        ]
       }
      ],
@@ -12562,6 +12705,12 @@
         "모바일 캡스톤디자인",
         "빅데이터프로그래밍",
         "빅데이터 캡스톤디자인"
+       ],
+       "majors": [
+        "전필",
+        "전필",
+        "전필",
+        "전필"
        ]
       }
      ],

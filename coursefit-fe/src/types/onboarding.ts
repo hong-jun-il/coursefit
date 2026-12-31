@@ -110,8 +110,21 @@ export type Counts = {
 
 export type SummaryView = { counts: Counts; student: StudentBrief; check: GraduationCheck };
 
+/** 들은 과목. tag는 트랙 추천에 쓰는 전공 과목에만 있다 (전공기초·전공필수·전공선택) */
+export type TakenCourse = {
+  name: string;
+  credits: number;
+  tag: string | null;
+  grade: string | null;
+  state: "done" | "in_progress";
+};
+
 export type AnalysisView = {
   counts: Counts;
+  /** student와 terms는 데스크톱에서 보여준다 (백엔드가 나중에 배포되는 몇 분 동안은 없다) */
+  student?: StudentBrief;
+  /** 들은 과목을 학기별로 묶은 것 */
+  terms?: { year: number; term: number; credits: number; courses: TakenCourse[] }[];
   evidence: { name: string; tag: string; value: string | null }[];
   admission_unit: string;
 };
@@ -250,8 +263,11 @@ export type DraftView = {
     | {
         year: number;
         tag: string;
-        /** 학기마다 보여줄 전공 과목 (기초·필수 먼저) */
-        terms: { term: number; courses: string[] }[];
+        /**
+         * 학기마다 보여줄 전공 과목 (기초·필수 먼저). majors는 courses와 같은 순서의 이수 구분이다
+         * (백엔드가 나중에 배포되는 몇 분 동안은 없다)
+         */
+        terms: { term: number; courses: string[]; majors?: ("전기" | "전필" | "전선")[] }[];
         note: string | null;
       }[]
     | null;

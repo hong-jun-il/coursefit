@@ -3,6 +3,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
+from app.api import deps
 from app.main import app
 from app.store import store
 from tests.students import load, sign_in
@@ -200,6 +201,38 @@ def test_1트랙은_소속_학부_안에서만(client):
     assert r.status_code == 422
 
 
+def test_이수내역_분석은_들은_과목을_학기별로_나눈다(client):
+    # 기대값은 가상 학생의 기록(scripts/build_test_students.py)을 손으로 센 것이다
+    h, _ = login(client, "2671004")
+    view = client.get("/api/onboarding/steps/analysis", headers=h).json()
+    assert view["student"]["name"] == "박지호"
+    assert [(t["year"], t["term"], len(t["courses"]), t["credits"]) for t in view["terms"]] == [
+        (1, 1, 6, 17),
+        (1, 2, 5, 14),
+    ]
+    first, second = ([(c["name"], c["tag"], c["grade"]) for c in t["courses"]] for t in view["terms"])
+    # 트랙 추천에 쓰는 전공 과목이 앞에 오고, 나머지는 기록의 순서대로 이어진다
+    assert first[:2] == [("컴퓨터프로그래밍", "전공기초", "A+"), ("사고와 표현", None, "A0")]
+    assert second[:3] == [
+        ("웹프로그래밍기초", "전공기초", "A0"),
+        ("프로그래밍랩", "전공선택", "A0"),
+        ("영어커뮤니케이션 청취·회화", None, "A0"),
+    ]
+    assert sum(len(t["courses"]) for t in view["terms"]) == view["counts"]["courses"]
+
+
+def test_이수내역_분석의_학기는_휴학해도_다닌_순서로_센다(client):
+    # 2026년 1·2학기를 다니고 한 해를 쉰 뒤 2028년에 2학년으로 돌아온 학생. 달력으로 세면 3학년이 된다
+    student = load()["2671004"].model_copy(update={"calendar_year": 2028})
+    student.courses[4].category = "전필"
+    store.upsert_student(student)
+    h = {"X-Student-Id": deps.sessions.create(student)}
+    client.post("/api/onboarding/consent", headers=h)
+    view = client.get("/api/onboarding/steps/analysis", headers=h).json()
+    assert [(t["year"], t["term"]) for t in view["terms"]] == [(1, 1), (1, 2)]
+    assert view["terms"][0]["courses"][0]["tag"] == view["evidence"][0]["tag"] == "전공필수"
+
+
 def test_1학년_수료_갈래(client):
     h, state = login(client, "2671004")
     assert state["branch"] == "first_year_done"
@@ -218,6 +251,10 @@ def test_1학년_수료_갈래(client):
     terms = view["yearly"][0]["terms"]
     assert [t["term"] for t in terms] == [1, 2]
     assert "모바일&스마트시스템" in [name for t in terms for name in t["courses"]]
+    # 이수 구분: 모바일소프트웨어트랙 편성표에서 모바일&스마트시스템은 전필, 객체지향언어1은 전선이다
+    assert all(len(t["courses"]) == len(t["majors"]) for y in view["yearly"] for t in y["terms"])
+    kinds = {name: kind for t in terms for name, kind in zip(t["courses"], t["majors"], strict=True)}
+    assert kinds["모바일&스마트시스템"] == "전필" and kinds["객체지향언어1"] == "전선"
     assert step(client, h, "draft")["completed"]
 
 

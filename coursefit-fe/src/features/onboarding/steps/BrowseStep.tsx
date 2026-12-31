@@ -28,7 +28,7 @@ export function BrowseStep({ onDone }: StepProps) {
   // 데스크톱의 오른쪽 판에 보이는 트랙: 마지막으로 누른 카드
   const [focus, setFocus] = useState<string | null>(null);
   const desktop = useIsDesktop();
-  if (!data) return <StepStatus error={error} />;
+  if (!data) return <StepStatus error={error} split />;
 
   const selected = picked ?? data.selected;
   const divisions = [...new Set(data.candidates.map((c) => c.division ?? "기타"))];
@@ -60,7 +60,7 @@ export function BrowseStep({ onDone }: StepProps) {
             key={panelId}
             unitId={panelId}
             action={pickAction(panelId)}
-            className="sticky top-6 max-h-[calc(100dvh-140px)]"
+            className="sticky top-6 max-h-[calc(100dvh-152px)]"
           />
         ) : undefined
       }

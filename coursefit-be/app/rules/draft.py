@@ -288,14 +288,24 @@ def outline(track1: str, track2: str | None, catalog: Catalog) -> list[dict[str,
 
 
 def yearly(result: dict[str, Any]) -> list[dict[str, Any]]:
-    """초안을 학년별로 줄여 보여준다 (시안 1c-4). 학기마다 전공기초·전공필수를 먼저, 그다음 전공선택을 둔다."""
+    """초안을 학년별로 줄여 보여준다 (시안 1c-4). 학기마다 전공기초·전공필수를 먼저, 그다음 전공선택을 둔다.
+
+    majors는 courses와 같은 순서의 이수 구분(전기·전필·전선)이다. 배포 중에 열려 있던 화면이 courses를 이름으로
+    그리므로, 이름은 그대로 두고 구분을 따로 보낸다.
+    """
     years: dict[int, dict[str, Any]] = {}
     for term in result["terms"]:
         y = years.setdefault(term["year"], {"year": term["year"], "terms": []})
-        first = [i["name"] for i in term["items"] if i.get("category") in ("전기", "전필")]
-        rest = [i["name"] for i in term["items"] if i.get("category") == "전선"]
-        if first or rest:
-            y["terms"].append({"term": term["term"], "courses": first + rest})
+        majors = [i for i in term["items"] if i.get("category") in ("전기", "전필", "전선")]
+        majors.sort(key=lambda i: i["category"] == "전선")
+        if majors:
+            y["terms"].append(
+                {
+                    "term": term["term"],
+                    "courses": [i["name"] for i in majors],
+                    "majors": [i["category"] for i in majors],
+                }
+            )
     ordered = [years[k] for k in sorted(years)]
     out = []
     for i, y in enumerate(ordered):
