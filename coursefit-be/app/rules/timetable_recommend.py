@@ -55,7 +55,7 @@ class Options:
     fill: bool = True  # 남은 학점을 추천 과목으로 채울지
     blocked: Sequence[dict[str, int]] = ()  # 빼고 싶은 시간 [{"day", "start", "end"}]
     online: bool = True  # 시간이 정해지지 않은 온라인 강의도 넣을지
-    limit: int = 20  # 돌려줄 시간표 수
+    limit: int = 10  # 돌려줄 시간표 수. 하나 찾을 때마다 새로 풀어서 CPU가 이만큼 든다
 
 
 @dataclass
