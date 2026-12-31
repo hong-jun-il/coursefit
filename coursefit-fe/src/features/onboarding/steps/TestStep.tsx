@@ -88,7 +88,7 @@ export function TestStep({ onDone }: StepProps) {
           ].map(([label, value]) => (
             <div
               key={label}
-              className="lg:bg-surface flex min-h-14 items-center justify-between gap-3 lg:flex-col lg:items-start lg:justify-center lg:gap-1.5 lg:rounded-[20px] lg:px-[26px] lg:py-6"
+              className="flex min-h-14 items-center justify-between gap-3 lg:flex-col lg:items-start lg:justify-center lg:gap-1.5 lg:rounded-[20px] lg:bg-white lg:px-[26px] lg:py-6"
             >
               <dt className="text-muted text-[15px]">{label}</dt>
               <dd className="text-[15.5px] font-bold lg:text-[21px] lg:font-extrabold lg:tracking-[-0.03em]">
@@ -117,7 +117,7 @@ export function TestStep({ onDone }: StepProps) {
                 variant="secondary"
                 disabled={pending}
                 onClick={restart}
-                className="lg:w-[220px]"
+                className="lg:w-[220px] lg:bg-white"
               >
                 처음부터 다시 하기
               </Button>
@@ -140,7 +140,7 @@ export function TestStep({ onDone }: StepProps) {
           </Card>
         </div>
         {/* 데스크톱: 한 줄을 길게 늘이지 않고, 문항마다 한 칸인 막대로 어디까지 답했는지 보여준다 */}
-        <div className="bg-surface hidden flex-col gap-4 rounded-[20px] px-[26px] py-6 lg:flex">
+        <div className="hidden flex-col gap-4 rounded-[20px] bg-white px-[26px] py-6 lg:flex">
           <p className="flex items-baseline gap-2.5">
             <span className="text-muted text-[15px]">답한 문항</span>
             <span className="text-[21px] font-extrabold tracking-[-0.03em] tabular-nums">
@@ -190,7 +190,7 @@ export function TestStep({ onDone }: StepProps) {
                   variant="secondary"
                   disabled={pending}
                   onClick={restart}
-                  className="lg:w-[220px]"
+                  className="lg:w-[220px] lg:bg-white"
                 >
                   테스트 다시 하기
                 </Button>
@@ -278,7 +278,7 @@ export function TestStep({ onDone }: StepProps) {
                 <Button
                   variant="secondary"
                   block={false}
-                  className="w-24"
+                  className="w-24 lg:bg-white"
                   onClick={() => setIndex(index - 1)}
                 >
                   이전
@@ -305,7 +305,7 @@ export function TestStep({ onDone }: StepProps) {
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.2, ease: "easeOut" }}
       >
-        <div className="bg-surface mb-2 flex flex-col gap-1.5 rounded-[18px] p-5 lg:mb-3 lg:rounded-[20px] lg:px-[26px] lg:py-6">
+        <div className="bg-surface mb-2 flex flex-col gap-1.5 rounded-[18px] p-5 lg:mb-3 lg:rounded-[20px] lg:bg-white lg:px-[26px] lg:py-6">
           <span className="text-primary text-[12.5px] font-bold">활동 {question.no}</span>
           <p className="text-[19px] leading-[1.45] font-bold">{question.text}</p>
         </div>

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/utils/cn";
 
-/** 내용을 묶는 상자. tone="soft"는 회색 바탕, "outline"은 테두리만. */
+/** 내용을 묶는 상자. tone="soft"는 회색 바탕, "outline"은 테두리만. 회색 바탕인 데스크톱의 온보딩 단계에서는 둘 다 희다. */
 export function Card({
   tone = "soft",
   title,
@@ -16,7 +16,7 @@ export function Card({
   return (
     <section
       className={cn(
-        "flex flex-col gap-3 px-5 py-[18px]",
+        "flex flex-col gap-3 px-5 py-[18px] lg:group-data-[flow]/ob:bg-white",
         tone === "soft" ? "bg-surface rounded-[18px]" : "border-line rounded-[20px] border",
       )}
     >

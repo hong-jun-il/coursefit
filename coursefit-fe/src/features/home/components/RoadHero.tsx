@@ -141,10 +141,58 @@ function Node({ term, at }: { term: RoadmapTerm; at: Point }) {
   );
 }
 
+/** 학기마다 길 위에 서는 자리 */
+export function roadPoints(terms: RoadmapTerm[]): Point[] {
+  return terms.map((_, i) => {
+    const x = terms.length > 1 ? FIRST_X + ((LAST_X - FIRST_X) * i) / (terms.length - 1) : LAST_X;
+    return { x, y: yAt(x) };
+  });
+}
+
+/** 상상부기의 키. 길이 높이 올라가는 마지막 학기에는 머리가 그림 위로 잘리지 않게 줄인다. */
+export const bugiHeight = (at: Point, tallest: number) => Math.min(tallest, at.y - 26);
+
+/** 길과 학기 동그라미, 졸업 깃발. here는 지금 학기의 순번이다. 온보딩의 결과 화면도 함께 쓴다. */
+export function RoadLine({ terms, here }: { terms: RoadmapTerm[]; here: number }) {
+  const points = roadPoints(terms);
+  return (
+    <>
+      <path
+        d={roadTo(END.x)}
+        strokeWidth="24"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="stroke-white"
+      />
+      {/* 지나온 길이 없으면(첫 학기) 그리지 않는다. 길이가 0이어도 둥근 끝이 점으로 찍힌다 */}
+      {here > 0 && (
+        <path
+          d={roadTo(points[here].x)}
+          strokeWidth="24"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="stroke-primary"
+        />
+      )}
+      <path d={roadTo(END.x)} strokeWidth="2" strokeDasharray="7 9" className="stroke-white/55" />
+      {terms.map((term, i) => (
+        <Node key={term.label} term={term} at={points[i]} />
+      ))}
+      <path
+        d={`M${END.x} ${END.y - 3.5}v-50`}
+        strokeWidth="4"
+        strokeLinecap="round"
+        className="stroke-primary-strong"
+      />
+      <path d={`M${END.x} ${END.y - 55.5}l26 10-26 11z`} className="fill-road-flag" />
+    </>
+  );
+}
+
 const pct = (value: number, of: number) => `${(value / of) * 100}%`;
 
 /** 확정 로드맵이 없을 때의 길: 1-1부터 4-2까지 여덟 학기. 지난 학기는 지나온 것으로, 지금 학기에 상상부기가 선다. */
-function blankTerms(student: StudentBrief): RoadmapTerm[] {
+export function blankTerms(student: StudentBrief): RoadmapTerm[] {
   const now = Math.min(7, Math.max(0, (student.year - 1) * 2 + (student.term - 1)));
   return Array.from({ length: 8 }, (_, i) => ({
     label: `${Math.floor(i / 2) + 1}-${(i % 2) + 1}`,
@@ -172,12 +220,9 @@ export function RoadHero({
   const terms = roadmap?.terms ?? blankTerms(student);
   const now = terms.findIndex((term) => term.state === "current");
   const here = now === -1 ? terms.length - 1 : now;
-  const points: Point[] = terms.map((_, i) => {
-    const x = terms.length > 1 ? FIRST_X + ((LAST_X - FIRST_X) * i) / (terms.length - 1) : LAST_X;
-    return { x, y: yAt(x) };
-  });
+  const points = roadPoints(terms);
   const at = points[here];
-  const bugiH = at && at.x < START_X ? BUGI_H_START : BUGI_H;
+  const bugiH = at ? bugiHeight(at, at.x < START_X ? BUGI_H_START : BUGI_H) : 0;
   const bugiW = (bugiH * 226) / 320;
 
   return (
@@ -200,43 +245,7 @@ export function RoadHero({
           d={`M0 ${H}V322C176 288 320 338 480 306S704 268 ${W} 290V${H}Z`}
           className="fill-road-near"
         />
-        {at && (
-          <>
-            <path
-              d={roadTo(END.x)}
-              strokeWidth="24"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="stroke-white"
-            />
-            {/* 지나온 길이 없으면(첫 학기) 그리지 않는다. 길이가 0이어도 둥근 끝이 점으로 찍힌다 */}
-            {here > 0 && (
-              <path
-                d={roadTo(at.x)}
-                strokeWidth="24"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="stroke-primary"
-              />
-            )}
-            <path
-              d={roadTo(END.x)}
-              strokeWidth="2"
-              strokeDasharray="7 9"
-              className="stroke-white/55"
-            />
-            {terms.map((term, i) => (
-              <Node key={term.label} term={term} at={points[i]} />
-            ))}
-            <path
-              d={`M${END.x} ${END.y - 3.5}v-50`}
-              strokeWidth="4"
-              strokeLinecap="round"
-              className="stroke-primary-strong"
-            />
-            <path d={`M${END.x} ${END.y - 55.5}l26 10-26 11z`} className="fill-road-flag" />
-          </>
-        )}
+        {at && <RoadLine terms={terms} here={here} />}
       </svg>
       {at && (
         <>

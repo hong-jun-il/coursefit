@@ -23,7 +23,8 @@ export function StepLayout({ title, description, children, footer, aside }: Prop
       <div
         className={cn(
           "flex flex-col gap-2.5 px-6 pt-6",
-          split ? "lg:gap-1.5 lg:px-1 lg:pt-1 lg:pb-1.5" : "lg:gap-3 lg:px-0",
+          "lg:px-0 lg:group-data-[flow]/ob:pt-2",
+          split ? "lg:gap-1.5 lg:pb-1.5" : "lg:gap-3",
         )}
       >
         <h1
@@ -31,7 +32,7 @@ export function StepLayout({ title, description, children, footer, aside }: Prop
             "text-[26px] leading-[1.35] font-extrabold tracking-[-0.03em] whitespace-pre-line",
             split
               ? "lg:text-[28px] lg:leading-[1.3] lg:tracking-[-0.04em]"
-              : "lg:text-[38px] lg:leading-[1.3] lg:tracking-[-0.04em]",
+              : "lg:text-[38px] lg:leading-[1.3] lg:tracking-[-0.04em] lg:group-data-[flow]/ob:text-4xl",
           )}
         >
           {title}
@@ -52,7 +53,7 @@ export function StepLayout({ title, description, children, footer, aside }: Prop
           "flex flex-1 flex-col gap-3 px-6 pt-6 pb-6",
           split
             ? "lg:flex-none lg:gap-2.5 lg:px-0 lg:pt-4 lg:pb-0"
-            : "lg:flex-none lg:px-0 lg:pt-[30px] lg:group-data-[flow]/ob:pt-9",
+            : "lg:flex-none lg:px-0 lg:pt-[30px] lg:group-data-[flow]/ob:pt-7",
         )}
       >
         {children}
@@ -63,7 +64,7 @@ export function StepLayout({ title, description, children, footer, aside }: Prop
             "sticky bottom-0 flex flex-col gap-3 bg-white px-6 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:rounded-b-[20px]",
             split
               ? "lg:bg-surface lg:rounded-none lg:px-0 lg:pt-4 lg:pb-6"
-              : "lg:static lg:rounded-none lg:px-0 lg:pb-0 lg:group-data-[flow]/ob:items-end lg:group-data-[flow]/ob:[&>button]:w-[220px]",
+              : "lg:static lg:rounded-none lg:bg-transparent lg:px-0 lg:pb-0 lg:group-data-[flow]/ob:items-end lg:group-data-[flow]/ob:[&>button]:w-[220px]",
           )}
         >
           {footer}

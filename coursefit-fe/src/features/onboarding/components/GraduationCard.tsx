@@ -47,7 +47,7 @@ export function GraduationCard({ check }: { check: GraduationCheck }) {
           </span>
           <span className="flex items-center gap-1">
             <span className="bg-progress size-2 rounded-xs" />
-            이번 학기 신청
+            이수 중
           </span>
         </div>
       )}

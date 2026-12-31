@@ -45,7 +45,7 @@ export function Track2Step({ onDone }: StepProps) {
   // 데스크톱의 오른쪽 판에 보이는 트랙: 마지막으로 누른 카드
   const [focus, setFocus] = useState<string | null>(null);
   const desktop = useIsDesktop();
-  if (!data) return <StepStatus error={error} />;
+  if (!data) return <StepStatus error={error} split />;
 
   const selected = picked ?? data.selected;
   const multi = data.max > 1;
@@ -88,7 +88,7 @@ export function Track2Step({ onDone }: StepProps) {
         key={id}
         unitId={id}
         action={pickAction(id)}
-        className="sticky top-6 max-h-[calc(100dvh-140px)]"
+        className="sticky top-6 max-h-[calc(100dvh-152px)]"
       />
     ) : undefined;
 
@@ -114,7 +114,7 @@ export function Track2Step({ onDone }: StepProps) {
       >
         <div className="flex flex-col gap-2">
           <Tabs tabs={TABS} value={active} onChange={setTab} label="2트랙을 고르는 방향" />
-          <p className="text-muted px-0.5 text-[12.5px]">{TAB_HINT[active]}</p>
+          <p className="text-muted px-0.5 text-[12.5px] lg:px-0">{TAB_HINT[active]}</p>
         </div>
         {dayNight}
         <div
@@ -123,7 +123,7 @@ export function Track2Step({ onDone }: StepProps) {
           className="-mx-2 flex flex-col gap-2 lg:mx-0"
         >
           {data.groups[active].length === 0 && (
-            <p className="bg-surface text-muted rounded-2xl px-4 py-6 text-center text-sm">
+            <p className="bg-surface text-muted rounded-2xl px-4 py-6 text-center text-sm lg:bg-white">
               가이드북에 이 방향의 추천이 없어요.
             </p>
           )}
@@ -217,7 +217,7 @@ export function Track2Step({ onDone }: StepProps) {
         className="-mx-2 flex flex-col gap-2 lg:mx-0"
       >
         {list.length === 0 && !showAll && (
-          <p className="bg-surface text-muted rounded-2xl px-4 py-6 text-center text-sm">
+          <p className="bg-surface text-muted rounded-2xl px-4 py-6 text-center text-sm lg:bg-white">
             가이드북에 이 방향의 추천이 없어요. 아래에서 직접 찾아보세요.
           </p>
         )}

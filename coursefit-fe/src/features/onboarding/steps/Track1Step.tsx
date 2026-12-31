@@ -36,7 +36,7 @@ export function Track1Step({ onDone }: StepProps) {
   const [showRest, setShowRest] = useState(false);
   const [detail, setDetail] = useState<string | null>(null);
   const desktop = useIsDesktop();
-  if (!data) return <StepStatus error={error} />;
+  if (!data) return <StepStatus error={error} split />;
 
   const selected = picked ?? data.selected;
   const chosen = [...data.candidates, ...data.rest].find((c) => c.id === selected);
@@ -130,7 +130,7 @@ export function Track1Step({ onDone }: StepProps) {
             key={panelId}
             unitId={panelId}
             action={pickAction(panelId)}
-            className="sticky top-6 max-h-[calc(100dvh-140px)]"
+            className="sticky top-6 max-h-[calc(100dvh-152px)]"
           />
         ) : undefined
       }
